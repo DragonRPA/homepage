@@ -14,6 +14,7 @@ import {
   toErpInputString,
 } from "@/lib/erpFormat";
 import { getEmploymentTypeLabel } from "@/lib/erpHrLaborDomain";
+import type { DirectoryPermissionState } from "@/lib/erpFolderAccessClient";
 import type {
   PayrollSettlementItem,
   PayrollSettlementNoteBlock,
@@ -56,6 +57,8 @@ export interface PayrollTaxAccountantSubViewProps {
   setCreateMonthSubfolder: (val: boolean) => void;
   dirSupported: boolean;
   rootFolderName: string;
+  dirPermission: DirectoryPermissionState;
+  generatingExcel: boolean;
   previewFullPath: string;
   resolvedFileName: string;
   lastGeneratedPath: string | null;
@@ -92,6 +95,8 @@ export const PayrollTaxAccountantSubView: React.FC<PayrollTaxAccountantSubViewPr
   setCreateMonthSubfolder,
   dirSupported,
   rootFolderName,
+  dirPermission,
+  generatingExcel,
   previewFullPath,
   resolvedFileName,
   lastGeneratedPath,
@@ -148,6 +153,7 @@ export const PayrollTaxAccountantSubView: React.FC<PayrollTaxAccountantSubViewPr
         setCreateMonthSubfolder={setCreateMonthSubfolder}
         dirSupported={dirSupported}
         rootFolderName={rootFolderName}
+        dirPermission={dirPermission}
         previewFullPath={previewFullPath}
         lastGeneratedPath={lastGeneratedPath}
         lastGeneratedAt={lastGeneratedAt}
@@ -401,7 +407,7 @@ export const PayrollTaxAccountantSubView: React.FC<PayrollTaxAccountantSubViewPr
             className="h-8 px-3 rounded font-bold text-xs border border-[#b5a894] bg-[#f4efe4] hover:bg-[#ebe5d8] text-[#0f172a] inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <Download className="w-3.5 h-3.5" />
-            <span>엑셀 다운로드 ({resolvedFileName})</span>
+            <span>브라우저 다운로드</span>
           </button>
 
           {isAdmin && (
@@ -419,10 +425,15 @@ export const PayrollTaxAccountantSubView: React.FC<PayrollTaxAccountantSubViewPr
           <button
             type="button"
             onClick={onGenerateInFolder}
-            className="h-8 px-4 rounded font-bold text-xs bg-[#1d4ed8] hover:bg-[#1e40af] text-white inline-flex items-center gap-1.5 shadow-sm whitespace-nowrap"
+            disabled={generatingExcel}
+            className="h-8 px-4 rounded font-bold text-xs bg-[#1d4ed8] hover:bg-[#1e40af] disabled:opacity-60 text-white inline-flex items-center gap-1.5 shadow-sm whitespace-nowrap"
           >
             <FolderUp className="w-3.5 h-3.5" />
-            <span>폴더구조 엑셀 생성 ({resolvedFileName})</span>
+            <span>
+              {generatingExcel
+                ? "파일 생성 중..."
+                : `지정 폴더에 파일 생성 (${resolvedFileName})`}
+            </span>
           </button>
 
           <button

@@ -2,6 +2,7 @@
 
 import React from "react";
 import { FolderOpen, FolderX, Plus, Trash2 } from "lucide-react";
+import type { DirectoryPermissionState } from "@/lib/erpFolderAccessClient";
 import type { PayrollSettlementNoteBlock } from "@/lib/erpPayrollSettlementExcel";
 
 export interface PayrollSettlementFolderBarProps {
@@ -14,6 +15,7 @@ export interface PayrollSettlementFolderBarProps {
   setCreateMonthSubfolder: (val: boolean) => void;
   dirSupported: boolean;
   rootFolderName: string;
+  dirPermission: DirectoryPermissionState;
   previewFullPath: string;
   lastGeneratedPath: string | null;
   lastGeneratedAt: string | null;
@@ -31,6 +33,7 @@ export const PayrollSettlementFolderBar: React.FC<PayrollSettlementFolderBarProp
   setCreateMonthSubfolder,
   dirSupported,
   rootFolderName,
+  dirPermission,
   previewFullPath,
   lastGeneratedPath,
   lastGeneratedAt,
@@ -38,6 +41,20 @@ export const PayrollSettlementFolderBar: React.FC<PayrollSettlementFolderBarProp
   onClearFolder,
 }) => {
   const mm = yearMonth.slice(5, 7) || "01";
+  const badgeStyle = !rootFolderName
+    ? "bg-amber-50 border-amber-400 text-amber-900 font-bold"
+    : dirPermission === "granted"
+    ? "bg-emerald-50 border-emerald-400 text-emerald-900 font-bold"
+    : dirPermission === "denied"
+    ? "bg-rose-50 border-rose-400 text-rose-900 font-bold"
+    : "bg-blue-50 border-blue-400 text-blue-900 font-bold";
+  const badgeLabel = !rootFolderName
+    ? "미연결 (급여지급 폴더 선택)"
+    : dirPermission === "granted"
+    ? `${rootFolderName} · 쓰기허용`
+    : dirPermission === "denied"
+    ? `${rootFolderName} · 권한거부`
+    : `${rootFolderName} · 권한확인 대기`;
 
   return (
     <div className="px-3 py-2 bg-[#f4efe4] border-b border-[#b5a894] flex flex-wrap items-end justify-between gap-2.5 text-xs shrink-0">
@@ -48,14 +65,10 @@ export const PayrollSettlementFolderBar: React.FC<PayrollSettlementFolderBarProp
           </label>
           <div className="flex items-center gap-1.5">
             <span
-              className={`h-7 px-2.5 rounded border inline-flex items-center gap-1.5 font-mono text-[11px] whitespace-nowrap ${
-                rootFolderName
-                  ? "bg-emerald-50 border-emerald-400 text-emerald-900 font-bold"
-                  : "bg-[#ebe5d8] border-[#b5a894] text-[#475569]"
-              }`}
+              className={`h-7 px-2.5 rounded border inline-flex items-center gap-1.5 font-mono text-[11px] whitespace-nowrap ${badgeStyle}`}
             >
               <FolderOpen className="w-3.5 h-3.5 shrink-0" />
-              <span>{rootFolderName ? rootFolderName : "미지정"}</span>
+              <span>{badgeLabel}</span>
             </span>
             <button
               type="button"

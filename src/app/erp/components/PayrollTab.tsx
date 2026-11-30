@@ -22,7 +22,7 @@ import {
   toErpInputString,
 } from "@/lib/erpFormat";
 import {
-  buildPayrollSettlementWorkbook,
+  buildPayrollSettlementXlsxBytes,
   dedupeSubpathAgainstRootName,
   resolvePayrollFileName,
   resolvePayrollFolderTokens,
@@ -31,10 +31,14 @@ import {
 } from "@/lib/erpPayrollSettlementExcel";
 import {
   clearSavedPayrollDirectoryHandle,
+  downloadXlsxBytes,
+  ensurePayrollDirectoryWritePermission,
   isDirectoryPickerSupported,
   loadSavedPayrollDirectoryHandle,
   pickAndSavePayrollDirectoryHandle,
+  queryPayrollDirectoryPermission,
   writeWorkbookToDesignatedFolder,
+  type DirectoryPermissionState,
 } from "@/lib/erpFolderAccessClient";
 import { useErpTableSort } from "./SortableTh";
 import type { OcrPayrollResult, PayrollRecord } from "./payroll/PayrollEditAndOcrModals";
@@ -88,6 +92,8 @@ export const PayrollTab: React.FC<{ currentUser: any }> = ({ currentUser }) => {
   });
   const [dirSupported, setDirSupported] = useState(false);
   const [dirHandle, setDirHandle] = useState<any>(null);
+  const [dirPermission, setDirPermission] = useState<DirectoryPermissionState>("none");
+  const [generatingExcel, setGeneratingExcel] = useState(false);
 
   // Stage 2: 확정 급여대장 · 이체마감 상태
   const [ledgerLoading, setLedgerLoading] = useState(false);
@@ -129,8 +135,14 @@ export const PayrollTab: React.FC<{ currentUser: any }> = ({ currentUser }) => {
 
   useEffect(() => {
     setDirSupported(isDirectoryPickerSupported());
-    loadSavedPayrollDirectoryHandle().then((h) => {
-      if (h) setDirHandle(h);
+    loadSavedPayrollDirectoryHandle().then(async (h) => {
+      if (h) {
+        setDirHandle(h);
+        const perm = await queryPayrollDirectoryPermission(h);
+        setDirPermission(perm);
+      } else {
+        setDirPermission("none");
+      }
     });
   }, []);
 
@@ -220,7 +232,7 @@ export const PayrollTab: React.FC<{ currentUser: any }> = ({ currentUser }) => {
   );
   const monthSubfolderName = createMonthSubfolder ? `${selectedMonth.slice(5, 7)}월` : null;
   const previewFullPath = useMemo(() => {
-    const parts = [rootFolderName || "(기준폴더)", ...resolvedSegments, resolvedFileName];
+    const parts = [rootFolderName || "(기준폴더 미지정)", ...resolvedSegments, resolvedFileName];
     const base = parts.filter(Boolean).join("\\");
     return monthSubfolderName ? `${base} + ${monthSubfolderName}\\` : base;
   }, [rootFolderName, resolvedSegments, resolvedFileName, monthSubfolderName]);
@@ -344,9 +356,12 @@ export const PayrollTab: React.FC<{ currentUser: any }> = ({ currentUser }) => {
       const handle = await pickAndSavePayrollDirectoryHandle();
       if (handle) {
         setDirHandle(handle);
-        showToast(`기준 폴더가 [${handle.name}]로 지정되었습니다.`);
+        const perm = await queryPayrollDirectoryPermission(handle);
+        setDirPermission(perm);
+        showToast(`기준 폴더 연결 완료: ${handle.name}`);
       }
     } catch (err: any) {
+      if (err?.name === "AbortError") return;
       showToast(err.message, "error");
     }
   };
@@ -354,70 +369,95 @@ export const PayrollTab: React.FC<{ currentUser: any }> = ({ currentUser }) => {
   const handleClearFolder = async () => {
     await clearSavedPayrollDirectoryHandle();
     setDirHandle(null);
+    setDirPermission("none");
     showToast("기준 폴더 연결이 해제되었습니다.");
   };
 
   const handleDownloadExcel = async () => {
-    const XLSX = await import("xlsx");
-    const wb = buildPayrollSettlementWorkbook(XLSX, {
-      yearMonth: selectedMonth,
-      items,
-      extraNotes,
-    });
-    XLSX.writeFile(wb, resolvedFileName);
-    await saveSettlementToDb({
-      markGenerated: true,
-      generatedPath: resolvedFileName,
-      silentToast: true,
-    });
-    showToast(`${resolvedFileName} 다운로드 완료`);
-  };
-
-  const handleGenerateInFolder = async () => {
-    let targetHandle = dirHandle;
-    if (!targetHandle) {
-      if (!dirSupported) {
-        await handleDownloadExcel();
-        return;
-      }
-      try {
-        targetHandle = await pickAndSavePayrollDirectoryHandle();
-        if (!targetHandle) return;
-        setDirHandle(targetHandle);
-      } catch (err: any) {
-        showToast(err.message, "error");
-        return;
-      }
-    }
     try {
-      const XLSX = await import("xlsx");
-      const wb = buildPayrollSettlementWorkbook(XLSX, {
+      const bytes = buildPayrollSettlementXlsxBytes({
         yearMonth: selectedMonth,
         items,
         extraNotes,
       });
-      const buffer = XLSX.write(wb, { bookType: "xlsx", type: "array" }) as ArrayBuffer;
+      downloadXlsxBytes(bytes, resolvedFileName);
+      const downloadLabel = `브라우저 다운로드 (${resolvedFileName})`;
+      setLastGeneratedPath(downloadLabel);
+      setLastGeneratedAt(new Date().toISOString());
+      showToast(`${resolvedFileName} 다운로드 완료`);
+      void saveSettlementToDb({
+        markGenerated: true,
+        generatedPath: downloadLabel,
+        silentToast: true,
+      });
+    } catch (err: any) {
+      showToast(err.message || "엑셀 다운로드 실패", "error");
+    }
+  };
+
+  const handleGenerateInFolder = async () => {
+    let targetHandle = dirHandle;
+    try {
+      if (!targetHandle) {
+        if (!dirSupported) {
+          await handleDownloadExcel();
+          return;
+        }
+        targetHandle = await pickAndSavePayrollDirectoryHandle();
+        if (!targetHandle) return;
+        setDirHandle(targetHandle);
+      } else {
+        const granted = await ensurePayrollDirectoryWritePermission(targetHandle);
+        if (!granted) {
+          setDirPermission("denied");
+          showToast("선택한 기준 폴더에 쓰기 권한이 거부되었습니다. 기준폴더 지정으로 다시 선택해 주세요.", "error");
+          return;
+        }
+      }
+      setDirPermission("granted");
+    } catch (err: any) {
+      if (err?.name === "AbortError") return;
+      showToast(err.message || "폴더 권한 확인 실패", "error");
+      return;
+    }
+
+    setGeneratingExcel(true);
+    try {
+      const bytes = buildPayrollSettlementXlsxBytes({
+        yearMonth: selectedMonth,
+        items,
+        extraNotes,
+      });
       const effSegs = dedupeSubpathAgainstRootName(
         String(targetHandle?.name || ""),
         resolvePayrollFolderTokens(folderSubpathTemplate, selectedMonth),
         selectedMonth
       );
-      const { writtenDisplayPath, createdMonthFolder } = await writeWorkbookToDesignatedFolder({
-        rootHandle: targetHandle,
-        subpathSegments: effSegs,
-        fileName: resolvedFileName,
-        monthSubfolderName,
-        buffer,
-      });
+      const { writtenDisplayPath, createdMonthFolder, sizeBytes } =
+        await writeWorkbookToDesignatedFolder({
+          rootHandle: targetHandle,
+          subpathSegments: effSegs,
+          fileName: resolvedFileName,
+          monthSubfolderName,
+          bytes,
+          skipPermissionCheck: true,
+        });
+
+      const kbLabel = `${Math.max(1, Math.round(sizeBytes / 1024))}KB`;
+      const monthSuffix = createdMonthFolder ? ` (+ ${createdMonthFolder} 폴더)` : "";
+      setLastGeneratedPath(writtenDisplayPath);
+      setLastGeneratedAt(new Date().toISOString());
+      showToast(`지정 폴더 생성 완료 (${kbLabel}): ${writtenDisplayPath}${monthSuffix}`);
+
       await saveSettlementToDb({
         markGenerated: true,
         generatedPath: writtenDisplayPath,
         silentToast: true,
       });
-      const monthSuffix = createdMonthFolder ? ` (+ ${createdMonthFolder} 폴더)` : "";
-      showToast(`생성 완료: ${writtenDisplayPath}${monthSuffix}`);
     } catch (err: any) {
-      showToast(err.message || "폴더 엑셀 생성 실패", "error");
+      showToast(err.message || "지정 폴더 엑셀 생성 실패", "error");
+    } finally {
+      setGeneratingExcel(false);
     }
   };
 
@@ -849,6 +889,8 @@ export const PayrollTab: React.FC<{ currentUser: any }> = ({ currentUser }) => {
           setCreateMonthSubfolder={setCreateMonthSubfolder}
           dirSupported={dirSupported}
           rootFolderName={rootFolderName}
+          dirPermission={dirPermission}
+          generatingExcel={generatingExcel}
           previewFullPath={previewFullPath}
           resolvedFileName={resolvedFileName}
           lastGeneratedPath={lastGeneratedPath}

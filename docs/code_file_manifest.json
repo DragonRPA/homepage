@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0.0",
   "targetRoute": "https://www.dragonrpa.co.kr/erp",
-  "specFingerprint": "d5b22cd13f64c214",
+  "specFingerprint": "9311aca1fba4fd27",
   "summary": {
     "totalErpFiles": 291,
-    "totalLines": 160934,
-    "totalKB": 9340.4,
+    "totalLines": 161444,
+    "totalKB": 9360.2,
     "godFileCount": 0,
     "largeStaticDataCount": 3,
     "highCouplingHubCount": 24,
@@ -33,15 +33,15 @@
       "key": "L3_UI_TABS",
       "label": "메뉴 탭 화면 계층",
       "fileCount": 33,
-      "totalLines": 25453,
-      "totalKB": 1079.7
+      "totalLines": 25495,
+      "totalKB": 1081.3
     },
     {
       "key": "L4_UI_SUBMODULES",
       "label": "도메인 하위 패널·모달·타입 계층",
       "fileCount": 93,
-      "totalLines": 46182,
-      "totalKB": 2139.1
+      "totalLines": 46206,
+      "totalKB": 2140
     },
     {
       "key": "L5_STATIC_DATA",
@@ -68,8 +68,8 @@
       "key": "L8_DOMAIN_LIBS",
       "label": "공통 도메인·보안·연동 라이브러리 계층",
       "fileCount": 48,
-      "totalLines": 15288,
-      "totalKB": 523.3
+      "totalLines": 15732,
+      "totalKB": 540.5
     },
     {
       "key": "L9_DB_RPA_SCRIPTS",
@@ -3629,9 +3629,9 @@
     },
     {
       "path": "src/app/erp/components/PayrollTab.tsx",
-      "lines": 921,
-      "sizeBytes": 37842,
-      "sizeKB": 37,
+      "lines": 963,
+      "sizeBytes": 39500,
+      "sizeKB": 38.6,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
       "menuId": "PAYROLL",
@@ -5662,9 +5662,9 @@
     },
     {
       "path": "src/app/erp/components/payroll/PayrollSettlementFolderAndNotes.tsx",
-      "lines": 289,
-      "sizeBytes": 11271,
-      "sizeKB": 11,
+      "lines": 302,
+      "sizeBytes": 11826,
+      "sizeKB": 11.5,
       "layer": "L4_UI_SUBMODULES",
       "layerLabel": "도메인 하위 패널·모달·타입 계층",
       "menuId": "PAYROLL",
@@ -5676,6 +5676,7 @@
         "PayrollSettlementNotesEditor"
       ],
       "internalImports": [
+        "src/lib/erpFolderAccessClient.ts",
         "src/lib/erpPayrollSettlementExcel.ts"
       ],
       "importedBy": [
@@ -5689,9 +5690,9 @@
     },
     {
       "path": "src/app/erp/components/payroll/PayrollTaxAccountantSubView.tsx",
-      "lines": 441,
-      "sizeBytes": 19377,
-      "sizeKB": 18.9,
+      "lines": 452,
+      "sizeBytes": 19755,
+      "sizeKB": 19.3,
       "layer": "L4_UI_SUBMODULES",
       "layerLabel": "도메인 하위 패널·모달·타입 계층",
       "menuId": "PAYROLL",
@@ -5702,6 +5703,7 @@
       ],
       "internalImports": [
         "src/app/erp/components/payroll/PayrollSettlementFolderAndNotes.tsx",
+        "src/lib/erpFolderAccessClient.ts",
         "src/lib/erpFormat.ts",
         "src/lib/erpHrLaborDomain.ts",
         "src/lib/erpPayrollSettlementExcel.ts"
@@ -7840,26 +7842,32 @@
     },
     {
       "path": "src/lib/erpFolderAccessClient.ts",
-      "lines": 137,
-      "sizeBytes": 4805,
-      "sizeKB": 4.7,
+      "lines": 214,
+      "sizeBytes": 6793,
+      "sizeKB": 6.6,
       "layer": "L8_DOMAIN_LIBS",
       "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
       "menuId": "PAYROLL",
       "counterpart": "src/app/erp/components/PayrollTab.tsx",
       "exports": [
+        "DirectoryPermissionState",
         "isDirectoryPickerSupported",
         "loadSavedPayrollDirectoryHandle",
         "savePayrollDirectoryHandle",
         "clearSavedPayrollDirectoryHandle",
+        "queryPayrollDirectoryPermission",
+        "ensurePayrollDirectoryWritePermission",
         "pickAndSavePayrollDirectoryHandle",
-        "writeWorkbookToDesignatedFolder"
+        "writeWorkbookToDesignatedFolder",
+        "downloadXlsxBytes"
       ],
       "internalImports": [],
       "importedBy": [
-        "src/app/erp/components/PayrollTab.tsx"
+        "src/app/erp/components/PayrollTab.tsx",
+        "src/app/erp/components/payroll/PayrollSettlementFolderAndNotes.tsx",
+        "src/app/erp/components/payroll/PayrollTaxAccountantSubView.tsx"
       ],
-      "fanIn": 1,
+      "fanIn": 3,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [],
@@ -8192,9 +8200,9 @@
     },
     {
       "path": "src/lib/erpPayrollSettlementExcel.ts",
-      "lines": 387,
-      "sizeBytes": 11892,
-      "sizeKB": 11.6,
+      "lines": 754,
+      "sizeBytes": 27517,
+      "sizeKB": 26.9,
       "layer": "L8_DOMAIN_LIBS",
       "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
       "menuId": "PAYROLL",
@@ -8206,7 +8214,7 @@
         "resolvePayrollFileName",
         "dedupeSubpathAgainstRootName",
         "ymdToExcelSerial",
-        "buildPayrollSettlementWorkbook"
+        "buildPayrollSettlementXlsxBytes"
       ],
       "internalImports": [
         "src/lib/erpHrLaborDomain.ts"

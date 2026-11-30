@@ -4,8 +4,8 @@
 > 본 문서는 전사 시스템 개발 표준 헌장 **1.5조** 및 **카테고리 XV(15.1~15.5조)**에 따라 TypeScript AST 분석 엔진(`scripts/generate_code_file_spec.cjs`)과 기능 설명 사전(`scripts/code_file_descriptions.cjs`)으로 생성되는 단일 진실의 원천(SSOT)이다.
 
 - **대상 서비스**: `https://www.dragonrpa.co.kr/erp` (드래곤알피에이 통합 ERP & 그룹웨어 웹앱)
-- **스키마 버전 / 무결성 지문**: `v1.0.0` / `d5b22cd13f64c214`
-- **총 구성 코드 파일**: **291개** (160,934줄, 9,340.4 KB)
+- **스키마 버전 / 무결성 지문**: `v1.0.0` / `9311aca1fba4fd27`
+- **총 구성 코드 파일**: **291개** (161,444줄, 9,360.2 KB)
 - **기계 판독 매니페스트**: [code_file_manifest.json](file:///D:/01.AntiGravity/www.dragonrpa.co.kr/docs/code_file_manifest.json)
 - **비대상 경계**: 동일 저장소 내 공식 홈페이지·스토어·스케치 릴레이·배포 정리 파일(47개)은 부록 B에 분리 명시한다.
 
@@ -19,14 +19,14 @@
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: |
 | `L1_SHELL_SECURITY` | 진입 셸 및 보안 가드 계층 | src/app/erp/ · src/middleware.ts · ClientSecurityGuard | 10 | 3,356 | 111 | L233 |
 | `L2_UI_SHARED` | 공통 UI 컴포넌트 계층 | src/app/erp/components/* | 9 | 2,832 | 105.6 | L317 |
-| `L3_UI_TABS` | 메뉴 탭 화면 계층 | src/app/erp/components/*Tab.tsx | 33 | 25,453 | 1,079.7 | L393 |
-| `L4_UI_SUBMODULES` | 도메인 하위 패널·모달·타입 계층 | src/app/erp/components/<domain>/* | 93 | 46,182 | 2,139.1 | L661 |
+| `L3_UI_TABS` | 메뉴 탭 화면 계층 | src/app/erp/components/*Tab.tsx | 33 | 25,495 | 1,081.3 | L393 |
+| `L4_UI_SUBMODULES` | 도메인 하위 패널·모달·타입 계층 | src/app/erp/components/<domain>/* | 93 | 46,206 | 2,140 | L661 |
 | `L5_STATIC_DATA` | 회계기준 정적 데이터 계층 | src/app/erp/data/* | 6 | 2,170 | 140.1 | L1409 |
 | `L6_API_ROUTES` | 백엔드 API 라우트 및 집계 엔진 계층 | src/app/api/erp/** | 75 | 58,796 | 4,950.1 | L1461 |
 | `L7_LINKED_ROUTES` | 외부 공유·주주명부 연계 라우트 계층 | src/app/share/** · src/app/shareholder-registry/** | 5 | 1,633 | 64.5 | L2065 |
-| `L8_DOMAIN_LIBS` | 공통 도메인·보안·연동 라이브러리 계층 | src/lib/* · src/types/* | 48 | 15,288 | 523.3 | L2109 |
+| `L8_DOMAIN_LIBS` | 공통 도메인·보안·연동 라이브러리 계층 | src/lib/* · src/types/* | 48 | 15,732 | 540.5 | L2109 |
 | `L9_DB_RPA_SCRIPTS` | DB 스키마·마이그레이션·RPA·명세 스크립트 계층 | schema.sql · scripts/*.cjs | 12 | 5,224 | 227.1 | L2497 |
-| **합계** | **전체 9개 계층** | **`/erp` 종단 의존성 범위 전수** | **291** | **160,934** | **9,340.4** | **L231** |
+| **합계** | **전체 9개 계층** | **`/erp` 종단 의존성 범위 전수** | **291** | **161,444** | **9,360.2** | **L231** |
 
 ### 1.2 전체 목차 및 시작 라인 색인
 
@@ -555,7 +555,7 @@
 - **핵심 기능 명세**: 거래처 관리(매출처·매입처) 탭. 목록·상세 패널, usePartnerDocAndNtsActions 훅 연동, 지연 로딩 OCR·일괄조회·문서뷰어 모달 제어.
 
 #### 4.3.21 `src/app/erp/components/PayrollTab.tsx`
-- **규모 / 계층 / 메뉴ID**: 921줄 (37 KB) / `L3_UI_TABS` / `PAYROLL` / 대칭·연관 쌍: `src/app/erp/components/OtManagementTab.tsx`
+- **규모 / 계층 / 메뉴ID**: 963줄 (38.6 KB) / `L3_UI_TABS` / `PAYROLL` / 대칭·연관 쌍: `src/app/erp/components/OtManagementTab.tsx`
 - **주요 Export 심볼**: `PayrollRecord`, `PayrollTab`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/SortableTh.tsx`, `src/app/erp/components/payroll/PayrollEditAndOcrModals.tsx`, `src/app/erp/components/payroll/PayrollLedgerSubView.tsx`, `src/app/erp/components/payroll/PayrollTaxAccountantSubView.tsx`, `src/lib/erpFolderAccessClient.ts`, `src/lib/erpFormat.ts`, `src/lib/erpPayrollSettlementExcel.ts` · 호출 API `/api/erp/payroll`, `/api/erp/payroll/ocr`, `/api/erp/payroll/settlement`
 - **역방향 피참조 (`In`, `Fan-In: 1`)**: `src/app/erp/page.tsx`
@@ -1087,17 +1087,17 @@
 - **핵심 기능 명세**: 급여 정산관리 2단계 확정 급여대장·이체마감 그리드, 용역 계약금액 인라인 저장, 순 용역 수익 및 대차대조 요약 뷰를 제공한다.
 
 #### 4.4.54 `src/app/erp/components/payroll/PayrollSettlementFolderAndNotes.tsx`
-- **규모 / 계층 / 메뉴ID**: 289줄 (11 KB) / `L4_UI_SUBMODULES` / `PAYROLL` / 대칭·연관 쌍: `src/app/erp/components/PayrollTab.tsx`
+- **규모 / 계층 / 메뉴ID**: 302줄 (11.5 KB) / `L4_UI_SUBMODULES` / `PAYROLL` / 대칭·연관 쌍: `src/app/erp/components/PayrollTab.tsx`
 - **주요 Export 심볼**: `PayrollSettlementFolderBarProps`, `PayrollSettlementFolderBar`, `PayrollSettlementNotesEditorProps`, `PayrollSettlementNotesEditor`
-- **정방향 의존 (`Out`)**: 내부 import `src/lib/erpPayrollSettlementExcel.ts` · 호출 API 없음
+- **정방향 의존 (`Out`)**: 내부 import `src/lib/erpFolderAccessClient.ts`, `src/lib/erpPayrollSettlementExcel.ts` · 호출 API 없음
 - **역방향 피참조 (`In`, `Fan-In: 1`)**: `src/app/erp/components/payroll/PayrollTaxAccountantSubView.tsx`
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 급여 정산관리 상단 기준 폴더·경로·파일명 규칙 바(PayrollSettlementFolderBar)와 하단 세무사 전달 주석·미사용 연차 블록 편집기(PayrollSettlementNotesEditor)를 제공한다.
 
 #### 4.4.55 `src/app/erp/components/payroll/PayrollTaxAccountantSubView.tsx`
-- **규모 / 계층 / 메뉴ID**: 441줄 (18.9 KB) / `L4_UI_SUBMODULES` / `PAYROLL` / 대칭·연관 쌍: `src/app/erp/components/PayrollTab.tsx`
+- **규모 / 계층 / 메뉴ID**: 452줄 (19.3 KB) / `L4_UI_SUBMODULES` / `PAYROLL` / 대칭·연관 쌍: `src/app/erp/components/PayrollTab.tsx`
 - **주요 Export 심볼**: `PayrollTaxAccountantSubViewProps`, `PayrollTaxAccountantSubView`
-- **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/payroll/PayrollSettlementFolderAndNotes.tsx`, `src/lib/erpFormat.ts`, `src/lib/erpHrLaborDomain.ts`, `src/lib/erpPayrollSettlementExcel.ts` · 호출 API 없음
+- **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/payroll/PayrollSettlementFolderAndNotes.tsx`, `src/lib/erpFolderAccessClient.ts`, `src/lib/erpFormat.ts`, `src/lib/erpHrLaborDomain.ts`, `src/lib/erpPayrollSettlementExcel.ts` · 호출 API 없음
 - **역방향 피참조 (`In`, `Fan-In: 1`)**: `src/app/erp/components/PayrollTab.tsx`
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 급여 정산관리 1단계 세무사 전달 내역 편집 그리드, 미결재·변동 알림, 폴더구조 엑셀 파일 생성 및 전달완료 액션 뷰를 제공한다.
@@ -2207,10 +2207,10 @@
 - **핵심 기능 명세**: runSchemaInitOnce 1회 캐싱으로 erp_expense_receipts 테이블 및 급여 개인경비 정산 컬럼(personal_expense_amount)을 멱등 초기화하는 서버 SSOT 모듈
 
 #### 4.8.13 `src/lib/erpFolderAccessClient.ts`
-- **규모 / 계층 / 메뉴ID**: 137줄 (4.7 KB) / `L8_DOMAIN_LIBS` / `PAYROLL` / 대칭·연관 쌍: `src/app/erp/components/PayrollTab.tsx`
-- **주요 Export 심볼**: `isDirectoryPickerSupported`, `loadSavedPayrollDirectoryHandle`, `savePayrollDirectoryHandle`, `clearSavedPayrollDirectoryHandle`, `pickAndSavePayrollDirectoryHandle`, `writeWorkbookToDesignatedFolder`
+- **규모 / 계층 / 메뉴ID**: 214줄 (6.6 KB) / `L8_DOMAIN_LIBS` / `PAYROLL` / 대칭·연관 쌍: `src/app/erp/components/PayrollTab.tsx`
+- **주요 Export 심볼**: `DirectoryPermissionState`, `isDirectoryPickerSupported`, `loadSavedPayrollDirectoryHandle`, `savePayrollDirectoryHandle`, `clearSavedPayrollDirectoryHandle`, `queryPayrollDirectoryPermission`, `ensurePayrollDirectoryWritePermission`, `pickAndSavePayrollDirectoryHandle`, `writeWorkbookToDesignatedFolder`, `downloadXlsxBytes`
 - **정방향 의존 (`Out`)**: 내부 import 없음 · 호출 API 없음
-- **역방향 피참조 (`In`, `Fan-In: 1`)**: `src/app/erp/components/PayrollTab.tsx`
+- **역방향 피참조 (`In`, `Fan-In: 3`)**: `src/app/erp/components/PayrollTab.tsx`, `src/app/erp/components/payroll/PayrollSettlementFolderAndNotes.tsx`, `src/app/erp/components/payroll/PayrollTaxAccountantSubView.tsx`
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: IndexedDB로 로컬 기준 폴더 핸들을 유지하고 지정된 연도·월 폴더 구조 하위에 엑셀 파일을 기록하는 브라우저 폴더 접근 헬퍼
 
@@ -2263,8 +2263,8 @@
 - **핵심 기능 명세**: PDF ToUnicode CMap 텍스트 해독, Groq LLM JSON 펜스 제거·재시도 파싱, 한국 은행명·계좌번호·사업자번호 정규화를 통합 제공하는 OCR 엔진 SSOT
 
 #### 4.8.20 `src/lib/erpPayrollSettlementExcel.ts`
-- **규모 / 계층 / 메뉴ID**: 387줄 (11.6 KB) / `L8_DOMAIN_LIBS` / `PAYROLL` / 대칭·연관 쌍: `src/app/api/erp/payroll/settlement/route.ts`
-- **주요 Export 심볼**: `PayrollSettlementItem`, `PayrollSettlementNoteBlock`, `resolvePayrollFolderTokens`, `resolvePayrollFileName`, `dedupeSubpathAgainstRootName`, `ymdToExcelSerial`, `buildPayrollSettlementWorkbook`
+- **규모 / 계층 / 메뉴ID**: 754줄 (26.9 KB) / `L8_DOMAIN_LIBS` / `PAYROLL` / 대칭·연관 쌍: `src/app/api/erp/payroll/settlement/route.ts`
+- **주요 Export 심볼**: `PayrollSettlementItem`, `PayrollSettlementNoteBlock`, `resolvePayrollFolderTokens`, `resolvePayrollFileName`, `dedupeSubpathAgainstRootName`, `ymdToExcelSerial`, `buildPayrollSettlementXlsxBytes`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/erpHrLaborDomain.ts` · 호출 API 없음
 - **역방향 피참조 (`In`, `Fan-In: 4`)**: `src/app/api/erp/payroll/settlement/route.ts`, `src/app/erp/components/PayrollTab.tsx`, `src/app/erp/components/payroll/PayrollSettlementFolderAndNotes.tsx`, `src/app/erp/components/payroll/PayrollTaxAccountantSubView.tsx`
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음

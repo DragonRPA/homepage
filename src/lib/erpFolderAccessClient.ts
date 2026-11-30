@@ -4,6 +4,8 @@ const DB_NAME = "dragonrpa_erp_dir_handles_v1";
 const STORE_NAME = "handles";
 const PAYROLL_ROOT_KEY = "payroll_settlement_root";
 
+export type DirectoryPermissionState = "none" | "granted" | "prompt" | "denied";
+
 function openHandleDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     if (typeof window === "undefined" || !("indexedDB" in window)) {
@@ -23,7 +25,10 @@ function openHandleDb(): Promise<IDBDatabase> {
 }
 
 export function isDirectoryPickerSupported(): boolean {
-  return typeof window !== "undefined" && typeof (window as any).showDirectoryPicker === "function";
+  return (
+    typeof window !== "undefined" &&
+    typeof (window as any).showDirectoryPicker === "function"
+  );
 }
 
 export async function loadSavedPayrollDirectoryHandle(): Promise<any | null> {
@@ -67,6 +72,42 @@ export async function clearSavedPayrollDirectoryHandle(): Promise<void> {
   }
 }
 
+/**
+ * 저장된 폴더 핸들의 현재 쓰기 권한 상태를 조회한다.
+ */
+export async function queryPayrollDirectoryPermission(
+  handle: any
+): Promise<DirectoryPermissionState> {
+  if (!handle) return "none";
+  try {
+    if (typeof handle.queryPermission === "function") {
+      const cur = await handle.queryPermission({ mode: "readwrite" });
+      if (cur === "granted" || cur === "prompt" || cur === "denied") return cur;
+    }
+    return "granted";
+  } catch {
+    return "prompt";
+  }
+}
+
+/**
+ * 버튼 클릭 제스처 직후 쓰기 권한을 즉시 확인/요청한다. (다른 async 작업 이전에 호출 필요)
+ */
+export async function ensurePayrollDirectoryWritePermission(
+  handle: any
+): Promise<boolean> {
+  if (!handle) return false;
+  if (typeof handle.queryPermission === "function") {
+    const cur = await handle.queryPermission({ mode: "readwrite" });
+    if (cur === "granted") return true;
+  }
+  if (typeof handle.requestPermission === "function") {
+    const next = await handle.requestPermission({ mode: "readwrite" });
+    return next === "granted";
+  }
+  return true;
+}
+
 export async function pickAndSavePayrollDirectoryHandle(): Promise<any | null> {
   if (!isDirectoryPickerSupported()) {
     throw new Error(
@@ -80,33 +121,35 @@ export async function pickAndSavePayrollDirectoryHandle(): Promise<any | null> {
   return handle;
 }
 
-async function verifyReadWritePermission(handle: any): Promise<boolean> {
-  if (!handle) return false;
-  if (typeof handle.queryPermission === "function") {
-    const cur = await handle.queryPermission({ mode: "readwrite" });
-    if (cur === "granted") return true;
-  }
-  if (typeof handle.requestPermission === "function") {
-    const next = await handle.requestPermission({ mode: "readwrite" });
-    return next === "granted";
-  }
-  return true;
-}
-
 /**
- * 지정된 로컬 기준 폴더 하위에 연도/월 폴더 구조를 생성하고 엑셀 파일 버퍼를 기록한다.
+ * 지정된 로컬 기준 폴더 하위에 연도/월 폴더 구조를 생성하고 엑셀 파일 바이트를 디스크에 기록 후 검증한다.
  */
 export async function writeWorkbookToDesignatedFolder(params: {
   rootHandle: any;
   subpathSegments: string[];
   fileName: string;
   monthSubfolderName?: string | null;
-  buffer: ArrayBuffer;
-}): Promise<{ writtenDisplayPath: string; createdMonthFolder?: string }> {
-  const { rootHandle, subpathSegments, fileName, monthSubfolderName, buffer } = params;
-  const granted = await verifyReadWritePermission(rootHandle);
-  if (!granted) {
-    throw new Error("선택한 폴더에 쓰기 권한이 허용되지 않았습니다.");
+  bytes: Uint8Array;
+  skipPermissionCheck?: boolean;
+}): Promise<{
+  writtenDisplayPath: string;
+  createdMonthFolder?: string;
+  sizeBytes: number;
+}> {
+  const {
+    rootHandle,
+    subpathSegments,
+    fileName,
+    monthSubfolderName,
+    bytes,
+    skipPermissionCheck,
+  } = params;
+
+  if (!skipPermissionCheck) {
+    const granted = await ensurePayrollDirectoryWritePermission(rootHandle);
+    if (!granted) {
+      throw new Error("선택한 폴더에 쓰기 권한이 허용되지 않았습니다.");
+    }
   }
 
   let curHandle = rootHandle;
@@ -128,9 +171,43 @@ export async function writeWorkbookToDesignatedFolder(params: {
 
   const fileHandle = await curHandle.getFileHandle(fileName, { create: true });
   const writable = await fileHandle.createWritable();
-  await writable.write(buffer);
+  const payload = bytes.buffer.slice(
+    bytes.byteOffset,
+    bytes.byteOffset + bytes.byteLength
+  ) as ArrayBuffer;
+  await writable.write(payload);
   await writable.close();
 
+  const writtenFile = await fileHandle.getFile();
+  if (!writtenFile || writtenFile.size <= 0) {
+    throw new Error("파일이 디스크에 정상 기록되지 않았습니다.");
+  }
+
   const writtenDisplayPath = [...traversed, fileName].join("\\");
-  return { writtenDisplayPath, createdMonthFolder };
+  return {
+    writtenDisplayPath,
+    createdMonthFolder,
+    sizeBytes: writtenFile.size,
+  };
+}
+
+/**
+ * 생성된 .xlsx 바이트를 브라우저 기본 다운로드 폴더로 내려받는다.
+ */
+export function downloadXlsxBytes(bytes: Uint8Array, fileName: string): void {
+  const payload = bytes.buffer.slice(
+    bytes.byteOffset,
+    bytes.byteOffset + bytes.byteLength
+  ) as ArrayBuffer;
+  const blob = new Blob([payload], {
+    type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = fileName;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

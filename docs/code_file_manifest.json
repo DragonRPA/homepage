@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0.0",
   "targetRoute": "https://www.dragonrpa.co.kr/erp",
-  "specFingerprint": "9311aca1fba4fd27",
+  "specFingerprint": "eb74311ce3c7c85c",
   "summary": {
     "totalErpFiles": 291,
-    "totalLines": 161444,
-    "totalKB": 9360.2,
+    "totalLines": 161442,
+    "totalKB": 9360,
     "godFileCount": 0,
     "largeStaticDataCount": 3,
     "highCouplingHubCount": 24,
@@ -68,8 +68,8 @@
       "key": "L8_DOMAIN_LIBS",
       "label": "공통 도메인·보안·연동 라이브러리 계층",
       "fileCount": 48,
-      "totalLines": 15732,
-      "totalKB": 540.5
+      "totalLines": 15730,
+      "totalKB": 540.4
     },
     {
       "key": "L9_DB_RPA_SCRIPTS",
@@ -8200,9 +8200,9 @@
     },
     {
       "path": "src/lib/erpPayrollSettlementExcel.ts",
-      "lines": 754,
-      "sizeBytes": 27517,
-      "sizeKB": 26.9,
+      "lines": 752,
+      "sizeBytes": 27388,
+      "sizeKB": 26.7,
       "layer": "L8_DOMAIN_LIBS",
       "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
       "menuId": "PAYROLL",

@@ -166,14 +166,14 @@ function escapeXml(raw: string): string {
 
 // 스타일 ID 매핑 (xl/styles.xml cellXfs 인덱스 일치)
 const STYLE_DEFAULT = 0; // 테두리 없음, 기본 정렬
-const STYLE_TBL_HEADER = 1; // 주 목록 헤더 (가는 실선, 배경 #EFECE6, 굵게, 가운데)
-const STYLE_TBL_TEXT = 2; // 주 목록 이름/문자 (가는 실선, 가운데)
+const STYLE_TBL_HEADER = 1; // 주 목록 헤더 (가는 실선, 배경 없음, 맑은 고딕 11pt, 왼쪽 정렬)
+const STYLE_TBL_TEXT = 2; // 주 목록 이름/문자 (가는 실선, 왼쪽 정렬)
 const STYLE_TBL_MONEY = 3; // 주 목록 금액 (가는 실선, 회계 서식)
-const STYLE_TBL_DATE = 4; // 주 목록 일자 (가는 실선, yyyy-mm-dd, 가운데)
-const STYLE_TBL_TOTAL_LABEL = 5; // 주 목록 합계 라벨/빈칸 (가는 실선, 배경 #F7F4EE, 굵게, 가운데)
-const STYLE_TBL_TOTAL_MONEY = 6; // 주 목록 합계 금액 (가는 실선, 배경 #F7F4EE, 굵게, 회계 서식)
-const STYLE_NOTE_TITLE = 7; // 부기 제목 (테두리 없음, 굵게, 왼쪽 정렬)
-const STYLE_NOTE_BODY = 8; // 부기 본문 (테두리 없음, 왼쪽 정렬)
+const STYLE_TBL_DATE = 4; // 주 목록 일자 (가는 실선, yyyy-mm-dd, 오른쪽 정렬)
+const STYLE_TBL_TOTAL_LABEL = 5; // 주 목록 합계 라벨/빈칸 (가는 실선, 배경 없음, 왼쪽 정렬)
+const STYLE_TBL_TOTAL_MONEY = 6; // 주 목록 합계 금액 (가는 실선, 배경 없음, 회계 서식)
+const STYLE_NOTE_TITLE = 7; // 부기 제목 (테두리 없음, 맑은 고딕 11pt, 왼쪽 정렬)
+const STYLE_NOTE_BODY = 8; // 부기 본문 (테두리 없음, 맑은 고딕 11pt, 왼쪽 정렬)
 
 type CellSpec =
   | { kind: "blank"; style: number }
@@ -307,11 +307,9 @@ function buildStylesXml(): string {
       <charset val="129"/>
     </font>
   </fonts>
-  <fills count="4">
+  <fills count="2">
     <fill><patternFill patternType="none"/></fill>
     <fill><patternFill patternType="gray125"/></fill>
-    <fill><patternFill patternType="solid"><fgColor rgb="FFEFECE6"/></patternFill></fill>
-    <fill><patternFill patternType="solid"><fgColor rgb="FFF7F4EE"/></patternFill></fill>
   </fills>
   <borders count="2">
     <border><left/><right/><top/><bottom/><diagonal/></border>
@@ -330,28 +328,28 @@ function buildStylesXml(): string {
     <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1">
       <alignment vertical="center"/>
     </xf>
-    <xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">
-      <alignment horizontal="center" vertical="center"/>
-    </xf>
-    <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1">
-      <alignment horizontal="center" vertical="center"/>
-    </xf>
-    <xf numFmtId="165" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1">
-      <alignment vertical="center"/>
-    </xf>
-    <xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1">
-      <alignment horizontal="center" vertical="center"/>
-    </xf>
-    <xf numFmtId="0" fontId="1" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">
-      <alignment horizontal="center" vertical="center"/>
-    </xf>
-    <xf numFmtId="165" fontId="1" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">
-      <alignment vertical="center"/>
-    </xf>
-    <xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1">
       <alignment horizontal="left" vertical="center"/>
     </xf>
-    <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1">
+      <alignment horizontal="left" vertical="center"/>
+    </xf>
+    <xf numFmtId="165" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1">
+      <alignment vertical="center"/>
+    </xf>
+    <xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1">
+      <alignment horizontal="right" vertical="center"/>
+    </xf>
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1">
+      <alignment horizontal="left" vertical="center"/>
+    </xf>
+    <xf numFmtId="165" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1">
+      <alignment vertical="center"/>
+    </xf>
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1">
+      <alignment horizontal="left" vertical="center"/>
+    </xf>
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1">
       <alignment horizontal="left" vertical="center"/>
     </xf>
   </cellXfs>

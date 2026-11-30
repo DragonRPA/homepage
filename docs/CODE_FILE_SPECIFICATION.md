@@ -4,8 +4,8 @@
 > 본 문서는 전사 시스템 개발 표준 헌장 **1.5조** 및 **카테고리 XV(15.1~15.5조)**에 따라 TypeScript AST 분석 엔진(`scripts/generate_code_file_spec.cjs`)과 기능 설명 사전(`scripts/code_file_descriptions.cjs`)으로 생성되는 단일 진실의 원천(SSOT)이다.
 
 - **대상 서비스**: `https://www.dragonrpa.co.kr/erp` (드래곤알피에이 통합 ERP & 그룹웨어 웹앱)
-- **스키마 버전 / 무결성 지문**: `v1.0.0` / `9311aca1fba4fd27`
-- **총 구성 코드 파일**: **291개** (161,444줄, 9,360.2 KB)
+- **스키마 버전 / 무결성 지문**: `v1.0.0` / `eb74311ce3c7c85c`
+- **총 구성 코드 파일**: **291개** (161,442줄, 9,360 KB)
 - **기계 판독 매니페스트**: [code_file_manifest.json](file:///D:/01.AntiGravity/www.dragonrpa.co.kr/docs/code_file_manifest.json)
 - **비대상 경계**: 동일 저장소 내 공식 홈페이지·스토어·스케치 릴레이·배포 정리 파일(47개)은 부록 B에 분리 명시한다.
 
@@ -24,9 +24,9 @@
 | `L5_STATIC_DATA` | 회계기준 정적 데이터 계층 | src/app/erp/data/* | 6 | 2,170 | 140.1 | L1409 |
 | `L6_API_ROUTES` | 백엔드 API 라우트 및 집계 엔진 계층 | src/app/api/erp/** | 75 | 58,796 | 4,950.1 | L1461 |
 | `L7_LINKED_ROUTES` | 외부 공유·주주명부 연계 라우트 계층 | src/app/share/** · src/app/shareholder-registry/** | 5 | 1,633 | 64.5 | L2065 |
-| `L8_DOMAIN_LIBS` | 공통 도메인·보안·연동 라이브러리 계층 | src/lib/* · src/types/* | 48 | 15,732 | 540.5 | L2109 |
+| `L8_DOMAIN_LIBS` | 공통 도메인·보안·연동 라이브러리 계층 | src/lib/* · src/types/* | 48 | 15,730 | 540.4 | L2109 |
 | `L9_DB_RPA_SCRIPTS` | DB 스키마·마이그레이션·RPA·명세 스크립트 계층 | schema.sql · scripts/*.cjs | 12 | 5,224 | 227.1 | L2497 |
-| **합계** | **전체 9개 계층** | **`/erp` 종단 의존성 범위 전수** | **291** | **161,444** | **9,360.2** | **L231** |
+| **합계** | **전체 9개 계층** | **`/erp` 종단 의존성 범위 전수** | **291** | **161,442** | **9,360** | **L231** |
 
 ### 1.2 전체 목차 및 시작 라인 색인
 
@@ -2263,7 +2263,7 @@
 - **핵심 기능 명세**: PDF ToUnicode CMap 텍스트 해독, Groq LLM JSON 펜스 제거·재시도 파싱, 한국 은행명·계좌번호·사업자번호 정규화를 통합 제공하는 OCR 엔진 SSOT
 
 #### 4.8.20 `src/lib/erpPayrollSettlementExcel.ts`
-- **규모 / 계층 / 메뉴ID**: 754줄 (26.9 KB) / `L8_DOMAIN_LIBS` / `PAYROLL` / 대칭·연관 쌍: `src/app/api/erp/payroll/settlement/route.ts`
+- **규모 / 계층 / 메뉴ID**: 752줄 (26.7 KB) / `L8_DOMAIN_LIBS` / `PAYROLL` / 대칭·연관 쌍: `src/app/api/erp/payroll/settlement/route.ts`
 - **주요 Export 심볼**: `PayrollSettlementItem`, `PayrollSettlementNoteBlock`, `resolvePayrollFolderTokens`, `resolvePayrollFileName`, `dedupeSubpathAgainstRootName`, `ymdToExcelSerial`, `buildPayrollSettlementXlsxBytes`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/erpHrLaborDomain.ts` · 호출 API 없음
 - **역방향 피참조 (`In`, `Fan-In: 4`)**: `src/app/api/erp/payroll/settlement/route.ts`, `src/app/erp/components/PayrollTab.tsx`, `src/app/erp/components/payroll/PayrollSettlementFolderAndNotes.tsx`, `src/app/erp/components/payroll/PayrollTaxAccountantSubView.tsx`

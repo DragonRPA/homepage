@@ -60,6 +60,7 @@ const EXCLUDE_ERP_IDENTIFIERS = new Set([
   "erp_obsidian_schema_v1",
   "erp_partner_nts_schema_v1",
   "erp_partners_partner_code_key",
+  "erp_payroll_settlement_schema_v1",
   "erp_permissions_defaults_v1",
   "erp_rental_directory_schema_v1",
   "erp_security_audit_logs_v1",

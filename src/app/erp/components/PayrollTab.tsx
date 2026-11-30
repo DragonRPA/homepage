@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import {
   CreditCard, RefreshCw,
   Download, Check, AlertCircle, Lock, Upload,
-  ChevronLeft, ChevronRight
+  ChevronLeft, ChevronRight, FileSpreadsheet
 } from "lucide-react";
 import { formatErpNumber, formatErpCurrency, formatErpInputNumber, toErpInputString, cleanErpNumber, sortErpItems } from "@/lib/erpFormat";
 import { SortableTh, useErpTableSort } from "./SortableTh";
@@ -21,7 +21,10 @@ const PayrollEditAndOcrModals = dynamic(
   { ssr: false }
 );
 
-export const PayrollTab: React.FC<{ currentUser: any }> = ({ currentUser }) => {
+export const PayrollTab: React.FC<{
+  currentUser: any;
+  onNavigateToSettlement?: () => void;
+}> = ({ currentUser, onNavigateToSettlement }) => {
   const isAdmin = currentUser?.role === "ADMIN" || currentUser?.loginId === "admin";
 
   const currentMonth = new Date().toISOString().substring(0, 7);
@@ -464,6 +467,17 @@ export const PayrollTab: React.FC<{ currentUser: any }> = ({ currentUser }) => {
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
           </button>
+
+          {onNavigateToSettlement && (
+            <button
+              type="button"
+              onClick={onNavigateToSettlement}
+              className="px-2.5 py-1.5 bg-[#f4efe4] hover:bg-[#ebe5d8] text-[#1d4ed8] text-xs font-bold rounded flex items-center gap-1 border border-[#1d4ed8] shadow transition whitespace-nowrap"
+            >
+              <FileSpreadsheet className="w-3.5 h-3.5" />
+              <span>급여 정산관리 이동</span>
+            </button>
+          )}
 
           <button
             onClick={() => setOcrModalOpen(true)}

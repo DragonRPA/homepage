@@ -13,6 +13,7 @@ import {
   Clock,
   DollarSign,
   CreditCard,
+  FileSpreadsheet,
   FolderTree,
   Database,
   Package,
@@ -47,6 +48,7 @@ export type ErpMenuKey =
   | "APPROVAL_RULES"
   | "FINANCIAL_REPORT"
   | "BANK_MATCHING"
+  | "PAYROLL_SETTLEMENT"
   | "PAYROLL"
   | "ACCOUNTING_STANDARD"
   | "GENERAL_ACCOUNTING_STANDARD"
@@ -122,6 +124,7 @@ export const CATEGORIES: CategoryConfig[] = [
     items: [
       { key: "FINANCIAL_REPORT", label: "경영지표 보고서", icon: BarChart3 },
       { key: "BANK_MATCHING", label: "은행 입출금 대장", icon: DollarSign },
+      { key: "PAYROLL_SETTLEMENT", label: "급여 정산관리", icon: FileSpreadsheet },
       { key: "PAYROLL", label: "급여 정산", icon: CreditCard },
       { key: "ACCOUNTING_STANDARD", label: "중소기업회계기준", icon: BookOpen },
       { key: "GENERAL_ACCOUNTING_STANDARD", label: "일반기업회계기준", icon: BookOpen },
@@ -189,6 +192,7 @@ export const MENU_PERM_KEY_MAP: Record<ErpMenuKey, string> = {
   APPROVAL_RULES: "approval_rules",
   FINANCIAL_REPORT: "bank_matching",
   BANK_MATCHING: "bank_matching",
+  PAYROLL_SETTLEMENT: "payroll",
   PAYROLL: "payroll",
   ACCOUNTING_STANDARD: "bank_matching",
   GENERAL_ACCOUNTING_STANDARD: "bank_matching",

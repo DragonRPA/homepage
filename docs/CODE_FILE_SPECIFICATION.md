@@ -4,8 +4,8 @@
 > 본 문서는 전사 시스템 개발 표준 헌장 **1.5조** 및 **카테고리 XV(15.1~15.5조)**에 따라 TypeScript AST 분석 엔진(`scripts/generate_code_file_spec.cjs`)과 기능 설명 사전(`scripts/code_file_descriptions.cjs`)으로 생성되는 단일 진실의 원천(SSOT)이다.
 
 - **대상 서비스**: `https://www.dragonrpa.co.kr/erp` (드래곤알피에이 통합 ERP & 그룹웨어 웹앱)
-- **스키마 버전 / 무결성 지문**: `v1.0.0` / `dec8b209fef18ca7`
-- **총 구성 코드 파일**: **284개** (158,433줄, 9,246.4 KB)
+- **스키마 버전 / 무결성 지문**: `v1.0.0` / `3f742f9adedd04be`
+- **총 구성 코드 파일**: **290개** (160,789줄, 9,333.3 KB)
 - **기계 판독 매니페스트**: [code_file_manifest.json](file:///D:/01.AntiGravity/www.dragonrpa.co.kr/docs/code_file_manifest.json)
 - **비대상 경계**: 동일 저장소 내 공식 홈페이지·스토어·스케치 릴레이·배포 정리 파일(47개)은 부록 B에 분리 명시한다.
 
@@ -17,34 +17,34 @@
 
 | 계층 코드 | 계층명 | 대상 경로 범위 | 파일 수 | 총 라인 수 | 총 용량(KB) | 명세 시작 라인 |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: |
-| `L1_SHELL_SECURITY` | 진입 셸 및 보안 가드 계층 | src/app/erp/ · src/middleware.ts · ClientSecurityGuard | 10 | 3,356 | 111 | L231 |
-| `L2_UI_SHARED` | 공통 UI 컴포넌트 계층 | src/app/erp/components/* | 9 | 2,832 | 105.6 | L315 |
-| `L3_UI_TABS` | 메뉴 탭 화면 계층 | src/app/erp/components/*Tab.tsx | 33 | 25,520 | 1,090.9 | L391 |
-| `L4_UI_SUBMODULES` | 도메인 하위 패널·모달·타입 계층 | src/app/erp/components/<domain>/* | 90 | 44,892 | 2,078.9 | L659 |
-| `L5_STATIC_DATA` | 회계기준 정적 데이터 계층 | src/app/erp/data/* | 6 | 2,170 | 140.1 | L1383 |
-| `L6_API_ROUTES` | 백엔드 API 라우트 및 집계 엔진 계층 | src/app/api/erp/** | 74 | 58,127 | 4,925.3 | L1435 |
-| `L7_LINKED_ROUTES` | 외부 공유·주주명부 연계 라우트 계층 | src/app/share/** · src/app/shareholder-registry/** | 5 | 1,633 | 64.5 | L2031 |
-| `L8_DOMAIN_LIBS` | 공통 도메인·보안·연동 라이브러리 계층 | src/lib/* · src/types/* | 45 | 14,729 | 505.7 | L2075 |
-| `L9_DB_RPA_SCRIPTS` | DB 스키마·마이그레이션·RPA·명세 스크립트 계층 | schema.sql · scripts/*.cjs | 12 | 5,174 | 224.4 | L2439 |
-| **합계** | **전체 9개 계층** | **`/erp` 종단 의존성 범위 전수** | **284** | **158,433** | **9,246.4** | **L229** |
+| `L1_SHELL_SECURITY` | 진입 셸 및 보안 가드 계층 | src/app/erp/ · src/middleware.ts · ClientSecurityGuard | 10 | 3,376 | 111.7 | L234 |
+| `L2_UI_SHARED` | 공통 UI 컴포넌트 계층 | src/app/erp/components/* | 9 | 2,832 | 105.6 | L318 |
+| `L3_UI_TABS` | 메뉴 탭 화면 계층 | src/app/erp/components/*Tab.tsx | 34 | 26,360 | 1,123.8 | L394 |
+| `L4_UI_SUBMODULES` | 도메인 하위 패널·모달·타입 계층 | src/app/erp/components/<domain>/* | 91 | 45,181 | 2,089.9 | L670 |
+| `L5_STATIC_DATA` | 회계기준 정적 데이터 계층 | src/app/erp/data/* | 6 | 2,170 | 140.1 | L1402 |
+| `L6_API_ROUTES` | 백엔드 API 라우트 및 집계 엔진 계층 | src/app/api/erp/** | 75 | 58,732 | 4,947.7 | L1454 |
+| `L7_LINKED_ROUTES` | 외부 공유·주주명부 연계 라우트 계층 | src/app/share/** · src/app/shareholder-registry/** | 5 | 1,633 | 64.5 | L2058 |
+| `L8_DOMAIN_LIBS` | 공통 도메인·보안·연동 라이브러리 계층 | src/lib/* · src/types/* | 48 | 15,288 | 523.3 | L2102 |
+| `L9_DB_RPA_SCRIPTS` | DB 스키마·마이그레이션·RPA·명세 스크립트 계층 | schema.sql · scripts/*.cjs | 12 | 5,217 | 226.8 | L2490 |
+| **합계** | **전체 9개 계층** | **`/erp` 종단 의존성 범위 전수** | **290** | **160,789** | **9,333.3** | **L232** |
 
 ### 1.2 전체 목차 및 시작 라인 색인
 
 - **제1장. 개요 및 계층별 요약**: L14
 - **제2장. 코드 최적화 레이더 (헌장 15.3조 정량 지표)**: L59
-- **제3장. 7개 그룹·34개 `ErpMenuKey` 메뉴 ↔ UI 탭 ↔ API ↔ 권한키 1:1 매핑 총괄표**: L186
-- **제4장. 계층별 전체 코드 파일 상세 기능 명세 (284개 전수)**: L229
-  - **4.1 `L1_SHELL_SECURITY` (진입 셸 및 보안 가드 계층, 10개)**: L231
-  - **4.2 `L2_UI_SHARED` (공통 UI 컴포넌트 계층, 9개)**: L315
-  - **4.3 `L3_UI_TABS` (메뉴 탭 화면 계층, 33개)**: L391
-  - **4.4 `L4_UI_SUBMODULES` (도메인 하위 패널·모달·타입 계층, 90개)**: L659
-  - **4.5 `L5_STATIC_DATA` (회계기준 정적 데이터 계층, 6개)**: L1383
-  - **4.6 `L6_API_ROUTES` (백엔드 API 라우트 및 집계 엔진 계층, 74개)**: L1435
-  - **4.7 `L7_LINKED_ROUTES` (외부 공유·주주명부 연계 라우트 계층, 5개)**: L2031
-  - **4.8 `L8_DOMAIN_LIBS` (공통 도메인·보안·연동 라이브러리 계층, 45개)**: L2075
-  - **4.9 `L9_DB_RPA_SCRIPTS` (DB 스키마·마이그레이션·RPA·명세 스크립트 계층, 12개)**: L2439
-- **부록 A. ERP 참조 정적 문서 목록 (39종)**: L2541
-- **부록 B. 동일 저장소 내 비ERP 제외 파일 경계 (47개)**: L2589
+- **제3장. 7개 그룹·34개 `ErpMenuKey` 메뉴 ↔ UI 탭 ↔ API ↔ 권한키 1:1 매핑 총괄표**: L188
+- **제4장. 계층별 전체 코드 파일 상세 기능 명세 (290개 전수)**: L232
+  - **4.1 `L1_SHELL_SECURITY` (진입 셸 및 보안 가드 계층, 10개)**: L234
+  - **4.2 `L2_UI_SHARED` (공통 UI 컴포넌트 계층, 9개)**: L318
+  - **4.3 `L3_UI_TABS` (메뉴 탭 화면 계층, 34개)**: L394
+  - **4.4 `L4_UI_SUBMODULES` (도메인 하위 패널·모달·타입 계층, 91개)**: L670
+  - **4.5 `L5_STATIC_DATA` (회계기준 정적 데이터 계층, 6개)**: L1402
+  - **4.6 `L6_API_ROUTES` (백엔드 API 라우트 및 집계 엔진 계층, 75개)**: L1454
+  - **4.7 `L7_LINKED_ROUTES` (외부 공유·주주명부 연계 라우트 계층, 5개)**: L2058
+  - **4.8 `L8_DOMAIN_LIBS` (공통 도메인·보안·연동 라이브러리 계층, 48개)**: L2102
+  - **4.9 `L9_DB_RPA_SCRIPTS` (DB 스키마·마이그레이션·RPA·명세 스크립트 계층, 12개)**: L2490
+- **부록 A. ERP 참조 정적 문서 목록 (39종)**: L2592
+- **부록 B. 동일 저장소 내 비ERP 제외 파일 경계 (47개)**: L2640
 
 ### 1.3 명세 동기화·검증·영향도 조회 명령
 
@@ -75,18 +75,18 @@
 | `src/app/api/erp/rental-directory/officialDirectoryData.json` | `L6_API_ROUTES` | 27389 | 1422.3 | FL·AWP·OA_PC 업종 검증 렌탈 사업자 상호·사업자번호·대표자·소재지·KSIC·매출상태를 수록한 시드 JSON |
 | `src/app/api/erp/accounting-standards/smeStandardsData.json` | `L6_API_ROUTES` | 1 | 189.8 | 중소기업회계기준 메타정보, 기준·해설 장목록, 제1조~부칙·별지서식 조문 데이터를 수록한 정적 JSON 데이터셋 |
 
-### 2.2 고결합 허브 모듈 (`HIGH_COUPLING_HUB`, `Fan-In >= 8`: 23개)
+### 2.2 고결합 허브 모듈 (`HIGH_COUPLING_HUB`, `Fan-In >= 8`: 24개)
 
 | 순위 | 파일 경로 | 계층 | `Fan-In` | 규모(줄 / KB) | 주요 역할 |
 | :---: | :--- | :--- | :---: | :---: | :--- |
-| 1 | `src/lib/erpFormat.ts` | `L8_DOMAIN_LIBS` | 79 | 215L / 7.2KB | 숫자·통화·수량 포맷팅, 정수 입력 정제 및 3단계 테이블 정렬(cycleErpSort, sortErpItems)을 제공하는 전사 공용 포맷·정렬 SSOT 모듈 |
-| 2 | `src/lib/supabaseErp.ts` | `L8_DOMAIN_LIBS` | 64 | 35L / 1.1KB | Supabase 서비스 클라이언트(supabaseErp)와 전역 싱글턴 pg Pool 연결 풀(getErpPool)을 생성·관리하는 서버 전용 DB 접속 모듈 |
+| 1 | `src/lib/erpFormat.ts` | `L8_DOMAIN_LIBS` | 80 | 215L / 7.2KB | 숫자·통화·수량 포맷팅, 정수 입력 정제 및 3단계 테이블 정렬(cycleErpSort, sortErpItems)을 제공하는 전사 공용 포맷·정렬 SSOT 모듈 |
+| 2 | `src/lib/supabaseErp.ts` | `L8_DOMAIN_LIBS` | 65 | 35L / 1.1KB | Supabase 서비스 클라이언트(supabaseErp)와 전역 싱글턴 pg Pool 연결 풀(getErpPool)을 생성·관리하는 서버 전용 DB 접속 모듈 |
 | 3 | `src/lib/forkliftDomain.ts` | `L8_DOMAIN_LIBS` | 43 | 360L / 12KB | 지게차 완제품·옵션·부품 분류 상수, 제원 JSON 파싱·요약, 장착 옵션 금액 집계 및 보증 만료일·가동시간 기준 보증 상태 판정 함수를 제공 |
 | 4 | `src/app/erp/components/SortableTh.tsx` | `L2_UI_SHARED` | 40 | 104L / 3KB | 테이블 3단계 정렬 훅(useErpTableSort) 및 헤더 컴포넌트(SortableTh). 컬럼 클릭 시 오름차순·내림차순·정렬안함 순환 및 aria-sort 속성 반영. |
 | 5 | `src/app/erp/components/SearchSelectCombobox.tsx` | `L2_UI_SHARED` | 23 | 813L / 25.1KB | 한글 초성 검색·포탈 드롭다운 지원 콤보박스. 자유 입력(allowFreeText), 초성 필터 바, 배지 색상 표시, 키보드 탐색 및 뷰포트 기준 상하 위치 계산. |
-| 6 | `src/lib/rentalFeeUtils.ts` | `L8_DOMAIN_LIBS` | 21 | 176L / 6KB | 월단가·직접입력 일단가·월단가 30분할 천원 반올림 일단가 산출, 레거시 일단가 판별, 과금 기준 추론 및 가동일수 기반 공급가액 계산을 수행 |
-| 7 | `src/lib/erpHrLaborDomain.ts` | `L8_DOMAIN_LIBS` | 20 | 1133L / 38.4KB | 연차 휴가 유형·비례연차 부여·평일수 산출, 공휴일 판별, 초과근무 가산수당 및 209시간 주휴 입퇴사 일할계산을 제공하는 인사·노무 도메인 SSOT 모듈 |
-| 8 | `src/lib/erpSchemaCache.ts` | `L8_DOMAIN_LIBS` | 19 | 61L / 2.5KB | 프로세스 수명 동안 스키마 DDL 초기화를 키별 1회 실행으로 캐싱하고 erp_* 핵심 조회 테이블의 성능 인덱스를 멱등 생성하는 서버 유틸 |
+| 6 | `src/lib/erpHrLaborDomain.ts` | `L8_DOMAIN_LIBS` | 23 | 1133L / 38.4KB | 연차 휴가 유형·비례연차 부여·평일수 산출, 공휴일 판별, 초과근무 가산수당 및 209시간 주휴 입퇴사 일할계산을 제공하는 인사·노무 도메인 SSOT 모듈 |
+| 7 | `src/lib/rentalFeeUtils.ts` | `L8_DOMAIN_LIBS` | 21 | 176L / 6KB | 월단가·직접입력 일단가·월단가 30분할 천원 반올림 일단가 산출, 레거시 일단가 판별, 과금 기준 추론 및 가동일수 기반 공급가액 계산을 수행 |
+| 8 | `src/lib/erpSchemaCache.ts` | `L8_DOMAIN_LIBS` | 20 | 61L / 2.5KB | 프로세스 수명 동안 스키마 DDL 초기화를 키별 1회 실행으로 캐싱하고 erp_* 핵심 조회 테이블의 성능 인덱스를 멱등 생성하는 서버 유틸 |
 | 9 | `src/lib/hangulSearch.ts` | `L8_DOMAIN_LIBS` | 18 | 307L / 9.6KB | 복자음 분해, 초성 추출, 정규식 매처 캐싱, 다중 토큰 AND 통합검색, 거래처명 정제 및 가나다순 정렬을 수행하는 한글 초성 검색 유틸 |
 | 10 | `src/lib/partnerStatusClient.ts` | `L8_DOMAIN_LIBS` | 16 | 158L / 5.1KB | 사업자번호 정규화, 거래처·국세청 휴폐업 상태 기반 거래차단 판별, 배지 메타정보 생성 및 차단 거래처 매칭을 제공하는 클라이언트·서버 공용 모듈 |
 | 11 | `src/lib/businessEntities.ts` | `L8_DOMAIN_LIBS` | 15 | 103L / 3.4KB | 법인·개인 두 사업자 엔티티의 사업자번호·계좌·자본금·주소 메타데이터 상수와 사업자번호·계좌번호 기반 엔티티 조회 함수를 제공하는 SSOT 모듈 |
@@ -99,13 +99,14 @@
 | 18 | `src/app/erp/components/ForkliftOptionAttachPanel.tsx` | `L2_UI_SHARED` | 9 | 277L / 10.8KB | 지게차 부착·설치 옵션 등록 패널. 판매(SALE)·임대(RENTAL) 모드별 카탈로그 초성 검색 선택, 수량·단가·공임·월/일 추가료 입력 및 옵션 합계 산출. |
 | 19 | `src/lib/partnerStatusService.ts` | `L8_DOMAIN_LIBS` | 9 | 304L / 9.9KB | erp_partners 국세청 상태 컬럼 보강, 홈택스 사업자 상태 단건·배치 조회 파싱 및 거래 생성 전 차단 거래처 검증 예외 발생을 수행하는 서버 모듈 |
 | 20 | `src/lib/erpApprovalLine.ts` | `L8_DOMAIN_LIBS` | 8 | 380L / 14.3KB | 직급·직책 서열 점수 산출, 대표이사 결재 배제, 부서장 전결 및 업무개선활동 결재선 산출과 결재선 역전 검증을 수행하는 순수 도메인 유틸 |
-| 21 | `src/lib/erpSecurityAudit.ts` | `L8_DOMAIN_LIBS` | 8 | 215L / 6.7KB | 클라이언트 IP 추출, 세션 쿠키 헤더 생성, IP·ID별 로그인 5회 실패 10분 잠금 제어 및 erp_security_audit_logs 감사로그 기록을 수행 |
-| 22 | `src/lib/r2ErpVault.ts` | `L8_DOMAIN_LIBS` | 8 | 355L / 11KB | 환경변수 또는 erp_system_secrets 복호화 키로 S3 Signature V4 서명을 생성하여 Cloudflare R2 비공개 버킷 업로드·다운로드·삭제·Presigned URL을 제공 |
-| 23 | `src/lib/rentalMaintenanceSchema.ts` | `L8_DOMAIN_LIBS` | 8 | 217L / 8.8KB | 정비차량·부품재고·정비이력·가동시간·마모상태 테이블 DDL 멱등 초기화(ensureRentalMaintenanceSchema)와 숫자 정제·검증 오류 클래스를 제공하는 스키마 기반 모듈 |
+| 21 | `src/lib/erpRbacGuard.ts` | `L8_DOMAIN_LIBS` | 8 | 226L / 6.1KB | 요청 세션 검증, erp_role_permissions 60초 캐시 기반 메뉴별 view·save·bill 권한 검사 및 PII 열람 감사로그 적재를 수행하는 API 가드 |
+| 22 | `src/lib/erpSecurityAudit.ts` | `L8_DOMAIN_LIBS` | 8 | 215L / 6.7KB | 클라이언트 IP 추출, 세션 쿠키 헤더 생성, IP·ID별 로그인 5회 실패 10분 잠금 제어 및 erp_security_audit_logs 감사로그 기록을 수행 |
+| 23 | `src/lib/r2ErpVault.ts` | `L8_DOMAIN_LIBS` | 8 | 355L / 11KB | 환경변수 또는 erp_system_secrets 복호화 키로 S3 Signature V4 서명을 생성하여 Cloudflare R2 비공개 버킷 업로드·다운로드·삭제·Presigned URL을 제공 |
+| 24 | `src/lib/rentalMaintenanceSchema.ts` | `L8_DOMAIN_LIBS` | 8 | 217L / 8.8KB | 정비차량·부품재고·정비이력·가동시간·마모상태 테이블 DDL 멱등 초기화(ensureRentalMaintenanceSchema)와 숫자 정제·검증 오류 클래스를 제공하는 스키마 기반 모듈 |
 
-### 2.3 라우트 셸 코드 스플리팅 점검 (`EAGER_ROUTE_IMPORT`: 2개, `next/dynamic` 지연 로딩: 35개)
+### 2.3 라우트 셸 코드 스플리팅 점검 (`EAGER_ROUTE_IMPORT`: 2개, `next/dynamic` 지연 로딩: 36개)
 
-`src/app/erp/page.tsx` 기준 활성 `*Tab.tsx` 모듈 33개(`PartnerManagementTab.tsx`는 `CUSTOMER`·`VENDOR` 공용)와 조건부 셸 모달 2개는 `next/dynamic({ ssr: false })`로 지연 로딩되며, 아래 2개 컴포넌트만 정적 `import`로 초기 번들에 포함된다.
+`src/app/erp/page.tsx` 기준 활성 `*Tab.tsx` 모듈 34개(`PartnerManagementTab.tsx`는 `CUSTOMER`·`VENDOR` 공용)와 조건부 셸 모달 2개는 `next/dynamic({ ssr: false })`로 지연 로딩되며, 아래 2개 컴포넌트만 정적 `import`로 초기 번들에 포함된다.
 
 | 구분 | 파일 경로 | 용량(KB) | 상태 및 검토 의견 |
 | :--- | :--- | :---: | :--- |
@@ -119,7 +120,7 @@
 | 파일 경로 | 계층 | 라인 수 | 용량(KB) | 실사 판정 |
 | :--- | :--- | :---: | :---: | :--- |
 
-### 2.5 런타임 DB 테이블별 접근 코드 매트릭스 (55개 테이블)
+### 2.5 런타임 DB 테이블별 접근 코드 매트릭스 (56개 테이블)
 
 > DDL 정의 전용 파일(`schema.sql`, `scripts/init_erp_supabase.cjs`, `scripts/migrate_*.cjs`)을 제외한 런타임 API·도메인 라이브러리·RPA 스크립트 기준 테이블 접근 현황이다.
 
@@ -141,21 +142,22 @@
 | `erp_corporate_documents` | 1 | `src/app/api/erp/corporate-docs/route.ts` |
 | `erp_custom_roles` | 1 | `src/app/api/erp/permissions/route.ts` |
 | `erp_departments` | 6 | `src/app/api/erp/departments/route.ts`, `src/app/api/erp/employees/reset-leave/route.ts`, `src/app/api/erp/employees/route.ts`, `src/app/api/erp/organization/batch/route.ts`, `src/app/api/erp/work-improvements/route.ts`, `src/lib/erpApprovalServer.ts` |
-| `erp_employees` | 24 | `src/app/api/erp/approvals/route.ts`, `src/app/api/erp/auth/change-password/route.ts`, `src/app/api/erp/auth/login/route.ts`, `src/app/api/erp/auth/session/route.ts`, `src/app/api/erp/departments/route.ts`, `src/app/api/erp/employees/reset-leave/route.ts`, `src/app/api/erp/employees/route.ts`, `src/app/api/erp/employment-contracts/route.ts`, `src/app/api/erp/expenses/route.ts`, `src/app/api/erp/leaves/route.ts`, `src/app/api/erp/organization/batch/route.ts`, `src/app/api/erp/overtimes/route.ts`, `src/app/api/erp/payroll/ocr/route.ts`, `src/app/api/erp/payroll/route.ts`, `src/app/api/erp/permissions/route.ts`, `src/app/api/erp/rental/maintenance/route.ts`, `src/app/api/erp/rental/vehicles/route.ts`, `src/app/api/erp/services/contracts/route.ts`, `src/app/api/erp/work-improvements/route.ts`, `src/lib/erpApprovalServer.ts`, `src/lib/erpEmployeeSchema.ts`, `src/lib/erpExpenseSchema.ts`, `src/lib/rentalMaintenanceSchema.ts`, `src/lib/rentalMaintenanceTxService.ts` |
+| `erp_employees` | 25 | `src/app/api/erp/approvals/route.ts`, `src/app/api/erp/auth/change-password/route.ts`, `src/app/api/erp/auth/login/route.ts`, `src/app/api/erp/auth/session/route.ts`, `src/app/api/erp/departments/route.ts`, `src/app/api/erp/employees/reset-leave/route.ts`, `src/app/api/erp/employees/route.ts`, `src/app/api/erp/employment-contracts/route.ts`, `src/app/api/erp/expenses/route.ts`, `src/app/api/erp/leaves/route.ts`, `src/app/api/erp/organization/batch/route.ts`, `src/app/api/erp/overtimes/route.ts`, `src/app/api/erp/payroll/ocr/route.ts`, `src/app/api/erp/payroll/route.ts`, `src/app/api/erp/payroll/settlement/route.ts`, `src/app/api/erp/permissions/route.ts`, `src/app/api/erp/rental/maintenance/route.ts`, `src/app/api/erp/rental/vehicles/route.ts`, `src/app/api/erp/services/contracts/route.ts`, `src/app/api/erp/work-improvements/route.ts`, `src/lib/erpApprovalServer.ts`, `src/lib/erpEmployeeSchema.ts`, `src/lib/erpExpenseSchema.ts`, `src/lib/rentalMaintenanceSchema.ts`, `src/lib/rentalMaintenanceTxService.ts` |
 | `erp_employment_contracts` | 1 | `src/app/api/erp/employment-contracts/route.ts` |
-| `erp_expense_receipts` | 3 | `src/app/api/erp/expenses/route.ts`, `src/app/api/erp/payroll/route.ts`, `src/lib/erpExpenseSchema.ts` |
+| `erp_expense_receipts` | 4 | `src/app/api/erp/expenses/route.ts`, `src/app/api/erp/payroll/route.ts`, `src/app/api/erp/payroll/settlement/route.ts`, `src/lib/erpExpenseSchema.ts` |
 | `erp_financial_remarks` | 2 | `src/app/api/erp/financial-report/financialStatementsBuilder.ts`, `src/app/api/erp/financial-report/route.ts` |
 | `erp_forklift_warranties` | 8 | `src/app/api/erp/assets/route.ts`, `src/app/api/erp/trade/sales/route.ts`, `src/app/api/erp/warranties/claims/route.ts`, `src/app/api/erp/warranties/route.ts`, `src/lib/erpInoutTxService.ts`, `src/lib/forkliftSchemaInit.ts`, `src/lib/forkliftWarrantyService.ts`, `src/lib/rentalOperatingHoursTxService.ts` |
 | `erp_forklift_warranty_claims` | 4 | `src/app/api/erp/trade/sales/route.ts`, `src/app/api/erp/warranties/claims/route.ts`, `src/app/api/erp/warranties/route.ts`, `src/lib/forkliftSchemaInit.ts` |
 | `erp_gov_support_items` | 1 | `src/app/api/erp/gov-support/route.ts` |
 | `erp_hometax_rpa_settings` | 2 | `scripts/hometax-rpa-collect.cjs`, `src/app/api/erp/tax-invoices/hometax/route.ts` |
-| `erp_leave_requests` | 4 | `src/app/api/erp/approvals/route.ts`, `src/app/api/erp/employees/route.ts`, `src/app/api/erp/leaves/route.ts`, `src/app/api/erp/organization/batch/route.ts` |
+| `erp_leave_requests` | 5 | `src/app/api/erp/approvals/route.ts`, `src/app/api/erp/employees/route.ts`, `src/app/api/erp/leaves/route.ts`, `src/app/api/erp/organization/batch/route.ts`, `src/app/api/erp/payroll/settlement/route.ts` |
 | `erp_obsidian_notes` | 1 | `src/app/api/erp/obsidian/route.ts` |
-| `erp_overtimes` | 3 | `src/app/api/erp/approvals/route.ts`, `src/app/api/erp/overtimes/route.ts`, `src/app/api/erp/payroll/route.ts` |
+| `erp_overtimes` | 4 | `src/app/api/erp/approvals/route.ts`, `src/app/api/erp/overtimes/route.ts`, `src/app/api/erp/payroll/route.ts`, `src/app/api/erp/payroll/settlement/route.ts` |
 | `erp_part_stock_movements` | 4 | `src/app/api/erp/rental/vehicle-stocks/route.ts`, `src/app/api/erp/trade/products/route.ts`, `src/lib/rentalMaintPartStockTx.ts`, `src/lib/rentalMaintenanceSchema.ts` |
 | `erp_partner_contacts` | 3 | `src/app/api/erp/partners/contacts/route.ts`, `src/app/api/erp/partners/route.ts`, `src/app/api/erp/tax-invoices/route.ts` |
 | `erp_partners` | 13 | `src/app/api/erp/inout/route.ts`, `src/app/api/erp/partners/check-biz-status/route.ts`, `src/app/api/erp/partners/route.ts`, `src/app/api/erp/rental-directory/rentalDirectorySyncService.ts`, `src/app/api/erp/rental/contracts/route.ts`, `src/app/api/erp/services/contracts/route.ts`, `src/app/api/erp/tax-invoices/popbill/route.ts`, `src/app/api/erp/tax-invoices/route.ts`, `src/app/api/erp/trade/billings/route.ts`, `src/app/api/erp/trade/sales/route.ts`, `src/lib/erpInoutTxService.ts`, `src/lib/erpRentalContractService.ts`, `src/lib/partnerStatusService.ts` |
-| `erp_payroll_records` | 5 | `src/app/api/erp/approvals/route.ts`, `src/app/api/erp/expenses/route.ts`, `src/app/api/erp/payroll/route.ts`, `src/app/api/erp/services/contracts/route.ts`, `src/lib/erpExpenseSchema.ts` |
+| `erp_payroll_records` | 6 | `src/app/api/erp/approvals/route.ts`, `src/app/api/erp/expenses/route.ts`, `src/app/api/erp/payroll/route.ts`, `src/app/api/erp/payroll/settlement/route.ts`, `src/app/api/erp/services/contracts/route.ts`, `src/lib/erpExpenseSchema.ts` |
+| `erp_payroll_settlements` | 2 | `src/app/api/erp/payroll/settlement/route.ts`, `src/lib/erpPayrollSettlementSchema.ts` |
 | `erp_rental_assets` | 23 | `src/app/api/erp/assets/depreciation/route.ts`, `src/app/api/erp/assets/route.ts`, `src/app/api/erp/financial-report/route.ts`, `src/app/api/erp/inout/route.ts`, `src/app/api/erp/products/route.ts`, `src/app/api/erp/rental/assets/route.ts`, `src/app/api/erp/rental/billings/route.ts`, `src/app/api/erp/rental/contracts/route.ts`, `src/app/api/erp/rental/depreciation/route.ts`, `src/app/api/erp/rental/maintenance/route.ts`, `src/app/api/erp/rental/operating-hours/route.ts`, `src/app/api/erp/rental/vehicle-stocks/route.ts`, `src/app/api/erp/tax-invoices/route.ts`, `src/app/api/erp/warranties/claims/route.ts`, `src/app/api/erp/warranties/route.ts`, `src/lib/erpDepreciationSync.ts`, `src/lib/erpInoutTxService.ts`, `src/lib/erpRentalContractService.ts`, `src/lib/forkliftSchemaInit.ts`, `src/lib/rentalMaintenanceSchema.ts`, `src/lib/rentalMaintenanceTxService.ts`, `src/lib/rentalOperatingHoursTxService.ts`, `src/lib/rentalSchemaInit.ts` |
 | `erp_rental_billings` | 9 | `scripts/hometax-rpa-collect.cjs`, `src/app/api/erp/inout/route.ts`, `src/app/api/erp/rental/billings/route.ts`, `src/app/api/erp/rental/contracts/route.ts`, `src/app/api/erp/tax-invoices/hometax/route.ts`, `src/app/api/erp/tax-invoices/route.ts`, `src/lib/erpBankReconcileService.ts`, `src/lib/erpInoutTxService.ts`, `src/lib/erpTaxReconcileEngine.ts` |
 | `erp_rental_biz_directory` | 2 | `src/app/api/erp/rental-directory/rentalDirectorySyncService.ts`, `src/app/api/erp/rental-directory/route.ts` |
@@ -204,6 +206,7 @@
 | 전자결재 (`APPROVAL`) | `APPROVAL_RULES` | 결재선 규칙 설정 | `approval_rules` | `src/app/erp/components/ApprovalRulesTab.tsx` | 없음 | `/api/erp/approvals/rules` |
 | 재무·회계 (`FINANCE`) | `FINANCIAL_REPORT` | 경영지표 보고서 | `bank_matching` | `src/app/erp/components/FinancialReportTab.tsx` | `src/app/erp/components/financial-report/AccountingStandardModals.tsx`, `src/app/erp/components/financial-report/FinancialDetailLedgerSection.tsx`, `src/app/erp/components/financial-report/FinancialStatementsBoard.tsx`, `src/app/erp/components/financial-report/MonthlyAccountMatrixSection.tsx`, `src/app/erp/components/financial-report/financialReportTypes.ts`, `src/app/erp/data/accountSubjectStandardsMap.ts`, `src/app/erp/data/accountingStandardsMeta.ts` | `/api/erp/accounting-standards`, `/api/erp/financial-report` |
 | 재무·회계 (`FINANCE`) | `BANK_MATCHING` | 은행 입출금 대장 | `bank_matching` | `src/app/erp/components/BankMatchingTab.tsx` | `src/app/erp/components/bank-matching/BankLedgerGridAndSummary.tsx`, `src/app/erp/components/bank-matching/BankMatchModal.tsx`, `src/app/erp/components/bank-matching/BankUploadModal.tsx`, `src/app/erp/components/bank-matching/ManualTransactionModal.tsx`, `src/app/erp/components/bank-matching/bankMatchingTypes.ts` | `/api/erp/bank-matching`, `/api/erp/tax-invoices` |
+| 재무·회계 (`FINANCE`) | `PAYROLL_SETTLEMENT` | 급여 정산관리 | `payroll` | `src/app/erp/components/PayrollSettlementTab.tsx` | `src/app/erp/components/payroll/PayrollSettlementFolderAndNotes.tsx` | `/api/erp/payroll/settlement` |
 | 재무·회계 (`FINANCE`) | `PAYROLL` | 급여 정산 | `payroll` | `src/app/erp/components/PayrollTab.tsx` | `src/app/erp/components/payroll/PayrollEditAndOcrModals.tsx` | `/api/erp/payroll`, `/api/erp/payroll/ocr` |
 | 재무·회계 (`FINANCE`) | `ACCOUNTING_STANDARD` | 중소기업회계기준 | `bank_matching` | `src/app/erp/components/AccountingStandardsTab.tsx` | `src/app/erp/data/accountingStandardsMeta.ts` | `/api/erp/accounting-standards` |
 | 재무·회계 (`FINANCE`) | `GENERAL_ACCOUNTING_STANDARD` | 일반기업회계기준 | `bank_matching` | `src/app/erp/components/GeneralAccountingStandardsTab.tsx` | `src/app/erp/data/generalAccountingStandardsTypes.ts` | `/api/erp/accounting-standards` |
@@ -226,7 +229,7 @@
 
 ---
 
-## 제4장. 계층별 전체 코드 파일 상세 기능 명세 (284개 전수)
+## 제4장. 계층별 전체 코드 파일 상세 기능 명세 (290개 전수)
 
 ### 4.1 `L1_SHELL_SECURITY` — 진입 셸 및 보안 가드 계층 (10개)
 
@@ -249,7 +252,7 @@
 - **핵심 기능 명세**: ERP 테마 스타일시트. 라이트(웜 코튼 페이퍼 텍스처)·화이트(#ffffff) 모드 CSS 변수, 그림자 제거, 다중 페이지 인쇄(@media print) 규칙 정의.
 
 #### 4.1.3 `src/app/erp/erpMenuConfig.ts`
-- **규모 / 계층 / 메뉴ID**: 212줄 (6 KB) / `L1_SHELL_SECURITY` / `SHELL` / 대칭·연관 쌍: `src/app/erp/page.tsx`
+- **규모 / 계층 / 메뉴ID**: 216줄 (6.1 KB) / `L1_SHELL_SECURITY` / `SHELL` / 대칭·연관 쌍: `src/app/erp/page.tsx`
 - **주요 Export 심볼**: `ErpCategoryKey`, `ErpMenuKey`, `MenuItem`, `CategoryConfig`, `ErpMenuPrefs`, `CATEGORIES`, `MENU_PERM_KEY_MAP`
 - **정방향 의존 (`Out`)**: 내부 import 없음 · 호출 API 없음
 - **역방향 피참조 (`In`, `Fan-In: 3`)**: `src/app/erp/components/MenuPersonalizeModal.tsx`, `src/app/erp/page.tsx`, `src/app/erp/useErpShellController.ts`
@@ -265,9 +268,9 @@
 - **핵심 기능 명세**: ERP 경로 레이아웃 컴포넌트. 메타데이터 제목·설명·PWA 매니페스트(/erp-manifest.json)·iOS 웹앱 설정 정의 및 하위 페이지 래핑 수행.
 
 #### 4.1.5 `src/app/erp/page.tsx`
-- **규모 / 계층 / 메뉴ID**: 762줄 (27.3 KB) / `L1_SHELL_SECURITY` / `SHELL` / 대칭·연관 쌍: `src/app/erp/useErpShellController.ts`
+- **규모 / 계층 / 메뉴ID**: 778줄 (27.8 KB) / `L1_SHELL_SECURITY` / `SHELL` / 대칭·연관 쌍: `src/app/erp/useErpShellController.ts`
 - **주요 Export 심볼**: `ErpCategoryKey`, `ErpMenuKey`, `default (ErpMainPage)`
-- **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/AccountingStandardsTab.tsx`, `src/app/erp/components/ApprovalInboxTab.tsx`, `src/app/erp/components/ApprovalRulesTab.tsx`, `src/app/erp/components/AssetManagementTab.tsx`, `src/app/erp/components/BankMatchingTab.tsx`, `src/app/erp/components/CloudShareTab.tsx`, `src/app/erp/components/CorporateDocumentTab.tsx`, `src/app/erp/components/EmploymentContractTab.tsx`, `src/app/erp/components/ErpHeader.tsx`, `src/app/erp/components/ErpLogin.tsx`, `src/app/erp/components/ExpenseReceiptTab.tsx`, `src/app/erp/components/FinancialReportTab.tsx`, `src/app/erp/components/GeneralAccountingStandardsTab.tsx`, `src/app/erp/components/GovSupportIntelTab.tsx`, `src/app/erp/components/InboundRegTab.tsx`, `src/app/erp/components/LeaveApplyTab.tsx`, `src/app/erp/components/LeaveManageTab.tsx`, `src/app/erp/components/MenuPersonalizeModal.tsx`, `src/app/erp/components/ObsidianVaultTab.tsx`, `src/app/erp/components/OrganizationTab.tsx`, `src/app/erp/components/OtManagementTab.tsx`, `src/app/erp/components/OutboundRegTab.tsx`, `src/app/erp/components/PartnerManagementTab.tsx`, `src/app/erp/components/PasswordChangeModal.tsx`, `src/app/erp/components/PayrollTab.tsx`, `src/app/erp/components/PermissionsTab.tsx`, `src/app/erp/components/ProductManagementTab.tsx`, `src/app/erp/components/RentalBizDirectoryTab.tsx`, `src/app/erp/components/RentalMaintenanceTab.tsx`, `src/app/erp/components/RentalTab.tsx`, `src/app/erp/components/RetirementPensionGuideTab.tsx`, `src/app/erp/components/ServiceTab.tsx`, `src/app/erp/components/TaxInvoiceTab.tsx`, `src/app/erp/components/TradeTab.tsx`, `src/app/erp/components/WarrantyManagementTab.tsx`, `src/app/erp/components/WorkImprovementTab.tsx`, `src/app/erp/components/WorkRulesTab.tsx`, `src/app/erp/erp-theme.css`, `src/app/erp/erpMenuConfig.ts`, `src/app/erp/useErpShellController.ts` · 호출 API 없음
+- **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/AccountingStandardsTab.tsx`, `src/app/erp/components/ApprovalInboxTab.tsx`, `src/app/erp/components/ApprovalRulesTab.tsx`, `src/app/erp/components/AssetManagementTab.tsx`, `src/app/erp/components/BankMatchingTab.tsx`, `src/app/erp/components/CloudShareTab.tsx`, `src/app/erp/components/CorporateDocumentTab.tsx`, `src/app/erp/components/EmploymentContractTab.tsx`, `src/app/erp/components/ErpHeader.tsx`, `src/app/erp/components/ErpLogin.tsx`, `src/app/erp/components/ExpenseReceiptTab.tsx`, `src/app/erp/components/FinancialReportTab.tsx`, `src/app/erp/components/GeneralAccountingStandardsTab.tsx`, `src/app/erp/components/GovSupportIntelTab.tsx`, `src/app/erp/components/InboundRegTab.tsx`, `src/app/erp/components/LeaveApplyTab.tsx`, `src/app/erp/components/LeaveManageTab.tsx`, `src/app/erp/components/MenuPersonalizeModal.tsx`, `src/app/erp/components/ObsidianVaultTab.tsx`, `src/app/erp/components/OrganizationTab.tsx`, `src/app/erp/components/OtManagementTab.tsx`, `src/app/erp/components/OutboundRegTab.tsx`, `src/app/erp/components/PartnerManagementTab.tsx`, `src/app/erp/components/PasswordChangeModal.tsx`, `src/app/erp/components/PayrollSettlementTab.tsx`, `src/app/erp/components/PayrollTab.tsx`, `src/app/erp/components/PermissionsTab.tsx`, `src/app/erp/components/ProductManagementTab.tsx`, `src/app/erp/components/RentalBizDirectoryTab.tsx`, `src/app/erp/components/RentalMaintenanceTab.tsx`, `src/app/erp/components/RentalTab.tsx`, `src/app/erp/components/RetirementPensionGuideTab.tsx`, `src/app/erp/components/ServiceTab.tsx`, `src/app/erp/components/TaxInvoiceTab.tsx`, `src/app/erp/components/TradeTab.tsx`, `src/app/erp/components/WarrantyManagementTab.tsx`, `src/app/erp/components/WorkImprovementTab.tsx`, `src/app/erp/components/WorkRulesTab.tsx`, `src/app/erp/erp-theme.css`, `src/app/erp/erpMenuConfig.ts`, `src/app/erp/useErpShellController.ts` · 호출 API 없음
 - **역방향 피참조 (`In`, `Fan-In: 0`)**: 없음
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: ERP 메인 셸 페이지. 33개 탭·모달 지연 로딩 선언, 34개 메뉴 스위치 라우팅(renderMenuContent), KeepAlivePane 및 트리 사이드바·모바일 하단바 렌더링.
@@ -388,7 +391,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 `HIGH_COUPLING_HUB`
 - **핵심 기능 명세**: 테이블 3단계 정렬 훅(useErpTableSort) 및 헤더 컴포넌트(SortableTh). 컬럼 클릭 시 오름차순·내림차순·정렬안함 순환 및 aria-sort 속성 반영.
 
-### 4.3 `L3_UI_TABS` — 메뉴 탭 화면 계층 (33개)
+### 4.3 `L3_UI_TABS` — 메뉴 탭 화면 계층 (34개)
 
 대상 범위: src/app/erp/components/*Tab.tsx
 
@@ -552,15 +555,23 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 거래처 관리(매출처·매입처) 탭. 목록·상세 패널, usePartnerDocAndNtsActions 훅 연동, 지연 로딩 OCR·일괄조회·문서뷰어 모달 제어.
 
-#### 4.3.21 `src/app/erp/components/PayrollTab.tsx`
-- **규모 / 계층 / 메뉴ID**: 988줄 (48.1 KB) / `L3_UI_TABS` / `PAYROLL` / 대칭·연관 쌍: `src/app/erp/components/OtManagementTab.tsx`
+#### 4.3.21 `src/app/erp/components/PayrollSettlementTab.tsx`
+- **규모 / 계층 / 메뉴ID**: 826줄 (32.3 KB) / `L3_UI_TABS` / `PAYROLL_SETTLEMENT` / 대칭·연관 쌍: `src/app/api/erp/payroll/settlement/route.ts`
+- **주요 Export 심볼**: `PayrollSettlementTabProps`, `PayrollSettlementTab`
+- **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/payroll/PayrollSettlementFolderAndNotes.tsx`, `src/lib/erpFolderAccessClient.ts`, `src/lib/erpFormat.ts`, `src/lib/erpHrLaborDomain.ts`, `src/lib/erpPayrollSettlementExcel.ts` · 호출 API `/api/erp/payroll/settlement`
+- **역방향 피참조 (`In`, `Fan-In: 1`)**: `src/app/erp/page.tsx`
+- **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
+- **핵심 기능 명세**: 급여 정산관리 탭. /api/erp/payroll/settlement 월별 급여·초과근무·경비·입퇴사·미사용 연차 편집 및 지정 폴더구조 엑셀 파일 생성 제어.
+
+#### 4.3.22 `src/app/erp/components/PayrollTab.tsx`
+- **규모 / 계층 / 메뉴ID**: 1002줄 (48.7 KB) / `L3_UI_TABS` / `PAYROLL` / 대칭·연관 쌍: `src/app/erp/components/OtManagementTab.tsx`
 - **주요 Export 심볼**: `PayrollRecord`, `PayrollTab`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/SortableTh.tsx`, `src/app/erp/components/payroll/PayrollEditAndOcrModals.tsx`, `src/lib/erpFormat.ts` · 호출 API `/api/erp/payroll`, `/api/erp/payroll/ocr`
 - **역방향 피참조 (`In`, `Fan-In: 1`)**: `src/app/erp/page.tsx`
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 급여 정산 탭. /api/erp/payroll 월별 일괄 계산·용역수지 대차대조·승인지급 마감 처리 및 급여수정·OCR 모달(PayrollEditAndOcrModals) 지연 로딩 제어.
 
-#### 4.3.22 `src/app/erp/components/PermissionsTab.tsx`
+#### 4.3.23 `src/app/erp/components/PermissionsTab.tsx`
 - **규모 / 계층 / 메뉴ID**: 751줄 (35 KB) / `L3_UI_TABS` / `PERMISSIONS` / 대칭·연관 쌍: `src/app/erp/components/OrganizationTab.tsx`
 - **주요 Export 심볼**: `PermissionsTab`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/SortableTh.tsx`, `src/lib/erpFormat.ts` · 호출 API `/api/erp/employees`, `/api/erp/permissions`
@@ -568,7 +579,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 사용자 및 권한 탭. /api/erp/permissions·employees 연동, 역할(Role) 생성 및 메뉴별 조회(canView)·저장(canSave)·청구(canBill) 권한 매트릭스 설정.
 
-#### 4.3.23 `src/app/erp/components/ProductManagementTab.tsx`
+#### 4.3.24 `src/app/erp/components/ProductManagementTab.tsx`
 - **규모 / 계층 / 메뉴ID**: 729줄 (29.1 KB) / `L3_UI_TABS` / `PRODUCT` / 대칭·연관 쌍: `src/app/erp/components/AssetManagementTab.tsx`
 - **주요 Export 심볼**: `ProductManagementTab`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/SortableTh.tsx`, `src/app/erp/components/products/ProductDossierAndAddModal.tsx`, `src/lib/erpFormat.ts`, `src/lib/forkliftDomain.ts`, `src/lib/hangulSearch.ts`, `src/lib/rentalFeeUtils.ts` · 호출 API `/api/erp/assets`, `/api/erp/products`
@@ -576,7 +587,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 제품 관리 탭. /api/erp/products·assets 분류 필터·카탈로그 목록·CSV 내보내기 관리 및 제품 상세 드로어·신규 등록 모달 지연 로딩 제어.
 
-#### 4.3.24 `src/app/erp/components/RentalBizDirectoryTab.tsx`
+#### 4.3.25 `src/app/erp/components/RentalBizDirectoryTab.tsx`
 - **규모 / 계층 / 메뉴ID**: 660줄 (23.7 KB) / `L3_UI_TABS` / `RENTAL_BIZ_DIR` / 대칭·연관 쌍: `src/app/erp/components/PartnerManagementTab.tsx`
 - **주요 Export 심볼**: `RentalBizDirectoryTab`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/SortableTh.tsx`, `src/app/erp/components/rental-biz-dir/PortalGuideModal.tsx`, `src/app/erp/components/rental-biz-dir/RentalBizDetailPanel.tsx`, `src/app/erp/components/rental-biz-dir/RentalBizFormModal.tsx`, `src/app/erp/components/rental-biz-dir/RentalBizToolbarAndGrid.tsx`, `src/app/erp/components/rental-biz-dir/rentalBizTypes.ts`, `src/lib/erpFormat.ts` · 호출 API `/api/erp/obsidian`, `/api/erp/rental-directory`
@@ -584,7 +595,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 렌탈 사업자 DB 오케스트레이터 탭. /api/erp/rental-directory 연동, 업종별 발굴·일괄 거래처 전환 조율 및 RentalBizToolbarAndGrid·상세 패널·지연 로딩 모달 제어.
 
-#### 4.3.25 `src/app/erp/components/RentalMaintenanceTab.tsx`
+#### 4.3.26 `src/app/erp/components/RentalMaintenanceTab.tsx`
 - **규모 / 계층 / 메뉴ID**: 1063줄 (48.6 KB) / `L3_UI_TABS` / `RENTAL_MAINTENANCE` / 대칭·연관 쌍: `src/app/erp/components/WarrantyManagementTab.tsx`
 - **주요 Export 심볼**: `default (RentalMaintenanceTab)`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/SearchSelectCombobox.tsx`, `src/app/erp/components/SortableTh.tsx`, `src/app/erp/components/rental-maintenance/HoursWearAndVehicleStockTabs.tsx`, `src/app/erp/components/rental-maintenance/MaintenanceActivitiesAndPmSubTabs.tsx`, `src/app/erp/components/rental-maintenance/RentalMaintActivityModal.tsx`, `src/app/erp/components/rental-maintenance/RentalMaintStockVehicleModals.tsx`, `src/app/erp/components/rental-maintenance/rentalMaintenanceTypes.ts`, `src/lib/erpFormat.ts`, `src/lib/forkliftDomain.ts`, `src/lib/rentalMaintenanceDomain.ts` · 호출 API `/api/erp/rental/maintenance`, `/api/erp/rental/operating-hours`, `/api/erp/rental/vehicle-stocks`, `/api/erp/rental/vehicles`
@@ -592,7 +603,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 렌탈 정비·부품관리 오케스트레이터 탭. /api/erp/rental/maintenance·operating-hours·vehicle-stocks 상태·CRUD 핸들러 조율 및 지연 로딩 모달 제어.
 
-#### 4.3.26 `src/app/erp/components/RentalTab.tsx`
+#### 4.3.27 `src/app/erp/components/RentalTab.tsx`
 - **규모 / 계층 / 메뉴ID**: 281줄 (15.8 KB) / `L3_UI_TABS` / `RENTAL` / 대칭·연관 쌍: `src/app/erp/components/rental/useRentalTabController.ts`
 - **주요 Export 심볼**: `RentalTab`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/rental/RentalAddContractModal.tsx`, `src/app/erp/components/rental/RentalAssetModelModals.tsx`, `src/app/erp/components/rental/RentalEditContractModal.tsx`, `src/app/erp/components/rental/RentalSubTabGrids.tsx`, `src/app/erp/components/rental/useRentalTabController.ts` · 호출 API 없음
@@ -600,7 +611,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 임대 계약·청구 오케스트레이터 뷰. useRentalTabController 훅 연동, RentalSubTabGrids 렌더링 및 감가상각·증빙뷰어·계약·모델 모달 조건부 지연 로딩 제어.
 
-#### 4.3.27 `src/app/erp/components/RetirementPensionGuideTab.tsx`
+#### 4.3.28 `src/app/erp/components/RetirementPensionGuideTab.tsx`
 - **규모 / 계층 / 메뉴ID**: 400줄 (24.1 KB) / `L3_UI_TABS` / `RETIREMENT_PENSION_GUIDE` / 대칭·연관 쌍: `src/app/erp/components/WorkRulesTab.tsx`
 - **주요 Export 심볼**: `RetirementPensionGuideTab`
 - **정방향 의존 (`Out`)**: 내부 import 없음 · 호출 API 없음
@@ -608,7 +619,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 퇴직연금 도입 안내 탭. 확정기여형(DC) 및 중소기업퇴직연금기금(푸른씨앗) 제도 비교표 열람, HTML 문서(/docs/retirement-pension-guide.html) 별도 창 열기 및 인쇄.
 
-#### 4.3.28 `src/app/erp/components/ServiceTab.tsx`
+#### 4.3.29 `src/app/erp/components/ServiceTab.tsx`
 - **규모 / 계층 / 메뉴ID**: 212줄 (12.2 KB) / `L3_UI_TABS` / `SERVICES` / 대칭·연관 쌍: `src/app/erp/components/service/useServiceTabController.ts`
 - **주요 Export 심볼**: `ServiceTab`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/service/ServiceAddContractModal.tsx`, `src/app/erp/components/service/ServiceBillingModal.tsx`, `src/app/erp/components/service/ServiceEditContractModal.tsx`, `src/app/erp/components/service/ServiceLedgersAndDocModal.tsx`, `src/app/erp/components/service/useServiceTabController.ts` · 호출 API 없음
@@ -616,7 +627,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 용역 관리(운영/개발) 오케스트레이터 뷰. useServiceTabController 훅 연동, 대장 렌더링 및 계약 등록·수정·청구 모달 조건부 지연 로딩 제어.
 
-#### 4.3.29 `src/app/erp/components/TaxInvoiceTab.tsx`
+#### 4.3.30 `src/app/erp/components/TaxInvoiceTab.tsx`
 - **규모 / 계층 / 메뉴ID**: 363줄 (11.8 KB) / `L3_UI_TABS` / `TAX` / 대칭·연관 쌍: `src/app/erp/components/tax-invoice/useTaxInvoiceController.ts`
 - **주요 Export 심볼**: `TaxInvoiceTab`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/tax-invoice/TaxInvoiceIssueAndDetailModals.tsx`, `src/app/erp/components/tax-invoice/TaxInvoiceReconcileModal.tsx`, `src/app/erp/components/tax-invoice/TaxKpiAndFilterBar.tsx`, `src/app/erp/components/tax-invoice/TaxLedgerSubTab.tsx`, `src/app/erp/components/tax-invoice/TaxUnissuedAndSyncSubTabs.tsx`, `src/app/erp/components/tax-invoice/useTaxInvoiceController.ts` · 호출 API 없음
@@ -624,7 +635,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 매입·매출 세금계산서 오케스트레이터 뷰. useTaxInvoiceController 훅 연동 및 미발행 청구·홈택스 수집·통장 대사·발행·상세 모달 조건부 지연 로딩 제어.
 
-#### 4.3.30 `src/app/erp/components/TradeTab.tsx`
+#### 4.3.31 `src/app/erp/components/TradeTab.tsx`
 - **규모 / 계층 / 메뉴ID**: 1075줄 (52.8 KB) / `L3_UI_TABS` / `TRADE` / 대칭·연관 쌍: `src/app/erp/components/TaxInvoiceTab.tsx`
 - **주요 Export 심볼**: `TradeTab`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/ContractTaxInvoiceSection.tsx`, `src/app/erp/components/SortableTh.tsx`, `src/app/erp/components/trade/TradeInventoryAndProductsSubTabs.tsx`, `src/app/erp/components/trade/TradeProductPurchaseModals.tsx`, `src/app/erp/components/trade/TradeSaleBillingModals.tsx`, `src/app/erp/components/trade/TradeSalesBillingSubTabs.tsx`, `src/app/erp/components/trade/tradeHelpers.ts`, `src/lib/erpFormat.ts`, `src/lib/forkliftDomain.ts`, `src/lib/hangulSearch.ts`, `src/lib/partnerStatusClient.ts`, `src/lib/tradeInventoryDomain.ts` · 호출 API `/api/erp/partners`, `/api/erp/tax-invoices`, `/api/erp/trade/billings`, `/api/erp/trade/products`, `/api/erp/trade/purchases`, `/api/erp/trade/sales`, `/api/erp/trade/settlement`
@@ -632,7 +643,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 판매용(커머스) 오케스트레이터 탭. 유통 재고·상품·매입·판매·청구·정산 상태 및 API CRUD 핸들러 조율과 지연 로딩 모달 제어.
 
-#### 4.3.31 `src/app/erp/components/WarrantyManagementTab.tsx`
+#### 4.3.32 `src/app/erp/components/WarrantyManagementTab.tsx`
 - **규모 / 계층 / 메뉴ID**: 775줄 (32.1 KB) / `L3_UI_TABS` / `WARRANTY` / 대칭·연관 쌍: `src/app/erp/components/RentalMaintenanceTab.tsx`
 - **주요 Export 심볼**: `default (WarrantyManagementTab)`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/SortableTh.tsx`, `src/app/erp/components/warranty/WarrantyDossierAndAddModal.tsx`, `src/lib/erpFormat.ts`, `src/lib/forkliftDomain.ts`, `src/lib/hangulSearch.ts` · 호출 API `/api/erp/assets`, `/api/erp/partners`, `/api/erp/warranties`, `/api/erp/warranties/claims`
@@ -640,7 +651,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 차대번호 보증관리 탭. /api/erp/warranties·claims 목록 필터·상태 집계 처리 및 보증 상세 드로어·수동 등록 모달 지연 로딩 제어.
 
-#### 4.3.32 `src/app/erp/components/WorkImprovementTab.tsx`
+#### 4.3.33 `src/app/erp/components/WorkImprovementTab.tsx`
 - **규모 / 계층 / 메뉴ID**: 912줄 (37 KB) / `L3_UI_TABS` / `WORK_IMPROVEMENT` / 대칭·연관 쌍: `src/app/erp/components/ApprovalInboxTab.tsx`
 - **주요 Export 심볼**: `WorkImprovementTab`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/work-improvement/WorkImprovementA4Studio.tsx`, `src/app/erp/components/work-improvement/workImprovementTypes.ts`, `src/lib/erpApprovalLine.ts` · 호출 API `/api/erp/work-improvements`
@@ -648,7 +659,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 업무개선 보고서 오케스트레이터 탭. /api/erp/work-improvements 목록·저장·결재 상신·HTML 내보내기·인쇄 조율 및 좌측 보고서 목록 렌더링.
 
-#### 4.3.33 `src/app/erp/components/WorkRulesTab.tsx`
+#### 4.3.34 `src/app/erp/components/WorkRulesTab.tsx`
 - **규모 / 계층 / 메뉴ID**: 334줄 (16.4 KB) / `L3_UI_TABS` / `WORK_RULES` / 대칭·연관 쌍: `src/app/erp/data/workRulesStandardData.ts`
 - **주요 Export 심볼**: `WorkRulesTab`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/erp/data/workRulesStandardData.ts` · 호출 API 없음
@@ -656,7 +667,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 취업규칙(표준안) 탭. workRulesStandardData 참조, 필수·선택 기재사항 필터, 조문·키워드 검색, 장별 목차 탐색 및 인쇄 기능 제공.
 
-### 4.4 `L4_UI_SUBMODULES` — 도메인 하위 패널·모달·타입 계층 (90개)
+### 4.4 `L4_UI_SUBMODULES` — 도메인 하위 패널·모달·타입 계층 (91개)
 
 대상 범위: src/app/erp/components/<domain>/*
 
@@ -1076,7 +1087,15 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 급여대장 PDF 업로드 OCR 추출·대조 모달과 개인별 급여 항목 세부 편집·저장 모달(PayrollEditAndOcrModals)을 지연 로딩 단위로 제공한다.
 
-#### 4.4.53 `src/app/erp/components/products/ProductDossierAndAddModal.tsx`
+#### 4.4.53 `src/app/erp/components/payroll/PayrollSettlementFolderAndNotes.tsx`
+- **규모 / 계층 / 메뉴ID**: 289줄 (11 KB) / `L4_UI_SUBMODULES` / `PAYROLL_SETTLEMENT` / 대칭·연관 쌍: `src/app/erp/components/PayrollSettlementTab.tsx`
+- **주요 Export 심볼**: `PayrollSettlementFolderBarProps`, `PayrollSettlementFolderBar`, `PayrollSettlementNotesEditorProps`, `PayrollSettlementNotesEditor`
+- **정방향 의존 (`Out`)**: 내부 import `src/lib/erpPayrollSettlementExcel.ts` · 호출 API 없음
+- **역방향 피참조 (`In`, `Fan-In: 1`)**: `src/app/erp/components/PayrollSettlementTab.tsx`
+- **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
+- **핵심 기능 명세**: 급여 정산관리 상단 기준 폴더·경로·파일명 규칙 바(PayrollSettlementFolderBar)와 하단 세무사 전달 주석·미사용 연차 블록 편집기(PayrollSettlementNotesEditor)를 제공한다.
+
+#### 4.4.54 `src/app/erp/components/products/ProductDossierAndAddModal.tsx`
 - **규모 / 계층 / 메뉴ID**: 569줄 (28.4 KB) / `L4_UI_SUBMODULES` / `PRODUCT` / 대칭·연관 쌍: `src/app/erp/components/ProductManagementTab.tsx`
 - **주요 Export 심볼**: `ProductModel`, `ProductAddFormState`, `ProductDossierAndAddModal`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/ForkliftSpecEditor.tsx`, `src/lib/erpFormat.ts`, `src/lib/forkliftDomain.ts`, `src/lib/rentalFeeUtils.ts` · 호출 API 없음
@@ -1084,7 +1103,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 제품 슬라이드오버 상세·연결 자산·ForkliftSpecEditor 제원 편집 패널과 신규 제품 모델 등록 모달(ProductDossierAndAddModal)을 지연 로딩 단위로 제공한다.
 
-#### 4.4.54 `src/app/erp/components/rental-biz-dir/PortalGuideModal.tsx`
+#### 4.4.55 `src/app/erp/components/rental-biz-dir/PortalGuideModal.tsx`
 - **규모 / 계층 / 메뉴ID**: 359줄 (21.4 KB) / `L4_UI_SUBMODULES` / `RENTAL_BIZ_DIR` / 대칭·연관 쌍: `src/app/erp/components/RentalBizDirectoryTab.tsx`
 - **주요 Export 심볼**: `PortalGuideModalProps`, `PortalGuideModal`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/api/erp/rental-directory/officialMolitStats.json`, `src/app/erp/components/SortableTh.tsx`, `src/app/erp/components/rental-biz-dir/rentalBizTypes.ts`, `src/lib/erpFormat.ts` · 호출 API 없음
@@ -1092,7 +1111,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 국토교통부·대한건설기계협회 시도별 사업자 현황표, 27개 기종별 등록현황표, 지자체 인허가 CSV 원부 다운로드 표 및 공식 원천기관 링크 4개 탭 모달을 제공한다.
 
-#### 4.4.55 `src/app/erp/components/rental-biz-dir/RentalBizDetailPanel.tsx`
+#### 4.4.56 `src/app/erp/components/rental-biz-dir/RentalBizDetailPanel.tsx`
 - **규모 / 계층 / 메뉴ID**: 240줄 (10.2 KB) / `L4_UI_SUBMODULES` / `RENTAL_BIZ_DIR` / 대칭·연관 쌍: `src/app/erp/components/RentalBizDirectoryTab.tsx`
 - **주요 Export 심볼**: `RentalBizDetailPanelProps`, `RentalBizDetailPanel`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/rental-biz-dir/rentalBizTypes.ts` · 호출 API 없음
@@ -1100,7 +1119,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 선택된 렌탈 사업자의 업종·OA공급유형·영업상태 변경, ERP 매출처·매입처 등록 연동, 사업자번호·원천·취급 브랜드·품목 상세 조회 및 제휴 메모 저장 패널을 제공한다.
 
-#### 4.4.56 `src/app/erp/components/rental-biz-dir/RentalBizFormModal.tsx`
+#### 4.4.57 `src/app/erp/components/rental-biz-dir/RentalBizFormModal.tsx`
 - **규모 / 계층 / 메뉴ID**: 188줄 (7.2 KB) / `L4_UI_SUBMODULES` / `RENTAL_BIZ_DIR` / 대칭·연관 쌍: `src/app/erp/components/RentalBizDirectoryTab.tsx`
 - **주요 Export 심볼**: `RentalBizFormModalProps`, `RentalBizFormModal`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/rental-biz-dir/rentalBizTypes.ts` · 호출 API 없음
@@ -1108,7 +1127,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 렌탈·판매 사업자의 업종 구분(FL·AWP·OA_PC), 상호, 사업자번호, 대표자, 권역, 연락처, 주소, 영업 형태, 취급 브랜드·품목, 홈페이지 등록 및 수정 모달을 제공한다.
 
-#### 4.4.57 `src/app/erp/components/rental-biz-dir/RentalBizToolbarAndGrid.tsx`
+#### 4.4.58 `src/app/erp/components/rental-biz-dir/RentalBizToolbarAndGrid.tsx`
 - **규모 / 계층 / 메뉴ID**: 756줄 (33.1 KB) / `L4_UI_SUBMODULES` / `RENTAL_BIZ_DIR` / 대칭·연관 쌍: `src/app/erp/components/RentalBizDirectoryTab.tsx`
 - **주요 Export 심볼**: `RentalBizCounts`, `RentalBizToolbarAndGridProps`, `RentalBizToolbarAndGrid`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/SortableTh.tsx`, `src/app/erp/components/rental-biz-dir/rentalBizTypes.ts`, `src/lib/erpFormat.ts` · 호출 API 없음
@@ -1116,7 +1135,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 렌탈 사업자 DB 상단 툴바, 업종·OA 공급 필터, AI·공식 게시판 발굴 바, 검색·외부 DB 조회 바 및 SortableTh 마스터 테이블 그리드를 렌더링한다.
 
-#### 4.4.58 `src/app/erp/components/rental-biz-dir/rentalBizTypes.ts`
+#### 4.4.59 `src/app/erp/components/rental-biz-dir/rentalBizTypes.ts`
 - **규모 / 계층 / 메뉴ID**: 158줄 (6.3 KB) / `L4_UI_SUBMODULES` / `RENTAL_BIZ_DIR` / 대칭·연관 쌍: `src/app/erp/components/RentalBizDirectoryTab.tsx`
 - **주요 Export 심볼**: `RentalBizRecord`, `SECTOR_META`, `OaSupplyType`, `OA_SUPPLY_META`, `resolveOaSupplyType`, `SALES_STATUS_META`, `OFFICIAL_PORTAL_LINKS`, `RentalBizFormData`
 - **정방향 의존 (`Out`)**: 내부 import 없음 · 호출 API 없음
@@ -1124,7 +1143,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 렌탈 사업자 레코드(RentalBizRecord)·폼 타입, 업종·OA공급·영업상태 메타 상수, 공식 포털 링크 목록 및 OA 공급유형 판별 함수(resolveOaSupplyType)를 정의한다.
 
-#### 4.4.59 `src/app/erp/components/rental-maintenance/HoursWearAndVehicleStockTabs.tsx`
+#### 4.4.60 `src/app/erp/components/rental-maintenance/HoursWearAndVehicleStockTabs.tsx`
 - **규모 / 계층 / 메뉴ID**: 880줄 (52 KB) / `L4_UI_SUBMODULES` / `RENTAL_MAINTENANCE` / 대칭·연관 쌍: `src/app/erp/components/RentalMaintenanceTab.tsx`
 - **주요 Export 심볼**: `HoursWearSubTabProps`, `HoursWearSubTab`, `VehicleStockSubTabProps`, `VehicleStockSubTab`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/SortableTh.tsx`, `src/app/erp/components/rental-maintenance/rentalMaintenanceTypes.ts`, `src/lib/erpFormat.ts`, `src/lib/rentalMaintenanceDomain.ts` · 호출 API 없음
@@ -1132,7 +1151,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 가동시간 기록·부품 열화율 설정 및 가동시간 이력을 관리하는 HoursWearSubTab과 정비차량·주기장 부품 재고·차량간 이동·이력을 관리하는 VehicleStockSubTab을 제공한다.
 
-#### 4.4.60 `src/app/erp/components/rental-maintenance/MaintenanceActivitiesAndPmSubTabs.tsx`
+#### 4.4.61 `src/app/erp/components/rental-maintenance/MaintenanceActivitiesAndPmSubTabs.tsx`
 - **규모 / 계층 / 메뉴ID**: 533줄 (29.3 KB) / `L4_UI_SUBMODULES` / `RENTAL_MAINTENANCE` / 대칭·연관 쌍: `src/app/erp/components/RentalMaintenanceTab.tsx`
 - **주요 Export 심볼**: `MaintenanceActivitiesAndPmSubTabsProps`, `MaintenanceActivitiesAndPmSubTabs`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/SortableTh.tsx`, `src/app/erp/components/rental-maintenance/rentalMaintenanceTypes.ts`, `src/lib/erpFormat.ts`, `src/lib/rentalMaintenanceDomain.ts` · 호출 API 없음
@@ -1140,7 +1159,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 렌탈 정비활동 필터·KPI·고밀도 대장·원가검증 푸터 서브탭(ACTIVITIES)과 정기 사전점검 일정 대상·완료 처리 서브탭(PREVENTIVE_PM)을 렌더링한다.
 
-#### 4.4.61 `src/app/erp/components/rental-maintenance/RentalMaintActivityModal.tsx`
+#### 4.4.62 `src/app/erp/components/rental-maintenance/RentalMaintActivityModal.tsx`
 - **규모 / 계층 / 메뉴ID**: 634줄 (30.8 KB) / `L4_UI_SUBMODULES` / `RENTAL_MAINTENANCE` / 대칭·연관 쌍: `src/app/erp/components/RentalMaintenanceTab.tsx`
 - **주요 Export 심볼**: `MaintModalProps`, `MaintModal`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/SearchSelectCombobox.tsx`, `src/app/erp/components/rental-maintenance/rentalMaintenanceTypes.ts`, `src/lib/erpFormat.ts`, `src/lib/rentalMaintenanceDomain.ts` · 호출 API 없음
@@ -1148,7 +1167,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 정비활동 등록·수정 및 7항목 점검 체크리스트·사용 부품 소진·열화 리셋 처리를 수행하는 지연 로딩 모달(MaintModal)을 제공한다.
 
-#### 4.4.62 `src/app/erp/components/rental-maintenance/RentalMaintStockVehicleModals.tsx`
+#### 4.4.63 `src/app/erp/components/rental-maintenance/RentalMaintStockVehicleModals.tsx`
 - **규모 / 계층 / 메뉴ID**: 689줄 (28.6 KB) / `L4_UI_SUBMODULES` / `RENTAL_MAINTENANCE` / 대칭·연관 쌍: `src/app/erp/components/RentalMaintenanceTab.tsx`
 - **주요 Export 심볼**: `TransferModalProps`, `TransferModal`, `VehicleModalProps`, `VehicleModal`, `QuickPartModalProps`, `QuickPartModal`, `YardReceiptModalProps`, `YardReceiptModal`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/SearchSelectCombobox.tsx`, `src/app/erp/components/rental-maintenance/rentalMaintenanceTypes.ts`, `src/lib/erpFormat.ts`, `src/lib/rentalMaintenanceDomain.ts` · 호출 API 없음
@@ -1156,7 +1175,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 부품 재고 이동(TransferModal), 정비차량 등록·수정(VehicleModal), 신규 부품 SKU 등록(QuickPartModal) 및 주기장 부품 입고(YardReceiptModal) 모달을 제공한다.
 
-#### 4.4.63 `src/app/erp/components/rental-maintenance/rentalMaintenanceTypes.ts`
+#### 4.4.64 `src/app/erp/components/rental-maintenance/rentalMaintenanceTypes.ts`
 - **규모 / 계층 / 메뉴ID**: 287줄 (7.7 KB) / `L4_UI_SUBMODULES` / `RENTAL_MAINTENANCE` / 대칭·연관 쌍: `src/app/erp/components/RentalMaintenanceTab.tsx`
 - **주요 Export 심볼**: `SubTabKey`, `CurrentUserInfo`, `MaintenanceAssetOption`, `EmployeeOption`, `VehicleStockItem`, `ServiceVehicleRecord`, `PartCatalogItem`, `MaintenanceRecord`, `PmScheduleRow`, `AssetWearRow`, `HourLogRow`, `PartMovementRow` 외 9개
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/rentalMaintenanceDomain.ts` · 호출 API 없음
@@ -1164,7 +1183,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 렌탈 정비·사전점검·열화율·가동시간 이력·정비차량·부품 재고이동 인터페이스, 상태·열화·이동유형 라벨/뱃지 상수 및 소수점 입력 정제 함수(sanitizeDecimalText)를 정의한다.
 
-#### 4.4.64 `src/app/erp/components/rental/RentalAddContractModal.tsx`
+#### 4.4.65 `src/app/erp/components/rental/RentalAddContractModal.tsx`
 - **규모 / 계층 / 메뉴ID**: 738줄 (37.3 KB) / `L4_UI_SUBMODULES` / `RENTAL` / 대칭·연관 쌍: `src/app/erp/components/RentalTab.tsx`
 - **주요 Export 심볼**: `AddContractModalProps`, `AddContractModal`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/ContractTaxInvoiceSection.tsx`, `src/app/erp/components/ForkliftOptionAttachPanel.tsx`, `src/app/erp/components/SearchSelectCombobox.tsx`, `src/app/erp/components/rental/rentalTypes.ts`, `src/lib/erpFormat.ts`, `src/lib/forkliftDomain.ts`, `src/lib/rentalFeeUtils.ts` · 호출 API 없음
@@ -1172,7 +1191,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 귀속 사업자·고객사 연동·재고 제품 다중 선택·부착옵션·전자세금계산서 제원·계약서 파일 첨부를 지원하는 신규 임대계약 체결 모달(AddContractModal)을 제공한다.
 
-#### 4.4.65 `src/app/erp/components/rental/RentalAssetModelModals.tsx`
+#### 4.4.66 `src/app/erp/components/rental/RentalAssetModelModals.tsx`
 - **규모 / 계층 / 메뉴ID**: 702줄 (30.7 KB) / `L4_UI_SUBMODULES` / `RENTAL` / 대칭·연관 쌍: `src/app/erp/components/RentalTab.tsx`
 - **주요 Export 심볼**: `AcquireAssetModalProps`, `AcquireAssetModal`, `AddModelModalProps`, `AddModelModal`, `AddBillingModalProps`, `AddBillingModal`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/ContractTaxInvoiceSection.tsx`, `src/app/erp/components/SearchSelectCombobox.tsx`, `src/lib/erpFormat.ts`, `src/lib/rentalFeeUtils.ts` · 호출 API 없음
@@ -1180,7 +1199,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 장비 구매 및 자산 일괄 취득 등록 모달(AcquireAssetModal), 임대 기종 모델·단가 등록 모달(AddModelModal), 과금기준·일할 정산 청구서 생성 모달(AddBillingModal)을 제공한다.
 
-#### 4.4.66 `src/app/erp/components/rental/RentalEditContractModal.tsx`
+#### 4.4.67 `src/app/erp/components/rental/RentalEditContractModal.tsx`
 - **규모 / 계층 / 메뉴ID**: 701줄 (36.6 KB) / `L4_UI_SUBMODULES` / `RENTAL` / 대칭·연관 쌍: `src/app/erp/components/RentalTab.tsx`
 - **주요 Export 심볼**: `EditContractModalProps`, `EditContractModal`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/ContractTaxInvoiceSection.tsx`, `src/app/erp/components/ForkliftOptionAttachPanel.tsx`, `src/app/erp/components/SearchSelectCombobox.tsx`, `src/app/erp/components/rental/rentalTypes.ts`, `src/lib/erpFormat.ts`, `src/lib/forkliftDomain.ts`, `src/lib/rentalFeeUtils.ts` · 호출 API 없음
@@ -1188,7 +1207,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 체결된 임대계약의 계약조건·재고 제품 다중 선택·부착옵션·세금계산서 제원·계약서 파일 첨부 교체를 수행하는 임대계약 수정 모달(EditContractModal)을 제공한다.
 
-#### 4.4.67 `src/app/erp/components/rental/RentalSubTabGrids.tsx`
+#### 4.4.68 `src/app/erp/components/rental/RentalSubTabGrids.tsx`
 - **규모 / 계층 / 메뉴ID**: 677줄 (34.2 KB) / `L4_UI_SUBMODULES` / `RENTAL` / 대칭·연관 쌍: `src/app/erp/components/RentalTab.tsx`
 - **주요 Export 심볼**: `RentalSubTabKey`, `RentalDocViewerState`, `RentalSubTabGridsProps`, `RentalSubTabGrids`, `RentalDeprecModal`, `RentalDocViewerModal`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/SortableTh.tsx`, `src/lib/erpFormat.ts`, `src/lib/forkliftDomain.ts`, `src/lib/hangulSearch.ts`, `src/lib/rentalFeeUtils.ts` · 호출 API 없음
@@ -1196,7 +1215,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 임대 자산·계약·청구·모델 4대 서브탭 필터·정렬 그리드(RentalSubTabGrids), 대차대조 합계 검증 푸터, 감가상각 실행 모달 및 계약서 증빙 뷰어 모달을 제공한다.
 
-#### 4.4.68 `src/app/erp/components/rental/rentalTypes.ts`
+#### 4.4.69 `src/app/erp/components/rental/rentalTypes.ts`
 - **규모 / 계층 / 메뉴ID**: 6줄 (0.1 KB) / `L4_UI_SUBMODULES` / `RENTAL` / 대칭·연관 쌍: `src/app/erp/components/RentalTab.tsx`
 - **주요 Export 심볼**: `RentalItemDraft`
 - **정방향 의존 (`Out`)**: 내부 import 없음 · 호출 API 없음
@@ -1204,7 +1223,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 임대계약 등록·수정 시 재고 제품 선택 행의 제품 ID·수량·단가 입력 상태인 RentalItemDraft 인터페이스를 정의한다.
 
-#### 4.4.69 `src/app/erp/components/rental/useRentalTabController.ts`
+#### 4.4.70 `src/app/erp/components/rental/useRentalTabController.ts`
 - **규모 / 계층 / 메뉴ID**: 1086줄 (44.2 KB) / `L4_UI_SUBMODULES` / `RENTAL` / 대칭·연관 쌍: `src/app/erp/components/RentalTab.tsx`
 - **주요 Export 심볼**: `UseRentalTabControllerParams`, `toValidRentalItemsPayload`, `toTaxSpecPayloadFields`, `useRentalTabController`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/ContractTaxInvoiceSection.tsx`, `src/app/erp/components/ForkliftOptionAttachPanel.tsx`, `src/app/erp/components/SearchSelectCombobox.tsx`, `src/app/erp/components/rental/RentalSubTabGrids.tsx`, `src/app/erp/components/rental/rentalTypes.ts`, `src/lib/erpContractTemplate.ts`, `src/lib/erpFormat.ts`, `src/lib/erpMasterDataBus.ts`, `src/lib/forkliftDomain.ts`, `src/lib/hangulSearch.ts`, `src/lib/partnerStatusClient.ts`, `src/lib/rentalFeeUtils.ts` · 호출 API `/api/erp/partners`, `/api/erp/rental/assets`, `/api/erp/rental/billings`, `/api/erp/rental/contracts`, `/api/erp/rental/depreciation`, `/api/erp/rental/products`, `/api/erp/tax-invoices`, `/api/erp/trade/products`
@@ -1212,7 +1231,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 임대계약·자산·모델·청구 데이터 조회, useMasterDataSync 캐시 동기화, 콤보박스 옵션 파생 및 계약·청구·감가상각 CRUD 핸들러 훅(useRentalTabController)을 제공한다.
 
-#### 4.4.70 `src/app/erp/components/service/ProRataFormulaGuideBox.tsx`
+#### 4.4.71 `src/app/erp/components/service/ProRataFormulaGuideBox.tsx`
 - **규모 / 계층 / 메뉴ID**: 120줄 (4.8 KB) / `L4_UI_SUBMODULES` / `SERVICES` / 대칭·연관 쌍: `src/app/erp/components/ServiceTab.tsx`
 - **주요 Export 심볼**: `ProRataFormulaGuideBoxProps`, `ProRataFormulaGuideBox`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/service/serviceTypes.ts`, `src/lib/erpFormat.ts`, `src/lib/erpHrLaborDomain.ts` · 호출 API 없음
@@ -1220,7 +1239,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 투입인원 입퇴사 월 급여 209시간 주휴 및 일할계산 산식 기준 안내 박스를 렌더링하는 공용 컴포넌트(ProRataFormulaGuideBox)를 제공한다.
 
-#### 4.4.71 `src/app/erp/components/service/ServiceAddContractModal.tsx`
+#### 4.4.72 `src/app/erp/components/service/ServiceAddContractModal.tsx`
 - **규모 / 계층 / 메뉴ID**: 885줄 (46.1 KB) / `L4_UI_SUBMODULES` / `SERVICES` / 대칭·연관 쌍: `src/app/erp/components/ServiceTab.tsx`
 - **주요 Export 심볼**: `AddContractModalProps`, `AddContractModal`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/ContractTaxInvoiceSection.tsx`, `src/app/erp/components/SearchSelectCombobox.tsx`, `src/app/erp/components/service/ProRataFormulaGuideBox.tsx`, `src/app/erp/components/service/serviceTypes.ts`, `src/lib/erpFormat.ts`, `src/lib/erpHrLaborDomain.ts` · 호출 API 없음
@@ -1228,7 +1247,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 귀속 사업자·거래처·투입 임직원 편성·초과근무 연동·세금계산서 제원·계약서 파일 첨부를 지원하는 신규 용역계약 등록 모달을 제공한다.
 
-#### 4.4.72 `src/app/erp/components/service/ServiceBillingModal.tsx`
+#### 4.4.73 `src/app/erp/components/service/ServiceBillingModal.tsx`
 - **규모 / 계층 / 메뉴ID**: 334줄 (16 KB) / `L4_UI_SUBMODULES` / `SERVICES` / 대칭·연관 쌍: `src/app/erp/components/ServiceTab.tsx`
 - **주요 Export 심볼**: `AddBillingModalProps`, `AddBillingModal`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/ContractTaxInvoiceSection.tsx`, `src/app/erp/components/SearchSelectCombobox.tsx`, `src/app/erp/components/service/ProRataFormulaGuideBox.tsx`, `src/app/erp/components/service/serviceTypes.ts`, `src/lib/erpFormat.ts`, `src/lib/erpHrLaborDomain.ts` · 호출 API 없음
@@ -1236,7 +1255,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 체결 용역계약 선택, 투입인원 입퇴사 일할계산·초과근무수당 합산 반영, 세금계산서 다중 품목 명세 연동을 포함하는 정기 용역료·기성금 청구 생성 모달을 제공한다.
 
-#### 4.4.73 `src/app/erp/components/service/ServiceEditContractModal.tsx`
+#### 4.4.74 `src/app/erp/components/service/ServiceEditContractModal.tsx`
 - **규모 / 계층 / 메뉴ID**: 854줄 (45.1 KB) / `L4_UI_SUBMODULES` / `SERVICES` / 대칭·연관 쌍: `src/app/erp/components/ServiceTab.tsx`
 - **주요 Export 심볼**: `EditContractModalProps`, `EditContractModal`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/ContractTaxInvoiceSection.tsx`, `src/app/erp/components/SearchSelectCombobox.tsx`, `src/app/erp/components/service/ProRataFormulaGuideBox.tsx`, `src/app/erp/components/service/serviceTypes.ts`, `src/lib/erpFormat.ts`, `src/lib/erpHrLaborDomain.ts` · 호출 API 없음
@@ -1244,7 +1263,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 체결된 용역계약의 계약금액·투입 임직원·일할기준·초과근무 반영·전자세금계산서 제원·계약서 첨부파일 교체를 수행하는 계약 수정 모달을 제공한다.
 
-#### 4.4.74 `src/app/erp/components/service/ServiceLedgersAndDocModal.tsx`
+#### 4.4.75 `src/app/erp/components/service/ServiceLedgersAndDocModal.tsx`
 - **규모 / 계층 / 메뉴ID**: 605줄 (29.1 KB) / `L4_UI_SUBMODULES` / `SERVICES` / 대칭·연관 쌍: `src/app/erp/components/ServiceTab.tsx`
 - **주요 Export 심볼**: `ServiceDocViewerState`, `ServiceLedgersAndDocModalProps`, `ServiceLedgersAndDocModal`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/SortableTh.tsx`, `src/lib/erpFormat.ts`, `src/lib/hangulSearch.ts` · 호출 API 없음
@@ -1252,7 +1271,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 용역계약 대장 테이블, 기간·계약·검색 필터 기반 월별 청구·수납 대장, 합계 검증 푸터 및 계약서 증빙 뷰어 모달을 렌더링한다.
 
-#### 4.4.75 `src/app/erp/components/service/serviceTypes.ts`
+#### 4.4.76 `src/app/erp/components/service/serviceTypes.ts`
 - **규모 / 계층 / 메뉴ID**: 19줄 (0.9 KB) / `L4_UI_SUBMODULES` / `SERVICES` / 대칭·연관 쌍: `src/app/erp/components/ServiceTab.tsx`
 - **주요 Export 심볼**: `AssignedServiceEmployee`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/erpHrLaborDomain.ts` · 호출 API 없음
@@ -1260,7 +1279,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 용역계약 투입 임직원의 사번·성명·입퇴사일·기본급·월 계약금액·일할계산 적용여부·비고를 표현하는 AssignedServiceEmployee 인터페이스를 정의한다.
 
-#### 4.4.76 `src/app/erp/components/service/useServiceTabController.ts`
+#### 4.4.77 `src/app/erp/components/service/useServiceTabController.ts`
 - **규모 / 계층 / 메뉴ID**: 1088줄 (43.2 KB) / `L4_UI_SUBMODULES` / `SERVICES` / 대칭·연관 쌍: `src/app/erp/components/ServiceTab.tsx`
 - **주요 Export 심볼**: `OtBreakdownState`, `EMPTY_OT_BREAKDOWN`, `RETIRED_EMP_STATUSES`, `toTaxSpecPayload`, `UseServiceTabControllerParams`, `useServiceTabController`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/ContractTaxInvoiceSection.tsx`, `src/app/erp/components/SearchSelectCombobox.tsx`, `src/app/erp/components/service/ServiceLedgersAndDocModal.tsx`, `src/app/erp/components/service/serviceTypes.ts`, `src/lib/erpContractTemplate.ts`, `src/lib/erpFormat.ts`, `src/lib/erpHrLaborDomain.ts`, `src/lib/hangulSearch.ts`, `src/lib/partnerStatusClient.ts` · 호출 API `/api/erp/employees`, `/api/erp/overtimes`, `/api/erp/partners`, `/api/erp/services/billings`, `/api/erp/services/contracts`
@@ -1268,7 +1287,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 용역계약·청구·거래처·임직원 조회, 초과근무 집계·입퇴사 일할계산 및 계약·청구·증빙 뷰어 CRUD 핸들러 훅(useServiceTabController)을 제공한다.
 
-#### 4.4.77 `src/app/erp/components/tax-invoice/TaxInvoiceIssueAndDetailModals.tsx`
+#### 4.4.78 `src/app/erp/components/tax-invoice/TaxInvoiceIssueAndDetailModals.tsx`
 - **규모 / 계층 / 메뉴ID**: 490줄 (24.7 KB) / `L4_UI_SUBMODULES` / `TAX` / 대칭·연관 쌍: `src/app/erp/components/TaxInvoiceTab.tsx`
 - **주요 Export 심볼**: `IssueModalProps`, `IssueModal`, `DetailModalProps`, `DetailModal`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/ContractTaxInvoiceSection.tsx`, `src/app/erp/components/SearchSelectCombobox.tsx`, `src/lib/businessEntities.ts` · 호출 API 없음
@@ -1276,7 +1295,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 매출·매입 전자세금계산서 수동 발행·등록 모달(IssueModal)과 국세청 양식 테이블·팝빌 열기·출력·통장 대사 연결·삭제 버튼을 포함하는 상세조회 모달(DetailModal)을 제공한다.
 
-#### 4.4.78 `src/app/erp/components/tax-invoice/TaxInvoiceReconcileModal.tsx`
+#### 4.4.79 `src/app/erp/components/tax-invoice/TaxInvoiceReconcileModal.tsx`
 - **규모 / 계층 / 메뉴ID**: 493줄 (28.2 KB) / `L4_UI_SUBMODULES` / `TAX` / 대칭·연관 쌍: `src/app/erp/components/TaxInvoiceTab.tsx`
 - **주요 Export 심볼**: `ReconcileModalProps`, `ReconcileModal`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/SortableTh.tsx`, `src/lib/erpAccountSubjects.ts`, `src/lib/erpFormat.ts` · 호출 API 없음
@@ -1284,7 +1303,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 세금계산서와 통장 입출금 후보 내역 비교 대사, 복수 선택 일괄 계정과목 정리, 차액 종결 사유 선택 완납 종결, 부분수납 및 직접 정산액 입력 모달을 제공한다.
 
-#### 4.4.79 `src/app/erp/components/tax-invoice/TaxKpiAndFilterBar.tsx`
+#### 4.4.80 `src/app/erp/components/tax-invoice/TaxKpiAndFilterBar.tsx`
 - **규모 / 계층 / 메뉴ID**: 638줄 (28.7 KB) / `L4_UI_SUBMODULES` / `TAX` / 대칭·연관 쌍: `src/app/erp/components/TaxInvoiceTab.tsx`
 - **주요 Export 심볼**: `TaxSubTab`, `SettlementFilter`, `TaxLedgerStats`, `UnpaidPartnerSummary`, `SelectedBillingSummary`, `PopbillLiveStatus`, `TaxKpiAndFilterBarProps`, `TaxKpiAndFilterBar`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/businessEntities.ts`, `src/lib/erpFormat.ts` · 호출 API 없음
@@ -1292,7 +1311,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 세금계산서 4대 서브탭 전환 바, 상단 실행 버튼군, 4대 KPI 카드, 거래처별 미결 요약 바, Z-패턴 필터 툴바 및 CSV 내보내기 기능을 제공한다.
 
-#### 4.4.80 `src/app/erp/components/tax-invoice/TaxLedgerSubTab.tsx`
+#### 4.4.81 `src/app/erp/components/tax-invoice/TaxLedgerSubTab.tsx`
 - **규모 / 계층 / 메뉴ID**: 412줄 (20.8 KB) / `L4_UI_SUBMODULES` / `TAX` / 대칭·연관 쌍: `src/app/erp/components/TaxInvoiceTab.tsx`
 - **주요 Export 심볼**: `TaxLedgerSubTabProps`, `TaxLedgerSubTab`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/SortableTh.tsx`, `src/app/erp/components/tax-invoice/TaxKpiAndFilterBar.tsx`, `src/lib/erpFormat.ts` · 호출 API 없음
@@ -1300,7 +1319,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 매출·매입 세금계산서 모바일 카드 대장, PC 고밀도 정렬 테이블, 통장 대사·발행·삭제 인라인 액션 및 우하단 대차대조 검증 푸터 바를 렌더링한다.
 
-#### 4.4.81 `src/app/erp/components/tax-invoice/TaxUnissuedAndSyncSubTabs.tsx`
+#### 4.4.82 `src/app/erp/components/tax-invoice/TaxUnissuedAndSyncSubTabs.tsx`
 - **규모 / 계층 / 메뉴ID**: 427줄 (20.6 KB) / `L4_UI_SUBMODULES` / `TAX` / 대칭·연관 쌍: `src/app/erp/components/TaxInvoiceTab.tsx`
 - **주요 Export 심볼**: `HometaxSyncLogItem`, `TaxUnissuedSubTabProps`, `TaxUnissuedSubTab`, `TaxHometaxSyncSubTabProps`, `TaxHometaxSyncSubTab`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/SortableTh.tsx`, `src/lib/erpFormat.ts` · 호출 API 없음
@@ -1308,7 +1327,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 미발행 청구 일괄 세금계산서 발행 테이블(TaxUnissuedSubTab)과 홈택스 RPA 수집 설정·실행·엑셀 업로드·동기화 로그(TaxHometaxSyncSubTab)를 제공한다.
 
-#### 4.4.82 `src/app/erp/components/tax-invoice/useTaxInvoiceController.ts`
+#### 4.4.83 `src/app/erp/components/tax-invoice/useTaxInvoiceController.ts`
 - **규모 / 계층 / 메뉴ID**: 1109줄 (42.9 KB) / `L4_UI_SUBMODULES` / `TAX` / 대칭·연관 쌍: `src/app/erp/components/TaxInvoiceTab.tsx`
 - **주요 Export 심볼**: `UseTaxInvoiceControllerParams`, `computeTaxLedgerStats`, `useTaxInvoiceController`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/ContractTaxInvoiceSection.tsx`, `src/app/erp/components/SearchSelectCombobox.tsx`, `src/app/erp/components/SortableTh.tsx`, `src/app/erp/components/tax-invoice/TaxKpiAndFilterBar.tsx`, `src/app/erp/components/tax-invoice/TaxUnissuedAndSyncSubTabs.tsx`, `src/lib/businessEntities.ts`, `src/lib/erpAccountSubjects.ts`, `src/lib/erpFormat.ts`, `src/lib/hangulSearch.ts`, `src/lib/partnerStatusClient.ts` · 호출 API `/api/erp/partners`, `/api/erp/tax-invoices`, `/api/erp/tax-invoices/hometax`, `/api/erp/tax-invoices/popbill`, `/api/erp/tax-invoices/reconcile`
@@ -1316,7 +1335,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 세금계산서 탭의 조회·매출/매입 KPI·미결 요약 집계·팝빌 발행/전송·홈택스 수집/업로드·통장 대사·수동정산 상태와 API 핸들러를 제어하는 훅(useTaxInvoiceController)을 제공한다.
 
-#### 4.4.83 `src/app/erp/components/trade/TradeInventoryAndProductsSubTabs.tsx`
+#### 4.4.84 `src/app/erp/components/trade/TradeInventoryAndProductsSubTabs.tsx`
 - **규모 / 계층 / 메뉴ID**: 795줄 (35.1 KB) / `L4_UI_SUBMODULES` / `TRADE` / 대칭·연관 쌍: `src/app/erp/components/TradeTab.tsx`
 - **주요 Export 심볼**: `TradeScopeFilterBarProps`, `TradeScopeFilterBar`, `TradeInventorySubTabProps`, `TradeInventorySubTab`, `TradeProductsSubTabProps`, `TradeProductsSubTab`, `TradeDocViewerModalProps`, `TradeDocViewerModal`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/SearchSelectCombobox.tsx`, `src/app/erp/components/trade/tradeHelpers.ts`, `src/lib/erpFormat.ts`, `src/lib/forkliftDomain.ts`, `src/lib/tradeInventoryDomain.ts` · 호출 API 없음
@@ -1324,7 +1343,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 유통 스코프 필터바(TradeScopeFilterBar), 재고 요약·로트 테이블(TradeInventorySubTab), 상품 테이블(TradeProductsSubTab) 및 증빙 뷰어 모달(TradeDocViewerModal)을 제공한다.
 
-#### 4.4.84 `src/app/erp/components/trade/TradeProductPurchaseModals.tsx`
+#### 4.4.85 `src/app/erp/components/trade/TradeProductPurchaseModals.tsx`
 - **규모 / 계층 / 메뉴ID**: 674줄 (32.2 KB) / `L4_UI_SUBMODULES` / `TRADE` / 대칭·연관 쌍: `src/app/erp/components/TradeTab.tsx`
 - **주요 Export 심볼**: `ProductModalProps`, `ProductModal`, `PurchaseModalProps`, `PurchaseModal`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/ForkliftSpecEditor.tsx`, `src/app/erp/components/SearchSelectCombobox.tsx`, `src/lib/erpFormat.ts`, `src/lib/forkliftDomain.ts` · 호출 API 없음
@@ -1332,7 +1351,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 품목구분·제원·옵션단가·보증기준을 입력하는 상품 등록·수정 모달(ProductModal)과 단가/총액·부가세 모드 전환 및 정수단가 분할 미리보기를 제공하는 구매 입고 모달(PurchaseModal)을 제공한다.
 
-#### 4.4.85 `src/app/erp/components/trade/TradeSaleBillingModals.tsx`
+#### 4.4.86 `src/app/erp/components/trade/TradeSaleBillingModals.tsx`
 - **규모 / 계층 / 메뉴ID**: 972줄 (46.6 KB) / `L4_UI_SUBMODULES` / `TRADE` / 대칭·연관 쌍: `src/app/erp/components/TradeTab.tsx`
 - **주요 Export 심볼**: `AddSaleModalProps`, `AddSaleModal`, `EditSaleModalProps`, `EditSaleModal`, `AddBillingModalProps`, `AddBillingModal`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/ContractTaxInvoiceSection.tsx`, `src/app/erp/components/ForkliftOptionAttachPanel.tsx`, `src/app/erp/components/SearchSelectCombobox.tsx`, `src/lib/erpFormat.ts`, `src/lib/forkliftDomain.ts` · 호출 API 없음
@@ -1340,7 +1359,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 귀속 사업자·판매유형·다중 제품·차대번호 보증·부대옵션·세금계산서 제원을 입력하는 판매 계약 등록·수정 모달(AddSaleModal, EditSaleModal)과 유통 청구 생성 모달(AddBillingModal)을 제공한다.
 
-#### 4.4.86 `src/app/erp/components/trade/TradeSalesBillingSubTabs.tsx`
+#### 4.4.87 `src/app/erp/components/trade/TradeSalesBillingSubTabs.tsx`
 - **규모 / 계층 / 메뉴ID**: 547줄 (29.1 KB) / `L4_UI_SUBMODULES` / `TRADE` / 대칭·연관 쌍: `src/app/erp/components/TradeTab.tsx`
 - **주요 Export 심볼**: `PurchasesSubTabProps`, `PurchasesSubTab`, `SalesSubTabProps`, `SalesSubTab`, `BillingsSubTabProps`, `BillingsSubTab`, `SettlementSubTabProps`, `SettlementSubTab`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/erpFormat.ts`, `src/lib/forkliftDomain.ts` · 호출 API 없음
@@ -1348,7 +1367,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 유통 메뉴의 구매 입고 내역 테이블(PurchasesSubTab), 판매 계약 관리·묶음 선택 테이블(SalesSubTab), 청구·계산서 발행 테이블(BillingsSubTab) 및 매출·마진 정산 서브탭(SettlementSubTab)을 제공한다.
 
-#### 4.4.87 `src/app/erp/components/trade/tradeHelpers.ts`
+#### 4.4.88 `src/app/erp/components/trade/tradeHelpers.ts`
 - **규모 / 계층 / 메뉴ID**: 879줄 (30.3 KB) / `L4_UI_SUBMODULES` / `TRADE` / 대칭·연관 쌍: `src/app/erp/components/TradeTab.tsx`
 - **주요 Export 심볼**: `TradeSubTabKey`, `TradeEntityFilter`, `TradeInventoryViewMode`, `TradeStockScopeFilter`, `TradeSaleCategory`, `TradeDocViewerState`, `TradeSaleItemDraft`, `TradePurchaseSplitRow`, `TradePurchaseSplitPreview`, `TradeInventorySummaryRow`, `TradeInventoryStats`, `TradeProductFilterMetadata` 외 27개
 - **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/ContractTaxInvoiceSection.tsx`, `src/app/erp/components/ForkliftOptionAttachPanel.tsx`, `src/app/erp/components/SearchSelectCombobox.tsx`, `src/lib/erpContractTemplate.ts`, `src/lib/erpFormat.ts`, `src/lib/forkliftDomain.ts`, `src/lib/hangulSearch.ts`, `src/lib/partnerStatusClient.ts`, `src/lib/tradeInventoryDomain.ts` · 호출 API 없음
@@ -1356,7 +1375,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 유통 재고 요약·정렬·통계 집계, 매입 정수단가 분할, 판매·청구·세금계산서 페이로드 빌더 및 재고 CSV 내보내기 순수 함수를 제공한다.
 
-#### 4.4.88 `src/app/erp/components/warranty/WarrantyDossierAndAddModal.tsx`
+#### 4.4.89 `src/app/erp/components/warranty/WarrantyDossierAndAddModal.tsx`
 - **규모 / 계층 / 메뉴ID**: 666줄 (33.4 KB) / `L4_UI_SUBMODULES` / `WARRANTY` / 대칭·연관 쌍: `src/app/erp/components/WarrantyManagementTab.tsx`
 - **주요 Export 심볼**: `WarrantyClaimItem`, `WarrantyRecord`, `WarrantyEditFormState`, `WarrantyClaimFormState`, `WarrantyAddFormState`, `WarrantyDossierAndAddModal`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/SearchSelectCombobox.tsx`, `src/lib/erpFormat.ts`, `src/lib/forkliftDomain.ts` · 호출 API 없음
@@ -1364,7 +1383,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 차대번호 보증 슬라이드오버 상세·AS 클레임 이력 관리 패널과 수동 보증 등록 모달(WarrantyDossierAndAddModal)을 지연 로딩 단위로 제공한다.
 
-#### 4.4.89 `src/app/erp/components/work-improvement/WorkImprovementA4Studio.tsx`
+#### 4.4.90 `src/app/erp/components/work-improvement/WorkImprovementA4Studio.tsx`
 - **규모 / 계층 / 메뉴ID**: 924줄 (43.1 KB) / `L4_UI_SUBMODULES` / `WORK_IMPROVEMENT` / 대칭·연관 쌍: `src/app/erp/components/WorkImprovementTab.tsx`
 - **주요 Export 심볼**: `WorkImprovementA4Studio`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/work-improvement/workImprovementTypes.ts` · 호출 API 없음
@@ -1372,7 +1391,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 업무개선 보고서 A4 양식 헤더·3단 결재란·개요·현황·개선방안·기대효과·예산·파일첨부·검토승인 의견 패널 및 사진 확대 모달을 렌더링한다.
 
-#### 4.4.90 `src/app/erp/components/work-improvement/workImprovementTypes.ts`
+#### 4.4.91 `src/app/erp/components/work-improvement/workImprovementTypes.ts`
 - **규모 / 계층 / 메뉴ID**: 177줄 (4.8 KB) / `L4_UI_SUBMODULES` / `WORK_IMPROVEMENT` / 대칭·연관 쌍: `src/app/erp/components/WorkImprovementTab.tsx`
 - **주요 Export 심볼**: `NumberedItemsMap`, `PhotoItem`, `AttachedFileItem`, `WorkImprovementReport`, `EmployeeOption`, `IMPROVE_TYPE_OPTIONS`, `getTodayIso`, `getTodayDot`, `formatShortDate`, `formatFileSize`, `createBlankReport`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/erpApprovalLine.ts` · 호출 API 없음
@@ -1432,7 +1451,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 고용노동부 표준취업규칙 17장 전문 상수(MOEL_STANDARD_WORK_RULES), 개정일자(WORK_RULES_REVISION_DATE) 및 조문·장 인터페이스(WorkRuleArticle, WorkRuleChapter)를 정의한다.
 
-### 4.6 `L6_API_ROUTES` — 백엔드 API 라우트 및 집계 엔진 계층 (74개)
+### 4.6 `L6_API_ROUTES` — 백엔드 API 라우트 및 집계 엔진 계층 (75개)
 
 대상 범위: src/app/api/erp/**
 
@@ -1764,7 +1783,15 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB `erp_employees`, `erp_expense_receipts`, `erp_overtimes`, `erp_payroll_records`, `erp_service_contracts` · 시그널 없음
 - **핵심 기능 명세**: GET·POST·PATCH로 RBAC 검증, Promise.all 병렬 급여 집계, 단일 트랜잭션 BATCH_SAVE 및 급여정산 마감을 수행
 
-#### 4.6.42 `src/app/api/erp/permissions/route.ts`
+#### 4.6.42 `src/app/api/erp/payroll/settlement/route.ts`
+- **규모 / 계층 / 메뉴ID**: 605줄 (22.4 KB) / `L6_API_ROUTES` / `PAYROLL_SETTLEMENT` / 대칭·연관 쌍: `src/app/erp/components/PayrollSettlementTab.tsx`
+- **주요 Export 심볼**: `dynamic`, `GET`, `POST`
+- **정방향 의존 (`Out`)**: 내부 import `src/lib/erpEmployeeSchema.ts`, `src/lib/erpExpenseSchema.ts`, `src/lib/erpHrLaborDomain.ts`, `src/lib/erpPayrollSettlementExcel.ts`, `src/lib/erpPayrollSettlementSchema.ts`, `src/lib/erpRbacGuard.ts`, `src/lib/supabaseErp.ts` · 호출 API 없음
+- **역방향 피참조 (`In`, `Fan-In: 0`)**: 없음
+- **접근 DB 테이블 / 최적화 시그널**: DB `erp_employees`, `erp_expense_receipts`, `erp_leave_requests`, `erp_overtimes`, `erp_payroll_records`, `erp_payroll_settlements` · 시그널 없음
+- **핵심 기능 명세**: GET·POST로 월별 사원 급여·초과근무·개인경비·입퇴사·미사용 연차 정산내역 자동 집계 및 erp_payroll_settlements 저장을 처리
+
+#### 4.6.43 `src/app/api/erp/permissions/route.ts`
 - **규모 / 계층 / 메뉴ID**: 188줄 (6.5 KB) / `L6_API_ROUTES` / `PERMISSIONS` / 대칭·연관 쌍: 없음
 - **주요 Export 심볼**: `dynamic`, `GET`, `POST`, `PUT`, `PATCH`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/erpRbacGuard.ts`, `src/lib/erpSchemaCache.ts`, `src/lib/supabaseErp.ts` · 호출 API 없음
@@ -1772,7 +1799,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB `erp_custom_roles`, `erp_employees`, `erp_role_permissions` · 시그널 없음
 - **핵심 기능 명세**: GET·POST·PUT·PATCH로 역할 생성, CROSS JOIN 기본권한 일괄 보장, 메뉴권한 UNNEST 업서트, 사원 역할 동기화 및 캐시 무효화
 
-#### 4.6.43 `src/app/api/erp/products/route.ts`
+#### 4.6.44 `src/app/api/erp/products/route.ts`
 - **규모 / 계층 / 메뉴ID**: 373줄 (14.4 KB) / `L6_API_ROUTES` / `PRODUCT` / 대칭·연관 쌍: 없음
 - **주요 Export 심볼**: `dynamic`, `GET`, `POST`, `PUT`, `DELETE`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/forkliftDomain.ts`, `src/lib/forkliftSchemaInit.ts`, `src/lib/rentalFeeUtils.ts`, `src/lib/supabaseErp.ts` · 호출 API 없음
@@ -1780,7 +1807,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB `erp_rental_assets`, `erp_rental_products` · 시그널 없음
 - **핵심 기능 명세**: GET·POST·PUT·DELETE로 PostgreSQL 제품 모델 CRUD, 지게차 제원 정규화 및 보유·대여·정비 자산 통계 집계
 
-#### 4.6.44 `src/app/api/erp/rental-directory/officialDirectoryData.json`
+#### 4.6.45 `src/app/api/erp/rental-directory/officialDirectoryData.json`
 - **규모 / 계층 / 메뉴ID**: 27389줄 (1422.3 KB) / `L6_API_ROUTES` / `RENTAL_BIZ_DIR` / 대칭·연관 쌍: 없음
 - **주요 Export 심볼**: 없음 (진입점/설정/정적파일)
 - **정방향 의존 (`Out`)**: 내부 import 없음 · 호출 API 없음
@@ -1788,7 +1815,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 `LARGE_STATIC_DATA`
 - **핵심 기능 명세**: FL·AWP·OA_PC 업종 검증 렌탈 사업자 상호·사업자번호·대표자·소재지·KSIC·매출상태를 수록한 시드 JSON
 
-#### 4.6.45 `src/app/api/erp/rental-directory/officialMolitStats.json`
+#### 4.6.46 `src/app/api/erp/rental-directory/officialMolitStats.json`
 - **규모 / 계층 / 메뉴ID**: 1296줄 (21.9 KB) / `L6_API_ROUTES` / `RENTAL_BIZ_DIR` / 대칭·연관 쌍: 없음
 - **주요 Export 심볼**: 없음 (진입점/설정/정적파일)
 - **정방향 의존 (`Out`)**: 내부 import 없음 · 호출 API 없음
@@ -1796,7 +1823,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 국토교통부·대한건설기계협회 기준 지역·용도별 건설기계 등록현황 및 사업자 공식 통계를 수록한 JSON 데이터셋
 
-#### 4.6.46 `src/app/api/erp/rental-directory/rentalDirectorySeedData.ts`
+#### 4.6.47 `src/app/api/erp/rental-directory/rentalDirectorySeedData.ts`
 - **규모 / 계층 / 메뉴ID**: 988줄 (49.8 KB) / `L6_API_ROUTES` / `RENTAL_BIZ_DIR` / 대칭·연관 쌍: 없음
 - **주요 Export 심볼**: `RentalBizSeed`, `INITIAL_VERIFIED_OPERATORS`
 - **정방향 의존 (`Out`)**: 내부 import 없음 · 호출 API 없음
@@ -1804,7 +1831,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: RentalBizSeed 인터페이스와 INITIAL_VERIFIED_OPERATORS 초기 검증 렌탈 사업자 시드 배열 정의 TS 모듈
 
-#### 4.6.47 `src/app/api/erp/rental-directory/rentalDirectorySyncService.ts`
+#### 4.6.48 `src/app/api/erp/rental-directory/rentalDirectorySyncService.ts`
 - **규모 / 계층 / 메뉴ID**: 994줄 (40 KB) / `L6_API_ROUTES` / `RENTAL_BIZ_DIR` / 대칭·연관 쌍: `src/app/api/erp/rental-directory/route.ts`
 - **주요 Export 심볼**: `syncRentalDirectorySeeds`, `ensureRentalDirectoryTable`, `fetchDirectoryWithPartnerStatus`, `upsertDiscoveredRentalBizBatch`, `crawlOfficialBoardsLive`, `registerDirectoryPartnersTx`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/api/erp/rental-directory/officialDirectoryData.json`, `src/app/api/erp/rental-directory/rentalDirectorySeedData.ts`, `src/lib/erpSchemaCache.ts` · 호출 API 없음
@@ -1812,7 +1839,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB `erp_partners`, `erp_rental_biz_directory` · 시그널 없음
 - **핵심 기능 명세**: 렌탈 사업자 DB 테이블 초기화, UNNEST 500건 배치 시드 동기화, 발굴·크롤링 결과 배치 업서트 및 erp_partners 단일 트랜잭션 거래처 전환 서비스 모듈
 
-#### 4.6.48 `src/app/api/erp/rental-directory/route.ts`
+#### 4.6.49 `src/app/api/erp/rental-directory/route.ts`
 - **규모 / 계층 / 메뉴ID**: 413줄 (15.6 KB) / `L6_API_ROUTES` / `RENTAL_BIZ_DIR` / 대칭·연관 쌍: `src/app/api/erp/rental-directory/rentalDirectorySyncService.ts`
 - **주요 Export 심볼**: `dynamic`, `RentalBizSeed`, `GET`, `POST`, `DELETE`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/api/erp/rental-directory/rentalDirectorySeedData.ts`, `src/app/api/erp/rental-directory/rentalDirectorySyncService.ts`, `src/lib/piiCrypto.ts`, `src/lib/supabaseErp.ts` · 호출 API 없음
@@ -1820,7 +1847,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB `erp_rental_biz_directory`, `erp_system_secrets` · 시그널 없음
 - **핵심 기능 명세**: GET·POST·DELETE로 PostgreSQL 렌탈 사업자 DB 관리, 일괄 거래처 이관, 웹 게시판 크롤링, Gemini 검색 탐색을 rentalDirectorySyncService와 연계 처리
 
-#### 4.6.49 `src/app/api/erp/rental/assets/route.ts`
+#### 4.6.50 `src/app/api/erp/rental/assets/route.ts`
 - **규모 / 계층 / 메뉴ID**: 210줄 (7.2 KB) / `L6_API_ROUTES` / `RENTAL` / 대칭·연관 쌍: 없음
 - **주요 Export 심볼**: `dynamic`, `GET`, `POST`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/supabaseErp.ts` · 호출 API 없음
@@ -1828,7 +1855,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB `erp_audit_logs`, `erp_rental_assets`, `erp_rental_products` · 시그널 없음
 - **핵심 기능 명세**: GET·POST로 PostgreSQL erp_rental_assets·제품 결합 조회, 단건·일괄 DR 채번 등록 및 감사로그 기록
 
-#### 4.6.50 `src/app/api/erp/rental/billings/route.ts`
+#### 4.6.51 `src/app/api/erp/rental/billings/route.ts`
 - **규모 / 계층 / 메뉴ID**: 297줄 (12.2 KB) / `L6_API_ROUTES` / `RENTAL` / 대칭·연관 쌍: 없음
 - **주요 Export 심볼**: `dynamic`, `GET`, `POST`, `DELETE`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/erpContractTemplate.ts`, `src/lib/rentalFeeUtils.ts`, `src/lib/rentalSchemaInit.ts`, `src/lib/supabaseErp.ts` · 호출 API 없음
@@ -1836,7 +1863,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB `erp_rental_assets`, `erp_rental_billings`, `erp_rental_contracts`, `erp_rental_products`, `erp_tax_invoices` · 시그널 없음
 - **핵심 기능 명세**: GET·POST·DELETE로 PostgreSQL 임대 월정산 청구 조회, 일할·감가상각 원가 합산 생성, 미발행 청구 삭제
 
-#### 4.6.51 `src/app/api/erp/rental/contracts/route.ts`
+#### 4.6.52 `src/app/api/erp/rental/contracts/route.ts`
 - **규모 / 계층 / 메뉴ID**: 739줄 (29.1 KB) / `L6_API_ROUTES` / `RENTAL` / 대칭·연관 쌍: 없음
 - **주요 Export 심볼**: `dynamic`, `GET`, `POST`, `PUT`, `DELETE`, `PATCH`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/erpRentalContractService.ts`, `src/lib/forkliftDomain.ts`, `src/lib/forkliftSchemaInit.ts`, `src/lib/partnerStatusService.ts`, `src/lib/rentalFeeUtils.ts`, `src/lib/rentalSchemaInit.ts`, `src/lib/supabaseErp.ts` · 호출 API 없음
@@ -1844,7 +1871,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB `erp_audit_logs`, `erp_partners`, `erp_rental_assets`, `erp_rental_billings`, `erp_rental_contracts`, `erp_rental_products` · 시그널 없음
 - **핵심 기능 명세**: GET·POST·PUT·DELETE·PATCH로 PostgreSQL 임대계약 CRUD, erpRentalContractService 배치 자산 예약·출고·청구 동기화 및 상태 전이 처리
 
-#### 4.6.52 `src/app/api/erp/rental/depreciation/route.ts`
+#### 4.6.53 `src/app/api/erp/rental/depreciation/route.ts`
 - **규모 / 계층 / 메뉴ID**: 123줄 (4.5 KB) / `L6_API_ROUTES` / `RENTAL` / 대칭·연관 쌍: 없음
 - **주요 Export 심볼**: `dynamic`, `POST`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/supabaseErp.ts` · 호출 API 없음
@@ -1852,7 +1879,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB `erp_asset_depreciation_logs`, `erp_audit_logs`, `erp_rental_assets` · 시그널 없음
 - **핵심 기능 명세**: POST로 대상 연월 중복 검증(ROLLBACK 해제) 후 UNNEST 배치 UPDATE·INSERT 기반 정액법 감가상각 및 감사 로그 기록
 
-#### 4.6.53 `src/app/api/erp/rental/maintenance/route.ts`
+#### 4.6.54 `src/app/api/erp/rental/maintenance/route.ts`
 - **규모 / 계층 / 메뉴ID**: 476줄 (17 KB) / `L6_API_ROUTES` / `RENTAL_MAINTENANCE` / 대칭·연관 쌍: 없음
 - **주요 Export 심볼**: `dynamic`, `GET`, `POST`, `PUT`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/forkliftDomain.ts`, `src/lib/rentalMaintenanceDomain.ts`, `src/lib/rentalMaintenanceSchema.ts`, `src/lib/rentalMaintenanceTxService.ts`, `src/lib/supabaseErp.ts` · 호출 API 없음
@@ -1860,7 +1887,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB `erp_employees`, `erp_rental_assets`, `erp_rental_maintenance_parts`, `erp_rental_maintenances`, `erp_rental_products`, `erp_service_vehicles`, `erp_trade_products`, `erp_vehicle_part_stocks` · 시그널 없음
 - **핵심 기능 명세**: GET·POST·PUT으로 PostgreSQL 정비이력·사용부품·PM 스케줄 조회 및 트랜잭션 기반 정비 등록·수정 처리
 
-#### 4.6.54 `src/app/api/erp/rental/operating-hours/route.ts`
+#### 4.6.55 `src/app/api/erp/rental/operating-hours/route.ts`
 - **규모 / 계층 / 메뉴ID**: 235줄 (8.2 KB) / `L6_API_ROUTES` / `RENTAL_MAINTENANCE` / 대칭·연관 쌍: 없음
 - **주요 Export 심볼**: `dynamic`, `GET`, `POST`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/forkliftDomain.ts`, `src/lib/rentalMaintenanceDomain.ts`, `src/lib/rentalMaintenanceSchema.ts`, `src/lib/rentalOperatingHoursTxService.ts`, `src/lib/supabaseErp.ts` · 호출 API 없음
@@ -1868,7 +1895,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB `erp_asset_hour_logs`, `erp_asset_wear_states`, `erp_rental_assets`, `erp_rental_products` · 시그널 없음
 - **핵심 기능 명세**: GET·POST로 PostgreSQL 자산별 가동시간·소모품 열화도·PM 일정 조회, 마모주기 설정 및 가동시간 이력 기록
 
-#### 4.6.55 `src/app/api/erp/rental/products/route.ts`
+#### 4.6.56 `src/app/api/erp/rental/products/route.ts`
 - **규모 / 계층 / 메뉴ID**: 110줄 (3.8 KB) / `L6_API_ROUTES` / `RENTAL` / 대칭·연관 쌍: 없음
 - **주요 Export 심볼**: `dynamic`, `GET`, `POST`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/forkliftDomain.ts`, `src/lib/forkliftSchemaInit.ts`, `src/lib/rentalFeeUtils.ts`, `src/lib/supabaseErp.ts` · 호출 API 없음
@@ -1876,7 +1903,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB `erp_rental_products` · 시그널 없음
 - **핵심 기능 명세**: GET·POST로 PostgreSQL erp_rental_products 임대 모델 목록 조회, 지게차 제원 정규화 및 신규 모델 등록
 
-#### 4.6.56 `src/app/api/erp/rental/vehicle-stocks/route.ts`
+#### 4.6.57 `src/app/api/erp/rental/vehicle-stocks/route.ts`
 - **규모 / 계층 / 메뉴ID**: 238줄 (9.2 KB) / `L6_API_ROUTES` / `RENTAL_MAINTENANCE` / 대칭·연관 쌍: `src/lib/rentalMaintPartStockTx.ts`
 - **주요 Export 심볼**: `dynamic`, `GET`, `POST`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/forkliftDomain.ts`, `src/lib/rentalMaintPartStockTx.ts`, `src/lib/rentalMaintenanceDomain.ts`, `src/lib/rentalMaintenanceSchema.ts`, `src/lib/supabaseErp.ts` · 호출 API 없음
@@ -1884,7 +1911,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB `erp_part_stock_movements`, `erp_rental_assets`, `erp_rental_maintenances`, `erp_service_vehicles`, `erp_trade_products`, `erp_vehicle_part_stocks` · 시그널 없음
 - **핵심 기능 명세**: GET·POST로 PostgreSQL 차량·주기장 부품 입출고 이력·재고 조회, 적정재고 설정, rentalMaintPartStockTx 연계 입고·이동 트랜잭션 처리
 
-#### 4.6.57 `src/app/api/erp/rental/vehicles/route.ts`
+#### 4.6.58 `src/app/api/erp/rental/vehicles/route.ts`
 - **규모 / 계층 / 메뉴ID**: 394줄 (13.2 KB) / `L6_API_ROUTES` / `RENTAL_MAINTENANCE` / 대칭·연관 쌍: 없음
 - **주요 Export 심볼**: `dynamic`, `GET`, `POST`, `PUT`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/rentalMaintenanceSchema.ts`, `src/lib/supabaseErp.ts` · 호출 API 없음
@@ -1892,7 +1919,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB `erp_employees`, `erp_service_vehicles`, `erp_trade_products`, `erp_vehicle_part_stocks` · 시그널 없음
 - **핵심 기능 명세**: GET·POST·PUT으로 PostgreSQL 정비차량 목록·적재 부품재고 조회, 부품 등록 및 정비차량 등록·수정 처리
 
-#### 4.6.58 `src/app/api/erp/services/billings/route.ts`
+#### 4.6.59 `src/app/api/erp/services/billings/route.ts`
 - **규모 / 계층 / 메뉴ID**: 193줄 (7.2 KB) / `L6_API_ROUTES` / `SERVICES` / 대칭·연관 쌍: 없음
 - **주요 Export 심볼**: `dynamic`, `GET`, `POST`, `DELETE`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/erpContractTemplate.ts`, `src/lib/supabaseErp.ts` · 호출 API 없음
@@ -1900,7 +1927,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB `erp_service_billings`, `erp_service_contracts`, `erp_tax_invoices` · 시그널 없음
 - **핵심 기능 명세**: GET·POST·DELETE로 Supabase erp_service_billings 용역 청구 조회, 템플릿 치환 생성, 미발행 청구 삭제
 
-#### 4.6.59 `src/app/api/erp/services/contracts/route.ts`
+#### 4.6.60 `src/app/api/erp/services/contracts/route.ts`
 - **규모 / 계층 / 메뉴ID**: 748줄 (28.6 KB) / `L6_API_ROUTES` / `SERVICES` / 대칭·연관 쌍: 없음
 - **주요 Export 심볼**: `dynamic`, `GET`, `POST`, `PUT`, `DELETE`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/erpEmployeeSchema.ts`, `src/lib/erpHrLaborDomain.ts`, `src/lib/partnerStatusService.ts`, `src/lib/supabaseErp.ts` · 호출 API 없음
@@ -1908,7 +1935,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB `erp_audit_logs`, `erp_employees`, `erp_partners`, `erp_payroll_records`, `erp_service_billings`, `erp_service_contracts` · 시그널 없음
 - **핵심 기능 명세**: GET·POST·PUT·DELETE로 PostgreSQL 용역계약 CRUD, 투입인원 급여단가·거래처 이메일 동기화 및 감사로그
 
-#### 4.6.60 `src/app/api/erp/shareholder-registry/route.ts`
+#### 4.6.61 `src/app/api/erp/shareholder-registry/route.ts`
 - **규모 / 계층 / 메뉴ID**: 208줄 (7.5 KB) / `L6_API_ROUTES` / `CORPORATE_DOCS` / 대칭·연관 쌍: 없음
 - **주요 Export 심볼**: `dynamic`, `ShareholderRecord`, `GET`, `POST`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/erpSchemaCache.ts`, `src/lib/erpSecurityAudit.ts`, `src/lib/piiCrypto.ts`, `src/lib/supabaseErp.ts` · 호출 API `/api/erp/shareholder-registry:`
@@ -1916,7 +1943,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB `erp_shareholder_registry` · 시그널 없음
 - **핵심 기능 명세**: GET·POST로 세션 검증 후 PostgreSQL 주주명부 PII AES 암호화 저장·복호화 마스킹 조회 및 감사로그 기록
 
-#### 4.6.61 `src/app/api/erp/tax-invoices/hometax/route.ts`
+#### 4.6.62 `src/app/api/erp/tax-invoices/hometax/route.ts`
 - **규모 / 계층 / 메뉴ID**: 1103줄 (45.3 KB) / `L6_API_ROUTES` / `TAX` / 대칭·연관 쌍: 없음
 - **주요 Export 심볼**: `dynamic`, `GET`, `POST`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/businessEntities.ts`, `src/lib/ibkBankParser.ts`, `src/lib/popbillService.ts`, `src/lib/supabaseErp.ts` · 호출 API 없음
@@ -1924,7 +1951,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB `erp_hometax_rpa_settings`, `erp_rental_billings`, `erp_service_billings`, `erp_tax_invoices`, `erp_trade_billings`, `erp_trade_sales` · 시그널 없음
 - **핵심 기능 명세**: GET·POST로 홈택스 Excel/CSV 파싱, 단건 프리페치·메모리 색인 기반 수정세금계산서 상계, UNNEST 보정 및 청크 일괄 적재 처리
 
-#### 4.6.62 `src/app/api/erp/tax-invoices/popbill/route.ts`
+#### 4.6.63 `src/app/api/erp/tax-invoices/popbill/route.ts`
 - **규모 / 계층 / 메뉴ID**: 309줄 (12.4 KB) / `L6_API_ROUTES` / `TAX` / 대칭·연관 쌍: 없음
 - **주요 Export 심볼**: `dynamic`, `POST`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/popbillService.ts`, `src/lib/supabaseErp.ts` · 호출 API `/api/erp/tax-invoices/viewer`
@@ -1932,7 +1959,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB `erp_partners`, `erp_tax_invoices` · 시그널 없음
 - **핵심 기능 명세**: POST로 팝빌 API 연동 세금계산서 정발행, 국세청 전송, 메일 발송, 상태 동기화 및 뷰어·관리 URL 발급
 
-#### 4.6.63 `src/app/api/erp/tax-invoices/reconcile/route.ts`
+#### 4.6.64 `src/app/api/erp/tax-invoices/reconcile/route.ts`
 - **규모 / 계층 / 메뉴ID**: 619줄 (24.9 KB) / `L6_API_ROUTES` / `TAX` / 대칭·연관 쌍: `src/lib/erpTaxReconcileEngine.ts`
 - **주요 Export 심볼**: `dynamic`, `GET`, `POST`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/erpAccountSubjects.ts`, `src/lib/erpBankClosing.ts`, `src/lib/erpTaxReconcileEngine.ts`, `src/lib/supabaseErp.ts` · 호출 API 없음
@@ -1940,7 +1967,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB `erp_bank_transactions`, `erp_tax_invoices` · 시그널 없음
 - **핵심 기능 명세**: GET·POST로 erpTaxReconcileEngine 점수·부분합 기반 세금계산서·통장 후보 조회, UNNEST 일괄 자동대사, 수동대사 및 취소 처리를 수행
 
-#### 4.6.64 `src/app/api/erp/tax-invoices/route.ts`
+#### 4.6.65 `src/app/api/erp/tax-invoices/route.ts`
 - **규모 / 계층 / 메뉴ID**: 968줄 (42.1 KB) / `L6_API_ROUTES` / `TAX` / 대칭·연관 쌍: 없음
 - **주요 Export 심볼**: `dynamic`, `GET`, `POST`, `DELETE`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/businessEntities.ts`, `src/lib/erpBankClosing.ts`, `src/lib/erpContractTemplate.ts`, `src/lib/erpRbacGuard.ts`, `src/lib/partnerStatusService.ts`, `src/lib/popbillService.ts`, `src/lib/supabaseErp.ts` · 호출 API 없음
@@ -1948,7 +1975,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB `erp_audit_logs`, `erp_bank_transactions`, `erp_partner_contacts`, `erp_partners`, `erp_rental_assets`, `erp_rental_billings`, `erp_rental_contracts`, `erp_rental_products`, `erp_service_billings`, `erp_service_contracts`, `erp_tax_invoices`, `erp_trade_billings`, `erp_trade_products`, `erp_trade_sales` · 시그널 없음
 - **핵심 기능 명세**: GET·POST·DELETE로 RBAC 기반 세금계산서·미발행청구 조회, 팝빌 전자발행 및 ANY($1) 배치 청구 연결·통장대사·발행 취소 삭제
 
-#### 4.6.65 `src/app/api/erp/tax-invoices/viewer/route.ts`
+#### 4.6.66 `src/app/api/erp/tax-invoices/viewer/route.ts`
 - **규모 / 계층 / 메뉴ID**: 273줄 (11.4 KB) / `L6_API_ROUTES` / `TAX` / 대칭·연관 쌍: 없음
 - **주요 Export 심볼**: `dynamic`, `GET`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/businessEntities.ts`, `src/lib/supabaseErp.ts` · 호출 API 없음
@@ -1956,7 +1983,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB `erp_tax_invoices` · 시그널 없음
 - **핵심 기능 명세**: GET으로 invoiceNo 기반 PostgreSQL erp_tax_invoices 조회 및 전자세금계산서 인쇄용 HTML 렌더링 반환
 
-#### 4.6.66 `src/app/api/erp/trade/billings/route.ts`
+#### 4.6.67 `src/app/api/erp/trade/billings/route.ts`
 - **규모 / 계층 / 메뉴ID**: 269줄 (10.4 KB) / `L6_API_ROUTES` / `TRADE` / 대칭·연관 쌍: 없음
 - **주요 Export 심볼**: `dynamic`, `GET`, `POST`, `DELETE`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/erpContractTemplate.ts`, `src/lib/supabaseErp.ts` · 호출 API 없음
@@ -1964,7 +1991,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB `erp_partners`, `erp_tax_invoices`, `erp_trade_billings`, `erp_trade_products`, `erp_trade_sales` · 시그널 없음
 - **핵심 기능 명세**: GET·POST·DELETE로 PostgreSQL 유통 청구·거래처·세금계산서 결합 조회, 다건 판매 묶음 청구 생성·삭제
 
-#### 4.6.67 `src/app/api/erp/trade/products/route.ts`
+#### 4.6.68 `src/app/api/erp/trade/products/route.ts`
 - **규모 / 계층 / 메뉴ID**: 390줄 (14.2 KB) / `L6_API_ROUTES` / `TRADE` / 대칭·연관 쌍: 없음
 - **주요 Export 심볼**: `dynamic`, `GET`, `POST`, `PUT`, `DELETE`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/forkliftDomain.ts`, `src/lib/forkliftSchemaInit.ts`, `src/lib/rentalFeeUtils.ts`, `src/lib/supabaseErp.ts`, `src/lib/tradeInventoryDomain.ts` · 호출 API 없음
@@ -1972,7 +1999,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB `erp_part_stock_movements`, `erp_trade_products`, `erp_trade_purchases`, `erp_trade_sales` · 시그널 없음
 - **핵심 기능 명세**: GET·POST·PUT·DELETE로 PostgreSQL 유통 상품 CRUD, SKU 채번, 역FIFO 재고 에이징·로트 집계 처리
 
-#### 4.6.68 `src/app/api/erp/trade/purchases/route.ts`
+#### 4.6.69 `src/app/api/erp/trade/purchases/route.ts`
 - **규모 / 계층 / 메뉴ID**: 176줄 (6 KB) / `L6_API_ROUTES` / `TRADE` / 대칭·연관 쌍: 없음
 - **주요 Export 심볼**: `dynamic`, `GET`, `POST`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/partnerStatusService.ts`, `src/lib/supabaseErp.ts`, `src/lib/tradeInventoryDomain.ts` · 호출 API 없음
@@ -1980,7 +2007,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB `erp_audit_logs`, `erp_trade_products`, `erp_trade_purchases` · 시그널 없음
 - **핵심 기능 명세**: GET·POST로 PostgreSQL 매입 조회, 거래처 검증, 단건·분할 매입 등록, 상품 재고·원가 갱신 및 감사로그 기록
 
-#### 4.6.69 `src/app/api/erp/trade/sales/route.ts`
+#### 4.6.70 `src/app/api/erp/trade/sales/route.ts`
 - **규모 / 계층 / 메뉴ID**: 744줄 (27.7 KB) / `L6_API_ROUTES` / `TRADE` / 대칭·연관 쌍: `src/lib/forkliftWarrantyService.ts`
 - **주요 Export 심볼**: `dynamic`, `GET`, `POST`, `PUT`, `DELETE`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/forkliftDomain.ts`, `src/lib/forkliftSchemaInit.ts`, `src/lib/forkliftWarrantyService.ts`, `src/lib/partnerStatusService.ts`, `src/lib/supabaseErp.ts` · 호출 API 없음
@@ -1988,7 +2015,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB `erp_audit_logs`, `erp_forklift_warranties`, `erp_forklift_warranty_claims`, `erp_partners`, `erp_tax_invoices`, `erp_trade_products`, `erp_trade_sales` · 시그널 없음
 - **핵심 기능 명세**: GET·POST·PUT·DELETE로 PostgreSQL 유통 판매 CRUD, 오름차순 FOR UPDATE·UNNEST 재고 차감/복구 및 forkliftWarrantyService 배치 보증카드 동기화
 
-#### 4.6.70 `src/app/api/erp/trade/settlement/route.ts`
+#### 4.6.71 `src/app/api/erp/trade/settlement/route.ts`
 - **규모 / 계층 / 메뉴ID**: 56줄 (1.9 KB) / `L6_API_ROUTES` / `TRADE` / 대칭·연관 쌍: 없음
 - **주요 Export 심볼**: `dynamic`, `GET`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/supabaseErp.ts` · 호출 API 없음
@@ -1996,7 +2023,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB `erp_trade_sales` · 시그널 없음
 - **핵심 기능 명세**: GET으로 PostgreSQL erp_trade_sales 기간별 매출·원가·마진·마진율 총계 및 거래처별 정산 집계 조회
 
-#### 4.6.71 `src/app/api/erp/vault/route.ts`
+#### 4.6.72 `src/app/api/erp/vault/route.ts`
 - **규모 / 계층 / 메뉴ID**: 113줄 (4.1 KB) / `L6_API_ROUTES` / `SHARED` / 대칭·연관 쌍: 없음
 - **주요 Export 심볼**: `dynamic`, `GET`, `POST`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/r2ErpVault.ts` · 호출 API `/api/erp/vault`
@@ -2004,7 +2031,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: GET·POST로 Cloudflare R2 비공개 버킷 객체 inline·attachment 스트리밍 조회 및 파일·base64 업로드
 
-#### 4.6.72 `src/app/api/erp/warranties/claims/route.ts`
+#### 4.6.73 `src/app/api/erp/warranties/claims/route.ts`
 - **규모 / 계층 / 메뉴ID**: 227줄 (7.2 KB) / `L6_API_ROUTES` / `WARRANTY` / 대칭·연관 쌍: 없음
 - **주요 Export 심볼**: `dynamic`, `GET`, `POST`, `DELETE`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/forkliftDomain.ts`, `src/lib/forkliftSchemaInit.ts`, `src/lib/rentalFeeUtils.ts`, `src/lib/supabaseErp.ts` · 호출 API 없음
@@ -2012,7 +2039,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB `erp_audit_logs`, `erp_forklift_warranties`, `erp_forklift_warranty_claims`, `erp_rental_assets` · 시그널 없음
 - **핵심 기능 명세**: GET·POST·DELETE로 PostgreSQL 보증 AS/수리 이력 관리, 가동시간·보증상태·렌탈자산 연동 및 감사로그 기록
 
-#### 4.6.73 `src/app/api/erp/warranties/route.ts`
+#### 4.6.74 `src/app/api/erp/warranties/route.ts`
 - **규모 / 계층 / 메뉴ID**: 415줄 (14.2 KB) / `L6_API_ROUTES` / `WARRANTY` / 대칭·연관 쌍: 없음
 - **주요 Export 심볼**: `dynamic`, `GET`, `POST`, `PUT`, `DELETE`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/forkliftDomain.ts`, `src/lib/forkliftSchemaInit.ts`, `src/lib/rentalFeeUtils.ts`, `src/lib/supabaseErp.ts` · 호출 API 없음
@@ -2020,7 +2047,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB `erp_forklift_warranties`, `erp_forklift_warranty_claims`, `erp_rental_assets` · 시그널 없음
 - **핵심 기능 명세**: GET·POST·PUT·DELETE로 PostgreSQL 차대번호 보증카드 CRUD, 잔여기간·시간 산출 및 렌탈자산 보증 동기화
 
-#### 4.6.74 `src/app/api/erp/work-improvements/route.ts`
+#### 4.6.75 `src/app/api/erp/work-improvements/route.ts`
 - **규모 / 계층 / 메뉴ID**: 985줄 (32.9 KB) / `L6_API_ROUTES` / `WORK_IMPROVEMENT` / 대칭·연관 쌍: 없음
 - **주요 Export 심볼**: `dynamic`, `GET`, `POST`, `PUT`, `PATCH`, `DELETE`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/erpApprovalLine.ts`, `src/lib/erpApprovalServer.ts`, `src/lib/erpSchemaCache.ts`, `src/lib/supabaseErp.ts` · 호출 API 없음
@@ -2072,7 +2099,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 주주명세서 발급 화면의 메타데이터를 정의하고 ShareholderRegistryClient 컴포넌트를 렌더링하는 Next.js 페이지 엔트리
 
-### 4.8 `L8_DOMAIN_LIBS` — 공통 도메인·보안·연동 라이브러리 계층 (45개)
+### 4.8 `L8_DOMAIN_LIBS` — 공통 도메인·보안·연동 라이브러리 계층 (48개)
 
 대상 범위: src/lib/* · src/types/*
 
@@ -2160,7 +2187,7 @@
 - **규모 / 계층 / 메뉴ID**: 29줄 (1.2 KB) / `L8_DOMAIN_LIBS` / `ORGANIZATION` / 대칭·연관 쌍: `src/app/api/erp/employees/route.ts`
 - **주요 Export 심볼**: `ensureEmployeeEmploymentColumns`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/erpSchemaCache.ts` · 호출 API 없음
-- **역방향 피참조 (`In`, `Fan-In: 4`)**: `src/app/api/erp/employees/route.ts`, `src/app/api/erp/organization/batch/route.ts`, `src/app/api/erp/payroll/route.ts`, `src/app/api/erp/services/contracts/route.ts`
+- **역방향 피참조 (`In`, `Fan-In: 5`)**: `src/app/api/erp/employees/route.ts`, `src/app/api/erp/organization/batch/route.ts`, `src/app/api/erp/payroll/route.ts`, `src/app/api/erp/payroll/settlement/route.ts`, `src/app/api/erp/services/contracts/route.ts`
 - **접근 DB 테이블 / 최적화 시그널**: DB `erp_employees` · 시그널 없음
 - **핵심 기능 명세**: runSchemaInitOnce 1회 캐싱으로 erp_employees 고용형태(employment_type) 및 계약 지급조건(contract_pay_basis, contract_pay_note) 컬럼을 멱등 초기화하는 서버 SSOT 모듈
 
@@ -2168,27 +2195,35 @@
 - **규모 / 계층 / 메뉴ID**: 36줄 (1.4 KB) / `L8_DOMAIN_LIBS` / `EXPENSE_RECEIPT` / 대칭·연관 쌍: `src/app/api/erp/expenses/route.ts`
 - **주요 Export 심볼**: `ensureExpenseSchema`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/erpSchemaCache.ts` · 호출 API 없음
-- **역방향 피참조 (`In`, `Fan-In: 2`)**: `src/app/api/erp/expenses/route.ts`, `src/app/api/erp/payroll/route.ts`
+- **역방향 피참조 (`In`, `Fan-In: 3`)**: `src/app/api/erp/expenses/route.ts`, `src/app/api/erp/payroll/route.ts`, `src/app/api/erp/payroll/settlement/route.ts`
 - **접근 DB 테이블 / 최적화 시그널**: DB `erp_employees`, `erp_expense_receipts`, `erp_payroll_records` · 시그널 없음
 - **핵심 기능 명세**: runSchemaInitOnce 1회 캐싱으로 erp_expense_receipts 테이블 및 급여 개인경비 정산 컬럼(personal_expense_amount)을 멱등 초기화하는 서버 SSOT 모듈
 
-#### 4.8.13 `src/lib/erpFormat.ts`
+#### 4.8.13 `src/lib/erpFolderAccessClient.ts`
+- **규모 / 계층 / 메뉴ID**: 137줄 (4.7 KB) / `L8_DOMAIN_LIBS` / `PAYROLL_SETTLEMENT` / 대칭·연관 쌍: `src/app/erp/components/PayrollSettlementTab.tsx`
+- **주요 Export 심볼**: `isDirectoryPickerSupported`, `loadSavedPayrollDirectoryHandle`, `savePayrollDirectoryHandle`, `clearSavedPayrollDirectoryHandle`, `pickAndSavePayrollDirectoryHandle`, `writeWorkbookToDesignatedFolder`
+- **정방향 의존 (`Out`)**: 내부 import 없음 · 호출 API 없음
+- **역방향 피참조 (`In`, `Fan-In: 1`)**: `src/app/erp/components/PayrollSettlementTab.tsx`
+- **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
+- **핵심 기능 명세**: IndexedDB로 로컬 기준 폴더 핸들을 유지하고 지정된 연도·월 폴더 구조 하위에 엑셀 파일을 기록하는 브라우저 폴더 접근 헬퍼
+
+#### 4.8.14 `src/lib/erpFormat.ts`
 - **규모 / 계층 / 메뉴ID**: 215줄 (7.2 KB) / `L8_DOMAIN_LIBS` / `SHARED` / 대칭·연관 쌍: 없음
 - **주요 Export 심볼**: `formatErpNumber`, `formatErpInputNumber`, `formatErpSignedInputNumber`, `toErpInputString`, `cleanErpNumber`, `formatErpCurrency`, `formatErpQty`, `SortDirection`, `SortState`, `ErpSortState`, `cycleErpSort`, `sortErpItems`
 - **정방향 의존 (`Out`)**: 내부 import 없음 · 호출 API 없음
-- **역방향 피참조 (`In`, `Fan-In: 79`)**: `src/app/erp/components/ApprovalInboxTab.tsx`, `src/app/erp/components/ApprovalRulesTab.tsx`, `src/app/erp/components/AssetManagementTab.tsx`, `src/app/erp/components/BankMatchingTab.tsx`, `src/app/erp/components/CloudShareTab.tsx`, `src/app/erp/components/ContractTaxInvoiceSection.tsx`, `src/app/erp/components/ExpenseReceiptTab.tsx`, `src/app/erp/components/FinancialReportTab.tsx`, `src/app/erp/components/ForkliftOptionAttachPanel.tsx`, `src/app/erp/components/ForkliftSpecEditor.tsx`, `src/app/erp/components/GovSupportIntelTab.tsx`, `src/app/erp/components/InboundRegTab.tsx`, `src/app/erp/components/LeaveApplyTab.tsx`, `src/app/erp/components/LeaveManageTab.tsx`, `src/app/erp/components/OrganizationTab.tsx`, `src/app/erp/components/OtManagementTab.tsx`, `src/app/erp/components/OutboundRegTab.tsx`, `src/app/erp/components/PartnerManagementTab.tsx`, `src/app/erp/components/PayrollTab.tsx`, `src/app/erp/components/PermissionsTab.tsx`, `src/app/erp/components/ProductManagementTab.tsx`, `src/app/erp/components/RentalBizDirectoryTab.tsx`, `src/app/erp/components/RentalMaintenanceTab.tsx`, `src/app/erp/components/SortableTh.tsx`, `src/app/erp/components/TradeTab.tsx`, `src/app/erp/components/WarrantyManagementTab.tsx`, `src/app/erp/components/assets/AssetAcquireModal.tsx`, `src/app/erp/components/assets/AssetDepreciationLedgerView.tsx`, `src/app/erp/components/assets/AssetDossierDrawer.tsx`, `src/app/erp/components/assets/AssetSummaryAndDetailTables.tsx`, `src/app/erp/components/bank-matching/BankLedgerGridAndSummary.tsx`, `src/app/erp/components/bank-matching/BankMatchModal.tsx`, `src/app/erp/components/bank-matching/ManualTransactionModal.tsx`, `src/app/erp/components/corporate-docs/CorporateDocVaultSubTab.tsx`, `src/app/erp/components/corporate-docs/TemplateStudioSubTab.tsx`, `src/app/erp/components/employment-contracts/EmploymentContractFormAndListPanel.tsx`, `src/app/erp/components/expenses/ExpenseCreateAndPreviewModals.tsx`, `src/app/erp/components/financial-report/FinancialDetailLedgerSection.tsx`, `src/app/erp/components/financial-report/FinancialStatementsBoard.tsx`, `src/app/erp/components/financial-report/MonthlyAccountMatrixSection.tsx`, `src/app/erp/components/organization/OrgTreeAndMemberGrid.tsx`, `src/app/erp/components/organization/ProfileCompensationAndLeaveSection.tsx`, `src/app/erp/components/organization/useOrganizationController.ts`, `src/app/erp/components/outbound/OutboundBillingAndLogsPanel.tsx`, `src/app/erp/components/overtime/OtRequestModal.tsx`, `src/app/erp/components/partners/BizStatusBatchModal.tsx`, `src/app/erp/components/partners/PartnerListPanel.tsx`, `src/app/erp/components/payroll/PayrollEditAndOcrModals.tsx`, `src/app/erp/components/products/ProductDossierAndAddModal.tsx`, `src/app/erp/components/rental-biz-dir/PortalGuideModal.tsx`, `src/app/erp/components/rental-biz-dir/RentalBizToolbarAndGrid.tsx`, `src/app/erp/components/rental-maintenance/HoursWearAndVehicleStockTabs.tsx`, `src/app/erp/components/rental-maintenance/MaintenanceActivitiesAndPmSubTabs.tsx`, `src/app/erp/components/rental-maintenance/RentalMaintActivityModal.tsx`, `src/app/erp/components/rental-maintenance/RentalMaintStockVehicleModals.tsx`, `src/app/erp/components/rental/RentalAddContractModal.tsx`, `src/app/erp/components/rental/RentalAssetModelModals.tsx`, `src/app/erp/components/rental/RentalEditContractModal.tsx`, `src/app/erp/components/rental/RentalSubTabGrids.tsx`, `src/app/erp/components/rental/useRentalTabController.ts`, `src/app/erp/components/service/ProRataFormulaGuideBox.tsx`, `src/app/erp/components/service/ServiceAddContractModal.tsx`, `src/app/erp/components/service/ServiceBillingModal.tsx`, `src/app/erp/components/service/ServiceEditContractModal.tsx`, `src/app/erp/components/service/ServiceLedgersAndDocModal.tsx`, `src/app/erp/components/service/useServiceTabController.ts`, `src/app/erp/components/tax-invoice/TaxInvoiceReconcileModal.tsx`, `src/app/erp/components/tax-invoice/TaxKpiAndFilterBar.tsx`, `src/app/erp/components/tax-invoice/TaxLedgerSubTab.tsx`, `src/app/erp/components/tax-invoice/TaxUnissuedAndSyncSubTabs.tsx`, `src/app/erp/components/tax-invoice/useTaxInvoiceController.ts`, `src/app/erp/components/trade/TradeInventoryAndProductsSubTabs.tsx`, `src/app/erp/components/trade/TradeProductPurchaseModals.tsx`, `src/app/erp/components/trade/TradeSaleBillingModals.tsx`, `src/app/erp/components/trade/TradeSalesBillingSubTabs.tsx`, `src/app/erp/components/trade/tradeHelpers.ts`, `src/app/erp/components/warranty/WarrantyDossierAndAddModal.tsx`, `src/app/share/[code]/page.tsx`, `src/lib/erpHrLaborDomain.ts`
+- **역방향 피참조 (`In`, `Fan-In: 80`)**: `src/app/erp/components/ApprovalInboxTab.tsx`, `src/app/erp/components/ApprovalRulesTab.tsx`, `src/app/erp/components/AssetManagementTab.tsx`, `src/app/erp/components/BankMatchingTab.tsx`, `src/app/erp/components/CloudShareTab.tsx`, `src/app/erp/components/ContractTaxInvoiceSection.tsx`, `src/app/erp/components/ExpenseReceiptTab.tsx`, `src/app/erp/components/FinancialReportTab.tsx`, `src/app/erp/components/ForkliftOptionAttachPanel.tsx`, `src/app/erp/components/ForkliftSpecEditor.tsx`, `src/app/erp/components/GovSupportIntelTab.tsx`, `src/app/erp/components/InboundRegTab.tsx`, `src/app/erp/components/LeaveApplyTab.tsx`, `src/app/erp/components/LeaveManageTab.tsx`, `src/app/erp/components/OrganizationTab.tsx`, `src/app/erp/components/OtManagementTab.tsx`, `src/app/erp/components/OutboundRegTab.tsx`, `src/app/erp/components/PartnerManagementTab.tsx`, `src/app/erp/components/PayrollSettlementTab.tsx`, `src/app/erp/components/PayrollTab.tsx`, `src/app/erp/components/PermissionsTab.tsx`, `src/app/erp/components/ProductManagementTab.tsx`, `src/app/erp/components/RentalBizDirectoryTab.tsx`, `src/app/erp/components/RentalMaintenanceTab.tsx`, `src/app/erp/components/SortableTh.tsx`, `src/app/erp/components/TradeTab.tsx`, `src/app/erp/components/WarrantyManagementTab.tsx`, `src/app/erp/components/assets/AssetAcquireModal.tsx`, `src/app/erp/components/assets/AssetDepreciationLedgerView.tsx`, `src/app/erp/components/assets/AssetDossierDrawer.tsx`, `src/app/erp/components/assets/AssetSummaryAndDetailTables.tsx`, `src/app/erp/components/bank-matching/BankLedgerGridAndSummary.tsx`, `src/app/erp/components/bank-matching/BankMatchModal.tsx`, `src/app/erp/components/bank-matching/ManualTransactionModal.tsx`, `src/app/erp/components/corporate-docs/CorporateDocVaultSubTab.tsx`, `src/app/erp/components/corporate-docs/TemplateStudioSubTab.tsx`, `src/app/erp/components/employment-contracts/EmploymentContractFormAndListPanel.tsx`, `src/app/erp/components/expenses/ExpenseCreateAndPreviewModals.tsx`, `src/app/erp/components/financial-report/FinancialDetailLedgerSection.tsx`, `src/app/erp/components/financial-report/FinancialStatementsBoard.tsx`, `src/app/erp/components/financial-report/MonthlyAccountMatrixSection.tsx`, `src/app/erp/components/organization/OrgTreeAndMemberGrid.tsx`, `src/app/erp/components/organization/ProfileCompensationAndLeaveSection.tsx`, `src/app/erp/components/organization/useOrganizationController.ts`, `src/app/erp/components/outbound/OutboundBillingAndLogsPanel.tsx`, `src/app/erp/components/overtime/OtRequestModal.tsx`, `src/app/erp/components/partners/BizStatusBatchModal.tsx`, `src/app/erp/components/partners/PartnerListPanel.tsx`, `src/app/erp/components/payroll/PayrollEditAndOcrModals.tsx`, `src/app/erp/components/products/ProductDossierAndAddModal.tsx`, `src/app/erp/components/rental-biz-dir/PortalGuideModal.tsx`, `src/app/erp/components/rental-biz-dir/RentalBizToolbarAndGrid.tsx`, `src/app/erp/components/rental-maintenance/HoursWearAndVehicleStockTabs.tsx`, `src/app/erp/components/rental-maintenance/MaintenanceActivitiesAndPmSubTabs.tsx`, `src/app/erp/components/rental-maintenance/RentalMaintActivityModal.tsx`, `src/app/erp/components/rental-maintenance/RentalMaintStockVehicleModals.tsx`, `src/app/erp/components/rental/RentalAddContractModal.tsx`, `src/app/erp/components/rental/RentalAssetModelModals.tsx`, `src/app/erp/components/rental/RentalEditContractModal.tsx`, `src/app/erp/components/rental/RentalSubTabGrids.tsx`, `src/app/erp/components/rental/useRentalTabController.ts`, `src/app/erp/components/service/ProRataFormulaGuideBox.tsx`, `src/app/erp/components/service/ServiceAddContractModal.tsx`, `src/app/erp/components/service/ServiceBillingModal.tsx`, `src/app/erp/components/service/ServiceEditContractModal.tsx`, `src/app/erp/components/service/ServiceLedgersAndDocModal.tsx`, `src/app/erp/components/service/useServiceTabController.ts`, `src/app/erp/components/tax-invoice/TaxInvoiceReconcileModal.tsx`, `src/app/erp/components/tax-invoice/TaxKpiAndFilterBar.tsx`, `src/app/erp/components/tax-invoice/TaxLedgerSubTab.tsx`, `src/app/erp/components/tax-invoice/TaxUnissuedAndSyncSubTabs.tsx`, `src/app/erp/components/tax-invoice/useTaxInvoiceController.ts`, `src/app/erp/components/trade/TradeInventoryAndProductsSubTabs.tsx`, `src/app/erp/components/trade/TradeProductPurchaseModals.tsx`, `src/app/erp/components/trade/TradeSaleBillingModals.tsx`, `src/app/erp/components/trade/TradeSalesBillingSubTabs.tsx`, `src/app/erp/components/trade/tradeHelpers.ts`, `src/app/erp/components/warranty/WarrantyDossierAndAddModal.tsx`, `src/app/share/[code]/page.tsx`, `src/lib/erpHrLaborDomain.ts`
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 `HIGH_COUPLING_HUB`
 - **핵심 기능 명세**: 숫자·통화·수량 포맷팅, 정수 입력 정제 및 3단계 테이블 정렬(cycleErpSort, sortErpItems)을 제공하는 전사 공용 포맷·정렬 SSOT 모듈
 
-#### 4.8.14 `src/lib/erpHrLaborDomain.ts`
+#### 4.8.15 `src/lib/erpHrLaborDomain.ts`
 - **규모 / 계층 / 메뉴ID**: 1133줄 (38.4 KB) / `L8_DOMAIN_LIBS` / `SHARED` / 대칭·연관 쌍: `src/lib/erpFormat.ts`
 - **주요 Export 심볼**: `formatErpLeaveDays`, `LeaveTypeCode`, `LeaveTypeMeta`, `LEAVE_TYPE_LIST`, `LEAVE_TYPE_MAP`, `isNonDeductingLeaveType`, `getLeaveTypeLabel`, `calculateWeekdayCount`, `calculateAnnualLeaveEntitlement`, `isKoreanNonWorkingDay`, `OvertimeBreakdownResult`, `calculateOvertimeBreakdown` 외 16개
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/erpFormat.ts` · 호출 API 없음
-- **역방향 피참조 (`In`, `Fan-In: 20`)**: `src/app/api/erp/employees/reset-leave/route.ts`, `src/app/api/erp/employees/route.ts`, `src/app/api/erp/employment-contracts/route.ts`, `src/app/api/erp/leaves/route.ts`, `src/app/api/erp/organization/batch/route.ts`, `src/app/api/erp/overtimes/route.ts`, `src/app/api/erp/payroll/route.ts`, `src/app/api/erp/services/contracts/route.ts`, `src/app/erp/components/LeaveApplyTab.tsx`, `src/app/erp/components/LeaveManageTab.tsx`, `src/app/erp/components/OtManagementTab.tsx`, `src/app/erp/components/organization/ProfileCompensationAndLeaveSection.tsx`, `src/app/erp/components/organization/organizationTypes.ts`, `src/app/erp/components/overtime/OtRequestModal.tsx`, `src/app/erp/components/service/ProRataFormulaGuideBox.tsx`, `src/app/erp/components/service/ServiceAddContractModal.tsx`, `src/app/erp/components/service/ServiceBillingModal.tsx`, `src/app/erp/components/service/ServiceEditContractModal.tsx`, `src/app/erp/components/service/serviceTypes.ts`, `src/app/erp/components/service/useServiceTabController.ts`
+- **역방향 피참조 (`In`, `Fan-In: 23`)**: `src/app/api/erp/employees/reset-leave/route.ts`, `src/app/api/erp/employees/route.ts`, `src/app/api/erp/employment-contracts/route.ts`, `src/app/api/erp/leaves/route.ts`, `src/app/api/erp/organization/batch/route.ts`, `src/app/api/erp/overtimes/route.ts`, `src/app/api/erp/payroll/route.ts`, `src/app/api/erp/payroll/settlement/route.ts`, `src/app/api/erp/services/contracts/route.ts`, `src/app/erp/components/LeaveApplyTab.tsx`, `src/app/erp/components/LeaveManageTab.tsx`, `src/app/erp/components/OtManagementTab.tsx`, `src/app/erp/components/PayrollSettlementTab.tsx`, `src/app/erp/components/organization/ProfileCompensationAndLeaveSection.tsx`, `src/app/erp/components/organization/organizationTypes.ts`, `src/app/erp/components/overtime/OtRequestModal.tsx`, `src/app/erp/components/service/ProRataFormulaGuideBox.tsx`, `src/app/erp/components/service/ServiceAddContractModal.tsx`, `src/app/erp/components/service/ServiceBillingModal.tsx`, `src/app/erp/components/service/ServiceEditContractModal.tsx`, `src/app/erp/components/service/serviceTypes.ts`, `src/app/erp/components/service/useServiceTabController.ts`, `src/lib/erpPayrollSettlementExcel.ts`
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 `HIGH_COUPLING_HUB`
 - **핵심 기능 명세**: 연차 휴가 유형·비례연차 부여·평일수 산출, 공휴일 판별, 초과근무 가산수당 및 209시간 주휴 입퇴사 일할계산을 제공하는 인사·노무 도메인 SSOT 모듈
 
-#### 4.8.15 `src/lib/erpInoutTxService.ts`
+#### 4.8.16 `src/lib/erpInoutTxService.ts`
 - **규모 / 계층 / 메뉴ID**: 980줄 (33 KB) / `L8_DOMAIN_LIBS` / `OUTBOUND_REG` / 대칭·연관 쌍: `src/app/api/erp/inout/route.ts`
 - **주요 Export 심볼**: `InoutValidationError`, `computeMonthlyProRata`, `executeOutboundInoutTx`, `executeInboundInoutTx`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/erpContractTemplate.ts`, `src/lib/forkliftDomain.ts`, `src/lib/partnerStatusService.ts`, `src/lib/rentalFeeUtils.ts` · 호출 API 없음
@@ -2196,7 +2231,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB `erp_asset_hour_logs`, `erp_asset_inout_logs`, `erp_audit_logs`, `erp_forklift_warranties`, `erp_partners`, `erp_rental_assets`, `erp_rental_billings`, `erp_rental_contracts`, `erp_rental_products` · 시그널 없음
 - **핵심 기능 명세**: 월할 일할계산(computeMonthlyProRata), UNNEST 배치 월별 청구 생성·갱신 기반 출고 트랜잭션(executeOutboundInoutTx) 및 입고 회수 트랜잭션(executeInboundInoutTx)을 제공
 
-#### 4.8.16 `src/lib/erpMasterDataBus.ts`
+#### 4.8.17 `src/lib/erpMasterDataBus.ts`
 - **규모 / 계층 / 메뉴ID**: 153줄 (4.1 KB) / `L8_DOMAIN_LIBS` / `SHARED` / 대칭·연관 쌍: 없음
 - **주요 Export 심볼**: `MasterDataDomain`, `fetchCachedMasterData`, `invalidateMasterData`, `onMasterDataInvalidated`, `useMasterDataSync`
 - **정방향 의존 (`Out`)**: 내부 import 없음 · 호출 API 없음
@@ -2204,7 +2239,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 클라이언트 마스터 데이터 45초 메모리 캐싱, 중복 요청 병합, 도메인별 캐시 무효화 이벤트 발행 및 Keep-Alive 탭 동기화 훅을 제공하는 모듈
 
-#### 4.8.17 `src/lib/erpMenuHistory.ts`
+#### 4.8.18 `src/lib/erpMenuHistory.ts`
 - **규모 / 계층 / 메뉴ID**: 165줄 (4.2 KB) / `L8_DOMAIN_LIBS` / `SHARED` / 대칭·연관 쌍: 없음
 - **주요 Export 심볼**: `MenuHistoryEntry`, `MenuHistoryState`, `MAX_MENU_HISTORY`, `createMenuHistory`, `pushMenuHistory`, `stepMenuHistoryBack`, `stepMenuHistoryForward`, `pruneMenuHistoryByAllowed`, `canStepMenuBack`, `canStepMenuForward`, `getPrevMenuEntry`, `getNextMenuEntry`
 - **정방향 의존 (`Out`)**: 내부 import 없음 · 호출 API 없음
@@ -2212,7 +2247,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: ERP 메뉴 방문 이력 스택(최대 50건)의 추가, 이전·다음 이동 및 허용 메뉴 집합 기준 이력 정리를 처리하는 순수 상태 머신 유틸
 
-#### 4.8.18 `src/lib/erpOcrEngine.ts`
+#### 4.8.19 `src/lib/erpOcrEngine.ts`
 - **규모 / 계층 / 메뉴ID**: 436줄 (14.5 KB) / `L8_DOMAIN_LIBS` / `SHARED` / 대칭·연관 쌍: `src/lib/groqServerKey.ts`
 - **주요 Export 심볼**: `GroqJsonOcrOptions`, `extractTextFromPdfBuffer`, `extractCleanJsonObject`, `callGroqJsonOcr`, `normalizeKoreanBankName`, `cleanBankAccountNo`, `formatBizRegNo`, `formatCorpRegNo`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/groqServerKey.ts` · 호출 API 없음
@@ -2220,15 +2255,31 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: PDF ToUnicode CMap 텍스트 해독, Groq LLM JSON 펜스 제거·재시도 파싱, 한국 은행명·계좌번호·사업자번호 정규화를 통합 제공하는 OCR 엔진 SSOT
 
-#### 4.8.19 `src/lib/erpRbacGuard.ts`
+#### 4.8.20 `src/lib/erpPayrollSettlementExcel.ts`
+- **규모 / 계층 / 메뉴ID**: 387줄 (11.6 KB) / `L8_DOMAIN_LIBS` / `PAYROLL_SETTLEMENT` / 대칭·연관 쌍: `src/app/api/erp/payroll/settlement/route.ts`
+- **주요 Export 심볼**: `PayrollSettlementItem`, `PayrollSettlementNoteBlock`, `resolvePayrollFolderTokens`, `resolvePayrollFileName`, `dedupeSubpathAgainstRootName`, `ymdToExcelSerial`, `buildPayrollSettlementWorkbook`
+- **정방향 의존 (`Out`)**: 내부 import `src/lib/erpHrLaborDomain.ts` · 호출 API 없음
+- **역방향 피참조 (`In`, `Fan-In: 3`)**: `src/app/api/erp/payroll/settlement/route.ts`, `src/app/erp/components/PayrollSettlementTab.tsx`, `src/app/erp/components/payroll/PayrollSettlementFolderAndNotes.tsx`
+- **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
+- **핵심 기능 명세**: 월별 세무사 전달용 지급내역 엑셀 통합문서 생성(SUM 수식·회계서식·하단 미사용 연차 블록) 및 연월 기반 폴더 경로·파일명 치환 유틸리티
+
+#### 4.8.21 `src/lib/erpPayrollSettlementSchema.ts`
+- **규모 / 계층 / 메뉴ID**: 35줄 (1.3 KB) / `L8_DOMAIN_LIBS` / `PAYROLL_SETTLEMENT` / 대칭·연관 쌍: `src/app/api/erp/payroll/settlement/route.ts`
+- **주요 Export 심볼**: `ensurePayrollSettlementSchema`
+- **정방향 의존 (`Out`)**: 내부 import `src/lib/erpSchemaCache.ts` · 호출 API 없음
+- **역방향 피참조 (`In`, `Fan-In: 1`)**: `src/app/api/erp/payroll/settlement/route.ts`
+- **접근 DB 테이블 / 최적화 시그널**: DB `erp_payroll_settlements` · 시그널 없음
+- **핵심 기능 명세**: runSchemaInitOnce 1회 캐싱으로 erp_payroll_settlements 월별 급여 정산관리 및 폴더 경로 설정 테이블을 멱등 초기화하는 서버 SSOT 모듈
+
+#### 4.8.22 `src/lib/erpRbacGuard.ts`
 - **규모 / 계층 / 메뉴ID**: 226줄 (6.1 KB) / `L8_DOMAIN_LIBS` / `SHARED` / 대칭·연관 쌍: `src/lib/erpSessionToken.ts`
 - **주요 Export 심볼**: `invalidateRbacCache`, `getRolePermissionMap`, `RbacGuardResult`, `requireMenuPermission`, `logPiiReadAudit`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/erpSecurityAudit.ts`, `src/lib/erpSessionToken.ts`, `src/lib/supabaseErp.ts` · 호출 API 없음
-- **역방향 피참조 (`In`, `Fan-In: 7`)**: `src/app/api/erp/bank-matching/route.ts`, `src/app/api/erp/employment-contracts/route.ts`, `src/app/api/erp/expenses/route.ts`, `src/app/api/erp/financial-report/route.ts`, `src/app/api/erp/payroll/route.ts`, `src/app/api/erp/permissions/route.ts`, `src/app/api/erp/tax-invoices/route.ts`
-- **접근 DB 테이블 / 최적화 시그널**: DB `erp_role_permissions` · 시그널 없음
+- **역방향 피참조 (`In`, `Fan-In: 8`)**: `src/app/api/erp/bank-matching/route.ts`, `src/app/api/erp/employment-contracts/route.ts`, `src/app/api/erp/expenses/route.ts`, `src/app/api/erp/financial-report/route.ts`, `src/app/api/erp/payroll/route.ts`, `src/app/api/erp/payroll/settlement/route.ts`, `src/app/api/erp/permissions/route.ts`, `src/app/api/erp/tax-invoices/route.ts`
+- **접근 DB 테이블 / 최적화 시그널**: DB `erp_role_permissions` · 시그널 `HIGH_COUPLING_HUB`
 - **핵심 기능 명세**: 요청 세션 검증, erp_role_permissions 60초 캐시 기반 메뉴별 view·save·bill 권한 검사 및 PII 열람 감사로그 적재를 수행하는 API 가드
 
-#### 4.8.20 `src/lib/erpRentalContractService.ts`
+#### 4.8.23 `src/lib/erpRentalContractService.ts`
 - **규모 / 계층 / 메뉴ID**: 537줄 (17.8 KB) / `L8_DOMAIN_LIBS` / `RENTAL` / 대칭·연관 쌍: `src/app/api/erp/rental/contracts/route.ts`
 - **주요 Export 심볼**: `RentalItemAssignInput`, `ReservedRentalAsset`, `RentalContractRateTerms`, `normalizeRentalContractRows`, `resolveContractRateTerms`, `buildOptionAddonTaxRows`, `buildGroupedTaxItemsForContract`, `buildContractTaxSummaryTx`, `reserveRentalContractAssetsTx`, `assignAssetsToRentalContractBatchTx`, `syncPartnerTaxEmailsTx`, `releaseContractAssetsTx` 외 1개
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/forkliftDomain.ts`, `src/lib/rentalFeeUtils.ts` · 호출 API 없음
@@ -2236,15 +2287,15 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB `erp_asset_inout_logs`, `erp_partners`, `erp_rental_assets`, `erp_rental_contracts`, `erp_rental_products` · 시그널 없음
 - **핵심 기능 명세**: 임대계약 자산 예약(LATERAL FOR UPDATE)·UNNEST 배치 출고 배정·반납 해제·거래처 세금계산서 수신이메일 동기화 및 과세 요약 생성을 수행하는 트랜잭션 서비스
 
-#### 4.8.21 `src/lib/erpSchemaCache.ts`
+#### 4.8.24 `src/lib/erpSchemaCache.ts`
 - **규모 / 계층 / 메뉴ID**: 61줄 (2.5 KB) / `L8_DOMAIN_LIBS` / `SHARED` / 대칭·연관 쌍: 없음
 - **주요 Export 심볼**: `runSchemaInitOnce`, `ensureErpCoreIndexes`
 - **정방향 의존 (`Out`)**: 내부 import 없음 · 호출 API 없음
-- **역방향 피참조 (`In`, `Fan-In: 19`)**: `src/app/api/erp/approvals/rules/route.ts`, `src/app/api/erp/cloud-shares/route.ts`, `src/app/api/erp/corporate-docs/route.ts`, `src/app/api/erp/employment-contracts/route.ts`, `src/app/api/erp/financial-report/route.ts`, `src/app/api/erp/gov-support/route.ts`, `src/app/api/erp/obsidian/route.ts`, `src/app/api/erp/partners/route.ts`, `src/app/api/erp/payroll/route.ts`, `src/app/api/erp/permissions/route.ts`, `src/app/api/erp/rental-directory/rentalDirectorySyncService.ts`, `src/app/api/erp/shareholder-registry/route.ts`, `src/app/api/erp/work-improvements/route.ts`, `src/lib/erpBankClosing.ts`, `src/lib/erpDepreciationSync.ts`, `src/lib/erpEmployeeSchema.ts`, `src/lib/erpExpenseSchema.ts`, `src/lib/erpSecurityAudit.ts`, `src/lib/partnerStatusService.ts`
+- **역방향 피참조 (`In`, `Fan-In: 20`)**: `src/app/api/erp/approvals/rules/route.ts`, `src/app/api/erp/cloud-shares/route.ts`, `src/app/api/erp/corporate-docs/route.ts`, `src/app/api/erp/employment-contracts/route.ts`, `src/app/api/erp/financial-report/route.ts`, `src/app/api/erp/gov-support/route.ts`, `src/app/api/erp/obsidian/route.ts`, `src/app/api/erp/partners/route.ts`, `src/app/api/erp/payroll/route.ts`, `src/app/api/erp/permissions/route.ts`, `src/app/api/erp/rental-directory/rentalDirectorySyncService.ts`, `src/app/api/erp/shareholder-registry/route.ts`, `src/app/api/erp/work-improvements/route.ts`, `src/lib/erpBankClosing.ts`, `src/lib/erpDepreciationSync.ts`, `src/lib/erpEmployeeSchema.ts`, `src/lib/erpExpenseSchema.ts`, `src/lib/erpPayrollSettlementSchema.ts`, `src/lib/erpSecurityAudit.ts`, `src/lib/partnerStatusService.ts`
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 `HIGH_COUPLING_HUB`
 - **핵심 기능 명세**: 프로세스 수명 동안 스키마 DDL 초기화를 키별 1회 실행으로 캐싱하고 erp_* 핵심 조회 테이블의 성능 인덱스를 멱등 생성하는 서버 유틸
 
-#### 4.8.22 `src/lib/erpSecurityAudit.ts`
+#### 4.8.25 `src/lib/erpSecurityAudit.ts`
 - **규모 / 계층 / 메뉴ID**: 215줄 (6.7 KB) / `L8_DOMAIN_LIBS` / `SHARED` / 대칭·연관 쌍: 없음
 - **주요 Export 심볼**: `getClientIpFromRequest`, `isHttpsRequest`, `buildSessionCookieHeader`, `buildClearSessionCookieHeader`, `checkLoginRateLimit`, `recordLoginFailure`, `clearLoginFailures`, `getErpSessionFromRequest`, `ensureSecurityAuditSchema`, `SecurityAuditEventInput`, `logSecurityAuditEvent`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/erpSchemaCache.ts`, `src/lib/erpSessionToken.ts`, `src/lib/supabaseErp.ts` · 호출 API 없음
@@ -2252,7 +2303,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB `erp_security_audit_logs` · 시그널 `HIGH_COUPLING_HUB`
 - **핵심 기능 명세**: 클라이언트 IP 추출, 세션 쿠키 헤더 생성, IP·ID별 로그인 5회 실패 10분 잠금 제어 및 erp_security_audit_logs 감사로그 기록을 수행
 
-#### 4.8.23 `src/lib/erpSessionToken.ts`
+#### 4.8.26 `src/lib/erpSessionToken.ts`
 - **규모 / 계층 / 메뉴ID**: 143줄 (4.2 KB) / `L8_DOMAIN_LIBS` / `SHARED` / 대칭·연관 쌍: `src/lib/erpSecurityAudit.ts`
 - **주요 Export 심볼**: `ERP_SESSION_COOKIE_NAME`, `ERP_SESSION_TTL_SECONDS`, `ErpSessionPayload`, `signErpSessionToken`, `verifyErpSessionToken`, `extractCookieValue`
 - **정방향 의존 (`Out`)**: 내부 import 없음 · 호출 API 없음
@@ -2260,7 +2311,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: Web Crypto HMAC-SHA256 기반 8시간 만료 ERP 세션 토큰 서명·검증 및 요청 Cookie 헤더 값 추출을 제공하는 Edge·Node 공용 모듈
 
-#### 4.8.24 `src/lib/erpTaxReconcileEngine.ts`
+#### 4.8.27 `src/lib/erpTaxReconcileEngine.ts`
 - **규모 / 계층 / 메뉴ID**: 740줄 (27.9 KB) / `L8_DOMAIN_LIBS` / `TAX` / 대칭·연관 쌍: `src/app/api/erp/tax-invoices/reconcile/route.ts`
 - **주요 Export 심볼**: `DAY_MS`, `CompanyAliasMatchResult`, `MatchScoreResult`, `InvoiceMatchPartitionItem`, `PartitionAutoMatchOutput`, `AutoMatchResultItem`, `LinkedBillingSyncTarget`, `parseIsoDayMs`, `extractPositiveIds`, `normalizeCompanyName`, `checkCompanyAliasMatch`, `computeMatchScore` 외 5개
 - **정방향 의존 (`Out`)**: 내부 import 없음 · 호출 API 없음
@@ -2268,7 +2319,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB `erp_rental_billings`, `erp_service_billings`, `erp_trade_billings` · 시그널 없음
 - **핵심 기능 명세**: 거래처 별칭 정규화, 세금계산서·통장 점수 산출, 부분합 다중매칭, 파티션 자동대사 엔진 및 청구대장 상태 일괄 동기화를 제공하는 서버 모듈
 
-#### 4.8.25 `src/lib/forkliftDomain.ts`
+#### 4.8.28 `src/lib/forkliftDomain.ts`
 - **규모 / 계층 / 메뉴ID**: 360줄 (12 KB) / `L8_DOMAIN_LIBS` / `RENTAL` / 대칭·연관 쌍: `src/lib/forkliftSchemaInit.ts`
 - **주요 Export 심볼**: `ForkliftItemClass`, `ForkliftWarrantyStatus`, `FORKLIFT_ITEM_CLASS_OPTIONS`, `FORKLIFT_POWER_TYPES`, `FORKLIFT_MAST_TYPES`, `FORKLIFT_TIRE_TYPES`, `FORKLIFT_OPTION_GROUPS`, `FORKLIFT_PART_GROUPS`, `ForkliftSpecData`, `AttachedForkliftOption`, `normalizeItemClass`, `getItemClassLabel` 외 8개
 - **정방향 의존 (`Out`)**: 내부 import 없음 · 호출 API 없음
@@ -2276,7 +2327,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 `HIGH_COUPLING_HUB`
 - **핵심 기능 명세**: 지게차 완제품·옵션·부품 분류 상수, 제원 JSON 파싱·요약, 장착 옵션 금액 집계 및 보증 만료일·가동시간 기준 보증 상태 판정 함수를 제공
 
-#### 4.8.26 `src/lib/forkliftSchemaInit.ts`
+#### 4.8.29 `src/lib/forkliftSchemaInit.ts`
 - **규모 / 계층 / 메뉴ID**: 113줄 (5 KB) / `L8_DOMAIN_LIBS` / `RENTAL` / 대칭·연관 쌍: `src/lib/forkliftDomain.ts`
 - **주요 Export 심볼**: `FORKLIFT_DDL_STATEMENTS`, `ensureForkliftSchema`
 - **정방향 의존 (`Out`)**: 내부 import 없음 · 호출 API 없음
@@ -2284,7 +2335,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB `erp_forklift_warranties`, `erp_forklift_warranty_claims`, `erp_rental_assets`, `erp_rental_contracts`, `erp_rental_products`, `erp_trade_products`, `erp_trade_sales` · 시그널 `HIGH_COUPLING_HUB`
 - **핵심 기능 명세**: 매매·렌탈 제품·판매·자산·계약 테이블에 지게차 제원·옵션·보증 컬럼을 추가하고 보증·클레임 테이블을 멱등 생성하는 스키마 초기화 모듈
 
-#### 4.8.27 `src/lib/forkliftWarrantyService.ts`
+#### 4.8.30 `src/lib/forkliftWarrantyService.ts`
 - **규모 / 계층 / 메뉴ID**: 219줄 (6.1 KB) / `L8_DOMAIN_LIBS` / `WARRANTY` / 대칭·연관 쌍: `src/app/api/erp/assets/route.ts`
 - **주요 Export 심볼**: `ForkliftWarrantyUpsertInput`, `upsertForkliftWarrantiesBatchTx`
 - **정방향 의존 (`Out`)**: 내부 import 없음 · 호출 API 없음
@@ -2292,7 +2343,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB `erp_forklift_warranties` · 시그널 없음
 - **핵심 기능 명세**: 렌탈자산 취득(RENTAL_ASSET)과 유통판매(SALE) 경로의 차대번호 기준 보증카드 일괄 UPSERT(upsertForkliftWarrantiesBatchTx)를 수행하는 UNNEST 트랜잭션 SSOT 모듈
 
-#### 4.8.28 `src/lib/groqServerKey.ts`
+#### 4.8.31 `src/lib/groqServerKey.ts`
 - **규모 / 계층 / 메뉴ID**: 39줄 (1.1 KB) / `L8_DOMAIN_LIBS` / `SHARED` / 대칭·연관 쌍: 없음
 - **주요 Export 심볼**: `getGroqApiKey`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/piiCrypto.ts`, `src/lib/supabaseErp.ts` · 호출 API 없음
@@ -2300,7 +2351,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB `erp_ai_intel_settings` · 시그널 없음
 - **핵심 기능 명세**: 환경변수 GROQ_API_KEY 또는 erp_ai_intel_settings 암호화 키를 복호화해 5분 메모리 캐시로 제공하는 서버 전용 키 조회 모듈
 
-#### 4.8.29 `src/lib/hangulSearch.ts`
+#### 4.8.32 `src/lib/hangulSearch.ts`
 - **규모 / 계층 / 메뉴ID**: 307줄 (9.6 KB) / `L8_DOMAIN_LIBS` / `SHARED` / 대칭·연관 쌍: 없음
 - **주요 Export 심볼**: `CHOSUNG_LIST`, `COMPLEX_CONSONANT_MAP`, `decomposeComplexConsonants`, `HANGUL_BASE`, `HANGUL_END`, `isHangulSyllable`, `isChosungChar`, `getChosung`, `extractChosung`, `createHangulSearchRegex`, `containsChosung`, `HangulMatcher` 외 10개
 - **정방향 의존 (`Out`)**: 내부 import 없음 · 호출 API 없음
@@ -2308,7 +2359,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 `HIGH_COUPLING_HUB`
 - **핵심 기능 명세**: 복자음 분해, 초성 추출, 정규식 매처 캐싱, 다중 토큰 AND 통합검색, 거래처명 정제 및 가나다순 정렬을 수행하는 한글 초성 검색 유틸
 
-#### 4.8.30 `src/lib/ibkBankParser.ts`
+#### 4.8.33 `src/lib/ibkBankParser.ts`
 - **규모 / 계층 / 메뉴ID**: 447줄 (14.6 KB) / `L8_DOMAIN_LIBS` / `BANK_MATCHING` / 대칭·연관 쌍: 없음
 - **주요 Export 심볼**: `ParsedBankTransaction`, `BankImportMeta`, `parseXlsxBufferToRows`, `decodeTextBuffer`, `parseCsvOrTsvTextToRows`, `extractBankTransactionsFromRows`, `parseBankFileBuffer`
 - **정방향 의존 (`Out`)**: 내부 import 없음 · 호출 API 없음
@@ -2316,7 +2367,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: IBK기업은행 XLSX(ZIP)·CSV·TSV·HTML 표 파일을 디코딩·파싱하여 계좌 메타데이터와 중복 방지 txHash 포함 입출금 거래 내역을 추출
 
-#### 4.8.31 `src/lib/partnerStatusClient.ts`
+#### 4.8.34 `src/lib/partnerStatusClient.ts`
 - **규모 / 계층 / 메뉴ID**: 158줄 (5.1 KB) / `L8_DOMAIN_LIBS` / `SHARED` / 대칭·연관 쌍: `src/lib/partnerStatusService.ts`
 - **주요 Export 심볼**: `NtsBizState`, `PartnerStatusType`, `PartnerTradeCheckTarget`, `PartnerTradeBlockInfo`, `normalizeBizNoDigits`, `formatBizNoHyphen`, `isPartnerTradeBlocked`, `getPartnerTradeBlockInfo`, `findBlockedPartnerMatch`, `getNtsBizStateBadgeLabel`
 - **정방향 의존 (`Out`)**: 내부 import 없음 · 호출 API 없음
@@ -2324,7 +2375,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 `HIGH_COUPLING_HUB`
 - **핵심 기능 명세**: 사업자번호 정규화, 거래처·국세청 휴폐업 상태 기반 거래차단 판별, 배지 메타정보 생성 및 차단 거래처 매칭을 제공하는 클라이언트·서버 공용 모듈
 
-#### 4.8.32 `src/lib/partnerStatusService.ts`
+#### 4.8.35 `src/lib/partnerStatusService.ts`
 - **규모 / 계층 / 메뉴ID**: 304줄 (9.9 KB) / `L8_DOMAIN_LIBS` / `SHARED` / 대칭·연관 쌍: `src/lib/partnerStatusClient.ts`
 - **주요 Export 심볼**: `NtsBizStatusResult`, `PartnerTradeBlockedError`, `ensurePartnerStatusSchema`, `parseHomeTaxStatusPayload`, `queryNtsBizStatusSingle`, `queryNtsBizStatusBatch`, `assertPartnerTradable`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/erpSchemaCache.ts`, `src/lib/partnerStatusClient.ts` · 호출 API 없음
@@ -2332,7 +2383,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB `erp_partners` · 시그널 `HIGH_COUPLING_HUB`
 - **핵심 기능 명세**: erp_partners 국세청 상태 컬럼 보강, 홈택스 사업자 상태 단건·배치 조회 파싱 및 거래 생성 전 차단 거래처 검증 예외 발생을 수행하는 서버 모듈
 
-#### 4.8.33 `src/lib/piiCrypto.ts`
+#### 4.8.36 `src/lib/piiCrypto.ts`
 - **규모 / 계층 / 메뉴ID**: 185줄 (7 KB) / `L8_DOMAIN_LIBS` / `SHARED` / 대칭·연관 쌍: 없음
 - **주요 Export 심볼**: `isEncryptedPii`, `encryptPii`, `decryptPii`, `hmacPiiBlindIndex`, `maskResidentRegNo`, `maskBankAccount`, `maskPhone`, `hashPassword`, `verifyPassword`
 - **정방향 의존 (`Out`)**: 내부 import 없음 · 호출 API 없음
@@ -2340,7 +2391,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 `HIGH_COUPLING_HUB`
 - **핵심 기능 명세**: AES-256-GCM 개인정보 암복호화, HMAC-SHA256 블라인드 인덱스, 주민번호·계좌·전화 마스킹 및 scrypt 비밀번호 해시·검증을 제공
 
-#### 4.8.34 `src/lib/popbillService.ts`
+#### 4.8.37 `src/lib/popbillService.ts`
 - **규모 / 계층 / 메뉴ID**: 656줄 (24.6 KB) / `L8_DOMAIN_LIBS` / `TAX` / 대칭·연관 쌍: `src/types/popbill.d.ts`
 - **주요 Export 심볼**: `popbillTaxService`, `POPBILL_REGISTERED_CORP_NUM`, `POPBILL_INDIVIDUAL_CORP_NUM`, `resolvePopbillCorpNum`, `PopbillTaxItem`, `PopbillIssueParams`, `registIssuePopbill`, `getPopbillInfo`, `getPopbillPopUpURL`, `getPopbillPrintURL`, `getPopbillPortalURL`, `getPopbillLiveStatus` 외 5개
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/businessEntities.ts`, `src/lib/erpContractTemplate.ts` · 호출 API 없음
@@ -2348,7 +2399,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 팝빌 SDK 기반 전자세금계산서 정식발행·임시등록·국세청 즉시전송·이메일 재전송·인증서 검증·잔액 및 포털 URL 조회를 수행하는 서버 모듈
 
-#### 4.8.35 `src/lib/r2ErpVault.ts`
+#### 4.8.38 `src/lib/r2ErpVault.ts`
 - **규모 / 계층 / 메뉴ID**: 355줄 (11 KB) / `L8_DOMAIN_LIBS` / `SHARED` / 대칭·연관 쌍: 없음
 - **주요 Export 심볼**: `putErpPrivateObject`, `getErpPrivateObject`, `deleteErpPrivateObject`, `createErpPresignedUrl`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/piiCrypto.ts`, `src/lib/supabaseErp.ts` · 호출 API 없음
@@ -2356,7 +2407,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB `erp_system_secrets` · 시그널 `HIGH_COUPLING_HUB`
 - **핵심 기능 명세**: 환경변수 또는 erp_system_secrets 복호화 키로 S3 Signature V4 서명을 생성하여 Cloudflare R2 비공개 버킷 업로드·다운로드·삭제·Presigned URL을 제공
 
-#### 4.8.36 `src/lib/rentalFeeUtils.ts`
+#### 4.8.39 `src/lib/rentalFeeUtils.ts`
 - **규모 / 계층 / 메뉴ID**: 176줄 (6 KB) / `L8_DOMAIN_LIBS` / `RENTAL` / 대칭·연관 쌍: `src/lib/rentalSchemaInit.ts`
 - **주요 Export 심볼**: `RentalRateBasis`, `RENTAL_RATE_BASIS_OPTIONS`, `parseNumericInput`, `calculateAutoDailyRentalFee`, `isLegacyAutoDividedDailyFee`, `resolveDailyRentalFee`, `normalizeRentalRateBasis`, `inferRentalRateBasis`, `getRentalRateBasisLabel`, `getRentalRateBasisShortLabel`, `computeRentalSupplyByBasis`
 - **정방향 의존 (`Out`)**: 내부 import 없음 · 호출 API 없음
@@ -2364,7 +2415,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 `HIGH_COUPLING_HUB`
 - **핵심 기능 명세**: 월단가·직접입력 일단가·월단가 30분할 천원 반올림 일단가 산출, 레거시 일단가 판별, 과금 기준 추론 및 가동일수 기반 공급가액 계산을 수행
 
-#### 4.8.37 `src/lib/rentalMaintPartStockTx.ts`
+#### 4.8.40 `src/lib/rentalMaintPartStockTx.ts`
 - **규모 / 계층 / 메뉴ID**: 748줄 (26 KB) / `L8_DOMAIN_LIBS` / `RENTAL_MAINTENANCE` / 대칭·연관 쌍: `src/lib/rentalMaintenanceSchema.ts`
 - **주요 Export 심볼**: `ServiceVehicleLockRow`, `PartStockMovementInput`, `PartTransferInput`, `PartTransferResult`, `lockVehicleRowsOrdered`, `insertPartStockMovementTx`, `applyMaintenancePartsTx`, `reverseMaintenancePartsTx`, `executePartStockTransferTx`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/forkliftDomain.ts`, `src/lib/rentalMaintenanceDomain.ts`, `src/lib/rentalMaintenanceSchema.ts` · 호출 API 없음
@@ -2372,7 +2423,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB `erp_part_stock_movements`, `erp_rental_maintenance_parts`, `erp_service_vehicles`, `erp_trade_products`, `erp_vehicle_part_stocks` · 시그널 없음
 - **핵심 기능 명세**: 렌탈 정비·차량재고 이동 트랜잭션 전용 부품·차량 락 및 UNNEST 기반 일괄 차감·환입·이력 적재 서버 모듈
 
-#### 4.8.38 `src/lib/rentalMaintenanceDomain.ts`
+#### 4.8.41 `src/lib/rentalMaintenanceDomain.ts`
 - **규모 / 계층 / 메뉴ID**: 429줄 (13 KB) / `L8_DOMAIN_LIBS` / `RENTAL_MAINTENANCE` / 대칭·연관 쌍: `src/lib/rentalMaintenanceSchema.ts`
 - **주요 Export 심볼**: `MaintenanceType`, `MaintenanceResultStatus`, `PmChecklistStatus`, `PartStockSource`, `PartTransferType`, `PmDueStatus`, `WearSeverityStatus`, `PmChecklistItem`, `WearComponentDefinition`, `AssetWearConfigItem`, `AssetWearComputedItem`, `AssetWearSummary` 외 20개
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/forkliftDomain.ts` · 호출 API 없음
@@ -2380,7 +2431,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 `HIGH_COUPLING_HUB`
 - **핵심 기능 명세**: 렌탈 장비 정비 유형·점검표·소모품 마모 기준 상수를 정의하고 예방정비 일정(OVERDUE·DUE_SOON) 및 시간 기반 부품 마모도를 계산하는 모듈
 
-#### 4.8.39 `src/lib/rentalMaintenanceSchema.ts`
+#### 4.8.42 `src/lib/rentalMaintenanceSchema.ts`
 - **규모 / 계층 / 메뉴ID**: 217줄 (8.8 KB) / `L8_DOMAIN_LIBS` / `RENTAL_MAINTENANCE` / 대칭·연관 쌍: `src/lib/rentalMaintenanceDomain.ts`
 - **주요 Export 심볼**: `RentalMaintenanceValidationError`, `cleanNumericValue`, `ensureRentalMaintenanceSchema`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/forkliftSchemaInit.ts` · 호출 API 없음
@@ -2388,7 +2439,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB `erp_asset_hour_logs`, `erp_asset_wear_states`, `erp_employees`, `erp_part_stock_movements`, `erp_rental_assets`, `erp_rental_maintenance_parts`, `erp_rental_maintenances`, `erp_service_vehicles`, `erp_trade_products`, `erp_vehicle_part_stocks` · 시그널 `HIGH_COUPLING_HUB`
 - **핵심 기능 명세**: 정비차량·부품재고·정비이력·가동시간·마모상태 테이블 DDL 멱등 초기화(ensureRentalMaintenanceSchema)와 숫자 정제·검증 오류 클래스를 제공하는 스키마 기반 모듈
 
-#### 4.8.40 `src/lib/rentalMaintenanceTxService.ts`
+#### 4.8.43 `src/lib/rentalMaintenanceTxService.ts`
 - **규모 / 계층 / 메뉴ID**: 579줄 (22.7 KB) / `L8_DOMAIN_LIBS` / `RENTAL_MAINTENANCE` / 대칭·연관 쌍: `src/lib/rentalMaintPartStockTx.ts`
 - **주요 Export 심볼**: `CreateRentalMaintenanceParams`, `UpdateRentalMaintenanceParams`, `normalizeMaintenanceType`, `normalizeMaintenanceResult`, `normalizePartLinesInput`, `createRentalMaintenanceTx`, `updateRentalMaintenanceTx`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/forkliftDomain.ts`, `src/lib/rentalMaintPartStockTx.ts`, `src/lib/rentalMaintenanceDomain.ts`, `src/lib/rentalMaintenanceSchema.ts`, `src/lib/rentalOperatingHoursTxService.ts` · 호출 API 없음
@@ -2396,7 +2447,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB `erp_asset_hour_logs`, `erp_employees`, `erp_rental_assets`, `erp_rental_maintenance_parts`, `erp_rental_maintenances`, `erp_rental_products`, `erp_service_vehicles` · 시그널 없음
 - **핵심 기능 명세**: 렌탈 정비 등록·수정 오케스트레이션, 정비차량·장비 검증 및 rentalMaintPartStockTx 연계 정비이력·예방정비 알림 트랜잭션 서버 서비스 모듈
 
-#### 4.8.41 `src/lib/rentalOperatingHoursTxService.ts`
+#### 4.8.44 `src/lib/rentalOperatingHoursTxService.ts`
 - **규모 / 계층 / 메뉴ID**: 346줄 (10.9 KB) / `L8_DOMAIN_LIBS` / `RENTAL_MAINTENANCE` / 대칭·연관 쌍: `src/lib/rentalMaintenanceSchema.ts`
 - **주요 Export 심볼**: `syncWarrantyOperatingHoursTx`, `applyWearComponentResetsTx`, `recordAssetOperatingHoursTx`, `saveAssetWearConfigTx`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/forkliftDomain.ts`, `src/lib/rentalMaintenanceDomain.ts`, `src/lib/rentalMaintenanceSchema.ts` · 호출 API 없음
@@ -2404,7 +2455,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB `erp_asset_hour_logs`, `erp_asset_wear_states`, `erp_forklift_warranties`, `erp_rental_assets` · 시그널 없음
 - **핵심 기능 명세**: 장비 누적 가동시간 기록, 지게차 보증 가동시간 동기화 및 UNNEST 기반 소모품 마모 상태 일괄 리셋·기준 설정 트랜잭션 서버 서비스 모듈
 
-#### 4.8.42 `src/lib/rentalSchemaInit.ts`
+#### 4.8.45 `src/lib/rentalSchemaInit.ts`
 - **규모 / 계층 / 메뉴ID**: 33줄 (1 KB) / `L8_DOMAIN_LIBS` / `RENTAL` / 대칭·연관 쌍: `src/lib/rentalFeeUtils.ts`
 - **주요 Export 심볼**: `ensureRentalRateSchema`
 - **정방향 의존 (`Out`)**: 내부 import 없음 · 호출 API 없음
@@ -2412,15 +2463,15 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB `erp_rental_assets`, `erp_rental_contracts` · 시그널 없음
 - **핵심 기능 명세**: erp_rental_contracts.rate_basis 및 erp_rental_assets.current_daily_rate 컬럼을 멱등 추가하는 서버 전용 렌탈 스키마 초기화 모듈
 
-#### 4.8.43 `src/lib/supabaseErp.ts`
+#### 4.8.46 `src/lib/supabaseErp.ts`
 - **규모 / 계층 / 메뉴ID**: 35줄 (1.1 KB) / `L8_DOMAIN_LIBS` / `SHARED` / 대칭·연관 쌍: 없음
 - **주요 Export 심볼**: `supabaseErp`, `getErpPool`
 - **정방향 의존 (`Out`)**: 내부 import 없음 · 호출 API 없음
-- **역방향 피참조 (`In`, `Fan-In: 64`)**: `src/app/api/erp/approvals/route.ts`, `src/app/api/erp/approvals/rules/route.ts`, `src/app/api/erp/assets/depreciation/route.ts`, `src/app/api/erp/assets/logs/route.ts`, `src/app/api/erp/assets/route.ts`, `src/app/api/erp/auth/change-password/route.ts`, `src/app/api/erp/auth/login/route.ts`, `src/app/api/erp/auth/session/route.ts`, `src/app/api/erp/bank-matching/route.ts`, `src/app/api/erp/cloud-shares/files/route.ts`, `src/app/api/erp/cloud-shares/route.ts`, `src/app/api/erp/corporate-docs/route.ts`, `src/app/api/erp/departments/route.ts`, `src/app/api/erp/employees/reset-leave/route.ts`, `src/app/api/erp/employees/route.ts`, `src/app/api/erp/employment-contracts/route.ts`, `src/app/api/erp/expenses/route.ts`, `src/app/api/erp/financial-report/route.ts`, `src/app/api/erp/gov-support/route.ts`, `src/app/api/erp/inout/route.ts`, `src/app/api/erp/leaves/route.ts`, `src/app/api/erp/obsidian/route.ts`, `src/app/api/erp/organization/batch/route.ts`, `src/app/api/erp/overtimes/route.ts`, `src/app/api/erp/partners/check-biz-status/route.ts`, `src/app/api/erp/partners/contacts/route.ts`, `src/app/api/erp/partners/route.ts`, `src/app/api/erp/payroll/ocr/route.ts`, `src/app/api/erp/payroll/route.ts`, `src/app/api/erp/permissions/route.ts`, `src/app/api/erp/products/route.ts`, `src/app/api/erp/rental-directory/route.ts`, `src/app/api/erp/rental/assets/route.ts`, `src/app/api/erp/rental/billings/route.ts`, `src/app/api/erp/rental/contracts/route.ts`, `src/app/api/erp/rental/depreciation/route.ts`, `src/app/api/erp/rental/maintenance/route.ts`, `src/app/api/erp/rental/operating-hours/route.ts`, `src/app/api/erp/rental/products/route.ts`, `src/app/api/erp/rental/vehicle-stocks/route.ts`, `src/app/api/erp/rental/vehicles/route.ts`, `src/app/api/erp/services/billings/route.ts`, `src/app/api/erp/services/contracts/route.ts`, `src/app/api/erp/shareholder-registry/route.ts`, `src/app/api/erp/tax-invoices/hometax/route.ts`, `src/app/api/erp/tax-invoices/popbill/route.ts`, `src/app/api/erp/tax-invoices/reconcile/route.ts`, `src/app/api/erp/tax-invoices/route.ts`, `src/app/api/erp/tax-invoices/viewer/route.ts`, `src/app/api/erp/trade/billings/route.ts`, `src/app/api/erp/trade/products/route.ts`, `src/app/api/erp/trade/purchases/route.ts`, `src/app/api/erp/trade/sales/route.ts`, `src/app/api/erp/trade/settlement/route.ts`, `src/app/api/erp/warranties/claims/route.ts`, `src/app/api/erp/warranties/route.ts`, `src/app/api/erp/work-improvements/route.ts`, `src/app/api/share/[code]/download/route.ts`, `src/app/api/share/[code]/route.ts`, `src/lib/erpBankReconcileService.ts`, `src/lib/erpRbacGuard.ts`, `src/lib/erpSecurityAudit.ts`, `src/lib/groqServerKey.ts`, `src/lib/r2ErpVault.ts`
+- **역방향 피참조 (`In`, `Fan-In: 65`)**: `src/app/api/erp/approvals/route.ts`, `src/app/api/erp/approvals/rules/route.ts`, `src/app/api/erp/assets/depreciation/route.ts`, `src/app/api/erp/assets/logs/route.ts`, `src/app/api/erp/assets/route.ts`, `src/app/api/erp/auth/change-password/route.ts`, `src/app/api/erp/auth/login/route.ts`, `src/app/api/erp/auth/session/route.ts`, `src/app/api/erp/bank-matching/route.ts`, `src/app/api/erp/cloud-shares/files/route.ts`, `src/app/api/erp/cloud-shares/route.ts`, `src/app/api/erp/corporate-docs/route.ts`, `src/app/api/erp/departments/route.ts`, `src/app/api/erp/employees/reset-leave/route.ts`, `src/app/api/erp/employees/route.ts`, `src/app/api/erp/employment-contracts/route.ts`, `src/app/api/erp/expenses/route.ts`, `src/app/api/erp/financial-report/route.ts`, `src/app/api/erp/gov-support/route.ts`, `src/app/api/erp/inout/route.ts`, `src/app/api/erp/leaves/route.ts`, `src/app/api/erp/obsidian/route.ts`, `src/app/api/erp/organization/batch/route.ts`, `src/app/api/erp/overtimes/route.ts`, `src/app/api/erp/partners/check-biz-status/route.ts`, `src/app/api/erp/partners/contacts/route.ts`, `src/app/api/erp/partners/route.ts`, `src/app/api/erp/payroll/ocr/route.ts`, `src/app/api/erp/payroll/route.ts`, `src/app/api/erp/payroll/settlement/route.ts`, `src/app/api/erp/permissions/route.ts`, `src/app/api/erp/products/route.ts`, `src/app/api/erp/rental-directory/route.ts`, `src/app/api/erp/rental/assets/route.ts`, `src/app/api/erp/rental/billings/route.ts`, `src/app/api/erp/rental/contracts/route.ts`, `src/app/api/erp/rental/depreciation/route.ts`, `src/app/api/erp/rental/maintenance/route.ts`, `src/app/api/erp/rental/operating-hours/route.ts`, `src/app/api/erp/rental/products/route.ts`, `src/app/api/erp/rental/vehicle-stocks/route.ts`, `src/app/api/erp/rental/vehicles/route.ts`, `src/app/api/erp/services/billings/route.ts`, `src/app/api/erp/services/contracts/route.ts`, `src/app/api/erp/shareholder-registry/route.ts`, `src/app/api/erp/tax-invoices/hometax/route.ts`, `src/app/api/erp/tax-invoices/popbill/route.ts`, `src/app/api/erp/tax-invoices/reconcile/route.ts`, `src/app/api/erp/tax-invoices/route.ts`, `src/app/api/erp/tax-invoices/viewer/route.ts`, `src/app/api/erp/trade/billings/route.ts`, `src/app/api/erp/trade/products/route.ts`, `src/app/api/erp/trade/purchases/route.ts`, `src/app/api/erp/trade/sales/route.ts`, `src/app/api/erp/trade/settlement/route.ts`, `src/app/api/erp/warranties/claims/route.ts`, `src/app/api/erp/warranties/route.ts`, `src/app/api/erp/work-improvements/route.ts`, `src/app/api/share/[code]/download/route.ts`, `src/app/api/share/[code]/route.ts`, `src/lib/erpBankReconcileService.ts`, `src/lib/erpRbacGuard.ts`, `src/lib/erpSecurityAudit.ts`, `src/lib/groqServerKey.ts`, `src/lib/r2ErpVault.ts`
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 `HIGH_COUPLING_HUB`
 - **핵심 기능 명세**: Supabase 서비스 클라이언트(supabaseErp)와 전역 싱글턴 pg Pool 연결 풀(getErpPool)을 생성·관리하는 서버 전용 DB 접속 모듈
 
-#### 4.8.44 `src/lib/tradeInventoryDomain.ts`
+#### 4.8.47 `src/lib/tradeInventoryDomain.ts`
 - **규모 / 계층 / 메뉴ID**: 517줄 (16.1 KB) / `L8_DOMAIN_LIBS` / `TRADE` / 대칭·연관 쌍: 없음
 - **주요 Export 심볼**: `AgingTier`, `AGING_TIER_LABELS`, `TradeInboundProductInput`, `TradeInboundPurchaseEventInput`, `TradeYardReceiptEventInput`, `TradeInventoryLotRow`, `TradeProductInventorySummary`, `TradeInventoryFilterCriteria`, `getTodayKstDateString`, `normalizeDateStr`, `computeElapsedDays`, `resolveAgingTier` 외 6개
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/forkliftDomain.ts`, `src/lib/hangulSearch.ts` · 호출 API 없음
@@ -2428,7 +2479,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 매입전표·주기장입고 기반 Reverse-FIFO 잔여 재고 로트 산출, 입고 경과일수·장기재고 구간 분류 및 다중 조건 재고 필터링을 수행하는 도메인 모듈
 
-#### 4.8.45 `src/types/popbill.d.ts`
+#### 4.8.48 `src/types/popbill.d.ts`
 - **규모 / 계층 / 메뉴ID**: 5줄 (0.1 KB) / `L8_DOMAIN_LIBS` / `TAX` / 대칭·연관 쌍: `src/lib/popbillService.ts`
 - **주요 Export 심볼**: `default (popbill)`
 - **정방향 의존 (`Out`)**: 내부 import 없음 · 호출 API 없음
@@ -2457,7 +2508,7 @@
 - **핵심 기능 명세**: 계층별 분할 사전(uiDescriptions.cjs, uiSubmoduleDescriptions.cjs, serverDescriptions.cjs)을 병합해 www.dragonrpa.co.kr/erp 구성 코드 파일 명세 사전(SSOT)을 내보내는 엔트리 모듈
 
 #### 4.9.3 `scripts/descriptions/serverDescriptions.cjs`
-- **규모 / 계층 / 메뉴ID**: 977줄 (43.7 KB) / `L9_DB_RPA_SCRIPTS` / `SHARED` / 대칭·연관 쌍: `scripts/descriptions/uiDescriptions.cjs`
+- **규모 / 계층 / 메뉴ID**: 1005줄 (45.2 KB) / `L9_DB_RPA_SCRIPTS` / `SHARED` / 대칭·연관 쌍: `scripts/descriptions/uiDescriptions.cjs`
 - **주요 Export 심볼**: `SERVER_FILE_DESCRIPTIONS`
 - **정방향 의존 (`Out`)**: 내부 import 없음 · 호출 API 없음
 - **역방향 피참조 (`In`, `Fan-In: 1`)**: `scripts/code_file_descriptions.cjs`
@@ -2465,7 +2516,7 @@
 - **핵심 기능 명세**: L6~L9 API 라우트·연계 라우트·도메인 라이브러리·DB/RPA/명세 스크립트 파일의 계층·menuId·연관 쌍·무수식어 기능 명세 사전 모듈
 
 #### 4.9.4 `scripts/descriptions/uiDescriptions.cjs`
-- **규모 / 계층 / 메뉴ID**: 431줄 (22.5 KB) / `L9_DB_RPA_SCRIPTS` / `SHARED` / 대칭·연관 쌍: `scripts/descriptions/uiSubmoduleDescriptions.cjs`
+- **규모 / 계층 / 메뉴ID**: 438줄 (22.9 KB) / `L9_DB_RPA_SCRIPTS` / `SHARED` / 대칭·연관 쌍: `scripts/descriptions/uiSubmoduleDescriptions.cjs`
 - **주요 Export 심볼**: `UI_FILE_DESCRIPTIONS`
 - **정방향 의존 (`Out`)**: 내부 import 없음 · 호출 API 없음
 - **역방향 피참조 (`In`, `Fan-In: 1`)**: `scripts/code_file_descriptions.cjs`
@@ -2473,7 +2524,7 @@
 - **핵심 기능 명세**: L1~L3 및 L5 UI 셸·공통 컴포넌트·탭·정적 데이터 계층 파일의 계층·menuId·연관 쌍·무수식어 기능 명세 사전 모듈
 
 #### 4.9.5 `scripts/descriptions/uiSubmoduleDescriptions.cjs`
-- **규모 / 계층 / 메뉴ID**: 644줄 (37.9 KB) / `L9_DB_RPA_SCRIPTS` / `SHARED` / 대칭·연관 쌍: `scripts/descriptions/uiDescriptions.cjs`
+- **규모 / 계층 / 메뉴ID**: 651줄 (38.4 KB) / `L9_DB_RPA_SCRIPTS` / `SHARED` / 대칭·연관 쌍: `scripts/descriptions/uiDescriptions.cjs`
 - **주요 Export 심볼**: `UI_SUBMODULE_DESCRIPTIONS`
 - **정방향 의존 (`Out`)**: 내부 import 없음 · 호출 API 없음
 - **역방향 피참조 (`In`, `Fan-In: 1`)**: `scripts/code_file_descriptions.cjs`
@@ -2481,7 +2532,7 @@
 - **핵심 기능 명세**: L4 도메인 하위 패널·모달·타입·훅 계층 파일의 계층·menuId·연관 쌍·무수식어 기능 명세 사전 모듈
 
 #### 4.9.6 `scripts/generate_code_file_spec.cjs`
-- **규모 / 계층 / 메뉴ID**: 1450줄 (50.5 KB) / `L9_DB_RPA_SCRIPTS` / `SHARED` / 대칭·연관 쌍: `scripts/code_file_descriptions.cjs`
+- **규모 / 계층 / 메뉴ID**: 1451줄 (50.5 KB) / `L9_DB_RPA_SCRIPTS` / `SHARED` / 대칭·연관 쌍: `scripts/code_file_descriptions.cjs`
 - **주요 Export 심볼**: 없음 (진입점/설정/정적파일)
 - **정방향 의존 (`Out`)**: 내부 import 없음 · 호출 API `/api/share/[code]`
 - **역방향 피참조 (`In`, `Fan-In: 0`)**: 없음

@@ -288,19 +288,12 @@ const UI_FILE_DESCRIPTIONS = {
     description:
       "거래처 관리(매출처·매입처) 탭. 목록·상세 패널, usePartnerDocAndNtsActions 훅 연동, 지연 로딩 OCR·일괄조회·문서뷰어 모달 제어.",
   },
-  "src/app/erp/components/PayrollSettlementTab.tsx": {
-    layer: "L3_UI_TABS",
-    menuId: "PAYROLL_SETTLEMENT",
-    counterpart: "src/app/api/erp/payroll/settlement/route.ts",
-    description:
-      "급여 정산관리 탭. /api/erp/payroll/settlement 월별 급여·초과근무·경비·입퇴사·미사용 연차 편집 및 지정 폴더구조 엑셀 파일 생성 제어.",
-  },
   "src/app/erp/components/PayrollTab.tsx": {
     layer: "L3_UI_TABS",
     menuId: "PAYROLL",
     counterpart: "src/app/erp/components/OtManagementTab.tsx",
     description:
-      "급여 정산 탭. /api/erp/payroll 월별 일괄 계산·용역수지 대차대조·승인지급 마감 처리 및 급여수정·OCR 모달(PayrollEditAndOcrModals) 지연 로딩 제어.",
+      "통합 급여 정산관리 탭. 공유 귀속연월 기준 1단계 세무사 전달 내역·폴더구조 엑셀 생성과 2단계 확정 급여대장(OCR·용역수지·승인지급 마감) 2단계 워크플로우 제어.",
   },
   "src/app/erp/components/PermissionsTab.tsx": {
     layer: "L3_UI_TABS",

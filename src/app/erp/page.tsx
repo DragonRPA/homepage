@@ -94,10 +94,6 @@ const BankMatchingTab = dynamic(
   () => import("./components/BankMatchingTab").then((m) => m.BankMatchingTab),
   { ssr: false, loading: TabLoadingSkeleton }
 );
-const PayrollSettlementTab = dynamic(
-  () => import("./components/PayrollSettlementTab").then((m) => m.PayrollSettlementTab),
-  { ssr: false, loading: TabLoadingSkeleton }
-);
 const PayrollTab = dynamic(
   () => import("./components/PayrollTab").then((m) => m.PayrollTab),
   { ssr: false, loading: TabLoadingSkeleton }
@@ -327,20 +323,8 @@ export default function ErpMainPage() {
             isActive={activeMenu === "BANK_MATCHING"}
           />
         );
-      case "PAYROLL_SETTLEMENT":
-        return (
-          <PayrollSettlementTab
-            currentUser={menuUser}
-            onNavigateToPayroll={() => navigateToMenu("PAYROLL", "FINANCE")}
-          />
-        );
       case "PAYROLL":
-        return (
-          <PayrollTab
-            currentUser={menuUser}
-            onNavigateToSettlement={() => navigateToMenu("PAYROLL_SETTLEMENT", "FINANCE")}
-          />
-        );
+        return <PayrollTab currentUser={menuUser} />;
       case "ACCOUNTING_STANDARD":
         return (
           <div className="p-4">

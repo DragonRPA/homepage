@@ -371,12 +371,26 @@ const UI_SUBMODULE_DESCRIPTIONS = {
     description:
       "급여대장 PDF 업로드 OCR 추출·대조 모달과 개인별 급여 항목 세부 편집·저장 모달(PayrollEditAndOcrModals)을 지연 로딩 단위로 제공한다.",
   },
+  "src/app/erp/components/payroll/PayrollLedgerSubView.tsx": {
+    layer: "L4_UI_SUBMODULES",
+    menuId: "PAYROLL",
+    counterpart: "src/app/erp/components/PayrollTab.tsx",
+    description:
+      "급여 정산관리 2단계 확정 급여대장·이체마감 그리드, 용역 계약금액 인라인 저장, 순 용역 수익 및 대차대조 요약 뷰를 제공한다.",
+  },
   "src/app/erp/components/payroll/PayrollSettlementFolderAndNotes.tsx": {
     layer: "L4_UI_SUBMODULES",
-    menuId: "PAYROLL_SETTLEMENT",
-    counterpart: "src/app/erp/components/PayrollSettlementTab.tsx",
+    menuId: "PAYROLL",
+    counterpart: "src/app/erp/components/PayrollTab.tsx",
     description:
       "급여 정산관리 상단 기준 폴더·경로·파일명 규칙 바(PayrollSettlementFolderBar)와 하단 세무사 전달 주석·미사용 연차 블록 편집기(PayrollSettlementNotesEditor)를 제공한다.",
+  },
+  "src/app/erp/components/payroll/PayrollTaxAccountantSubView.tsx": {
+    layer: "L4_UI_SUBMODULES",
+    menuId: "PAYROLL",
+    counterpart: "src/app/erp/components/PayrollTab.tsx",
+    description:
+      "급여 정산관리 1단계 세무사 전달 내역 편집 그리드, 미결재·변동 알림, 폴더구조 엑셀 파일 생성 및 전달완료 액션 뷰를 제공한다.",
   },
   "src/app/erp/components/products/ProductDossierAndAddModal.tsx": {
     layer: "L4_UI_SUBMODULES",

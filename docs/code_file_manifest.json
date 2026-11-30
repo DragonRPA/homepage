@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0.0",
   "targetRoute": "https://www.dragonrpa.co.kr/erp",
-  "specFingerprint": "3f742f9adedd04be",
+  "specFingerprint": "d5b22cd13f64c214",
   "summary": {
-    "totalErpFiles": 290,
-    "totalLines": 160789,
-    "totalKB": 9333.3,
+    "totalErpFiles": 291,
+    "totalLines": 160934,
+    "totalKB": 9340.4,
     "godFileCount": 0,
     "largeStaticDataCount": 3,
     "highCouplingHubCount": 24,
@@ -19,8 +19,8 @@
       "key": "L1_SHELL_SECURITY",
       "label": "진입 셸 및 보안 가드 계층",
       "fileCount": 10,
-      "totalLines": 3376,
-      "totalKB": 111.7
+      "totalLines": 3356,
+      "totalKB": 111
     },
     {
       "key": "L2_UI_SHARED",
@@ -32,16 +32,16 @@
     {
       "key": "L3_UI_TABS",
       "label": "메뉴 탭 화면 계층",
-      "fileCount": 34,
-      "totalLines": 26360,
-      "totalKB": 1123.8
+      "fileCount": 33,
+      "totalLines": 25453,
+      "totalKB": 1079.7
     },
     {
       "key": "L4_UI_SUBMODULES",
       "label": "도메인 하위 패널·모달·타입 계층",
-      "fileCount": 91,
-      "totalLines": 45181,
-      "totalKB": 2089.9
+      "fileCount": 93,
+      "totalLines": 46182,
+      "totalKB": 2139.1
     },
     {
       "key": "L5_STATIC_DATA",
@@ -54,8 +54,8 @@
       "key": "L6_API_ROUTES",
       "label": "백엔드 API 라우트 및 집계 엔진 계층",
       "fileCount": 75,
-      "totalLines": 58732,
-      "totalKB": 4947.7
+      "totalLines": 58796,
+      "totalKB": 4950.1
     },
     {
       "key": "L7_LINKED_ROUTES",
@@ -75,8 +75,8 @@
       "key": "L9_DB_RPA_SCRIPTS",
       "label": "DB 스키마·마이그레이션·RPA·명세 스크립트 계층",
       "fileCount": 12,
-      "totalLines": 5217,
-      "totalKB": 226.8
+      "totalLines": 5224,
+      "totalKB": 227.1
     }
   ],
   "files": [
@@ -164,8 +164,8 @@
     {
       "path": "scripts/descriptions/serverDescriptions.cjs",
       "lines": 1005,
-      "sizeBytes": 46297,
-      "sizeKB": 45.2,
+      "sizeBytes": 46233,
+      "sizeKB": 45.1,
       "layer": "L9_DB_RPA_SCRIPTS",
       "layerLabel": "DB 스키마·마이그레이션·RPA·명세 스크립트 계층",
       "menuId": "SHARED",
@@ -185,9 +185,9 @@
     },
     {
       "path": "scripts/descriptions/uiDescriptions.cjs",
-      "lines": 438,
-      "sizeBytes": 23421,
-      "sizeKB": 22.9,
+      "lines": 431,
+      "sizeBytes": 23068,
+      "sizeKB": 22.5,
       "layer": "L9_DB_RPA_SCRIPTS",
       "layerLabel": "DB 스키마·마이그레이션·RPA·명세 스크립트 계층",
       "menuId": "SHARED",
@@ -207,9 +207,9 @@
     },
     {
       "path": "scripts/descriptions/uiSubmoduleDescriptions.cjs",
-      "lines": 651,
-      "sizeBytes": 39281,
-      "sizeKB": 38.4,
+      "lines": 665,
+      "sizeBytes": 40028,
+      "sizeKB": 39.1,
       "layer": "L9_DB_RPA_SCRIPTS",
       "layerLabel": "DB 스키마·마이그레이션·RPA·명세 스크립트 계층",
       "menuId": "SHARED",
@@ -1602,9 +1602,9 @@
     },
     {
       "path": "src/app/api/erp/payroll/route.ts",
-      "lines": 927,
-      "sizeBytes": 40133,
-      "sizeKB": 39.2,
+      "lines": 991,
+      "sizeBytes": 42609,
+      "sizeKB": 41.6,
       "layer": "L6_API_ROUTES",
       "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
       "menuId": "PAYROLL",
@@ -1619,6 +1619,7 @@
         "src/lib/erpEmployeeSchema.ts",
         "src/lib/erpExpenseSchema.ts",
         "src/lib/erpHrLaborDomain.ts",
+        "src/lib/erpPayrollSettlementSchema.ts",
         "src/lib/erpRbacGuard.ts",
         "src/lib/erpSchemaCache.ts",
         "src/lib/piiCrypto.ts",
@@ -1632,6 +1633,7 @@
         "erp_expense_receipts",
         "erp_overtimes",
         "erp_payroll_records",
+        "erp_payroll_settlements",
         "erp_service_contracts"
       ],
       "optimizationSignals": [],
@@ -1640,12 +1642,12 @@
     {
       "path": "src/app/api/erp/payroll/settlement/route.ts",
       "lines": 605,
-      "sizeBytes": 22935,
+      "sizeBytes": 22891,
       "sizeKB": 22.4,
       "layer": "L6_API_ROUTES",
       "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
-      "menuId": "PAYROLL_SETTLEMENT",
-      "counterpart": "src/app/erp/components/PayrollSettlementTab.tsx",
+      "menuId": "PAYROLL",
+      "counterpart": "src/app/erp/components/PayrollTab.tsx",
       "exports": [
         "dynamic",
         "GET",
@@ -3626,41 +3628,10 @@
       "description": "사용자 비밀번호 변경 모달. 현재 비밀번호·새 비밀번호(4자 이상)·확인 입력값 검증 후 /api/erp/auth/change-password POST 요청 처리."
     },
     {
-      "path": "src/app/erp/components/PayrollSettlementTab.tsx",
-      "lines": 826,
-      "sizeBytes": 33120,
-      "sizeKB": 32.3,
-      "layer": "L3_UI_TABS",
-      "layerLabel": "메뉴 탭 화면 계층",
-      "menuId": "PAYROLL_SETTLEMENT",
-      "counterpart": "src/app/api/erp/payroll/settlement/route.ts",
-      "exports": [
-        "PayrollSettlementTabProps",
-        "PayrollSettlementTab"
-      ],
-      "internalImports": [
-        "src/app/erp/components/payroll/PayrollSettlementFolderAndNotes.tsx",
-        "src/lib/erpFolderAccessClient.ts",
-        "src/lib/erpFormat.ts",
-        "src/lib/erpHrLaborDomain.ts",
-        "src/lib/erpPayrollSettlementExcel.ts"
-      ],
-      "importedBy": [
-        "src/app/erp/page.tsx"
-      ],
-      "fanIn": 1,
-      "apiEndpointsCalled": [
-        "/api/erp/payroll/settlement"
-      ],
-      "dbTables": [],
-      "optimizationSignals": [],
-      "description": "급여 정산관리 탭. /api/erp/payroll/settlement 월별 급여·초과근무·경비·입퇴사·미사용 연차 편집 및 지정 폴더구조 엑셀 파일 생성 제어."
-    },
-    {
       "path": "src/app/erp/components/PayrollTab.tsx",
-      "lines": 1002,
-      "sizeBytes": 49863,
-      "sizeKB": 48.7,
+      "lines": 921,
+      "sizeBytes": 37842,
+      "sizeKB": 37,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
       "menuId": "PAYROLL",
@@ -3672,7 +3643,11 @@
       "internalImports": [
         "src/app/erp/components/SortableTh.tsx",
         "src/app/erp/components/payroll/PayrollEditAndOcrModals.tsx",
-        "src/lib/erpFormat.ts"
+        "src/app/erp/components/payroll/PayrollLedgerSubView.tsx",
+        "src/app/erp/components/payroll/PayrollTaxAccountantSubView.tsx",
+        "src/lib/erpFolderAccessClient.ts",
+        "src/lib/erpFormat.ts",
+        "src/lib/erpPayrollSettlementExcel.ts"
       ],
       "importedBy": [
         "src/app/erp/page.tsx"
@@ -3680,16 +3655,17 @@
       "fanIn": 1,
       "apiEndpointsCalled": [
         "/api/erp/payroll",
-        "/api/erp/payroll/ocr"
+        "/api/erp/payroll/ocr",
+        "/api/erp/payroll/settlement"
       ],
       "dbTables": [],
       "optimizationSignals": [],
-      "description": "급여 정산 탭. /api/erp/payroll 월별 일괄 계산·용역수지 대차대조·승인지급 마감 처리 및 급여수정·OCR 모달(PayrollEditAndOcrModals) 지연 로딩 제어."
+      "description": "통합 급여 정산관리 탭. 공유 귀속연월 기준 1단계 세무사 전달 내역·폴더구조 엑셀 생성과 2단계 확정 급여대장(OCR·용역수지·승인지급 마감) 2단계 워크플로우 제어."
     },
     {
       "path": "src/app/erp/components/PermissionsTab.tsx",
       "lines": 751,
-      "sizeBytes": 35809,
+      "sizeBytes": 35815,
       "sizeKB": 35,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
@@ -3994,6 +3970,7 @@
         "src/app/erp/components/financial-report/FinancialDetailLedgerSection.tsx",
         "src/app/erp/components/outbound/OutboundBillingAndLogsPanel.tsx",
         "src/app/erp/components/partners/BizStatusBatchModal.tsx",
+        "src/app/erp/components/payroll/PayrollLedgerSubView.tsx",
         "src/app/erp/components/rental-biz-dir/PortalGuideModal.tsx",
         "src/app/erp/components/rental-biz-dir/RentalBizToolbarAndGrid.tsx",
         "src/app/erp/components/rental-maintenance/HoursWearAndVehicleStockTabs.tsx",
@@ -4006,7 +3983,7 @@
         "src/app/erp/components/tax-invoice/useTaxInvoiceController.ts",
         "src/app/share/[code]/page.tsx"
       ],
-      "fanIn": 40,
+      "fanIn": 41,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [
@@ -5647,13 +5624,41 @@
         "src/lib/erpFormat.ts"
       ],
       "importedBy": [
+        "src/app/erp/components/PayrollTab.tsx",
+        "src/app/erp/components/payroll/PayrollLedgerSubView.tsx"
+      ],
+      "fanIn": 2,
+      "apiEndpointsCalled": [],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "급여대장 PDF 업로드 OCR 추출·대조 모달과 개인별 급여 항목 세부 편집·저장 모달(PayrollEditAndOcrModals)을 지연 로딩 단위로 제공한다."
+    },
+    {
+      "path": "src/app/erp/components/payroll/PayrollLedgerSubView.tsx",
+      "lines": 560,
+      "sizeBytes": 30961,
+      "sizeKB": 30.2,
+      "layer": "L4_UI_SUBMODULES",
+      "layerLabel": "도메인 하위 패널·모달·타입 계층",
+      "menuId": "PAYROLL",
+      "counterpart": "src/app/erp/components/PayrollTab.tsx",
+      "exports": [
+        "PayrollLedgerSubViewProps",
+        "PayrollLedgerSubView"
+      ],
+      "internalImports": [
+        "src/app/erp/components/SortableTh.tsx",
+        "src/app/erp/components/payroll/PayrollEditAndOcrModals.tsx",
+        "src/lib/erpFormat.ts"
+      ],
+      "importedBy": [
         "src/app/erp/components/PayrollTab.tsx"
       ],
       "fanIn": 1,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [],
-      "description": "급여대장 PDF 업로드 OCR 추출·대조 모달과 개인별 급여 항목 세부 편집·저장 모달(PayrollEditAndOcrModals)을 지연 로딩 단위로 제공한다."
+      "description": "급여 정산관리 2단계 확정 급여대장·이체마감 그리드, 용역 계약금액 인라인 저장, 순 용역 수익 및 대차대조 요약 뷰를 제공한다."
     },
     {
       "path": "src/app/erp/components/payroll/PayrollSettlementFolderAndNotes.tsx",
@@ -5662,8 +5667,8 @@
       "sizeKB": 11,
       "layer": "L4_UI_SUBMODULES",
       "layerLabel": "도메인 하위 패널·모달·타입 계층",
-      "menuId": "PAYROLL_SETTLEMENT",
-      "counterpart": "src/app/erp/components/PayrollSettlementTab.tsx",
+      "menuId": "PAYROLL",
+      "counterpart": "src/app/erp/components/PayrollTab.tsx",
       "exports": [
         "PayrollSettlementFolderBarProps",
         "PayrollSettlementFolderBar",
@@ -5674,13 +5679,41 @@
         "src/lib/erpPayrollSettlementExcel.ts"
       ],
       "importedBy": [
-        "src/app/erp/components/PayrollSettlementTab.tsx"
+        "src/app/erp/components/payroll/PayrollTaxAccountantSubView.tsx"
       ],
       "fanIn": 1,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [],
       "description": "급여 정산관리 상단 기준 폴더·경로·파일명 규칙 바(PayrollSettlementFolderBar)와 하단 세무사 전달 주석·미사용 연차 블록 편집기(PayrollSettlementNotesEditor)를 제공한다."
+    },
+    {
+      "path": "src/app/erp/components/payroll/PayrollTaxAccountantSubView.tsx",
+      "lines": 441,
+      "sizeBytes": 19377,
+      "sizeKB": 18.9,
+      "layer": "L4_UI_SUBMODULES",
+      "layerLabel": "도메인 하위 패널·모달·타입 계층",
+      "menuId": "PAYROLL",
+      "counterpart": "src/app/erp/components/PayrollTab.tsx",
+      "exports": [
+        "PayrollTaxAccountantSubViewProps",
+        "PayrollTaxAccountantSubView"
+      ],
+      "internalImports": [
+        "src/app/erp/components/payroll/PayrollSettlementFolderAndNotes.tsx",
+        "src/lib/erpFormat.ts",
+        "src/lib/erpHrLaborDomain.ts",
+        "src/lib/erpPayrollSettlementExcel.ts"
+      ],
+      "importedBy": [
+        "src/app/erp/components/PayrollTab.tsx"
+      ],
+      "fanIn": 1,
+      "apiEndpointsCalled": [],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "급여 정산관리 1단계 세무사 전달 내역 편집 그리드, 미결재·변동 알림, 폴더구조 엑셀 파일 생성 및 전달완료 액션 뷰를 제공한다."
     },
     {
       "path": "src/app/erp/components/products/ProductDossierAndAddModal.tsx",
@@ -7099,9 +7132,9 @@
     },
     {
       "path": "src/app/erp/erpMenuConfig.ts",
-      "lines": 216,
-      "sizeBytes": 6290,
-      "sizeKB": 6.1,
+      "lines": 212,
+      "sizeBytes": 6129,
+      "sizeKB": 6,
       "layer": "L1_SHELL_SECURITY",
       "layerLabel": "진입 셸 및 보안 가드 계층",
       "menuId": "SHELL",
@@ -7150,9 +7183,9 @@
     },
     {
       "path": "src/app/erp/page.tsx",
-      "lines": 778,
-      "sizeBytes": 28474,
-      "sizeKB": 27.8,
+      "lines": 762,
+      "sizeBytes": 27945,
+      "sizeKB": 27.3,
       "layer": "L1_SHELL_SECURITY",
       "layerLabel": "진입 셸 및 보안 가드 계층",
       "menuId": "SHELL",
@@ -7187,7 +7220,6 @@
         "src/app/erp/components/OutboundRegTab.tsx",
         "src/app/erp/components/PartnerManagementTab.tsx",
         "src/app/erp/components/PasswordChangeModal.tsx",
-        "src/app/erp/components/PayrollSettlementTab.tsx",
         "src/app/erp/components/PayrollTab.tsx",
         "src/app/erp/components/PermissionsTab.tsx",
         "src/app/erp/components/ProductManagementTab.tsx",
@@ -7813,8 +7845,8 @@
       "sizeKB": 4.7,
       "layer": "L8_DOMAIN_LIBS",
       "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
-      "menuId": "PAYROLL_SETTLEMENT",
-      "counterpart": "src/app/erp/components/PayrollSettlementTab.tsx",
+      "menuId": "PAYROLL",
+      "counterpart": "src/app/erp/components/PayrollTab.tsx",
       "exports": [
         "isDirectoryPickerSupported",
         "loadSavedPayrollDirectoryHandle",
@@ -7825,7 +7857,7 @@
       ],
       "internalImports": [],
       "importedBy": [
-        "src/app/erp/components/PayrollSettlementTab.tsx"
+        "src/app/erp/components/PayrollTab.tsx"
       ],
       "fanIn": 1,
       "apiEndpointsCalled": [],
@@ -7876,7 +7908,6 @@
         "src/app/erp/components/OtManagementTab.tsx",
         "src/app/erp/components/OutboundRegTab.tsx",
         "src/app/erp/components/PartnerManagementTab.tsx",
-        "src/app/erp/components/PayrollSettlementTab.tsx",
         "src/app/erp/components/PayrollTab.tsx",
         "src/app/erp/components/PermissionsTab.tsx",
         "src/app/erp/components/ProductManagementTab.tsx",
@@ -7907,6 +7938,8 @@
         "src/app/erp/components/partners/BizStatusBatchModal.tsx",
         "src/app/erp/components/partners/PartnerListPanel.tsx",
         "src/app/erp/components/payroll/PayrollEditAndOcrModals.tsx",
+        "src/app/erp/components/payroll/PayrollLedgerSubView.tsx",
+        "src/app/erp/components/payroll/PayrollTaxAccountantSubView.tsx",
         "src/app/erp/components/products/ProductDossierAndAddModal.tsx",
         "src/app/erp/components/rental-biz-dir/PortalGuideModal.tsx",
         "src/app/erp/components/rental-biz-dir/RentalBizToolbarAndGrid.tsx",
@@ -7939,7 +7972,7 @@
         "src/app/share/[code]/page.tsx",
         "src/lib/erpHrLaborDomain.ts"
       ],
-      "fanIn": 80,
+      "fanIn": 81,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [
@@ -8002,10 +8035,10 @@
         "src/app/erp/components/LeaveApplyTab.tsx",
         "src/app/erp/components/LeaveManageTab.tsx",
         "src/app/erp/components/OtManagementTab.tsx",
-        "src/app/erp/components/PayrollSettlementTab.tsx",
         "src/app/erp/components/organization/ProfileCompensationAndLeaveSection.tsx",
         "src/app/erp/components/organization/organizationTypes.ts",
         "src/app/erp/components/overtime/OtRequestModal.tsx",
+        "src/app/erp/components/payroll/PayrollTaxAccountantSubView.tsx",
         "src/app/erp/components/service/ProRataFormulaGuideBox.tsx",
         "src/app/erp/components/service/ServiceAddContractModal.tsx",
         "src/app/erp/components/service/ServiceBillingModal.tsx",
@@ -8164,7 +8197,7 @@
       "sizeKB": 11.6,
       "layer": "L8_DOMAIN_LIBS",
       "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
-      "menuId": "PAYROLL_SETTLEMENT",
+      "menuId": "PAYROLL",
       "counterpart": "src/app/api/erp/payroll/settlement/route.ts",
       "exports": [
         "PayrollSettlementItem",
@@ -8180,10 +8213,11 @@
       ],
       "importedBy": [
         "src/app/api/erp/payroll/settlement/route.ts",
-        "src/app/erp/components/PayrollSettlementTab.tsx",
-        "src/app/erp/components/payroll/PayrollSettlementFolderAndNotes.tsx"
+        "src/app/erp/components/PayrollTab.tsx",
+        "src/app/erp/components/payroll/PayrollSettlementFolderAndNotes.tsx",
+        "src/app/erp/components/payroll/PayrollTaxAccountantSubView.tsx"
       ],
-      "fanIn": 3,
+      "fanIn": 4,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [],
@@ -8196,7 +8230,7 @@
       "sizeKB": 1.3,
       "layer": "L8_DOMAIN_LIBS",
       "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
-      "menuId": "PAYROLL_SETTLEMENT",
+      "menuId": "PAYROLL",
       "counterpart": "src/app/api/erp/payroll/settlement/route.ts",
       "exports": [
         "ensurePayrollSettlementSchema"
@@ -8205,9 +8239,10 @@
         "src/lib/erpSchemaCache.ts"
       ],
       "importedBy": [
+        "src/app/api/erp/payroll/route.ts",
         "src/app/api/erp/payroll/settlement/route.ts"
       ],
-      "fanIn": 1,
+      "fanIn": 2,
       "apiEndpointsCalled": [],
       "dbTables": [
         "erp_payroll_settlements"

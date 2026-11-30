@@ -9,6 +9,7 @@ import {
 } from "@/lib/erpHrLaborDomain";
 import { ensureEmployeeEmploymentColumns } from "@/lib/erpEmployeeSchema";
 import { ensureExpenseSchema } from "@/lib/erpExpenseSchema";
+import { ensurePayrollSettlementSchema } from "@/lib/erpPayrollSettlementSchema";
 import { ensureErpCoreIndexes } from "@/lib/erpSchemaCache";
 import { requireMenuPermission } from "@/lib/erpRbacGuard";
 
@@ -332,6 +333,7 @@ export async function POST(request: Request) {
 
     const pool = getErpPool();
     await ensureEmployeeEmploymentColumns(pool);
+    await ensurePayrollSettlementSchema(pool);
 
     // 1. OCR 또는 사용자 입력으로 수신된 다건 일괄 저장 (BATCH_SAVE)
     if (action === "BATCH_SAVE" && Array.isArray(records)) {
@@ -481,6 +483,13 @@ export async function POST(request: Request) {
           );
         }
 
+        await client.query(
+          `UPDATE erp_payroll_settlements
+           SET status = 'CONFIRMED', updated_at = NOW()
+           WHERE year_month = $1`,
+          [yearMonth]
+        );
+
         await client.query("COMMIT");
       } catch (e) {
         await client.query("ROLLBACK").catch(() => undefined);
@@ -502,9 +511,9 @@ export async function POST(request: Request) {
     const cLastDayNum = new Date(Date.UTC(cYear, cMon, 0)).getUTCDate();
     const cMonthEnd = `${yearMonth}-${String(cLastDayNum).padStart(2, "0")}`;
 
-    const [empRes, otRes, expRes, ctRes] = await Promise.all([
+    const [empRes, otRes, expRes, ctRes, settlementRes] = await Promise.all([
       pool.query(
-        `SELECT id, name, join_date, leave_date, base_salary,
+        `SELECT id, employee_no, name, position, join_date, leave_date, base_salary,
                 COALESCE(employment_type, 'MONTHLY') as employment_type,
                 COALESCE(contract_pay_basis, 'CALENDAR_PRORATA') as contract_pay_basis,
                 COALESCE(contract_pay_note, '') as contract_pay_note,
@@ -517,11 +526,15 @@ export async function POST(request: Request) {
                 COALESCE(ins_industrial_accident, TRUE) as ins_industrial_accident,
                 COALESCE(service_contract_amount, 0) as service_contract_amount
          FROM erp_employees
-         WHERE (join_date IS NULL OR join_date::date <= $2::date)
+         WHERE (
+           (join_date IS NULL OR join_date::date <= $2::date)
            AND (
              (employment_status = 'ACTIVE' AND (leave_date IS NULL OR leave_date::date >= $1::date))
              OR (leave_date IS NOT NULL AND leave_date::date >= $1::date)
            )
+         )
+         OR position ILIKE '%대표%'
+         OR employee_no = 'EMP001'
          ORDER BY id ASC`,
         [cMonthStart, cMonthEnd]
       ),
@@ -548,7 +561,21 @@ export async function POST(request: Request) {
            AND (end_date IS NULL OR end_date::date >= $1::date)`,
         [cMonthStart, cMonthEnd]
       ),
+      pool.query(
+        `SELECT items FROM erp_payroll_settlements WHERE year_month = $1 LIMIT 1`,
+        [yearMonth]
+      ),
     ]);
+
+    const settlementItemByEmpId = new Map<number, any>();
+    const rawSettlementItems = settlementRes.rows[0]?.items;
+    if (Array.isArray(rawSettlementItems)) {
+      for (const sItem of rawSettlementItems) {
+        if (sItem?.employeeId) {
+          settlementItemByEmpId.set(Number(sItem.employeeId), sItem);
+        }
+      }
+    }
 
     const otMap: Record<number, { hours: number; otPay: number }> = {};
     for (const row of otRes.rows) {
@@ -577,8 +604,22 @@ export async function POST(request: Request) {
 
     const insertedRecords = [];
     for (const emp of empRes.rows) {
-      const joinDateStr = emp.join_date ? String(emp.join_date).slice(0, 10) : null;
-      const leaveDateStr = emp.leave_date ? String(emp.leave_date).slice(0, 10) : null;
+      const empIdNum = Number(emp.id);
+      const savedStage1 = settlementItemByEmpId.get(empIdNum);
+      if (savedStage1 && savedStage1.isIncluded === false) {
+        await pool.query(
+          `DELETE FROM erp_payroll_records
+           WHERE year_month = $1 AND employee_id = $2 AND status = 'DRAFT'`,
+          [yearMonth, empIdNum]
+        );
+        continue;
+      }
+
+      const isCeo =
+        String(emp.position || "").includes("대표") ||
+        String(emp.employee_no || "").trim() === "EMP001";
+      const joinDateStr = isCeo ? null : emp.join_date ? String(emp.join_date).slice(0, 10) : null;
+      const leaveDateStr = isCeo ? null : emp.leave_date ? String(emp.leave_date).slice(0, 10) : null;
       const empProRataOpts = {
         employmentType: normalizeEmploymentType(emp.employment_type),
         contractPayBasis: normalizeContractPayBasis(emp.contract_pay_basis),
@@ -589,41 +630,47 @@ export async function POST(request: Request) {
       const masterMealAllowance = Math.round(Number(emp.meal_allowance ?? 200000));
       const masterVehicleAllowance = Math.round(Number(emp.vehicle_allowance ?? 0));
 
-      const baseSalary = calculateServiceEmployeeMonthlyProRata(
-        masterBaseSalary,
-        yearMonth,
-        joinDateStr,
-        leaveDateStr,
-        true,
-        true,
-        empProRataOpts
-      ).effectiveAmount;
-      const mealAllowance = calculateServiceEmployeeMonthlyProRata(
-        masterMealAllowance,
-        yearMonth,
-        joinDateStr,
-        leaveDateStr,
-        true,
-        true,
-        empProRataOpts
-      ).effectiveAmount;
-      const vehicleAllowance = calculateServiceEmployeeMonthlyProRata(
-        masterVehicleAllowance,
-        yearMonth,
-        joinDateStr,
-        leaveDateStr,
-        true,
-        true,
-        empProRataOpts
-      ).effectiveAmount;
+      const baseSalary = savedStage1
+        ? Math.round(Number(savedStage1.baseSalary || 0))
+        : calculateServiceEmployeeMonthlyProRata(
+            masterBaseSalary,
+            yearMonth,
+            joinDateStr,
+            leaveDateStr,
+            !isCeo,
+            true,
+            empProRataOpts
+          ).effectiveAmount;
+      const mealAllowance = savedStage1
+        ? Math.round(Number(savedStage1.mealAllowance || 0))
+        : calculateServiceEmployeeMonthlyProRata(
+            masterMealAllowance,
+            yearMonth,
+            joinDateStr,
+            leaveDateStr,
+            !isCeo,
+            true,
+            empProRataOpts
+          ).effectiveAmount;
+      const vehicleAllowance = savedStage1
+        ? Math.round(Number(savedStage1.vehicleAllowance || 0))
+        : calculateServiceEmployeeMonthlyProRata(
+            masterVehicleAllowance,
+            yearMonth,
+            joinDateStr,
+            leaveDateStr,
+            !isCeo,
+            true,
+            empProRataOpts
+          ).effectiveAmount;
       const rawContractRate =
-        activeContractRateMap[Number(emp.id)] || Math.round(Number(emp.service_contract_amount || 0));
+        activeContractRateMap[empIdNum] || Math.round(Number(emp.service_contract_amount || 0));
       const serviceContractAmount = calculateServiceEmployeeMonthlyProRata(
         rawContractRate,
         yearMonth,
         joinDateStr,
         leaveDateStr,
-        true,
+        !isCeo,
         true,
         empProRataOpts
       ).effectiveAmount;
@@ -631,10 +678,16 @@ export async function POST(request: Request) {
       const otHours = empOt.hours;
 
       const hourlyRate = Math.round(Number(emp.hourly_wage || 0));
-      const otPay = Math.round(empOt.otPay > 0 ? empOt.otPay : hourlyRate * 1.5 * otHours);
-      const personalExpenseAmount = Math.round(Number(expMap[emp.id] || 0));
-      const annualLeaveAllowance = 0;
-      const bonus = 0;
+      const otPay = savedStage1
+        ? Math.round(Number(savedStage1.otPay || 0))
+        : Math.round(empOt.otPay > 0 ? empOt.otPay : hourlyRate * 1.5 * otHours);
+      const personalExpenseAmount = savedStage1
+        ? Math.round(Number(savedStage1.personalExpense || 0))
+        : Math.round(Number(expMap[emp.id] || 0));
+      const annualLeaveAllowance = savedStage1
+        ? Math.round(Number(savedStage1.annualLeaveAllowance || 0))
+        : 0;
+      const bonus = savedStage1 ? Math.round(Number(savedStage1.bonus || 0)) : 0;
       const totalGross = Math.round(
         baseSalary +
         otPay +
@@ -681,6 +734,7 @@ export async function POST(request: Request) {
           vehicle_allowance = EXCLUDED.vehicle_allowance,
           personal_expense_amount = EXCLUDED.personal_expense_amount,
           annual_leave_allowance = EXCLUDED.annual_leave_allowance,
+          bonus = EXCLUDED.bonus,
           total_gross = EXCLUDED.total_gross,
           national_pension = EXCLUDED.national_pension,
           health_insurance = EXCLUDED.health_insurance,
@@ -738,6 +792,7 @@ export async function PATCH(request: Request) {
     } = body;
 
     const pool = getErpPool();
+    await ensurePayrollSettlementSchema(pool);
 
     // 1. 전체 마감/승인 일괄 처리
     if (yearMonth && action === "SET_STATUS_ALL") {
@@ -750,6 +805,15 @@ export async function PATCH(request: Request) {
          WHERE year_month = $3`,
         [nextStatus, paidAt, yearMonth]
       );
+
+      if (nextStatus === "APPROVED" || nextStatus === "PAID") {
+        await pool.query(
+          `UPDATE erp_payroll_settlements
+           SET status = 'CONFIRMED', updated_at = NOW()
+           WHERE year_month = $1`,
+          [yearMonth]
+        );
+      }
 
       return NextResponse.json({
         success: true,

@@ -47,7 +47,7 @@ export async function GET(request: Request) {
   try {
     const guard = await requireMenuPermission(
       request,
-      ["payroll", "PAYROLL", "PAYROLL_SETTLEMENT"],
+      ["payroll", "PAYROLL"],
       "view"
     );
     if (!guard.authorized) return guard.response!;
@@ -504,7 +504,7 @@ export async function POST(request: Request) {
   try {
     const guard = await requireMenuPermission(
       request,
-      ["payroll", "PAYROLL", "PAYROLL_SETTLEMENT"],
+      ["payroll", "PAYROLL"],
       "save"
     );
     if (!guard.authorized) return guard.response!;

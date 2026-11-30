@@ -296,8 +296,8 @@ const SERVER_FILE_DESCRIPTIONS = {
   },
   "src/app/api/erp/payroll/settlement/route.ts": {
     layer: "L6_API_ROUTES",
-    menuId: "PAYROLL_SETTLEMENT",
-    counterpart: "src/app/erp/components/PayrollSettlementTab.tsx",
+    menuId: "PAYROLL",
+    counterpart: "src/app/erp/components/PayrollTab.tsx",
     description:
       "GET·POST로 월별 사원 급여·초과근무·개인경비·입퇴사·미사용 연차 정산내역 자동 집계 및 erp_payroll_settlements 저장을 처리",
   },
@@ -668,21 +668,21 @@ const SERVER_FILE_DESCRIPTIONS = {
   },
   "src/lib/erpFolderAccessClient.ts": {
     layer: "L8_DOMAIN_LIBS",
-    menuId: "PAYROLL_SETTLEMENT",
-    counterpart: "src/app/erp/components/PayrollSettlementTab.tsx",
+    menuId: "PAYROLL",
+    counterpart: "src/app/erp/components/PayrollTab.tsx",
     description:
       "IndexedDB로 로컬 기준 폴더 핸들을 유지하고 지정된 연도·월 폴더 구조 하위에 엑셀 파일을 기록하는 브라우저 폴더 접근 헬퍼",
   },
   "src/lib/erpPayrollSettlementExcel.ts": {
     layer: "L8_DOMAIN_LIBS",
-    menuId: "PAYROLL_SETTLEMENT",
+    menuId: "PAYROLL",
     counterpart: "src/app/api/erp/payroll/settlement/route.ts",
     description:
       "월별 세무사 전달용 지급내역 엑셀 통합문서 생성(SUM 수식·회계서식·하단 미사용 연차 블록) 및 연월 기반 폴더 경로·파일명 치환 유틸리티",
   },
   "src/lib/erpPayrollSettlementSchema.ts": {
     layer: "L8_DOMAIN_LIBS",
-    menuId: "PAYROLL_SETTLEMENT",
+    menuId: "PAYROLL",
     counterpart: "src/app/api/erp/payroll/settlement/route.ts",
     description:
       "runSchemaInitOnce 1회 캐싱으로 erp_payroll_settlements 월별 급여 정산관리 및 폴더 경로 설정 테이블을 멱등 초기화하는 서버 SSOT 모듈",

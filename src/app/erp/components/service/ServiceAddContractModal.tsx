@@ -455,7 +455,12 @@ export const AddContractModal: React.FC<AddContractModalProps> = ({
                       e.joinDate,
                       e.leaveDate,
                       ctApplyProRata && e.proRataEnabled !== false,
-                      true
+                      true,
+                      {
+                        employmentType: e.employmentType,
+                        contractPayBasis: e.contractPayBasis,
+                        contractPayNote: e.contractPayNote,
+                      }
                     )
                   );
                   const proRatedSum = proRataCalcs.reduce((s, c) => s + c.effectiveAmount, 0);
@@ -589,6 +594,9 @@ export const AddContractModal: React.FC<AddContractModalProps> = ({
                                     department: emp.department || "",
                                     joinDate: emp.joinDate ? String(emp.joinDate).slice(0, 10) : "",
                                     leaveDate: emp.leaveDate ? String(emp.leaveDate).slice(0, 10) : "",
+                                    employmentType: emp.employmentType || "MONTHLY",
+                                    contractPayBasis: emp.contractPayBasis || "CALENDAR_PRORATA",
+                                    contractPayNote: emp.contractPayNote || "",
                                     baseSalary: Math.round(Number(emp.baseSalary || 0)),
                                     contractRate: defaultRate,
                                     proRataEnabled: true,

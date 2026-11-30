@@ -402,11 +402,145 @@ export function calculateOvertimeBreakdown(params: {
   };
 }
 
+export type EmploymentTypeCode = "MONTHLY" | "CONTRACT" | "DAILY" | "HOURLY";
+
+export interface EmploymentTypeMeta {
+  code: EmploymentTypeCode;
+  label: string;
+  calcRuleShort: string;
+  description: string;
+}
+
+export const EMPLOYMENT_TYPE_LIST: EmploymentTypeMeta[] = [
+  {
+    code: "MONTHLY",
+    label: "월급제",
+    calcRuleShort: "역일 일할 (재직일수 ÷ 당월 총일수)",
+    description: "월급제 계약: 입퇴사 시 당월 총 일수 기준 재직일수 비례 일할계산",
+  },
+  {
+    code: "CONTRACT",
+    label: "계약직",
+    calcRuleShort: "계약 조건 적용",
+    description: "계약직 계약: 설정된 계약 지급조건에 따라 일할 또는 고정액 산정",
+  },
+  {
+    code: "DAILY",
+    label: "일용직",
+    calcRuleShort: "근무일수 기준 (주휴 미적용)",
+    description: "일용직 계약: 주휴수당 없이 실제 근무일수(평일) 기준으로만 산정",
+  },
+  {
+    code: "HOURLY",
+    label: "시급제",
+    calcRuleShort: "근로시간 기준 (주휴 미적용)",
+    description: "시급제 계약: 주휴수당 없이 실제 근로시간(평일×8h ÷ 209h)만 적용",
+  },
+];
+
+export const EMPLOYMENT_TYPE_MAP: Record<EmploymentTypeCode, EmploymentTypeMeta> = Object.fromEntries(
+  EMPLOYMENT_TYPE_LIST.map((item) => [item.code, item])
+) as Record<EmploymentTypeCode, EmploymentTypeMeta>;
+
+export type ContractPayBasisCode =
+  | "CALENDAR_PRORATA"
+  | "WORKDAY_NO_WEEKLY"
+  | "HOURS_NO_WEEKLY"
+  | "HOURS_WITH_WEEKLY"
+  | "FIXED_AMOUNT";
+
+export interface ContractPayBasisMeta {
+  code: ContractPayBasisCode;
+  label: string;
+  description: string;
+}
+
+export const CONTRACT_PAY_BASIS_LIST: ContractPayBasisMeta[] = [
+  {
+    code: "CALENDAR_PRORATA",
+    label: "날짜 기준 (월급 일할)",
+    description: "재직일수 ÷ 당월 총일수 비례 일할계산",
+  },
+  {
+    code: "WORKDAY_NO_WEEKLY",
+    label: "근무일수 기준 (주휴 미적용)",
+    description: "주휴수당 없이 재직 평일 수 ÷ 당월 평일 수",
+  },
+  {
+    code: "HOURS_NO_WEEKLY",
+    label: "근로시간 기준 (주휴 미적용)",
+    description: "주휴수당 없이 (재직 평일 × 8h) ÷ 209h",
+  },
+  {
+    code: "HOURS_WITH_WEEKLY",
+    label: "근로시간+주휴 기준 (209h)",
+    description: "[(재직 평일 + 유급주휴일) × 8h] ÷ 209h",
+  },
+  {
+    code: "FIXED_AMOUNT",
+    label: "계약 고정액 (일할 미적용)",
+    description: "입퇴사 일할감액 없이 계약 금액 전액 지급",
+  },
+];
+
+export const CONTRACT_PAY_BASIS_MAP: Record<ContractPayBasisCode, ContractPayBasisMeta> =
+  Object.fromEntries(
+    CONTRACT_PAY_BASIS_LIST.map((item) => [item.code, item])
+  ) as Record<ContractPayBasisCode, ContractPayBasisMeta>;
+
+/**
+ * 고용형태 코드 정규화 (미지정·비표준 값은 월급제 'MONTHLY'로 정규화)
+ */
+export function normalizeEmploymentType(raw?: string | null): EmploymentTypeCode {
+  const s = String(raw || "").trim().toUpperCase();
+  if (s === "CONTRACT" || s === "계약직") return "CONTRACT";
+  if (s === "DAILY" || s === "일용직") return "DAILY";
+  if (s === "HOURLY" || s === "시급제") return "HOURLY";
+  return "MONTHLY";
+}
+
+/**
+ * 계약직 지급조건 코드 정규화 (미지정·비표준 값은 'CALENDAR_PRORATA'로 정규화)
+ */
+export function normalizeContractPayBasis(raw?: string | null): ContractPayBasisCode {
+  const s = String(raw || "").trim().toUpperCase();
+  if (s === "WORKDAY_NO_WEEKLY") return "WORKDAY_NO_WEEKLY";
+  if (s === "HOURS_NO_WEEKLY") return "HOURS_NO_WEEKLY";
+  if (s === "HOURS_WITH_WEEKLY") return "HOURS_WITH_WEEKLY";
+  if (s === "FIXED_AMOUNT") return "FIXED_AMOUNT";
+  return "CALENDAR_PRORATA";
+}
+
+export function getEmploymentTypeLabel(raw?: string | null): string {
+  return EMPLOYMENT_TYPE_MAP[normalizeEmploymentType(raw)].label;
+}
+
+export function getContractPayBasisLabel(raw?: string | null): string {
+  return CONTRACT_PAY_BASIS_MAP[normalizeContractPayBasis(raw)].label;
+}
+
+export function resolveEffectivePayBasis(
+  employmentType: EmploymentTypeCode,
+  contractPayBasis: ContractPayBasisCode
+): ContractPayBasisCode {
+  if (employmentType === "MONTHLY") return "CALENDAR_PRORATA";
+  if (employmentType === "DAILY") return "WORKDAY_NO_WEEKLY";
+  if (employmentType === "HOURLY") return "HOURS_NO_WEEKLY";
+  return contractPayBasis;
+}
+
+export interface ServiceEmployeeProRataOptions {
+  employmentType?: EmploymentTypeCode | string | null;
+  contractPayBasis?: ContractPayBasisCode | string | null;
+  contractPayNote?: string | null;
+}
+
 export interface ServiceEmployeeProRataResult {
   baseRate: number;
   effectiveAmount: number;
   diffAmount: number;
   totalMonthDays: number;
+  fullMonthWeekdays: number;
   activeDays: number;
   startDay: number;
   endDay: number;
@@ -421,8 +555,14 @@ export interface ServiceEmployeeProRataResult {
   paidHours: number;
   standardMonthlyHours: number;
   weeklyHolidayEligible: boolean;
-  weeklyHolidayStatusLabel: "만근" | "주휴대상" | "주휴미대상" | "미투입" | "퇴사";
+  weeklyHolidayStatusLabel: "만근" | "주휴대상" | "주휴미대상" | "미투입" | "퇴사" | "고정";
   totalTenureDays: number | null;
+  employmentType: EmploymentTypeCode;
+  employmentTypeLabel: string;
+  contractPayBasis: ContractPayBasisCode;
+  contractPayBasisLabel: string;
+  formulaExpression: string;
+  detailSummary: string;
 }
 
 const SERVICE_DAY_MS = 86400000;
@@ -458,11 +598,150 @@ function countWeekdaysUtc(startUtc: number, endUtc: number): number {
   return count;
 }
 
+function buildZeroActiveProRataResult(params: {
+  baseRate: number;
+  totalMonthDays: number;
+  fullMonthWeekdays: number;
+  isNotYetJoined: boolean;
+  isAfterLeft: boolean;
+  formulaLabel: string;
+  shortBadge: string;
+  weeklyHolidayStatusLabel: "미투입" | "퇴사";
+  totalTenureDays: number | null;
+  employmentType: EmploymentTypeCode;
+  employmentTypeLabel: string;
+  contractPayBasis: ContractPayBasisCode;
+  contractPayBasisLabel: string;
+}): ServiceEmployeeProRataResult {
+  const statusWord = params.isNotYetJoined ? "입사전 미투입" : "퇴사";
+  return {
+    baseRate: params.baseRate,
+    effectiveAmount: 0,
+    diffAmount: -params.baseRate,
+    totalMonthDays: params.totalMonthDays,
+    fullMonthWeekdays: params.fullMonthWeekdays,
+    activeDays: 0,
+    startDay: 0,
+    endDay: 0,
+    isProRated: true,
+    isNotYetJoined: params.isNotYetJoined,
+    isAfterLeft: params.isAfterLeft,
+    formulaLabel: params.formulaLabel,
+    shortBadge: params.shortBadge,
+    workWeekdays: 0,
+    paidWeeklyHolidayDays: 0,
+    paidDays: 0,
+    paidHours: 0,
+    standardMonthlyHours: STANDARD_MONTHLY_PAID_HOURS,
+    weeklyHolidayEligible: false,
+    weeklyHolidayStatusLabel: params.weeklyHolidayStatusLabel,
+    totalTenureDays: params.totalTenureDays,
+    employmentType: params.employmentType,
+    employmentTypeLabel: params.employmentTypeLabel,
+    contractPayBasis: params.contractPayBasis,
+    contractPayBasisLabel: params.contractPayBasisLabel,
+    formulaExpression: "0",
+    detailSummary: statusWord,
+  };
+}
+
+function buildFullMonthProRataResult(params: {
+  baseRate: number;
+  totalMonthDays: number;
+  fullMonthWeekdays: number;
+  totalTenureDays: number | null;
+  employmentType: EmploymentTypeCode;
+  employmentTypeLabel: string;
+  contractPayBasis: ContractPayBasisCode;
+  contractPayBasisLabel: string;
+  effectiveBasis: ContractPayBasisCode;
+  isFixedContract?: boolean;
+}): ServiceEmployeeProRataResult {
+  const {
+    baseRate,
+    totalMonthDays,
+    fullMonthWeekdays,
+    totalTenureDays,
+    employmentType,
+    employmentTypeLabel,
+    contractPayBasis,
+    contractPayBasisLabel,
+    effectiveBasis,
+    isFixedContract,
+  } = params;
+
+  let shortBadge = `만근 (${totalMonthDays}일)`;
+  let formulaLabel = `만근 (${totalMonthDays}/${totalMonthDays}일)`;
+  let detailSummary = `만근 (${totalMonthDays}/${totalMonthDays}일)`;
+  let formulaExpression = `${baseRate.toLocaleString()}`;
+  let paidWeeklyHolidayDays = 0;
+  let paidDays = totalMonthDays;
+  let paidHours = STANDARD_MONTHLY_PAID_HOURS;
+  let weeklyHolidayEligible = false;
+
+  if (isFixedContract || effectiveBasis === "FIXED_AMOUNT") {
+    shortBadge = "계약고정액";
+    formulaLabel = `계약 고정액 (${contractPayBasisLabel})`;
+    detailSummary = "계약 고정액 적용";
+    formulaExpression = `계약 고정액 ${baseRate.toLocaleString()}`;
+    paidDays = fullMonthWeekdays;
+  } else if (effectiveBasis === "WORKDAY_NO_WEEKLY") {
+    shortBadge = `만근 (${fullMonthWeekdays}일)`;
+    formulaLabel = `만근 (${fullMonthWeekdays}/${fullMonthWeekdays}일 · 주휴제외)`;
+    detailSummary = `만근 (${fullMonthWeekdays}/${fullMonthWeekdays}일 · 주휴제외)`;
+    paidDays = fullMonthWeekdays;
+    paidHours = Math.min(STANDARD_MONTHLY_PAID_HOURS, fullMonthWeekdays * 8);
+  } else if (effectiveBasis === "HOURS_NO_WEEKLY") {
+    shortBadge = `만근 (209h)`;
+    formulaLabel = `만근 (209/209h · 주휴제외)`;
+    detailSummary = `만근 (209/209h · 주휴제외)`;
+    paidDays = fullMonthWeekdays;
+  } else if (effectiveBasis === "HOURS_WITH_WEEKLY") {
+    shortBadge = `만근 (209h)`;
+    formulaLabel = `만근 (209/209h)`;
+    detailSummary = `만근 (209/209h)`;
+    paidWeeklyHolidayDays = 4;
+    paidDays = fullMonthWeekdays + 4;
+    weeklyHolidayEligible = baseRate > 0;
+  }
+
+  return {
+    baseRate,
+    effectiveAmount: baseRate,
+    diffAmount: 0,
+    totalMonthDays,
+    fullMonthWeekdays,
+    activeDays: totalMonthDays,
+    startDay: 1,
+    endDay: totalMonthDays,
+    isProRated: false,
+    isNotYetJoined: false,
+    isAfterLeft: false,
+    formulaLabel,
+    shortBadge,
+    workWeekdays: fullMonthWeekdays,
+    paidWeeklyHolidayDays,
+    paidDays,
+    paidHours,
+    standardMonthlyHours: STANDARD_MONTHLY_PAID_HOURS,
+    weeklyHolidayEligible,
+    weeklyHolidayStatusLabel: isFixedContract ? "고정" : "만근",
+    totalTenureDays,
+    employmentType,
+    employmentTypeLabel,
+    contractPayBasis,
+    contractPayBasisLabel,
+    formulaExpression,
+    detailSummary,
+  };
+}
+
 /**
- * 운영용역 투입 임직원 및 급여대장 월별 입퇴사 일할계산 SSOT 헬퍼 (근로기준법 주휴수당 판별 및 소수점 반올림)
- * - 주 5일(월~금, 1일 8h, 주 40h), 월 소정근로시간 209시간(유급 주휴 포함) 기준
- * - 고용노동부 행정해석 임금근로시간과-1736(2021.08.04) 및 임금근로시간과-234(2022.01.26) 반영
- * - 수식: Math.round(baseRate × paidHours / 209)
+ * 운영용역 투입 임직원 및 급여대장 월별 입퇴사 일할계산 SSOT 헬퍼
+ * - 월급제(MONTHLY): 날짜 기준 역일 일할 [round(월기준액 × 재직일수 ÷ 당월 총일수)]
+ * - 일용직(DAILY): 주휴수당 없이 근무일수(평일) 기준 [round(월기준액 × 근무평일 ÷ 당월 평일수)]
+ * - 시급제(HOURLY): 주휴수당 없이 근로시간 기준 [round(월기준액 × (근무평일 × 8h) ÷ 209h)]
+ * - 계약직(CONTRACT): 계약 지급조건(날짜기준 / 근무일수 / 근로시간 / 근로시간+주휴209h / 고정액) 적용
  */
 export function calculateServiceEmployeeMonthlyProRata(
   contractRate: number | string | null | undefined,
@@ -470,9 +749,16 @@ export function calculateServiceEmployeeMonthlyProRata(
   joinDateStr?: string | null,
   leaveDateStr?: string | null,
   proRataEnabled: boolean = true,
-  excludeBeforeJoin: boolean = true
+  excludeBeforeJoin: boolean = true,
+  options?: ServiceEmployeeProRataOptions
 ): ServiceEmployeeProRataResult {
   const baseRate = Math.max(0, Math.round(cleanErpNumber(contractRate)));
+  const employmentType = normalizeEmploymentType(options?.employmentType);
+  const employmentTypeLabel = EMPLOYMENT_TYPE_MAP[employmentType].label;
+  const contractPayBasis = normalizeContractPayBasis(options?.contractPayBasis);
+  const contractPayBasisLabel = CONTRACT_PAY_BASIS_MAP[contractPayBasis].label;
+  const effectiveBasis = resolveEffectivePayBasis(employmentType, contractPayBasis);
+
   const ym = (targetYearMonth || new Date().toISOString().slice(0, 7)).trim().slice(0, 7);
   const ymParts = ym.split("-").map(Number);
   const year = ymParts[0] || new Date().getUTCFullYear();
@@ -494,54 +780,37 @@ export function calculateServiceEmployeeMonthlyProRata(
       : null;
 
   if (!proRataEnabled || baseRate <= 0) {
-    return {
+    return buildFullMonthProRataResult({
       baseRate,
-      effectiveAmount: baseRate,
-      diffAmount: 0,
       totalMonthDays,
-      activeDays: totalMonthDays,
-      startDay: 1,
-      endDay: totalMonthDays,
-      isProRated: false,
-      isNotYetJoined: false,
-      isAfterLeft: false,
-      formulaLabel: `만근 (209/209h)`,
-      shortBadge: `만근 (209h)`,
-      workWeekdays: fullMonthWeekdays,
-      paidWeeklyHolidayDays: 4,
-      paidDays: fullMonthWeekdays + 4,
-      paidHours: STANDARD_MONTHLY_PAID_HOURS,
-      standardMonthlyHours: STANDARD_MONTHLY_PAID_HOURS,
-      weeklyHolidayEligible: baseRate > 0,
-      weeklyHolidayStatusLabel: "만근",
+      fullMonthWeekdays,
       totalTenureDays,
-    };
+      employmentType,
+      employmentTypeLabel,
+      contractPayBasis,
+      contractPayBasisLabel,
+      effectiveBasis,
+    });
   }
 
   // 비정상 역전 날짜(퇴사일 < 입사일) 방어
   if (joinUtc !== null && leaveUtc !== null && leaveUtc < joinUtc) {
-    return {
+    const mmdd = cleanLeave.slice(5).replace("-", "/");
+    return buildZeroActiveProRataResult({
       baseRate,
-      effectiveAmount: 0,
-      diffAmount: -baseRate,
       totalMonthDays,
-      activeDays: 0,
-      startDay: 0,
-      endDay: 0,
-      isProRated: true,
+      fullMonthWeekdays,
       isNotYetJoined: false,
       isAfterLeft: true,
-      formulaLabel: `퇴사 (${cleanLeave.slice(5).replace("-", "/")} 퇴사 · 0/209h)`,
-      shortBadge: `0h (${cleanLeave.slice(5).replace("-", "/")} 퇴사)`,
-      workWeekdays: 0,
-      paidWeeklyHolidayDays: 0,
-      paidDays: 0,
-      paidHours: 0,
-      standardMonthlyHours: STANDARD_MONTHLY_PAID_HOURS,
-      weeklyHolidayEligible: false,
+      formulaLabel: `퇴사 (${mmdd} 퇴사 · 0원)`,
+      shortBadge: `0원 (${mmdd} 퇴사)`,
       weeklyHolidayStatusLabel: "퇴사",
       totalTenureDays: 0,
-    };
+      employmentType,
+      employmentTypeLabel,
+      contractPayBasis,
+      contractPayBasisLabel,
+    });
   }
 
   let startDay = 1;
@@ -553,28 +822,21 @@ export function calculateServiceEmployeeMonthlyProRata(
     if (joinUtc > monthEndUtc) {
       if (excludeBeforeJoin) {
         const joinMmDd = cleanJoin.slice(5).replace("-", "/");
-        return {
+        return buildZeroActiveProRataResult({
           baseRate,
-          effectiveAmount: 0,
-          diffAmount: -baseRate,
           totalMonthDays,
-          activeDays: 0,
-          startDay: 0,
-          endDay: 0,
-          isProRated: true,
+          fullMonthWeekdays,
           isNotYetJoined: true,
           isAfterLeft: false,
-          formulaLabel: `미투입 (${joinMmDd} 입사전 · 0/209h)`,
-          shortBadge: `0h (${joinMmDd} 입사전)`,
-          workWeekdays: 0,
-          paidWeeklyHolidayDays: 0,
-          paidDays: 0,
-          paidHours: 0,
-          standardMonthlyHours: STANDARD_MONTHLY_PAID_HOURS,
-          weeklyHolidayEligible: false,
+          formulaLabel: `미투입 (${joinMmDd} 입사전 · 0원)`,
+          shortBadge: `0원 (${joinMmDd} 입사전)`,
           weeklyHolidayStatusLabel: "미투입",
           totalTenureDays,
-        };
+          employmentType,
+          employmentTypeLabel,
+          contractPayBasis,
+          contractPayBasisLabel,
+        });
       }
     } else if (joinUtc > monthStartUtc && joinUtc <= monthEndUtc) {
       const jd = new Date(joinUtc).getUTCDate();
@@ -588,28 +850,21 @@ export function calculateServiceEmployeeMonthlyProRata(
   if (leaveUtc !== null) {
     if (leaveUtc < monthStartUtc) {
       const leaveMmDd = cleanLeave.slice(5).replace("-", "/");
-      return {
+      return buildZeroActiveProRataResult({
         baseRate,
-        effectiveAmount: 0,
-        diffAmount: -baseRate,
         totalMonthDays,
-        activeDays: 0,
-        startDay: 0,
-        endDay: 0,
-        isProRated: true,
+        fullMonthWeekdays,
         isNotYetJoined: false,
         isAfterLeft: true,
-        formulaLabel: `퇴사 (${leaveMmDd} 퇴사 · 0/209h)`,
-        shortBadge: `0h (${leaveMmDd} 퇴사)`,
-        workWeekdays: 0,
-        paidWeeklyHolidayDays: 0,
-        paidDays: 0,
-        paidHours: 0,
-        standardMonthlyHours: STANDARD_MONTHLY_PAID_HOURS,
-        weeklyHolidayEligible: false,
+        formulaLabel: `퇴사 (${leaveMmDd} 퇴사 · 0원)`,
+        shortBadge: `0원 (${leaveMmDd} 퇴사)`,
         weeklyHolidayStatusLabel: "퇴사",
         totalTenureDays,
-      };
+        employmentType,
+        employmentTypeLabel,
+        contractPayBasis,
+        contractPayBasisLabel,
+      });
     } else if (leaveUtc >= monthStartUtc && leaveUtc < monthEndUtc) {
       const ld = new Date(leaveUtc).getUTCDate();
       if (ld < totalMonthDays) {
@@ -622,60 +877,180 @@ export function calculateServiceEmployeeMonthlyProRata(
   const activeDays = Math.max(0, endDay - startDay + 1);
   if (activeDays === 0) {
     const mmdd = cleanLeave ? cleanLeave.slice(5).replace("-", "/") : "-";
-    return {
+    return buildZeroActiveProRataResult({
       baseRate,
-      effectiveAmount: 0,
-      diffAmount: -baseRate,
       totalMonthDays,
-      activeDays: 0,
-      startDay: 0,
-      endDay: 0,
-      isProRated: true,
+      fullMonthWeekdays,
       isNotYetJoined: false,
       isAfterLeft: true,
-      formulaLabel: `퇴사 (${mmdd} · 0/209h)`,
-      shortBadge: `0h (${mmdd} 퇴사)`,
-      workWeekdays: 0,
-      paidWeeklyHolidayDays: 0,
-      paidDays: 0,
-      paidHours: 0,
-      standardMonthlyHours: STANDARD_MONTHLY_PAID_HOURS,
-      weeklyHolidayEligible: false,
+      formulaLabel: `퇴사 (${mmdd} · 0원)`,
+      shortBadge: `0원 (${mmdd} 퇴사)`,
       weeklyHolidayStatusLabel: "퇴사",
       totalTenureDays,
-    };
+      employmentType,
+      employmentTypeLabel,
+      contractPayBasis,
+      contractPayBasisLabel,
+    });
+  }
+
+  if (effectiveBasis === "FIXED_AMOUNT") {
+    return buildFullMonthProRataResult({
+      baseRate,
+      totalMonthDays,
+      fullMonthWeekdays,
+      totalTenureDays,
+      employmentType,
+      employmentTypeLabel,
+      contractPayBasis,
+      contractPayBasisLabel,
+      effectiveBasis,
+      isFixedContract: true,
+    });
   }
 
   const isProRated = activeDays < totalMonthDays;
   if (!isProRated) {
-    return {
+    return buildFullMonthProRataResult({
       baseRate,
-      effectiveAmount: baseRate,
-      diffAmount: 0,
       totalMonthDays,
-      activeDays: totalMonthDays,
-      startDay: 1,
-      endDay: totalMonthDays,
-      isProRated: false,
-      isNotYetJoined: false,
-      isAfterLeft: false,
-      formulaLabel: `만근 (209/209h)`,
-      shortBadge: `만근 (209h)`,
-      workWeekdays: fullMonthWeekdays,
-      paidWeeklyHolidayDays: 4,
-      paidDays: fullMonthWeekdays + 4,
-      paidHours: STANDARD_MONTHLY_PAID_HOURS,
-      standardMonthlyHours: STANDARD_MONTHLY_PAID_HOURS,
-      weeklyHolidayEligible: true,
-      weeklyHolidayStatusLabel: "만근",
+      fullMonthWeekdays,
       totalTenureDays,
-    };
+      employmentType,
+      employmentTypeLabel,
+      contractPayBasis,
+      contractPayBasisLabel,
+      effectiveBasis,
+    });
   }
 
   const effStartUtc = Date.UTC(year, month - 1, startDay);
   const effEndUtc = Date.UTC(year, month - 1, endDay);
   const workWeekdays = countWeekdaysUtc(effStartUtc, effEndUtc);
+  const rangeStr = `${String(month).padStart(2, "0")}/${String(startDay).padStart(2, "0")}~${String(month).padStart(2, "0")}/${String(endDay).padStart(2, "0")}`;
+  const reasonText = [joinNote, leaveNote].filter(Boolean).join(", ");
+  const reasonSuffix = reasonText ? ` · ${reasonText}` : "";
 
+  if (effectiveBasis === "CALENDAR_PRORATA") {
+    const effectiveAmount = Math.min(
+      baseRate,
+      Math.round((baseRate * activeDays) / totalMonthDays)
+    );
+    const diffAmount = Math.round(effectiveAmount - baseRate);
+    const formulaExpression = `round(${baseRate.toLocaleString()} × ${activeDays} ÷ ${totalMonthDays})`;
+    const detailSummary = `재직 ${activeDays}/${totalMonthDays}일`;
+    return {
+      baseRate,
+      effectiveAmount,
+      diffAmount,
+      totalMonthDays,
+      fullMonthWeekdays,
+      activeDays,
+      startDay,
+      endDay,
+      isProRated: true,
+      isNotYetJoined: false,
+      isAfterLeft: false,
+      formulaLabel: `[${employmentTypeLabel}] 날짜 일할 ${activeDays}/${totalMonthDays}일 (${rangeStr}${reasonSuffix})`,
+      shortBadge: `${activeDays}/${totalMonthDays}일`,
+      workWeekdays,
+      paidWeeklyHolidayDays: 0,
+      paidDays: activeDays,
+      paidHours: Math.min(STANDARD_MONTHLY_PAID_HOURS, workWeekdays * 8),
+      standardMonthlyHours: STANDARD_MONTHLY_PAID_HOURS,
+      weeklyHolidayEligible: false,
+      weeklyHolidayStatusLabel: "주휴미대상",
+      totalTenureDays,
+      employmentType,
+      employmentTypeLabel,
+      contractPayBasis,
+      contractPayBasisLabel,
+      formulaExpression,
+      detailSummary,
+    };
+  }
+
+  if (effectiveBasis === "WORKDAY_NO_WEEKLY") {
+    const denom = Math.max(1, fullMonthWeekdays);
+    const effectiveAmount = Math.min(
+      baseRate,
+      Math.round((baseRate * workWeekdays) / denom)
+    );
+    const diffAmount = Math.round(effectiveAmount - baseRate);
+    const formulaExpression = `round(${baseRate.toLocaleString()} × ${workWeekdays} ÷ ${denom})`;
+    const detailSummary = `근무 ${workWeekdays}/${denom}일 · 주휴제외`;
+    return {
+      baseRate,
+      effectiveAmount,
+      diffAmount,
+      totalMonthDays,
+      fullMonthWeekdays,
+      activeDays,
+      startDay,
+      endDay,
+      isProRated: true,
+      isNotYetJoined: false,
+      isAfterLeft: false,
+      formulaLabel: `[${employmentTypeLabel}] 근무일수 ${workWeekdays}/${denom}일 [주휴제외] (${rangeStr}${reasonSuffix})`,
+      shortBadge: `근무${workWeekdays}/${denom}일 (주휴제외)`,
+      workWeekdays,
+      paidWeeklyHolidayDays: 0,
+      paidDays: workWeekdays,
+      paidHours: Math.min(STANDARD_MONTHLY_PAID_HOURS, workWeekdays * 8),
+      standardMonthlyHours: STANDARD_MONTHLY_PAID_HOURS,
+      weeklyHolidayEligible: false,
+      weeklyHolidayStatusLabel: "주휴미대상",
+      totalTenureDays,
+      employmentType,
+      employmentTypeLabel,
+      contractPayBasis,
+      contractPayBasisLabel,
+      formulaExpression,
+      detailSummary,
+    };
+  }
+
+  if (effectiveBasis === "HOURS_NO_WEEKLY") {
+    const workHours = Math.min(STANDARD_MONTHLY_PAID_HOURS, workWeekdays * 8);
+    const effectiveAmount = Math.min(
+      baseRate,
+      Math.round((baseRate * workHours) / STANDARD_MONTHLY_PAID_HOURS)
+    );
+    const diffAmount = Math.round(effectiveAmount - baseRate);
+    const formulaExpression = `round(${baseRate.toLocaleString()} × ${workHours} ÷ 209)`;
+    const detailSummary = `근로 ${workWeekdays}일×8h = ${workHours}/209h · 주휴제외`;
+    return {
+      baseRate,
+      effectiveAmount,
+      diffAmount,
+      totalMonthDays,
+      fullMonthWeekdays,
+      activeDays,
+      startDay,
+      endDay,
+      isProRated: true,
+      isNotYetJoined: false,
+      isAfterLeft: false,
+      formulaLabel: `[${employmentTypeLabel}] 근로시간 ${workHours}/209h [주휴제외] (${rangeStr}${reasonSuffix})`,
+      shortBadge: `근로${workHours}/209h (주휴제외)`,
+      workWeekdays,
+      paidWeeklyHolidayDays: 0,
+      paidDays: workWeekdays,
+      paidHours: workHours,
+      standardMonthlyHours: STANDARD_MONTHLY_PAID_HOURS,
+      weeklyHolidayEligible: false,
+      weeklyHolidayStatusLabel: "주휴미대상",
+      totalTenureDays,
+      employmentType,
+      employmentTypeLabel,
+      contractPayBasis,
+      contractPayBasisLabel,
+      formulaExpression,
+      detailSummary,
+    };
+  }
+
+  // HOURS_WITH_WEEKLY (계약직 209h + 주휴수당 기준)
   let paidWeeklyHolidayDays = 0;
 
   if (joinUtc !== null && leaveUtc !== null && totalTenureDays !== null && totalTenureDays < 7) {
@@ -716,20 +1091,21 @@ export function calculateServiceEmployeeMonthlyProRata(
   const weeklyHolidayEligible = paidWeeklyHolidayDays > 0;
   const weeklyHolidayStatusLabel = weeklyHolidayEligible ? "주휴대상" : "주휴미대상";
 
-  const rangeStr = `${String(month).padStart(2, "0")}/${String(startDay).padStart(2, "0")}~${String(month).padStart(2, "0")}/${String(endDay).padStart(2, "0")}`;
-  const reasonText = [joinNote, leaveNote].filter(Boolean).join(", ");
   const formulaLabel = weeklyHolidayEligible
-    ? `일할 ${paidHours}/209h (근로 ${workWeekdays}일 + 주휴 ${paidWeeklyHolidayDays}일 [주휴대상] · ${rangeStr}${reasonText ? ` · ${reasonText}` : ""})`
-    : `일할 ${paidHours}/209h (근로 ${workWeekdays}일 + 주휴 0일 [주휴미대상] · ${rangeStr}${reasonText ? ` · ${reasonText}` : ""})`;
+    ? `[${employmentTypeLabel}] 일할 ${paidHours}/209h (근로 ${workWeekdays}일 + 주휴 ${paidWeeklyHolidayDays}일 [주휴대상] · ${rangeStr}${reasonSuffix})`
+    : `[${employmentTypeLabel}] 일할 ${paidHours}/209h (근로 ${workWeekdays}일 + 주휴 0일 [주휴미대상] · ${rangeStr}${reasonSuffix})`;
   const shortBadge = weeklyHolidayEligible
     ? `근로${workWeekdays}일+주휴${paidWeeklyHolidayDays}일 (${paidHours}/209h)`
     : `근로${workWeekdays}일·주휴미대상 (${paidHours}/209h)`;
+  const formulaExpression = `round(${baseRate.toLocaleString()} × ${paidHours} ÷ 209)`;
+  const detailSummary = `평일 ${workWeekdays}일 + 주휴 ${paidWeeklyHolidayDays}일[${weeklyHolidayStatusLabel}] = ${paidHours}/209h`;
 
   return {
     baseRate,
     effectiveAmount,
     diffAmount,
     totalMonthDays,
+    fullMonthWeekdays,
     activeDays,
     startDay,
     endDay,
@@ -746,5 +1122,11 @@ export function calculateServiceEmployeeMonthlyProRata(
     weeklyHolidayEligible,
     weeklyHolidayStatusLabel,
     totalTenureDays,
+    employmentType,
+    employmentTypeLabel,
+    contractPayBasis,
+    contractPayBasisLabel,
+    formulaExpression,
+    detailSummary,
   };
 }

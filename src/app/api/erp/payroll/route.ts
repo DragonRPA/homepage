@@ -2,7 +2,12 @@ export const dynamic = "force-dynamic";
 import { NextResponse } from "next/server";
 import { getErpPool } from "@/lib/supabaseErp";
 import { decryptPii } from "@/lib/piiCrypto";
-import { calculateServiceEmployeeMonthlyProRata } from "@/lib/erpHrLaborDomain";
+import {
+  calculateServiceEmployeeMonthlyProRata,
+  normalizeContractPayBasis,
+  normalizeEmploymentType,
+} from "@/lib/erpHrLaborDomain";
+import { ensureEmployeeEmploymentColumns } from "@/lib/erpEmployeeSchema";
 import { ensureExpenseSchema } from "@/lib/erpExpenseSchema";
 import { ensureErpCoreIndexes } from "@/lib/erpSchemaCache";
 import { requireMenuPermission } from "@/lib/erpRbacGuard";
@@ -21,6 +26,7 @@ export async function GET(request: Request) {
 
     const pool = getErpPool();
     await ensureExpenseSchema(pool);
+    await ensureEmployeeEmploymentColumns(pool);
     await ensureErpCoreIndexes(pool);
 
     // Fast path: 단건 급여명세서 및 첨부 PDF 파일 지연 로딩
@@ -59,6 +65,9 @@ export async function GET(request: Request) {
         COALESCE(e.duty, '') as "duty",
         e.join_date as "joinDate",
         e.leave_date::text as "leaveDate",
+        COALESCE(e.employment_type, 'MONTHLY') as "employmentType",
+        COALESCE(e.contract_pay_basis, 'CALENDAR_PRORATA') as "contractPayBasis",
+        COALESCE(e.contract_pay_note, '') as "contractPayNote",
         e.salary_bank_name as "salaryBankName",
         e.salary_account_no as "salaryAccountNo",
         e.salary_account_holder as "salaryAccountHolder",
@@ -230,6 +239,11 @@ export async function GET(request: Request) {
       );
       const empJoinDateStr = r.joinDate ? String(r.joinDate).slice(0, 10) : "";
       const empLeaveDateStr = r.leaveDate ? String(r.leaveDate).slice(0, 10) : "";
+      const empProRataOpts = {
+        employmentType: normalizeEmploymentType(r.employmentType),
+        contractPayBasis: normalizeContractPayBasis(r.contractPayBasis),
+        contractPayNote: r.contractPayNote || "",
+      };
       const contractJoinDateStr = matchedContract?.joinDate || empJoinDateStr;
       const contractLeaveDateStr = matchedContract?.leaveDate || empLeaveDateStr;
       const proRataCalc = calculateServiceEmployeeMonthlyProRata(
@@ -238,7 +252,8 @@ export async function GET(request: Request) {
         contractJoinDateStr,
         contractLeaveDateStr,
         matchedContract ? matchedContract.proRataEnabled : true,
-        true
+        true,
+        empProRataOpts
       );
       const resolvedServiceAmt = Math.round(
         matchedContract ? proRataCalc.effectiveAmount : baseServiceAmt
@@ -255,7 +270,8 @@ export async function GET(request: Request) {
         empJoinDateStr,
         empLeaveDateStr,
         true,
-        true
+        true,
+        empProRataOpts
       );
       const wageProRataBadge = wageProRataCalc.isProRated ? wageProRataCalc.shortBadge : "";
 
@@ -315,6 +331,7 @@ export async function POST(request: Request) {
     }
 
     const pool = getErpPool();
+    await ensureEmployeeEmploymentColumns(pool);
 
     // 1. OCR 또는 사용자 입력으로 수신된 다건 일괄 저장 (BATCH_SAVE)
     if (action === "BATCH_SAVE" && Array.isArray(records)) {
@@ -488,6 +505,9 @@ export async function POST(request: Request) {
     const [empRes, otRes, expRes, ctRes] = await Promise.all([
       pool.query(
         `SELECT id, name, join_date, leave_date, base_salary,
+                COALESCE(employment_type, 'MONTHLY') as employment_type,
+                COALESCE(contract_pay_basis, 'CALENDAR_PRORATA') as contract_pay_basis,
+                COALESCE(contract_pay_note, '') as contract_pay_note,
                 COALESCE(hourly_wage, 0) as hourly_wage,
                 COALESCE(meal_allowance, 200000) as meal_allowance,
                 COALESCE(vehicle_allowance, 0) as vehicle_allowance,
@@ -559,6 +579,11 @@ export async function POST(request: Request) {
     for (const emp of empRes.rows) {
       const joinDateStr = emp.join_date ? String(emp.join_date).slice(0, 10) : null;
       const leaveDateStr = emp.leave_date ? String(emp.leave_date).slice(0, 10) : null;
+      const empProRataOpts = {
+        employmentType: normalizeEmploymentType(emp.employment_type),
+        contractPayBasis: normalizeContractPayBasis(emp.contract_pay_basis),
+        contractPayNote: emp.contract_pay_note || "",
+      };
 
       const masterBaseSalary = Math.round(Number(emp.base_salary || 3500000));
       const masterMealAllowance = Math.round(Number(emp.meal_allowance ?? 200000));
@@ -570,7 +595,8 @@ export async function POST(request: Request) {
         joinDateStr,
         leaveDateStr,
         true,
-        true
+        true,
+        empProRataOpts
       ).effectiveAmount;
       const mealAllowance = calculateServiceEmployeeMonthlyProRata(
         masterMealAllowance,
@@ -578,7 +604,8 @@ export async function POST(request: Request) {
         joinDateStr,
         leaveDateStr,
         true,
-        true
+        true,
+        empProRataOpts
       ).effectiveAmount;
       const vehicleAllowance = calculateServiceEmployeeMonthlyProRata(
         masterVehicleAllowance,
@@ -586,7 +613,8 @@ export async function POST(request: Request) {
         joinDateStr,
         leaveDateStr,
         true,
-        true
+        true,
+        empProRataOpts
       ).effectiveAmount;
       const rawContractRate =
         activeContractRateMap[Number(emp.id)] || Math.round(Number(emp.service_contract_amount || 0));
@@ -596,7 +624,8 @@ export async function POST(request: Request) {
         joinDateStr,
         leaveDateStr,
         true,
-        true
+        true,
+        empProRataOpts
       ).effectiveAmount;
       const empOt = otMap[emp.id] || { hours: 0, otPay: 0 };
       const otHours = empOt.hours;

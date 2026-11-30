@@ -3,6 +3,17 @@
 import React from "react";
 import type { UserNode } from "./organizationTypes";
 import { cleanErpNumber, toErpInputString } from "@/lib/erpFormat";
+import {
+  CONTRACT_PAY_BASIS_LIST,
+  EMPLOYMENT_TYPE_LIST,
+  EMPLOYMENT_TYPE_MAP,
+  normalizeContractPayBasis,
+  normalizeEmploymentType,
+  resolveEffectivePayBasis,
+  CONTRACT_PAY_BASIS_MAP,
+  type ContractPayBasisCode,
+  type EmploymentTypeCode,
+} from "@/lib/erpHrLaborDomain";
 
 const BANK_OPTIONS = [
   "기업은행",
@@ -108,6 +119,18 @@ export const ProfileCompensationAndLeaveSection: React.FC<
     cleanErpNumber(selectedProfile.baseSalary) +
     cleanErpNumber(selectedProfile.mealAllowance) +
     cleanErpNumber(selectedProfile.vehicleAllowance);
+
+  const curEmploymentType: EmploymentTypeCode = normalizeEmploymentType(
+    selectedProfile.employmentType
+  );
+  const curContractPayBasis: ContractPayBasisCode = normalizeContractPayBasis(
+    selectedProfile.contractPayBasis
+  );
+  const effectivePayBasis = resolveEffectivePayBasis(curEmploymentType, curContractPayBasis);
+  const payBasisSummary =
+    curEmploymentType === "CONTRACT"
+      ? `${EMPLOYMENT_TYPE_MAP[curEmploymentType].label} · ${CONTRACT_PAY_BASIS_MAP[effectivePayBasis].label}`
+      : `${EMPLOYMENT_TYPE_MAP[curEmploymentType].label} · ${EMPLOYMENT_TYPE_MAP[curEmploymentType].calcRuleShort}`;
 
   const hasCustomBank =
     Boolean(selectedProfile.salaryBankName) &&
@@ -216,6 +239,104 @@ export const ProfileCompensationAndLeaveSection: React.FC<
             gap: "8px",
           }}
         >
+          {/* 고용형태 및 계약 지급조건 (상하 스택 배치) */}
+          <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+            <label style={WAGE_LABEL_STYLE}>고용형태</label>
+            <select
+              style={{
+                padding: "6px 10px",
+                fontSize: "12.5px",
+                fontWeight: "bold",
+                borderRadius: "4px",
+                width: "100%",
+              }}
+              value={curEmploymentType}
+              onChange={(e) =>
+                setSelectedProfile({
+                  ...selectedProfile,
+                  employmentType: normalizeEmploymentType(e.target.value),
+                })
+              }
+              disabled={!canEdit}
+            >
+              {EMPLOYMENT_TYPE_LIST.map((item) => (
+                <option key={item.code} value={item.code}>
+                  {item.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {curEmploymentType === "CONTRACT" && (
+            <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+              <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+                <label style={WAGE_LABEL_STYLE}>계약 지급조건</label>
+                <select
+                  style={{
+                    padding: "6px 10px",
+                    fontSize: "12px",
+                    fontWeight: "bold",
+                    borderRadius: "4px",
+                    width: "100%",
+                  }}
+                  value={curContractPayBasis}
+                  onChange={(e) =>
+                    setSelectedProfile({
+                      ...selectedProfile,
+                      contractPayBasis: normalizeContractPayBasis(e.target.value),
+                    })
+                  }
+                  disabled={!canEdit}
+                >
+                  {CONTRACT_PAY_BASIS_LIST.map((item) => (
+                    <option key={item.code} value={item.code}>
+                      {item.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+                <label style={WAGE_LABEL_STYLE}>계약 조건 메모</label>
+                <input
+                  type="text"
+                  style={{
+                    padding: "5px 8px",
+                    fontSize: "12px",
+                    borderRadius: "4px",
+                    width: "100%",
+                  }}
+                  placeholder="예: 프로젝트 계약조건 기준"
+                  value={selectedProfile.contractPayNote || ""}
+                  onChange={(e) =>
+                    setSelectedProfile({
+                      ...selectedProfile,
+                      contractPayNote: e.target.value,
+                    })
+                  }
+                  disabled={!canEdit}
+                />
+              </div>
+            </div>
+          )}
+
+          <div
+            style={{
+              padding: "4px 8px",
+              borderRadius: "4px",
+              border: "1px solid var(--border-color)",
+              backgroundColor: "var(--bg-card)",
+              fontSize: "11px",
+              color: "var(--text-secondary)",
+              fontWeight: 600,
+              whiteSpace: "nowrap",
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+            }}
+            title={payBasisSummary}
+          >
+            정산 기준: <strong style={{ color: "var(--text-main)" }}>{payBasisSummary}</strong>
+          </div>
+
           <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
             <label style={WAGE_LABEL_STYLE}>계약 기본급 (원)</label>
             <input

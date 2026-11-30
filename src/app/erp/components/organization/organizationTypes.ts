@@ -1,3 +1,5 @@
+import type { ContractPayBasisCode, EmploymentTypeCode } from "@/lib/erpHrLaborDomain";
+
 export interface ApprovalTierConfig {
   id?: string;
   category: "POSITION" | "DUTY";
@@ -162,6 +164,9 @@ export interface UserNode {
   birthDate?: string;
   joinDate?: string;
   leaveDate?: string;
+  employmentType?: EmploymentTypeCode;
+  contractPayBasis?: ContractPayBasisCode;
+  contractPayNote?: string;
   baseSalary?: number;
   hourlyWage?: number;
   mealAllowance?: number;

@@ -52,6 +52,7 @@ const EXCLUDE_ERP_IDENTIFIERS = new Set([
   "erp_cloud_shares_schema_v1",
   "erp_core_indexes_v1",
   "erp_corporate_docs_schema_v1",
+  "erp_employee_employment_type_schema_v1",
   "erp_employment_contracts_schema_v1",
   "erp_expenses_schema_v1",
   "erp_financial_report_schema_v2",

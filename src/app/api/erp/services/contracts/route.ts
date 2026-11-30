@@ -1,7 +1,12 @@
 export const dynamic = "force-dynamic";
 import { NextResponse } from "next/server";
 import { getErpPool } from "@/lib/supabaseErp";
-import { calculateServiceEmployeeMonthlyProRata } from "@/lib/erpHrLaborDomain";
+import {
+  calculateServiceEmployeeMonthlyProRata,
+  normalizeContractPayBasis,
+  normalizeEmploymentType,
+} from "@/lib/erpHrLaborDomain";
+import { ensureEmployeeEmploymentColumns } from "@/lib/erpEmployeeSchema";
 import { assertPartnerTradable, PartnerTradeBlockedError } from "@/lib/partnerStatusService";
 
 // GET: List all service contracts (filter by service_type: 'OPERATIONAL' or 'DEVELOPMENT' & entityType, or id for single contract file)
@@ -13,6 +18,7 @@ export async function GET(request: Request) {
     const entityType = searchParams.get("entityType");
 
     const pool = getErpPool();
+    await ensureEmployeeEmploymentColumns(pool);
 
     if (idParam) {
       const singleRes = await pool.query(
@@ -88,17 +94,31 @@ export async function GET(request: Request) {
     const empRes = await pool.query(
       `SELECT id, employee_no AS "employeeNo", name,
               join_date::text AS "joinDate", leave_date::text AS "leaveDate",
-              COALESCE(base_salary, 0)::numeric AS "baseSalary"
+              COALESCE(base_salary, 0)::numeric AS "baseSalary",
+              COALESCE(employment_type, 'MONTHLY') AS "employmentType",
+              COALESCE(contract_pay_basis, 'CALENDAR_PRORATA') AS "contractPayBasis",
+              COALESCE(contract_pay_note, '') AS "contractPayNote"
        FROM erp_employees`
     );
-    const empById = new Map<number, { joinDate: string; leaveDate: string; baseSalary: number }>();
-    const empByNo = new Map<string, { joinDate: string; leaveDate: string; baseSalary: number }>();
-    const empByName = new Map<string, { joinDate: string; leaveDate: string; baseSalary: number }>();
+    type EmpServiceMeta = {
+      joinDate: string;
+      leaveDate: string;
+      baseSalary: number;
+      employmentType: string;
+      contractPayBasis: string;
+      contractPayNote: string;
+    };
+    const empById = new Map<number, EmpServiceMeta>();
+    const empByNo = new Map<string, EmpServiceMeta>();
+    const empByName = new Map<string, EmpServiceMeta>();
     for (const emp of empRes.rows) {
-      const info = {
+      const info: EmpServiceMeta = {
         joinDate: emp.joinDate ? String(emp.joinDate).slice(0, 10) : "",
         leaveDate: emp.leaveDate ? String(emp.leaveDate).slice(0, 10) : "",
         baseSalary: Math.round(Number(emp.baseSalary || 0)),
+        employmentType: normalizeEmploymentType(emp.employmentType),
+        contractPayBasis: normalizeContractPayBasis(emp.contractPayBasis),
+        contractPayNote: emp.contractPayNote || "",
       };
       const eid = Number(emp.id || 0);
       const eno = String(emp.employeeNo || "").trim();
@@ -126,6 +146,10 @@ export async function GET(request: Request) {
             joinDate: item?.joinDate ? String(item.joinDate).slice(0, 10) : (matched?.joinDate || ""),
             leaveDate: item?.leaveDate ? String(item.leaveDate).slice(0, 10) : (matched?.leaveDate || ""),
             baseSalary: Math.round(Number(item?.baseSalary || matched?.baseSalary || 0)),
+            employmentType: matched?.employmentType || normalizeEmploymentType(item?.employmentType),
+            contractPayBasis:
+              matched?.contractPayBasis || normalizeContractPayBasis(item?.contractPayBasis),
+            contractPayNote: matched?.contractPayNote || item?.contractPayNote || "",
             proRataEnabled: item?.proRataEnabled !== false,
           };
         }),
@@ -140,6 +164,7 @@ export async function GET(request: Request) {
 }
 
 async function syncAssignedEmployeeContractRates(pool: any) {
+  await ensureEmployeeEmploymentColumns(pool);
   const ctRes = await pool.query(
     `SELECT customer_name, project_name, start_date, end_date, status, assigned_employees
      FROM erp_service_contracts
@@ -167,18 +192,34 @@ async function syncAssignedEmployeeContractRates(pool: any) {
     }
   }
 
-  const empRes = await pool.query(`SELECT id, employee_no, name, join_date, leave_date FROM erp_employees`);
-  const empJoinById = new Map<number, { joinDate: string; leaveDate: string }>();
-  const empJoinByNo = new Map<string, { joinDate: string; leaveDate: string }>();
-  const empJoinByName = new Map<string, { joinDate: string; leaveDate: string }>();
+  const empRes = await pool.query(
+    `SELECT id, employee_no, name, join_date, leave_date,
+            COALESCE(employment_type, 'MONTHLY') AS employment_type,
+            COALESCE(contract_pay_basis, 'CALENDAR_PRORATA') AS contract_pay_basis,
+            COALESCE(contract_pay_note, '') AS contract_pay_note
+     FROM erp_employees`
+  );
+  type EmpSyncMeta = {
+    joinDate: string;
+    leaveDate: string;
+    employmentType: string;
+    contractPayBasis: string;
+    contractPayNote: string;
+  };
+  const empJoinById = new Map<number, EmpSyncMeta>();
+  const empJoinByNo = new Map<string, EmpSyncMeta>();
+  const empJoinByName = new Map<string, EmpSyncMeta>();
 
   for (const emp of empRes.rows) {
     const eid = Number(emp.id);
     const eno = String(emp.employee_no || "").trim();
     const ename = String(emp.name || "").trim();
-    const jInfo = {
+    const jInfo: EmpSyncMeta = {
       joinDate: emp.join_date ? String(emp.join_date).slice(0, 10) : "",
       leaveDate: emp.leave_date ? String(emp.leave_date).slice(0, 10) : "",
+      employmentType: normalizeEmploymentType(emp.employment_type),
+      contractPayBasis: normalizeContractPayBasis(emp.contract_pay_basis),
+      contractPayNote: emp.contract_pay_note || "",
     };
     if (eid > 0) empJoinById.set(eid, jInfo);
     if (eno) empJoinByNo.set(eno, jInfo);
@@ -243,7 +284,12 @@ async function syncAssignedEmployeeContractRates(pool: any) {
           joinDate,
           leaveDate,
           proRataEnabled,
-          true
+          true,
+          {
+            employmentType: jLookup?.employmentType || item?.employmentType,
+            contractPayBasis: jLookup?.contractPayBasis || item?.contractPayBasis,
+            contractPayNote: jLookup?.contractPayNote || item?.contractPayNote,
+          }
         );
         const rate = Math.round(calc.effectiveAmount);
         if (rate <= 0) continue;

@@ -2,7 +2,11 @@
 
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { formatErpCurrency, toErpInputString, cleanErpNumber } from "@/lib/erpFormat";
-import { calculateServiceEmployeeMonthlyProRata } from "@/lib/erpHrLaborDomain";
+import {
+  calculateServiceEmployeeMonthlyProRata,
+  normalizeContractPayBasis,
+  normalizeEmploymentType,
+} from "@/lib/erpHrLaborDomain";
 import { resolveContractItemTemplate, resolveContractTaxItemsTemplate } from "@/lib/erpContractTemplate";
 import { sortCustomersByName } from "@/lib/hangulSearch";
 import { type SearchSelectOption } from "../SearchSelectCombobox";
@@ -328,11 +332,19 @@ export function useServiceTabController({
         ? String(matched.leaveDate).slice(0, 10)
         : "";
       const baseSalary = Math.round(Number(item.baseSalary || matched?.baseSalary || 0));
+      const employmentType = normalizeEmploymentType(matched?.employmentType || item.employmentType);
+      const contractPayBasis = normalizeContractPayBasis(
+        matched?.contractPayBasis || item.contractPayBasis
+      );
+      const contractPayNote = String(matched?.contractPayNote || item.contractPayNote || "");
       return {
         ...item,
         joinDate,
         leaveDate,
         baseSalary,
+        employmentType,
+        contractPayBasis,
+        contractPayNote,
         proRataEnabled: item.proRataEnabled !== false,
       };
     });
@@ -352,7 +364,12 @@ export function useServiceTabController({
         item.joinDate,
         item.leaveDate,
         applyProRata && item.proRataEnabled !== false,
-        true
+        true,
+        {
+          employmentType: item.employmentType,
+          contractPayBasis: item.contractPayBasis,
+          contractPayNote: item.contractPayNote,
+        }
       ),
     }));
     const totalBaseRate = list.reduce((acc, item) => acc + (Number(item.contractRate) || 0), 0);

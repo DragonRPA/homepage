@@ -8,7 +8,12 @@ import {
   maskBankAccount,
   maskResidentRegNo,
 } from "@/lib/piiCrypto";
-import { calculateAnnualLeaveEntitlement } from "@/lib/erpHrLaborDomain";
+import {
+  calculateAnnualLeaveEntitlement,
+  normalizeContractPayBasis,
+  normalizeEmploymentType,
+} from "@/lib/erpHrLaborDomain";
+import { ensureEmployeeEmploymentColumns } from "@/lib/erpEmployeeSchema";
 import { getErpSessionFromRequest } from "@/lib/erpSecurityAudit";
 
 function normalizeStatusToDb(rawStatus: string | null | undefined, leaveDate?: string | null): "ACTIVE" | "LEAVE" | "RETIRED" {
@@ -53,6 +58,9 @@ interface PreparedEmployeeBase {
   role: string;
   roleCode: string;
   dbStatus: "ACTIVE" | "LEAVE" | "RETIRED";
+  employmentType: string;
+  contractPayBasis: string;
+  contractPayNote: string | null;
   baseSalary: number;
   hourlyWage: number;
   mealAllowance: number;
@@ -119,6 +127,9 @@ function prepareEmployeeBase(
   const role = u.role || "USER";
   const roleCode = u.roleCode || (role === "ADMIN" ? "ADMIN" : role === "MANAGER" ? "MANAGER" : "EMPLOYEE");
   const dbStatus = normalizeStatusToDb(u.status || u.employmentStatus || "ACTIVE");
+  const employmentType = normalizeEmploymentType(u.employmentType);
+  const contractPayBasis = normalizeContractPayBasis(u.contractPayBasis);
+  const contractPayNote = u.contractPayNote ? String(u.contractPayNote).trim() : null;
   const baseSalary = u.baseSalary !== undefined ? Number(String(u.baseSalary).replace(/,/g, "")) || 0 : 3500000;
   const parsedHw =
     u.hourlyWage !== undefined && u.hourlyWage !== null && u.hourlyWage !== ""
@@ -170,6 +181,9 @@ function prepareEmployeeBase(
     role,
     roleCode,
     dbStatus,
+    employmentType,
+    contractPayBasis,
+    contractPayNote,
     baseSalary,
     hourlyWage,
     mealAllowance,
@@ -201,6 +215,7 @@ export async function POST(request: Request) {
   const canReadAllPii = session.roleCode === "ADMIN" || session.roleCode === "MANAGER";
 
   const pool = getErpPool();
+  await ensureEmployeeEmploymentColumns(pool);
   const client = await pool.connect();
 
   try {
@@ -425,6 +440,9 @@ export async function POST(request: Request) {
              login_id = COALESCE(u.login_id, e.login_id),
              password_hash = COALESCE(u.password_hash, e.password_hash),
              annual_leave_grant = u.annual_leave_grant,
+             employment_type = u.employment_type,
+             contract_pay_basis = u.contract_pay_basis,
+             contract_pay_note = u.contract_pay_note,
              updated_at = NOW()
          FROM UNNEST(
            $1::bigint[], $2::text[], $3::varchar[], $4::varchar[], $5::int[],
@@ -433,7 +451,8 @@ export async function POST(request: Request) {
            $15::bool[], $16::bool[], $17::bool[], $18::bool[],
            $19::varchar[], $20::text[], $21::varchar[], $22::text[],
            $23::varchar[], $24::varchar[], $25::date[], $26::date[], $27::date[],
-           $28::text[], $29::text[], $30::varchar[], $31::text[], $32::numeric[]
+           $28::text[], $29::text[], $30::varchar[], $31::text[], $32::numeric[],
+           $33::varchar[], $34::varchar[], $35::text[]
          ) AS u(
            id, name, position, duty, tier_level,
            department_id, department, role, role_code, employment_status,
@@ -441,7 +460,8 @@ export async function POST(request: Request) {
            ins_national_pension, ins_health_insurance, ins_employment_insurance, ins_industrial_accident,
            salary_bank_name, salary_account_no, salary_account_holder, resident_reg_no,
            phone, email, birth_date, join_date, leave_date,
-           address, profile_image_url, login_id, password_hash, annual_leave_grant
+           address, profile_image_url, login_id, password_hash, annual_leave_grant,
+           employment_type, contract_pay_basis, contract_pay_note
          )
          WHERE e.id = u.id`,
         [
@@ -477,6 +497,9 @@ export async function POST(request: Request) {
           exUsers.map((x) => x.loginIdToSave),
           exUsers.map((x) => x.pwdToSave),
           exUsers.map((x) => x.resolvedGrant),
+          exUsers.map((x) => x.employmentType),
+          exUsers.map((x) => x.contractPayBasis),
+          exUsers.map((x) => x.contractPayNote),
         ]
       );
     }
@@ -491,7 +514,8 @@ export async function POST(request: Request) {
           ins_national_pension, ins_health_insurance, ins_employment_insurance, ins_industrial_accident,
           salary_bank_name, salary_account_no, salary_account_holder, resident_reg_no,
           phone, email, birth_date, join_date, leave_date, address, profile_image_url,
-          annual_leave_grant, must_change_password, created_at, updated_at
+          annual_leave_grant, employment_type, contract_pay_basis, contract_pay_note,
+          must_change_password, created_at, updated_at
         )
         SELECT
           u.employee_no, u.login_id, u.password_hash, u.name, u.position, u.duty, u.tier_level,
@@ -500,7 +524,8 @@ export async function POST(request: Request) {
           u.ins_national_pension, u.ins_health_insurance, u.ins_employment_insurance, u.ins_industrial_accident,
           u.salary_bank_name, u.salary_account_no, u.salary_account_holder, u.resident_reg_no,
           u.phone, u.email, u.birth_date, u.join_date, u.leave_date, u.address, u.profile_image_url,
-          u.annual_leave_grant, true, NOW(), NOW()
+          u.annual_leave_grant, u.employment_type, u.contract_pay_basis, u.contract_pay_note,
+          true, NOW(), NOW()
         FROM UNNEST(
           $1::varchar[], $2::varchar[], $3::text[], $4::text[], $5::varchar[], $6::varchar[], $7::int[],
           $8::bigint[], $9::text[], $10::varchar[], $11::varchar[], $12::varchar[], $13::numeric[], $14::numeric[],
@@ -508,7 +533,7 @@ export async function POST(request: Request) {
           $17::bool[], $18::bool[], $19::bool[], $20::bool[],
           $21::varchar[], $22::text[], $23::varchar[], $24::text[],
           $25::varchar[], $26::varchar[], $27::date[], $28::date[], $29::date[], $30::text[], $31::text[],
-          $32::numeric[]
+          $32::numeric[], $33::varchar[], $34::varchar[], $35::text[]
         ) AS u(
           employee_no, login_id, password_hash, name, position, duty, tier_level,
           department_id, department, role, role_code, employment_status, base_salary, hourly_wage,
@@ -516,7 +541,7 @@ export async function POST(request: Request) {
           ins_national_pension, ins_health_insurance, ins_employment_insurance, ins_industrial_accident,
           salary_bank_name, salary_account_no, salary_account_holder, resident_reg_no,
           phone, email, birth_date, join_date, leave_date, address, profile_image_url,
-          annual_leave_grant
+          annual_leave_grant, employment_type, contract_pay_basis, contract_pay_note
         )`,
         [
           newUsers.map((x) => x.empNo),
@@ -551,6 +576,9 @@ export async function POST(request: Request) {
           newUsers.map((x) => x.address),
           newUsers.map((x) => x.profileImageUrl),
           newUsers.map((x) => x.grantDays),
+          newUsers.map((x) => x.employmentType),
+          newUsers.map((x) => x.contractPayBasis),
+          newUsers.map((x) => x.contractPayNote),
         ]
       );
     }
@@ -613,6 +641,9 @@ export async function POST(request: Request) {
         e.join_date::text as "joinDate",
         e.leave_date::text as "leaveDate",
         e.employment_status as "employmentStatus",
+        COALESCE(e.employment_type, 'MONTHLY') as "employmentType",
+        COALESCE(e.contract_pay_basis, 'CALENDAR_PRORATA') as "contractPayBasis",
+        COALESCE(e.contract_pay_note, '') as "contractPayNote",
         e.profile_image_url as "profileImageUrl",
         e.annual_leave_grant as "grantDays",
         COALESCE(SUM(CASE WHEN l.status = 'APPROVED' AND EXTRACT(YEAR FROM l.start_date) = EXTRACT(YEAR FROM CURRENT_DATE) THEN l.deducted_days ELSE 0 END), 0) as "usedDays",

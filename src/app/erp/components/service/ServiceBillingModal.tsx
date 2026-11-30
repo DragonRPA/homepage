@@ -178,7 +178,12 @@ export const AddBillingModal: React.FC<AddBillingModalProps> = ({
                         emp.joinDate,
                         emp.leaveDate,
                         blApplyProRata && emp.proRataEnabled !== false,
-                        true
+                        true,
+                        {
+                          employmentType: emp.employmentType,
+                          contractPayBasis: emp.contractPayBasis,
+                          contractPayNote: emp.contractPayNote,
+                        }
                       ),
                     }));
                     const baseSum = assignedList.reduce((s, e) => s + (Number(e.contractRate) || 0), 0);
@@ -233,8 +238,9 @@ export const AddBillingModal: React.FC<AddBillingModalProps> = ({
                                     : "bg-[#f4efe4] border-[#b5a894] text-[#1c1917]"
                                 }`}
                               >
-                                <strong>{emp.name}</strong> ({periodLabel}):{" "}
-                                {calc.shortBadge} ➔ {formatErpCurrency(calc.effectiveAmount)}
+                                <strong>{emp.name}</strong>{" "}
+                                <span className="text-[10px] font-sans opacity-80">[{calc.employmentTypeLabel}]</span>{" "}
+                                ({periodLabel}): {calc.shortBadge} ➔ {formatErpCurrency(calc.effectiveAmount)}
                               </span>
                             );
                           })}

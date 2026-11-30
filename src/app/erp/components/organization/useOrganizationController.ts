@@ -86,6 +86,9 @@ function mapApiUser(
     birthDate: e.birthDate ? String(e.birthDate).substring(0, 10) : "",
     joinDate: e.joinDate ? String(e.joinDate).substring(0, 10) : "",
     leaveDate: e.leaveDate ? String(e.leaveDate).substring(0, 10) : "",
+    employmentType: (e.employmentType || "MONTHLY") as UserNode["employmentType"],
+    contractPayBasis: (e.contractPayBasis || "CALENDAR_PRORATA") as UserNode["contractPayBasis"],
+    contractPayNote: e.contractPayNote || "",
     baseSalary: Number(e.baseSalary ?? 3500000),
     hourlyWage:
       e.hourlyWage !== undefined && e.hourlyWage !== null && e.hourlyWage !== ""
@@ -516,6 +519,9 @@ export function useOrganizationController(currentUser: any) {
       salaryAccountHolder: "",
       joinDate: nowIso.substring(0, 10),
       leaveDate: "",
+      employmentType: "MONTHLY",
+      contractPayBasis: "CALENDAR_PRORATA",
+      contractPayNote: "",
       createdAt: nowIso,
       updatedAt: nowIso,
     };

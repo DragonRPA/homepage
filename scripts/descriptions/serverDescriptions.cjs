@@ -638,6 +638,13 @@ const SERVER_FILE_DESCRIPTIONS = {
     description:
       "runSchemaInitOnce 1회 스키마 보강 후 UNNEST 배치 UPSERT·UPDATE로 erp_asset_depreciation_logs 및 erp_rental_assets를 동기화하는 DB 동기화 서비스",
   },
+  "src/lib/erpEmployeeSchema.ts": {
+    layer: "L8_DOMAIN_LIBS",
+    menuId: "ORGANIZATION",
+    counterpart: "src/app/api/erp/employees/route.ts",
+    description:
+      "runSchemaInitOnce 1회 캐싱으로 erp_employees 고용형태(employment_type) 및 계약 지급조건(contract_pay_basis, contract_pay_note) 컬럼을 멱등 초기화하는 서버 SSOT 모듈",
+  },
   "src/lib/erpExpenseSchema.ts": {
     layer: "L8_DOMAIN_LIBS",
     menuId: "EXPENSE_RECEIPT",

@@ -1,7 +1,12 @@
 export const dynamic = "force-dynamic";
 import { NextResponse } from "next/server";
 import { supabaseErp, getErpPool } from "@/lib/supabaseErp";
-import { calculateAnnualLeaveEntitlement } from "@/lib/erpHrLaborDomain";
+import {
+  calculateAnnualLeaveEntitlement,
+  normalizeContractPayBasis,
+  normalizeEmploymentType,
+} from "@/lib/erpHrLaborDomain";
+import { ensureEmployeeEmploymentColumns } from "@/lib/erpEmployeeSchema";
 import {
   encryptPii,
   decryptPii,
@@ -35,6 +40,7 @@ function normalizeStatusToDb(rawStatus: string | null | undefined, leaveDate?: s
 export async function GET(request: Request) {
   try {
     const pool = getErpPool();
+    await ensureEmployeeEmploymentColumns(pool);
     const { searchParams } = new URL(request.url);
     const includePii = searchParams.get("includePii") === "1";
     const session = await getErpSessionFromRequest(request);
@@ -79,6 +85,9 @@ export async function GET(request: Request) {
         e.join_date::text as "joinDate",
         e.leave_date::text as "leaveDate",
         e.employment_status as "employmentStatus",
+        COALESCE(e.employment_type, 'MONTHLY') as "employmentType",
+        COALESCE(e.contract_pay_basis, 'CALENDAR_PRORATA') as "contractPayBasis",
+        COALESCE(e.contract_pay_note, '') as "contractPayNote",
         e.profile_image_url as "profileImageUrl",
         e.annual_leave_grant as "grantDays",
         COALESCE(SUM(CASE WHEN l.status = 'APPROVED' AND EXTRACT(YEAR FROM l.start_date) = EXTRACT(YEAR FROM CURRENT_DATE) THEN l.deducted_days ELSE 0 END), 0) as "usedDays",
@@ -207,6 +216,9 @@ export async function POST(request: Request) {
       grantDays,
       status,
       employmentStatus,
+      employmentType,
+      contractPayBasis,
+      contractPayNote,
       profileImageUrl,
     } = body;
 
@@ -287,6 +299,9 @@ export async function POST(request: Request) {
         join_date: joinDate || new Date().toISOString().split("T")[0],
         leave_date: leaveDate || null,
         employment_status: dbStatus,
+        employment_type: normalizeEmploymentType(employmentType),
+        contract_pay_basis: normalizeContractPayBasis(contractPayBasis),
+        contract_pay_note: contractPayNote ? String(contractPayNote).trim() : null,
         profile_image_url: profileImageUrl || null,
         annual_leave_grant: isNaN(parsedGrant) ? 15.0 : parsedGrant,
         must_change_password: true,
@@ -318,6 +333,9 @@ export async function POST(request: Request) {
         tierLevel: data.tier_level ?? 0,
         status: normalizeStatusToEbro(data.employment_status),
         employmentStatus: normalizeStatusToDb(data.employment_status),
+        employmentType: normalizeEmploymentType(data.employment_type),
+        contractPayBasis: normalizeContractPayBasis(data.contract_pay_basis),
+        contractPayNote: data.contract_pay_note || "",
         baseSalary: Number(data.base_salary ?? 3500000),
         hourlyWage: Number(data.hourly_wage ?? 0),
         mealAllowance: Number(data.meal_allowance ?? 200000),
@@ -378,6 +396,9 @@ export async function PUT(request: Request) {
       residentRegNo,
       status,
       employmentStatus,
+      employmentType: putEmploymentType,
+      contractPayBasis: putContractPayBasis,
+      contractPayNote: putContractPayNote,
       leaveDate,
       grantDays,
       profileImageUrl,
@@ -469,6 +490,15 @@ export async function PUT(request: Request) {
     if (status !== undefined || employmentStatus !== undefined) {
       updatePayload.employment_status = normalizeStatusToDb(status ?? employmentStatus);
     }
+    if (putEmploymentType !== undefined) {
+      updatePayload.employment_type = normalizeEmploymentType(putEmploymentType);
+    }
+    if (putContractPayBasis !== undefined) {
+      updatePayload.contract_pay_basis = normalizeContractPayBasis(putContractPayBasis);
+    }
+    if (putContractPayNote !== undefined) {
+      updatePayload.contract_pay_note = putContractPayNote ? String(putContractPayNote).trim() : null;
+    }
     if (leaveDate !== undefined) updatePayload.leave_date = leaveDate || null;
     if (grantDays !== undefined) updatePayload.annual_leave_grant = parseFloat(grantDays);
     if (profileImageUrl !== undefined) updatePayload.profile_image_url = profileImageUrl || null;
@@ -498,6 +528,9 @@ export async function PUT(request: Request) {
         tierLevel: data.tier_level ?? 0,
         status: normalizeStatusToEbro(data.employment_status),
         employmentStatus: normalizeStatusToDb(data.employment_status),
+        employmentType: normalizeEmploymentType(data.employment_type),
+        contractPayBasis: normalizeContractPayBasis(data.contract_pay_basis),
+        contractPayNote: data.contract_pay_note || "",
         baseSalary: Number(data.base_salary ?? 3500000),
         hourlyWage: Number(data.hourly_wage ?? 0),
         mealAllowance: Number(data.meal_allowance ?? 200000),

@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0.0",
   "targetRoute": "https://www.dragonrpa.co.kr/erp",
-  "specFingerprint": "801a8ebd7cc2369a",
+  "specFingerprint": "dec8b209fef18ca7",
   "summary": {
-    "totalErpFiles": 283,
-    "totalLines": 157550,
-    "totalKB": 9213.2,
+    "totalErpFiles": 284,
+    "totalLines": 158433,
+    "totalKB": 9246.4,
     "godFileCount": 0,
     "largeStaticDataCount": 3,
     "highCouplingHubCount": 23,
@@ -33,15 +33,15 @@
       "key": "L3_UI_TABS",
       "label": "메뉴 탭 화면 계층",
       "fileCount": 33,
-      "totalLines": 25444,
-      "totalKB": 1088.1
+      "totalLines": 25520,
+      "totalKB": 1090.9
     },
     {
       "key": "L4_UI_SUBMODULES",
       "label": "도메인 하위 패널·모달·타입 계층",
       "fileCount": 90,
-      "totalLines": 44702,
-      "totalKB": 2071.4
+      "totalLines": 44892,
+      "totalKB": 2078.9
     },
     {
       "key": "L5_STATIC_DATA",
@@ -54,8 +54,8 @@
       "key": "L6_API_ROUTES",
       "label": "백엔드 API 라우트 및 집계 엔진 계층",
       "fileCount": 74,
-      "totalLines": 57929,
-      "totalKB": 4916.9
+      "totalLines": 58127,
+      "totalKB": 4925.3
     },
     {
       "key": "L7_LINKED_ROUTES",
@@ -67,16 +67,16 @@
     {
       "key": "L8_DOMAIN_LIBS",
       "label": "공통 도메인·보안·연동 라이브러리 계층",
-      "fileCount": 44,
-      "totalLines": 14318,
-      "totalKB": 491.5
+      "fileCount": 45,
+      "totalLines": 14729,
+      "totalKB": 505.7
     },
     {
       "key": "L9_DB_RPA_SCRIPTS",
       "label": "DB 스키마·마이그레이션·RPA·명세 스크립트 계층",
       "fileCount": 12,
-      "totalLines": 5166,
-      "totalKB": 224
+      "totalLines": 5174,
+      "totalKB": 224.4
     }
   ],
   "files": [
@@ -163,9 +163,9 @@
     },
     {
       "path": "scripts/descriptions/serverDescriptions.cjs",
-      "lines": 970,
-      "sizeBytes": 44419,
-      "sizeKB": 43.4,
+      "lines": 977,
+      "sizeBytes": 44793,
+      "sizeKB": 43.7,
       "layer": "L9_DB_RPA_SCRIPTS",
       "layerLabel": "DB 스키마·마이그레이션·RPA·명세 스크립트 계층",
       "menuId": "SHARED",
@@ -229,9 +229,9 @@
     },
     {
       "path": "scripts/generate_code_file_spec.cjs",
-      "lines": 1449,
-      "sizeBytes": 51642,
-      "sizeKB": 50.4,
+      "lines": 1450,
+      "sizeBytes": 51686,
+      "sizeKB": 50.5,
       "layer": "L9_DB_RPA_SCRIPTS",
       "layerLabel": "DB 스키마·마이그레이션·RPA·명세 스크립트 계층",
       "menuId": "SHARED",
@@ -737,9 +737,9 @@
     },
     {
       "path": "src/app/api/erp/bank-matching/route.ts",
-      "lines": 902,
-      "sizeBytes": 33354,
-      "sizeKB": 32.6,
+      "lines": 961,
+      "sizeBytes": 35587,
+      "sizeKB": 34.8,
       "layer": "L6_API_ROUTES",
       "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
       "menuId": "BANK_MATCHING",
@@ -945,9 +945,9 @@
     },
     {
       "path": "src/app/api/erp/employees/route.ts",
-      "lines": 521,
-      "sizeBytes": 21944,
-      "sizeKB": 21.4,
+      "lines": 554,
+      "sizeBytes": 23594,
+      "sizeKB": 23,
       "layer": "L6_API_ROUTES",
       "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
       "menuId": "ORG",
@@ -959,6 +959,7 @@
         "PUT"
       ],
       "internalImports": [
+        "src/lib/erpEmployeeSchema.ts",
         "src/lib/erpHrLaborDomain.ts",
         "src/lib/erpSecurityAudit.ts",
         "src/lib/piiCrypto.ts",
@@ -1347,9 +1348,9 @@
     },
     {
       "path": "src/app/api/erp/organization/batch/route.ts",
-      "lines": 661,
-      "sizeBytes": 28751,
-      "sizeKB": 28.1,
+      "lines": 692,
+      "sizeBytes": 30345,
+      "sizeKB": 29.6,
       "layer": "L6_API_ROUTES",
       "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
       "menuId": "ORG",
@@ -1359,6 +1360,7 @@
         "POST"
       ],
       "internalImports": [
+        "src/lib/erpEmployeeSchema.ts",
         "src/lib/erpHrLaborDomain.ts",
         "src/lib/erpSecurityAudit.ts",
         "src/lib/piiCrypto.ts",
@@ -1600,9 +1602,9 @@
     },
     {
       "path": "src/app/api/erp/payroll/route.ts",
-      "lines": 898,
-      "sizeBytes": 38841,
-      "sizeKB": 37.9,
+      "lines": 927,
+      "sizeBytes": 40133,
+      "sizeKB": 39.2,
       "layer": "L6_API_ROUTES",
       "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
       "menuId": "PAYROLL",
@@ -1614,6 +1616,7 @@
         "PATCH"
       ],
       "internalImports": [
+        "src/lib/erpEmployeeSchema.ts",
         "src/lib/erpExpenseSchema.ts",
         "src/lib/erpHrLaborDomain.ts",
         "src/lib/erpRbacGuard.ts",
@@ -2157,9 +2160,9 @@
     },
     {
       "path": "src/app/api/erp/services/contracts/route.ts",
-      "lines": 702,
-      "sizeBytes": 27434,
-      "sizeKB": 26.8,
+      "lines": 748,
+      "sizeBytes": 29263,
+      "sizeKB": 28.6,
       "layer": "L6_API_ROUTES",
       "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
       "menuId": "SERVICES",
@@ -2172,6 +2175,7 @@
         "DELETE"
       ],
       "internalImports": [
+        "src/lib/erpEmployeeSchema.ts",
         "src/lib/erpHrLaborDomain.ts",
         "src/lib/partnerStatusService.ts",
         "src/lib/supabaseErp.ts"
@@ -2851,9 +2855,9 @@
     },
     {
       "path": "src/app/erp/components/BankMatchingTab.tsx",
-      "lines": 1119,
-      "sizeBytes": 45394,
-      "sizeKB": 44.3,
+      "lines": 1195,
+      "sizeBytes": 48213,
+      "sizeKB": 47.1,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
       "menuId": "BANK_MATCHING",
@@ -5013,9 +5017,9 @@
     },
     {
       "path": "src/app/erp/components/organization/ProfileCompensationAndLeaveSection.tsx",
-      "lines": 385,
-      "sizeBytes": 13164,
-      "sizeKB": 12.9,
+      "lines": 506,
+      "sizeBytes": 17708,
+      "sizeKB": 17.3,
       "layer": "L4_UI_SUBMODULES",
       "layerLabel": "도메인 하위 패널·모달·타입 계층",
       "menuId": "ORG",
@@ -5026,7 +5030,8 @@
       ],
       "internalImports": [
         "src/app/erp/components/organization/organizationTypes.ts",
-        "src/lib/erpFormat.ts"
+        "src/lib/erpFormat.ts",
+        "src/lib/erpHrLaborDomain.ts"
       ],
       "importedBy": [
         "src/app/erp/components/organization/SelectedProfilePanel.tsx"
@@ -5065,9 +5070,9 @@
     },
     {
       "path": "src/app/erp/components/organization/organizationTypes.ts",
-      "lines": 213,
-      "sizeBytes": 9243,
-      "sizeKB": 9,
+      "lines": 218,
+      "sizeBytes": 9442,
+      "sizeKB": 9.2,
       "layer": "L4_UI_SUBMODULES",
       "layerLabel": "도메인 하위 패널·모달·타입 계층",
       "menuId": "ORG",
@@ -5088,7 +5093,9 @@
         "maskAddress",
         "OrganizationTabProps"
       ],
-      "internalImports": [],
+      "internalImports": [
+        "src/lib/erpHrLaborDomain.ts"
+      ],
       "importedBy": [
         "src/app/erp/components/OrganizationTab.tsx",
         "src/app/erp/components/organization/OrgActionModalsAndAuditBar.tsx",
@@ -5106,9 +5113,9 @@
     },
     {
       "path": "src/app/erp/components/organization/useOrganizationController.ts",
-      "lines": 824,
-      "sizeBytes": 29657,
-      "sizeKB": 29,
+      "lines": 830,
+      "sizeBytes": 29988,
+      "sizeKB": 29.3,
       "layer": "L4_UI_SUBMODULES",
       "layerLabel": "도메인 하위 패널·모달·타입 계층",
       "menuId": "ORG",
@@ -6117,9 +6124,9 @@
     },
     {
       "path": "src/app/erp/components/service/ProRataFormulaGuideBox.tsx",
-      "lines": 106,
-      "sizeBytes": 4615,
-      "sizeKB": 4.5,
+      "lines": 120,
+      "sizeBytes": 4946,
+      "sizeKB": 4.8,
       "layer": "L4_UI_SUBMODULES",
       "layerLabel": "도메인 하위 패널·모달·타입 계층",
       "menuId": "SERVICES",
@@ -6146,9 +6153,9 @@
     },
     {
       "path": "src/app/erp/components/service/ServiceAddContractModal.tsx",
-      "lines": 877,
-      "sizeBytes": 46686,
-      "sizeKB": 45.6,
+      "lines": 885,
+      "sizeBytes": 47178,
+      "sizeKB": 46.1,
       "layer": "L4_UI_SUBMODULES",
       "layerLabel": "도메인 하위 패널·모달·타입 계층",
       "menuId": "SERVICES",
@@ -6176,9 +6183,9 @@
     },
     {
       "path": "src/app/erp/components/service/ServiceBillingModal.tsx",
-      "lines": 328,
-      "sizeBytes": 16028,
-      "sizeKB": 15.7,
+      "lines": 334,
+      "sizeBytes": 16397,
+      "sizeKB": 16,
       "layer": "L4_UI_SUBMODULES",
       "layerLabel": "도메인 하위 패널·모달·타입 계층",
       "menuId": "SERVICES",
@@ -6206,9 +6213,9 @@
     },
     {
       "path": "src/app/erp/components/service/ServiceEditContractModal.tsx",
-      "lines": 846,
-      "sizeBytes": 45681,
-      "sizeKB": 44.6,
+      "lines": 854,
+      "sizeBytes": 46173,
+      "sizeKB": 45.1,
       "layer": "L4_UI_SUBMODULES",
       "layerLabel": "도메인 하위 패널·모달·타입 계층",
       "menuId": "SERVICES",
@@ -6265,9 +6272,9 @@
     },
     {
       "path": "src/app/erp/components/service/serviceTypes.ts",
-      "lines": 14,
-      "sizeBytes": 608,
-      "sizeKB": 0.6,
+      "lines": 19,
+      "sizeBytes": 914,
+      "sizeKB": 0.9,
       "layer": "L4_UI_SUBMODULES",
       "layerLabel": "도메인 하위 패널·모달·타입 계층",
       "menuId": "SERVICES",
@@ -6275,7 +6282,9 @@
       "exports": [
         "AssignedServiceEmployee"
       ],
-      "internalImports": [],
+      "internalImports": [
+        "src/lib/erpHrLaborDomain.ts"
+      ],
       "importedBy": [
         "src/app/erp/components/service/ProRataFormulaGuideBox.tsx",
         "src/app/erp/components/service/ServiceAddContractModal.tsx",
@@ -6291,9 +6300,9 @@
     },
     {
       "path": "src/app/erp/components/service/useServiceTabController.ts",
-      "lines": 1071,
-      "sizeBytes": 43591,
-      "sizeKB": 42.6,
+      "lines": 1088,
+      "sizeBytes": 44215,
+      "sizeKB": 43.2,
       "layer": "L4_UI_SUBMODULES",
       "layerLabel": "도메인 하위 패널·모달·타입 계층",
       "menuId": "SERVICES",
@@ -7642,6 +7651,35 @@
       "description": "runSchemaInitOnce 1회 스키마 보강 후 UNNEST 배치 UPSERT·UPDATE로 erp_asset_depreciation_logs 및 erp_rental_assets를 동기화하는 DB 동기화 서비스"
     },
     {
+      "path": "src/lib/erpEmployeeSchema.ts",
+      "lines": 29,
+      "sizeBytes": 1198,
+      "sizeKB": 1.2,
+      "layer": "L8_DOMAIN_LIBS",
+      "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
+      "menuId": "ORGANIZATION",
+      "counterpart": "src/app/api/erp/employees/route.ts",
+      "exports": [
+        "ensureEmployeeEmploymentColumns"
+      ],
+      "internalImports": [
+        "src/lib/erpSchemaCache.ts"
+      ],
+      "importedBy": [
+        "src/app/api/erp/employees/route.ts",
+        "src/app/api/erp/organization/batch/route.ts",
+        "src/app/api/erp/payroll/route.ts",
+        "src/app/api/erp/services/contracts/route.ts"
+      ],
+      "fanIn": 4,
+      "apiEndpointsCalled": [],
+      "dbTables": [
+        "erp_employees"
+      ],
+      "optimizationSignals": [],
+      "description": "runSchemaInitOnce 1회 캐싱으로 erp_employees 고용형태(employment_type) 및 계약 지급조건(contract_pay_basis, contract_pay_note) 컬럼을 멱등 초기화하는 서버 SSOT 모듈"
+    },
+    {
       "path": "src/lib/erpExpenseSchema.ts",
       "lines": 36,
       "sizeBytes": 1417,
@@ -7785,9 +7823,9 @@
     },
     {
       "path": "src/lib/erpHrLaborDomain.ts",
-      "lines": 751,
-      "sizeBytes": 26003,
-      "sizeKB": 25.4,
+      "lines": 1133,
+      "sizeBytes": 39308,
+      "sizeKB": 38.4,
       "layer": "L8_DOMAIN_LIBS",
       "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
       "menuId": "SHARED",
@@ -7805,6 +7843,20 @@
         "isKoreanNonWorkingDay",
         "OvertimeBreakdownResult",
         "calculateOvertimeBreakdown",
+        "EmploymentTypeCode",
+        "EmploymentTypeMeta",
+        "EMPLOYMENT_TYPE_LIST",
+        "EMPLOYMENT_TYPE_MAP",
+        "ContractPayBasisCode",
+        "ContractPayBasisMeta",
+        "CONTRACT_PAY_BASIS_LIST",
+        "CONTRACT_PAY_BASIS_MAP",
+        "normalizeEmploymentType",
+        "normalizeContractPayBasis",
+        "getEmploymentTypeLabel",
+        "getContractPayBasisLabel",
+        "resolveEffectivePayBasis",
+        "ServiceEmployeeProRataOptions",
         "ServiceEmployeeProRataResult",
         "calculateServiceEmployeeMonthlyProRata"
       ],
@@ -7823,14 +7875,17 @@
         "src/app/erp/components/LeaveApplyTab.tsx",
         "src/app/erp/components/LeaveManageTab.tsx",
         "src/app/erp/components/OtManagementTab.tsx",
+        "src/app/erp/components/organization/ProfileCompensationAndLeaveSection.tsx",
+        "src/app/erp/components/organization/organizationTypes.ts",
         "src/app/erp/components/overtime/OtRequestModal.tsx",
         "src/app/erp/components/service/ProRataFormulaGuideBox.tsx",
         "src/app/erp/components/service/ServiceAddContractModal.tsx",
         "src/app/erp/components/service/ServiceBillingModal.tsx",
         "src/app/erp/components/service/ServiceEditContractModal.tsx",
+        "src/app/erp/components/service/serviceTypes.ts",
         "src/app/erp/components/service/useServiceTabController.ts"
       ],
-      "fanIn": 17,
+      "fanIn": 20,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [
@@ -8084,11 +8139,12 @@
         "src/app/api/erp/work-improvements/route.ts",
         "src/lib/erpBankClosing.ts",
         "src/lib/erpDepreciationSync.ts",
+        "src/lib/erpEmployeeSchema.ts",
         "src/lib/erpExpenseSchema.ts",
         "src/lib/erpSecurityAudit.ts",
         "src/lib/partnerStatusService.ts"
       ],
-      "fanIn": 18,
+      "fanIn": 19,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [

@@ -617,91 +617,221 @@ export async function executeOutboundInoutTx(
   }
 }
 
-/**
- * 렌탈자산 입고(INBOUND) 반납 회수 트랜잭션 서비스
- */
-export async function executeInboundInoutTx(
+const INBOUND_ASSET_SELECT_SQL = `
+  SELECT a.*, p.model_name, p.manufacturer, p.standard_monthly_rate,
+         c.id AS "active_contract_id",
+         c.contract_no AS "active_contract_no",
+         c.customer_name AS "active_customer_name",
+         c.site_name AS "active_site_name",
+         c.monthly_rate AS "active_monthly_rate",
+         c.tax_memo AS "active_tax_memo",
+         TO_CHAR(c.start_date, 'YYYY-MM-DD') AS "start_date_str"
+  FROM erp_rental_assets a
+  LEFT JOIN erp_rental_products p ON a.rental_product_id = p.id
+  LEFT JOIN LATERAL (
+    SELECT * FROM erp_rental_contracts rc
+    WHERE (rc.id = a.current_contract_id OR rc.asset_id = a.id OR (a.current_customer IS NOT NULL AND rc.customer_name = a.current_customer))
+      AND rc.status = 'ACTIVE'
+    ORDER BY CASE WHEN rc.id = a.current_contract_id THEN 0 ELSE 1 END, rc.id ASC
+    LIMIT 1
+  ) c ON true
+`;
+
+interface RecalculatedContractState {
+  contractId: number;
+  remainingAssetCount: number;
+  remainingMonthlyRate: number;
+  updatedBilling: any;
+}
+
+async function recalculateContractAfterInbound(
   client: PoolClient,
-  body: any
-): Promise<Record<string, any>> {
-  const { assetId, queryKey, inboundDate, nextStatus, memo, actorName } = body;
-
-  if (!assetId && !queryKey) {
-    throw new InoutValidationError(
-      "자산번호 또는 제조번호(시리얼번호)를 입력해 주십시오.",
-      400
-    );
+  params: {
+    contractId: number;
+    fromCustomer: string;
+    fromSite: string | null;
+    effectiveInboundDate: string;
+    activeTaxMemo: string | null;
+    fallbackModelName: string | null;
+    fallbackAssetNo: string;
   }
+): Promise<RecalculatedContractState> {
+  const {
+    contractId,
+    fromCustomer,
+    fromSite,
+    effectiveInboundDate,
+    activeTaxMemo,
+    fallbackModelName,
+    fallbackAssetNo,
+  } = params;
 
-  const effectiveInboundDate = inboundDate || new Date().toISOString().split("T")[0];
-  const targetNextStatus = nextStatus === "REPAIRING" ? "REPAIRING" : "AVAILABLE";
+  const remainingRes = await client.query(
+    `SELECT a.id, a.asset_no, a.current_monthly_rate, a.current_daily_rate, a.outbound_date, a.current_site,
+            a.acquisition_cost, a.salvage_value, a.useful_life_years,
+            p.model_name, p.standard_monthly_rate, p.standard_daily_rate
+     FROM erp_rental_assets a
+     LEFT JOIN erp_rental_products p ON a.rental_product_id = p.id
+     WHERE a.status = 'RENTED' AND (a.current_contract_id = $1 OR a.current_customer = $2)
+     ORDER BY a.outbound_date ASC NULLS LAST, a.id ASC`,
+    [contractId, fromCustomer]
+  );
 
-  await client.query("BEGIN");
-  try {
-    let assetRes;
-    if (assetId) {
-      assetRes = await client.query(
-        `
-        SELECT a.*, p.model_name, p.manufacturer, p.standard_monthly_rate,
-               c.id AS "active_contract_id",
-               c.contract_no AS "active_contract_no",
-               c.customer_name AS "active_customer_name",
-               c.site_name AS "active_site_name",
-               c.monthly_rate AS "active_monthly_rate",
-               c.tax_memo AS "active_tax_memo",
-               TO_CHAR(c.start_date, 'YYYY-MM-DD') AS "start_date_str"
-        FROM erp_rental_assets a
-        LEFT JOIN erp_rental_products p ON a.rental_product_id = p.id
-        LEFT JOIN LATERAL (
-          SELECT * FROM erp_rental_contracts rc
-          WHERE (rc.id = a.current_contract_id OR rc.asset_id = a.id OR (a.current_customer IS NOT NULL AND rc.customer_name = a.current_customer))
-            AND rc.status = 'ACTIVE'
-          ORDER BY CASE WHEN rc.id = a.current_contract_id THEN 0 ELSE 1 END, rc.id ASC
-          LIMIT 1
-        ) c ON true
-        WHERE a.id = $1
-        FOR UPDATE OF a
-        `,
-        [assetId]
-      );
-    } else {
-      const cleanKey = String(queryKey).trim();
-      assetRes = await client.query(
-        `
-        SELECT a.*, p.model_name, p.manufacturer, p.standard_monthly_rate,
-               c.id AS "active_contract_id",
-               c.contract_no AS "active_contract_no",
-               c.customer_name AS "active_customer_name",
-               c.site_name AS "active_site_name",
-               c.monthly_rate AS "active_monthly_rate",
-               c.tax_memo AS "active_tax_memo",
-               TO_CHAR(c.start_date, 'YYYY-MM-DD') AS "start_date_str"
-        FROM erp_rental_assets a
-        LEFT JOIN erp_rental_products p ON a.rental_product_id = p.id
-        LEFT JOIN LATERAL (
-          SELECT * FROM erp_rental_contracts rc
-          WHERE (rc.id = a.current_contract_id OR rc.asset_id = a.id OR (a.current_customer IS NOT NULL AND rc.customer_name = a.current_customer))
-            AND rc.status = 'ACTIVE'
-          ORDER BY CASE WHEN rc.id = a.current_contract_id THEN 0 ELSE 1 END, rc.id ASC
-          LIMIT 1
-        ) c ON true
-        WHERE UPPER(a.asset_no) = UPPER($1) OR UPPER(a.serial_no) = UPPER($1)
-        ORDER BY CASE WHEN a.status = 'RENTED' THEN 0 ELSE 1 END, a.id ASC
-        LIMIT 1
-        FOR UPDATE OF a
-      `,
-        [cleanKey]
-      );
+  const remainingAssets = remainingRes.rows;
+  const remainingAssetCount = remainingAssets.length;
+  const mm = effectiveInboundDate.slice(5, 7);
+  const dd = effectiveInboundDate.slice(8, 10);
+
+  const nextTaxItems = remainingAssets.map((ra: any) => {
+    const itemRate = Math.round(
+      Number(ra.current_monthly_rate || ra.standard_monthly_rate || 0)
+    );
+    const itemDailyRate = resolveDailyRentalFee(
+      itemRate,
+      ra.current_daily_rate || ra.standard_daily_rate
+    );
+    const itemVat = Math.round(itemRate * 0.1);
+    const outDt = ra.outbound_date
+      ? String(ra.outbound_date).slice(0, 10)
+      : effectiveInboundDate;
+    return {
+      assetId: ra.id,
+      assetNo: ra.asset_no,
+      month: outDt.slice(5, 7) || mm,
+      day: outDt.slice(8, 10) || dd,
+      itemName: `${ra.model_name || "임대장비"} (${ra.asset_no})`,
+      spec: ra.current_site || fromSite || "",
+      qty: 1,
+      unitCost: itemRate,
+      dailyRate: itemDailyRate,
+      supplyAmount: itemRate,
+      vatAmount: itemVat,
+      note: `출고일: ${outDt}`,
+    };
+  });
+
+  const remainingMonthlyRate = nextTaxItems.reduce(
+    (acc: number, it: any) => acc + Number(it.supplyAmount || 0),
+    0
+  );
+  const remainingDailyRate = nextTaxItems.reduce(
+    (acc: number, it: any) => acc + Number(it.dailyRate || 0),
+    0
+  );
+  const remainingVat = nextTaxItems.reduce(
+    (acc: number, it: any) => acc + Number(it.vatAmount || 0),
+    0
+  );
+  const nextFirstAssetId = remainingAssets[0]?.id || null;
+
+  await client.query(
+    `UPDATE erp_rental_contracts
+     SET asset_id = $1,
+         monthly_rate = $2,
+         daily_rate = $3,
+         vat_amount = $4,
+         tax_items = $5::jsonb
+     WHERE id = $6`,
+    [
+      nextFirstAssetId,
+      remainingMonthlyRate,
+      remainingDailyRate,
+      remainingVat,
+      JSON.stringify(nextTaxItems),
+      contractId,
+    ]
+  );
+
+  const inboundYm = effectiveInboundDate.slice(0, 7);
+  const remainingDeprecCogs = remainingAssets.reduce((sum: number, ra: any) => {
+    const acq = Number(ra.acquisition_cost || 0);
+    const salv = Number(ra.salvage_value || 0);
+    const life = Math.max(1, Number(ra.useful_life_years || 5) * 12);
+    return sum + Math.round((acq - salv) / life);
+  }, 0);
+
+  const resolvedMemo = resolveContractItemTemplate(
+    activeTaxMemo || "{1번째 아이템} 외",
+    {
+      dateStr: inboundYm,
+      items: nextTaxItems,
+      fallbackFirstItem:
+        nextTaxItems[0]?.itemName ||
+        `${fallbackModelName || "임대장비"} (${fallbackAssetNo})`,
     }
+  );
 
-    if (assetRes.rows.length === 0) {
-      throw new InoutValidationError(
-        "입력하신 자산번호 또는 제조번호와 일치하는 자산이 없습니다.",
-        404
-      );
+  const updBillRes = await client.query(
+    `UPDATE erp_rental_billings
+     SET end_date = $1,
+         pro_rata_revenue = $2,
+         vat_amount = $3,
+         total_amount = $4,
+         tax_memo = $5,
+         tax_items = $6::jsonb,
+         depreciation_cogs = $7,
+         net_margin = $8
+     WHERE contract_id = $9 AND year_month = $10 AND tax_invoice_id IS NULL
+     RETURNING *`,
+    [
+      effectiveInboundDate,
+      remainingMonthlyRate,
+      remainingVat,
+      remainingMonthlyRate + remainingVat,
+      resolvedMemo,
+      JSON.stringify(nextTaxItems),
+      remainingDeprecCogs,
+      remainingMonthlyRate - remainingDeprecCogs,
+      contractId,
+      inboundYm,
+    ]
+  );
+
+  return {
+    contractId,
+    remainingAssetCount,
+    remainingMonthlyRate,
+    updatedBilling: updBillRes.rows[0] || null,
+  };
+}
+
+async function processLockedAssetsInbound(
+  client: PoolClient,
+  lockedAssets: any[],
+  hoursByAssetId: Map<number, number | string | undefined>,
+  opts: {
+    effectiveInboundDate: string;
+    targetNextStatus: "AVAILABLE" | "REPAIRING";
+    memo?: string;
+    actorName?: string;
+  }
+) {
+  const { effectiveInboundDate, targetNextStatus, memo, actorName } = opts;
+  const resolvedActor = String(actorName || "입고담당자").trim() || "입고담당자";
+  const kstToday = new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10);
+
+  const prepared: Array<{
+    asset: any;
+    activeContractId: number | null;
+    fromCustomer: string;
+    fromSite: string | null;
+    deductedRate: number;
+    inboundOptSummary: string;
+  }> = [];
+
+  const affectedContracts = new Map<
+    number,
+    {
+      contractId: number;
+      fromCustomer: string;
+      fromSite: string | null;
+      activeTaxMemo: string | null;
+      fallbackModelName: string | null;
+      fallbackAssetNo: string;
     }
+  >();
 
-    const asset = assetRes.rows[0];
+  for (const asset of lockedAssets) {
     const activeContractId = asset.active_contract_id || asset.current_contract_id || null;
     const fromCustomer =
       asset.active_customer_name || asset.current_customer || "미지정 고객사";
@@ -710,15 +840,12 @@ export async function executeInboundInoutTx(
       Number(asset.current_monthly_rate || asset.standard_monthly_rate || 0)
     );
     const inboundOptSummary = formatAttachedOptionsSummary(asset.attached_options);
-    const inboundOpHours =
-      body.operatingHours !== undefined && body.operatingHours !== ""
-        ? Math.max(
-            Number(asset.operating_hours || 0),
-            Number(parseNumericInput(body.operatingHours)) || 0
-          )
-        : Number(asset.operating_hours || 0);
-
+    const rawOpHours = hoursByAssetId.get(Number(asset.id));
     const prevAssetOpHours = Number(asset.operating_hours || 0);
+    const inboundOpHours =
+      rawOpHours !== undefined && rawOpHours !== ""
+        ? Math.max(prevAssetOpHours, Number(parseNumericInput(rawOpHours)) || 0)
+        : prevAssetOpHours;
 
     await client.query(
       `UPDATE erp_rental_assets
@@ -738,7 +865,6 @@ export async function executeInboundInoutTx(
     );
 
     if (inboundOpHours > prevAssetOpHours) {
-      const kstToday = new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10);
       await client.query(
         `INSERT INTO erp_asset_hour_logs (
            asset_id, recorded_date, previous_hours, recorded_hours, delta_hours,
@@ -753,7 +879,7 @@ export async function executeInboundInoutTx(
           prevAssetOpHours,
           inboundOpHours,
           Math.round((inboundOpHours - prevAssetOpHours) * 10) / 10,
-          String(body.actorName || "입고담당자").trim() || "입고담당자",
+          resolvedActor,
           "반납 입고 가동시간 기록",
         ]
       );
@@ -769,133 +895,52 @@ export async function executeInboundInoutTx(
       );
     }
 
-    let updatedBilling = null;
-    let remainingAssetCount = 0;
-    let remainingMonthlyRate = 0;
-
-    if (activeContractId) {
-      const remainingRes = await client.query(
-        `SELECT a.id, a.asset_no, a.current_monthly_rate, a.current_daily_rate, a.outbound_date, a.current_site,
-                a.acquisition_cost, a.salvage_value, a.useful_life_years,
-                p.model_name, p.standard_monthly_rate, p.standard_daily_rate
-         FROM erp_rental_assets a
-         LEFT JOIN erp_rental_products p ON a.rental_product_id = p.id
-         WHERE a.status = 'RENTED' AND (a.current_contract_id = $1 OR a.current_customer = $2)
-         ORDER BY a.outbound_date ASC NULLS LAST, a.id ASC`,
-        [activeContractId, fromCustomer]
-      );
-
-      const remainingAssets = remainingRes.rows;
-      remainingAssetCount = remainingAssets.length;
-      const mm = effectiveInboundDate.slice(5, 7);
-      const dd = effectiveInboundDate.slice(8, 10);
-
-      const nextTaxItems = remainingAssets.map((ra: any) => {
-        const itemRate = Math.round(
-          Number(ra.current_monthly_rate || ra.standard_monthly_rate || 0)
-        );
-        const itemDailyRate = resolveDailyRentalFee(
-          itemRate,
-          ra.current_daily_rate || ra.standard_daily_rate
-        );
-        const itemVat = Math.round(itemRate * 0.1);
-        const outDt = ra.outbound_date
-          ? String(ra.outbound_date).slice(0, 10)
-          : effectiveInboundDate;
-        return {
-          assetId: ra.id,
-          assetNo: ra.asset_no,
-          month: outDt.slice(5, 7) || mm,
-          day: outDt.slice(8, 10) || dd,
-          itemName: `${ra.model_name || "임대장비"} (${ra.asset_no})`,
-          spec: ra.current_site || fromSite || "",
-          qty: 1,
-          unitCost: itemRate,
-          dailyRate: itemDailyRate,
-          supplyAmount: itemRate,
-          vatAmount: itemVat,
-          note: `출고일: ${outDt}`,
-        };
+    if (activeContractId && !affectedContracts.has(Number(activeContractId))) {
+      affectedContracts.set(Number(activeContractId), {
+        contractId: Number(activeContractId),
+        fromCustomer,
+        fromSite,
+        activeTaxMemo: asset.active_tax_memo || null,
+        fallbackModelName: asset.model_name || null,
+        fallbackAssetNo: asset.asset_no,
       });
-
-      remainingMonthlyRate = nextTaxItems.reduce(
-        (acc: number, it: any) => acc + Number(it.supplyAmount || 0),
-        0
-      );
-      const remainingDailyRate = nextTaxItems.reduce(
-        (acc: number, it: any) => acc + Number(it.dailyRate || 0),
-        0
-      );
-      const remainingVat = nextTaxItems.reduce(
-        (acc: number, it: any) => acc + Number(it.vatAmount || 0),
-        0
-      );
-      const nextFirstAssetId = remainingAssets[0]?.id || null;
-
-      await client.query(
-        `UPDATE erp_rental_contracts
-         SET asset_id = $1,
-             monthly_rate = $2,
-             daily_rate = $3,
-             vat_amount = $4,
-             tax_items = $5::jsonb
-         WHERE id = $6`,
-        [
-          nextFirstAssetId,
-          remainingMonthlyRate,
-          remainingDailyRate,
-          remainingVat,
-          JSON.stringify(nextTaxItems),
-          activeContractId,
-        ]
-      );
-
-      const inboundYm = effectiveInboundDate.slice(0, 7);
-      const remainingDeprecCogs = remainingAssets.reduce((sum: number, ra: any) => {
-        const acq = Number(ra.acquisition_cost || 0);
-        const salv = Number(ra.salvage_value || 0);
-        const life = Math.max(1, Number(ra.useful_life_years || 5) * 12);
-        return sum + Math.round((acq - salv) / life);
-      }, 0);
-
-      const resolvedMemo = resolveContractItemTemplate(
-        asset.active_tax_memo || "{1번째 아이템} 외",
-        {
-          dateStr: inboundYm,
-          items: nextTaxItems,
-          fallbackFirstItem:
-            nextTaxItems[0]?.itemName ||
-            `${asset.model_name || "임대장비"} (${asset.asset_no})`,
-        }
-      );
-
-      const updBillRes = await client.query(
-        `UPDATE erp_rental_billings
-         SET end_date = $1,
-             pro_rata_revenue = $2,
-             vat_amount = $3,
-             total_amount = $4,
-             tax_memo = $5,
-             tax_items = $6::jsonb,
-             depreciation_cogs = $7,
-             net_margin = $8
-         WHERE contract_id = $9 AND year_month = $10 AND tax_invoice_id IS NULL
-         RETURNING *`,
-        [
-          effectiveInboundDate,
-          remainingMonthlyRate,
-          remainingVat,
-          remainingMonthlyRate + remainingVat,
-          resolvedMemo,
-          JSON.stringify(nextTaxItems),
-          remainingDeprecCogs,
-          remainingMonthlyRate - remainingDeprecCogs,
-          activeContractId,
-          inboundYm,
-        ]
-      );
-      updatedBilling = updBillRes.rows[0] || null;
     }
+
+    prepared.push({
+      asset,
+      activeContractId: activeContractId ? Number(activeContractId) : null,
+      fromCustomer,
+      fromSite,
+      deductedRate,
+      inboundOptSummary,
+    });
+  }
+
+  const contractResults = new Map<number, RecalculatedContractState>();
+  for (const [contractId, meta] of affectedContracts.entries()) {
+    const recalculated = await recalculateContractAfterInbound(client, {
+      ...meta,
+      effectiveInboundDate,
+    });
+    contractResults.set(contractId, recalculated);
+  }
+
+  const results: Array<Record<string, any>> = [];
+  const createdLogs: Array<Record<string, any>> = [];
+
+  for (const item of prepared) {
+    const {
+      asset,
+      activeContractId,
+      fromCustomer,
+      fromSite,
+      deductedRate,
+      inboundOptSummary,
+    } = item;
+    const contractState = activeContractId ? contractResults.get(activeContractId) : null;
+    const remainingAssetCount = contractState?.remainingAssetCount ?? 0;
+    const remainingMonthlyRate = contractState?.remainingMonthlyRate ?? 0;
+    const updatedBilling = contractState?.updatedBilling ?? null;
 
     const baseInboundMemo =
       memo ||
@@ -937,7 +982,7 @@ export async function executeInboundInoutTx(
       [
         asset.id,
         asset.asset_no,
-        actorName || "입고담당자",
+        resolvedActor,
         auditDetails,
         effectiveInboundDate,
         fromCustomer,
@@ -945,8 +990,6 @@ export async function executeInboundInoutTx(
         logMemo,
       ]
     );
-
-    await client.query("COMMIT");
 
     const createdLog = finishRes.rows[0]
       ? {
@@ -956,9 +999,9 @@ export async function executeInboundInoutTx(
           manufacturer: asset.manufacturer || "",
         }
       : null;
+    if (createdLog) createdLogs.push(createdLog);
 
-    return {
-      success: true,
+    results.push({
       assetId: asset.id,
       assetNo: asset.asset_no,
       serialNo: asset.serial_no,
@@ -971,6 +1014,168 @@ export async function executeInboundInoutTx(
       remainingMonthlyRate,
       updatedBilling,
       createdLog,
+    });
+  }
+
+  return {
+    results,
+    createdLogs,
+    contractSummaries: Array.from(contractResults.values()),
+  };
+}
+
+/**
+ * 렌탈자산 단건 입고(INBOUND) 반납 회수 트랜잭션 서비스
+ */
+export async function executeInboundInoutTx(
+  client: PoolClient,
+  body: any
+): Promise<Record<string, any>> {
+  const { assetId, queryKey, inboundDate, nextStatus, memo, actorName } = body;
+
+  if (!assetId && !queryKey) {
+    throw new InoutValidationError(
+      "자산번호 또는 제조번호(시리얼번호)를 입력해 주십시오.",
+      400
+    );
+  }
+
+  const effectiveInboundDate = inboundDate || new Date().toISOString().split("T")[0];
+  const targetNextStatus = nextStatus === "REPAIRING" ? "REPAIRING" : "AVAILABLE";
+
+  await client.query("BEGIN");
+  try {
+    const assetRes = assetId
+      ? await client.query(`${INBOUND_ASSET_SELECT_SQL} WHERE a.id = $1 FOR UPDATE OF a`, [
+          assetId,
+        ])
+      : await client.query(
+          `${INBOUND_ASSET_SELECT_SQL}
+           WHERE UPPER(a.asset_no) = UPPER($1) OR UPPER(a.serial_no) = UPPER($1)
+           ORDER BY CASE WHEN a.status = 'RENTED' THEN 0 ELSE 1 END, a.id ASC
+           LIMIT 1
+           FOR UPDATE OF a`,
+          [String(queryKey).trim()]
+        );
+
+    if (assetRes.rows.length === 0) {
+      throw new InoutValidationError(
+        "입력하신 자산번호 또는 제조번호와 일치하는 자산이 없습니다.",
+        404
+      );
+    }
+
+    const lockedAsset = assetRes.rows[0];
+    const hoursMap = new Map<number, number | string | undefined>([
+      [Number(lockedAsset.id), body.operatingHours],
+    ]);
+
+    const { results } = await processLockedAssetsInbound(client, [lockedAsset], hoursMap, {
+      effectiveInboundDate,
+      targetNextStatus,
+      memo: typeof memo === "string" ? memo.trim() : "",
+      actorName,
+    });
+
+    await client.query("COMMIT");
+
+    return {
+      success: true,
+      ...results[0],
+    };
+  } catch (err) {
+    await client.query("ROLLBACK").catch(() => {});
+    throw err;
+  }
+}
+
+/**
+ * 렌탈자산 다중 일괄 입고(INBOUND_BATCH) 원자적 트랜잭션 서비스
+ */
+export async function executeBatchInboundInoutTx(
+  client: PoolClient,
+  body: any
+): Promise<Record<string, any>> {
+  const rawItems: Array<{ assetId?: any; operatingHours?: any }> = Array.isArray(body.items)
+    ? body.items
+    : Array.isArray(body.assetIds)
+    ? body.assetIds.map((id: any) => ({ assetId: id }))
+    : [];
+
+  const hoursByAssetId = new Map<number, number | string | undefined>();
+  const orderedIds: number[] = [];
+  const seen = new Set<number>();
+
+  for (const item of rawItems) {
+    const numId = Number(item?.assetId);
+    if (!Number.isInteger(numId) || numId <= 0) continue;
+    if (!seen.has(numId)) {
+      seen.add(numId);
+      orderedIds.push(numId);
+    }
+    if (item?.operatingHours !== undefined && item?.operatingHours !== null) {
+      hoursByAssetId.set(numId, item.operatingHours);
+    }
+  }
+
+  if (orderedIds.length === 0) {
+    throw new InoutValidationError("입고할 자산을 1대 이상 선택해 주십시오.", 400);
+  }
+
+  const effectiveInboundDate = body.inboundDate || new Date().toISOString().split("T")[0];
+  const targetNextStatus = body.nextStatus === "REPAIRING" ? "REPAIRING" : "AVAILABLE";
+
+  await client.query("BEGIN");
+  try {
+    const assetRes = await client.query(
+      `${INBOUND_ASSET_SELECT_SQL}
+       WHERE a.id = ANY($1::int[])
+       ORDER BY a.id ASC
+       FOR UPDATE OF a`,
+      [orderedIds]
+    );
+
+    if (assetRes.rows.length !== orderedIds.length) {
+      throw new InoutValidationError(
+        "선택한 렌탈자산 중 존재하지 않는 항목이 포함되어 있습니다.",
+        404
+      );
+    }
+
+    const rowById = new Map<number, any>(
+      assetRes.rows.map((r: any) => [Number(r.id), r])
+    );
+    const orderedLockedAssets = orderedIds.map((id) => rowById.get(id)).filter(Boolean);
+
+    const { results, createdLogs, contractSummaries } = await processLockedAssetsInbound(
+      client,
+      orderedLockedAssets,
+      hoursByAssetId,
+      {
+        effectiveInboundDate,
+        targetNextStatus,
+        memo: typeof body.memo === "string" ? body.memo.trim() : "",
+        actorName: body.actorName,
+      }
+    );
+
+    await client.query("COMMIT");
+
+    const totalDeductedRate = results.reduce(
+      (sum, r) => sum + Number(r.deductedRate || 0),
+      0
+    );
+
+    return {
+      success: true,
+      processedCount: results.length,
+      totalDeductedRate,
+      nextStatus: targetNextStatus,
+      inboundDate: effectiveInboundDate,
+      processedAssetIds: results.map((r) => r.assetId),
+      results,
+      createdLogs,
+      contractSummaries,
     };
   } catch (err) {
     await client.query("ROLLBACK").catch(() => {});

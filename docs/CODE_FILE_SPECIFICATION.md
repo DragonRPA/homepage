@@ -4,8 +4,8 @@
 > 본 문서는 전사 시스템 개발 표준 헌장 **1.5조** 및 **카테고리 XV(15.1~15.5조)**에 따라 TypeScript AST 분석 엔진(`scripts/generate_code_file_spec.cjs`)과 기능 설명 사전(`scripts/code_file_descriptions.cjs`)으로 생성되는 단일 진실의 원천(SSOT)이다.
 
 - **대상 서비스**: `https://www.dragonrpa.co.kr/erp` (드래곤알피에이 통합 ERP & 그룹웨어 웹앱)
-- **스키마 버전 / 무결성 지문**: `v1.0.0` / `eb74311ce3c7c85c`
-- **총 구성 코드 파일**: **291개** (161,442줄, 9,360 KB)
+- **스키마 버전 / 무결성 지문**: `v1.0.0` / `1f6acd8bb0ed2584`
+- **총 구성 코드 파일**: **291개** (161,989줄, 9,379.7 KB)
 - **기계 판독 매니페스트**: [code_file_manifest.json](file:///D:/01.AntiGravity/www.dragonrpa.co.kr/docs/code_file_manifest.json)
 - **비대상 경계**: 동일 저장소 내 공식 홈페이지·스토어·스케치 릴레이·배포 정리 파일(47개)은 부록 B에 분리 명시한다.
 
@@ -19,14 +19,14 @@
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: |
 | `L1_SHELL_SECURITY` | 진입 셸 및 보안 가드 계층 | src/app/erp/ · src/middleware.ts · ClientSecurityGuard | 10 | 3,356 | 111 | L233 |
 | `L2_UI_SHARED` | 공통 UI 컴포넌트 계층 | src/app/erp/components/* | 9 | 2,832 | 105.6 | L317 |
-| `L3_UI_TABS` | 메뉴 탭 화면 계층 | src/app/erp/components/*Tab.tsx | 33 | 25,495 | 1,081.3 | L393 |
+| `L3_UI_TABS` | 메뉴 탭 화면 계층 | src/app/erp/components/*Tab.tsx | 33 | 25,830 | 1,096 | L393 |
 | `L4_UI_SUBMODULES` | 도메인 하위 패널·모달·타입 계층 | src/app/erp/components/<domain>/* | 93 | 46,206 | 2,140 | L661 |
 | `L5_STATIC_DATA` | 회계기준 정적 데이터 계층 | src/app/erp/data/* | 6 | 2,170 | 140.1 | L1409 |
-| `L6_API_ROUTES` | 백엔드 API 라우트 및 집계 엔진 계층 | src/app/api/erp/** | 75 | 58,796 | 4,950.1 | L1461 |
+| `L6_API_ROUTES` | 백엔드 API 라우트 및 집계 엔진 계층 | src/app/api/erp/** | 75 | 58,803 | 4,950.4 | L1461 |
 | `L7_LINKED_ROUTES` | 외부 공유·주주명부 연계 라우트 계층 | src/app/share/** · src/app/shareholder-registry/** | 5 | 1,633 | 64.5 | L2065 |
-| `L8_DOMAIN_LIBS` | 공통 도메인·보안·연동 라이브러리 계층 | src/lib/* · src/types/* | 48 | 15,730 | 540.4 | L2109 |
+| `L8_DOMAIN_LIBS` | 공통 도메인·보안·연동 라이브러리 계층 | src/lib/* · src/types/* | 48 | 15,935 | 545.1 | L2109 |
 | `L9_DB_RPA_SCRIPTS` | DB 스키마·마이그레이션·RPA·명세 스크립트 계층 | schema.sql · scripts/*.cjs | 12 | 5,224 | 227.1 | L2497 |
-| **합계** | **전체 9개 계층** | **`/erp` 종단 의존성 범위 전수** | **291** | **161,442** | **9,360** | **L231** |
+| **합계** | **전체 9개 계층** | **`/erp` 종단 의존성 범위 전수** | **291** | **161,989** | **9,379.7** | **L231** |
 
 ### 1.2 전체 목차 및 시작 라인 색인
 
@@ -491,7 +491,7 @@
 - **핵심 기능 명세**: 정부지원·뉴스·트렌드 오케스트레이터 탭. /api/erp/gov-support 공고 발굴·AI 탐색·옵시디언 내보내기 조율, 좌측 목록 필터 및 우측 상세 패널(GovSupportDossierPanel)·지연 로딩 모달 제어.
 
 #### 4.3.13 `src/app/erp/components/InboundRegTab.tsx`
-- **규모 / 계층 / 메뉴ID**: 927줄 (40.1 KB) / `L3_UI_TABS` / `INBOUND_REG` / 대칭·연관 쌍: `src/app/erp/components/OutboundRegTab.tsx`
+- **규모 / 계층 / 메뉴ID**: 1262줄 (54.8 KB) / `L3_UI_TABS` / `INBOUND_REG` / 대칭·연관 쌍: `src/app/erp/components/OutboundRegTab.tsx`
 - **주요 Export 심볼**: `InboundRegTab`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/SearchSelectCombobox.tsx`, `src/app/erp/components/SortableTh.tsx`, `src/lib/erpFormat.ts`, `src/lib/forkliftDomain.ts`, `src/lib/hangulSearch.ts` · 호출 API `/api/erp/inout`
 - **역방향 피참조 (`In`, `Fan-In: 1`)**: `src/app/erp/page.tsx`
@@ -1687,7 +1687,7 @@
 - **핵심 기능 명세**: GET·POST·PATCH·DELETE로 PostgreSQL 정부지원·조달 목록 CRUD, govSupportSeedData UNNEST 배치 시딩·보정, 웹 스크래핑 및 ANY/UNNEST 중복제거 RSS·Gemini 탐색
 
 #### 4.6.29 `src/app/api/erp/inout/route.ts`
-- **규모 / 계층 / 메뉴ID**: 287줄 (10.7 KB) / `L6_API_ROUTES` / `OUTBOUND_REG` / 대칭·연관 쌍: `src/lib/erpInoutTxService.ts`
+- **규모 / 계층 / 메뉴ID**: 294줄 (11 KB) / `L6_API_ROUTES` / `OUTBOUND_REG` / 대칭·연관 쌍: `src/lib/erpInoutTxService.ts`
 - **주요 Export 심볼**: `dynamic`, `GET`, `POST`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/erpInoutTxService.ts`, `src/lib/forkliftSchemaInit.ts`, `src/lib/partnerStatusService.ts`, `src/lib/rentalFeeUtils.ts`, `src/lib/rentalMaintenanceSchema.ts`, `src/lib/rentalSchemaInit.ts`, `src/lib/supabaseErp.ts` · 호출 API 없음
 - **역방향 피참조 (`In`, `Fan-In: 0`)**: 없음
@@ -2231,8 +2231,8 @@
 - **핵심 기능 명세**: 연차 휴가 유형·비례연차 부여·평일수 산출, 공휴일 판별, 초과근무 가산수당 및 209시간 주휴 입퇴사 일할계산을 제공하는 인사·노무 도메인 SSOT 모듈
 
 #### 4.8.16 `src/lib/erpInoutTxService.ts`
-- **규모 / 계층 / 메뉴ID**: 980줄 (33 KB) / `L8_DOMAIN_LIBS` / `OUTBOUND_REG` / 대칭·연관 쌍: `src/app/api/erp/inout/route.ts`
-- **주요 Export 심볼**: `InoutValidationError`, `computeMonthlyProRata`, `executeOutboundInoutTx`, `executeInboundInoutTx`
+- **규모 / 계층 / 메뉴ID**: 1185줄 (37.7 KB) / `L8_DOMAIN_LIBS` / `OUTBOUND_REG` / 대칭·연관 쌍: `src/app/api/erp/inout/route.ts`
+- **주요 Export 심볼**: `InoutValidationError`, `computeMonthlyProRata`, `executeOutboundInoutTx`, `executeInboundInoutTx`, `executeBatchInboundInoutTx`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/erpContractTemplate.ts`, `src/lib/forkliftDomain.ts`, `src/lib/partnerStatusService.ts`, `src/lib/rentalFeeUtils.ts` · 호출 API 없음
 - **역방향 피참조 (`In`, `Fan-In: 1`)**: `src/app/api/erp/inout/route.ts`
 - **접근 DB 테이블 / 최적화 시그널**: DB `erp_asset_hour_logs`, `erp_asset_inout_logs`, `erp_audit_logs`, `erp_forklift_warranties`, `erp_partners`, `erp_rental_assets`, `erp_rental_billings`, `erp_rental_contracts`, `erp_rental_products` · 시그널 없음

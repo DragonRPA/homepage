@@ -14,6 +14,7 @@ import {
 } from "@/lib/rentalFeeUtils";
 import {
   InoutValidationError,
+  executeBatchInboundInoutTx,
   executeInboundInoutTx,
   executeOutboundInoutTx,
 } from "@/lib/erpInoutTxService";
@@ -245,7 +246,7 @@ export async function GET(request: Request) {
 }
 
 // POST /api/erp/inout
-// Handles action: "OUTBOUND" | "INBOUND"
+// Handles action: "OUTBOUND" | "INBOUND" | "INBOUND_BATCH"
 export async function POST(request: Request) {
   const pool = getErpPool();
   await ensureRentalRateSchema(pool);
@@ -258,6 +259,12 @@ export async function POST(request: Request) {
 
     if (action === "OUTBOUND") {
       const result = await executeOutboundInoutTx(client, body);
+      return NextResponse.json(result);
+    } else if (
+      action === "INBOUND_BATCH" ||
+      (action === "INBOUND" && (Array.isArray(body.items) || Array.isArray(body.assetIds)))
+    ) {
+      const result = await executeBatchInboundInoutTx(client, body);
       return NextResponse.json(result);
     } else if (action === "INBOUND") {
       const result = await executeInboundInoutTx(client, body);

@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0.0",
   "targetRoute": "https://www.dragonrpa.co.kr/erp",
-  "specFingerprint": "eb74311ce3c7c85c",
+  "specFingerprint": "1f6acd8bb0ed2584",
   "summary": {
     "totalErpFiles": 291,
-    "totalLines": 161442,
-    "totalKB": 9360,
+    "totalLines": 161989,
+    "totalKB": 9379.7,
     "godFileCount": 0,
     "largeStaticDataCount": 3,
     "highCouplingHubCount": 24,
@@ -33,8 +33,8 @@
       "key": "L3_UI_TABS",
       "label": "메뉴 탭 화면 계층",
       "fileCount": 33,
-      "totalLines": 25495,
-      "totalKB": 1081.3
+      "totalLines": 25830,
+      "totalKB": 1096
     },
     {
       "key": "L4_UI_SUBMODULES",
@@ -54,8 +54,8 @@
       "key": "L6_API_ROUTES",
       "label": "백엔드 API 라우트 및 집계 엔진 계층",
       "fileCount": 75,
-      "totalLines": 58796,
-      "totalKB": 4950.1
+      "totalLines": 58803,
+      "totalKB": 4950.4
     },
     {
       "key": "L7_LINKED_ROUTES",
@@ -68,8 +68,8 @@
       "key": "L8_DOMAIN_LIBS",
       "label": "공통 도메인·보안·연동 라이브러리 계층",
       "fileCount": 48,
-      "totalLines": 15730,
-      "totalKB": 540.4
+      "totalLines": 15935,
+      "totalKB": 545.1
     },
     {
       "key": "L9_DB_RPA_SCRIPTS",
@@ -1247,9 +1247,9 @@
     },
     {
       "path": "src/app/api/erp/inout/route.ts",
-      "lines": 287,
-      "sizeBytes": 10969,
-      "sizeKB": 10.7,
+      "lines": 294,
+      "sizeBytes": 11278,
+      "sizeKB": 11,
       "layer": "L6_API_ROUTES",
       "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
       "menuId": "OUTBOUND_REG",
@@ -3306,9 +3306,9 @@
     },
     {
       "path": "src/app/erp/components/InboundRegTab.tsx",
-      "lines": 927,
-      "sizeBytes": 41087,
-      "sizeKB": 40.1,
+      "lines": 1262,
+      "sizeBytes": 56110,
+      "sizeKB": 54.8,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
       "menuId": "INBOUND_REG",
@@ -8065,9 +8065,9 @@
     },
     {
       "path": "src/lib/erpInoutTxService.ts",
-      "lines": 980,
-      "sizeBytes": 33805,
-      "sizeKB": 33,
+      "lines": 1185,
+      "sizeBytes": 38572,
+      "sizeKB": 37.7,
       "layer": "L8_DOMAIN_LIBS",
       "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
       "menuId": "OUTBOUND_REG",
@@ -8076,7 +8076,8 @@
         "InoutValidationError",
         "computeMonthlyProRata",
         "executeOutboundInoutTx",
-        "executeInboundInoutTx"
+        "executeInboundInoutTx",
+        "executeBatchInboundInoutTx"
       ],
       "internalImports": [
         "src/lib/erpContractTemplate.ts",

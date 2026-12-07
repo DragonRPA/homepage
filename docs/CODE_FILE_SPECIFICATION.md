@@ -4,8 +4,8 @@
 > 본 문서는 전사 시스템 개발 표준 헌장 **1.5조** 및 **카테고리 XV(15.1~15.5조)**에 따라 TypeScript AST 분석 엔진(`scripts/generate_code_file_spec.cjs`)과 기능 설명 사전(`scripts/code_file_descriptions.cjs`)으로 생성되는 단일 진실의 원천(SSOT)이다.
 
 - **대상 서비스**: `https://www.dragonrpa.co.kr/erp` (드래곤알피에이 통합 ERP & 그룹웨어 웹앱)
-- **스키마 버전 / 무결성 지문**: `v1.0.0` / `1f6acd8bb0ed2584`
-- **총 구성 코드 파일**: **291개** (161,989줄, 9,379.7 KB)
+- **스키마 버전 / 무결성 지문**: `v1.0.0` / `e3462d71cac96ce7`
+- **총 구성 코드 파일**: **291개** (162,081줄, 9,383.3 KB)
 - **기계 판독 매니페스트**: [code_file_manifest.json](file:///D:/01.AntiGravity/www.dragonrpa.co.kr/docs/code_file_manifest.json)
 - **비대상 경계**: 동일 저장소 내 공식 홈페이지·스토어·스케치 릴레이·배포 정리 파일(47개)은 부록 B에 분리 명시한다.
 
@@ -19,14 +19,14 @@
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: |
 | `L1_SHELL_SECURITY` | 진입 셸 및 보안 가드 계층 | src/app/erp/ · src/middleware.ts · ClientSecurityGuard | 10 | 3,356 | 111 | L233 |
 | `L2_UI_SHARED` | 공통 UI 컴포넌트 계층 | src/app/erp/components/* | 9 | 2,832 | 105.6 | L317 |
-| `L3_UI_TABS` | 메뉴 탭 화면 계층 | src/app/erp/components/*Tab.tsx | 33 | 25,830 | 1,096 | L393 |
-| `L4_UI_SUBMODULES` | 도메인 하위 패널·모달·타입 계층 | src/app/erp/components/<domain>/* | 93 | 46,206 | 2,140 | L661 |
+| `L3_UI_TABS` | 메뉴 탭 화면 계층 | src/app/erp/components/*Tab.tsx | 33 | 25,837 | 1,096.3 | L393 |
+| `L4_UI_SUBMODULES` | 도메인 하위 패널·모달·타입 계층 | src/app/erp/components/<domain>/* | 93 | 46,271 | 2,143.1 | L661 |
 | `L5_STATIC_DATA` | 회계기준 정적 데이터 계층 | src/app/erp/data/* | 6 | 2,170 | 140.1 | L1409 |
-| `L6_API_ROUTES` | 백엔드 API 라우트 및 집계 엔진 계층 | src/app/api/erp/** | 75 | 58,803 | 4,950.4 | L1461 |
+| `L6_API_ROUTES` | 백엔드 API 라우트 및 집계 엔진 계층 | src/app/api/erp/** | 75 | 58,823 | 4,950.7 | L1461 |
 | `L7_LINKED_ROUTES` | 외부 공유·주주명부 연계 라우트 계층 | src/app/share/** · src/app/shareholder-registry/** | 5 | 1,633 | 64.5 | L2065 |
 | `L8_DOMAIN_LIBS` | 공통 도메인·보안·연동 라이브러리 계층 | src/lib/* · src/types/* | 48 | 15,935 | 545.1 | L2109 |
 | `L9_DB_RPA_SCRIPTS` | DB 스키마·마이그레이션·RPA·명세 스크립트 계층 | schema.sql · scripts/*.cjs | 12 | 5,224 | 227.1 | L2497 |
-| **합계** | **전체 9개 계층** | **`/erp` 종단 의존성 범위 전수** | **291** | **161,989** | **9,379.7** | **L231** |
+| **합계** | **전체 9개 계층** | **`/erp` 종단 의존성 범위 전수** | **291** | **162,081** | **9,383.3** | **L231** |
 
 ### 1.2 전체 목차 및 시작 라인 색인
 
@@ -595,7 +595,7 @@
 - **핵심 기능 명세**: 렌탈 정비·부품관리 오케스트레이터 탭. /api/erp/rental/maintenance·operating-hours·vehicle-stocks 상태·CRUD 핸들러 조율 및 지연 로딩 모달 제어.
 
 #### 4.3.26 `src/app/erp/components/RentalTab.tsx`
-- **규모 / 계층 / 메뉴ID**: 281줄 (15.8 KB) / `L3_UI_TABS` / `RENTAL` / 대칭·연관 쌍: `src/app/erp/components/rental/useRentalTabController.ts`
+- **규모 / 계층 / 메뉴ID**: 284줄 (15.9 KB) / `L3_UI_TABS` / `RENTAL` / 대칭·연관 쌍: `src/app/erp/components/rental/useRentalTabController.ts`
 - **주요 Export 심볼**: `RentalTab`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/rental/RentalAddContractModal.tsx`, `src/app/erp/components/rental/RentalAssetModelModals.tsx`, `src/app/erp/components/rental/RentalEditContractModal.tsx`, `src/app/erp/components/rental/RentalSubTabGrids.tsx`, `src/app/erp/components/rental/useRentalTabController.ts` · 호출 API 없음
 - **역방향 피참조 (`In`, `Fan-In: 1`)**: `src/app/erp/page.tsx`
@@ -619,7 +619,7 @@
 - **핵심 기능 명세**: 용역 관리(운영/개발) 오케스트레이터 뷰. useServiceTabController 훅 연동, 대장 렌더링 및 계약 등록·수정·청구 모달 조건부 지연 로딩 제어.
 
 #### 4.3.29 `src/app/erp/components/TaxInvoiceTab.tsx`
-- **규모 / 계층 / 메뉴ID**: 363줄 (11.8 KB) / `L3_UI_TABS` / `TAX` / 대칭·연관 쌍: `src/app/erp/components/tax-invoice/useTaxInvoiceController.ts`
+- **규모 / 계층 / 메뉴ID**: 367줄 (11.9 KB) / `L3_UI_TABS` / `TAX` / 대칭·연관 쌍: `src/app/erp/components/tax-invoice/useTaxInvoiceController.ts`
 - **주요 Export 심볼**: `TaxInvoiceTab`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/tax-invoice/TaxInvoiceIssueAndDetailModals.tsx`, `src/app/erp/components/tax-invoice/TaxInvoiceReconcileModal.tsx`, `src/app/erp/components/tax-invoice/TaxKpiAndFilterBar.tsx`, `src/app/erp/components/tax-invoice/TaxLedgerSubTab.tsx`, `src/app/erp/components/tax-invoice/TaxUnissuedAndSyncSubTabs.tsx`, `src/app/erp/components/tax-invoice/useTaxInvoiceController.ts` · 호출 API 없음
 - **역방향 피참조 (`In`, `Fan-In: 1`)**: `src/app/erp/page.tsx`
@@ -1199,7 +1199,7 @@
 - **핵심 기능 명세**: 귀속 사업자·고객사 연동·재고 제품 다중 선택·부착옵션·전자세금계산서 제원·계약서 파일 첨부를 지원하는 신규 임대계약 체결 모달(AddContractModal)을 제공한다.
 
 #### 4.4.68 `src/app/erp/components/rental/RentalAssetModelModals.tsx`
-- **규모 / 계층 / 메뉴ID**: 702줄 (30.7 KB) / `L4_UI_SUBMODULES` / `RENTAL` / 대칭·연관 쌍: `src/app/erp/components/RentalTab.tsx`
+- **규모 / 계층 / 메뉴ID**: 722줄 (31.6 KB) / `L4_UI_SUBMODULES` / `RENTAL` / 대칭·연관 쌍: `src/app/erp/components/RentalTab.tsx`
 - **주요 Export 심볼**: `AcquireAssetModalProps`, `AcquireAssetModal`, `AddModelModalProps`, `AddModelModal`, `AddBillingModalProps`, `AddBillingModal`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/ContractTaxInvoiceSection.tsx`, `src/app/erp/components/SearchSelectCombobox.tsx`, `src/lib/erpFormat.ts`, `src/lib/rentalFeeUtils.ts` · 호출 API 없음
 - **역방향 피참조 (`In`, `Fan-In: 1`)**: `src/app/erp/components/RentalTab.tsx`
@@ -1231,7 +1231,7 @@
 - **핵심 기능 명세**: 임대계약 등록·수정 시 재고 제품 선택 행의 제품 ID·수량·단가 입력 상태인 RentalItemDraft 인터페이스를 정의한다.
 
 #### 4.4.72 `src/app/erp/components/rental/useRentalTabController.ts`
-- **규모 / 계층 / 메뉴ID**: 1086줄 (44.2 KB) / `L4_UI_SUBMODULES` / `RENTAL` / 대칭·연관 쌍: `src/app/erp/components/RentalTab.tsx`
+- **규모 / 계층 / 메뉴ID**: 1089줄 (44.4 KB) / `L4_UI_SUBMODULES` / `RENTAL` / 대칭·연관 쌍: `src/app/erp/components/RentalTab.tsx`
 - **주요 Export 심볼**: `UseRentalTabControllerParams`, `toValidRentalItemsPayload`, `toTaxSpecPayloadFields`, `useRentalTabController`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/ContractTaxInvoiceSection.tsx`, `src/app/erp/components/ForkliftOptionAttachPanel.tsx`, `src/app/erp/components/SearchSelectCombobox.tsx`, `src/app/erp/components/rental/RentalSubTabGrids.tsx`, `src/app/erp/components/rental/rentalTypes.ts`, `src/lib/erpContractTemplate.ts`, `src/lib/erpFormat.ts`, `src/lib/erpMasterDataBus.ts`, `src/lib/forkliftDomain.ts`, `src/lib/hangulSearch.ts`, `src/lib/partnerStatusClient.ts`, `src/lib/rentalFeeUtils.ts` · 호출 API `/api/erp/partners`, `/api/erp/rental/assets`, `/api/erp/rental/billings`, `/api/erp/rental/contracts`, `/api/erp/rental/depreciation`, `/api/erp/rental/products`, `/api/erp/tax-invoices`, `/api/erp/trade/products`
 - **역방향 피참조 (`In`, `Fan-In: 1`)**: `src/app/erp/components/RentalTab.tsx`
@@ -1327,7 +1327,7 @@
 - **핵심 기능 명세**: 매출·매입 세금계산서 모바일 카드 대장, PC 고밀도 정렬 테이블, 통장 대사·발행·삭제 인라인 액션 및 우하단 대차대조 검증 푸터 바를 렌더링한다.
 
 #### 4.4.84 `src/app/erp/components/tax-invoice/TaxUnissuedAndSyncSubTabs.tsx`
-- **규모 / 계층 / 메뉴ID**: 427줄 (20.6 KB) / `L4_UI_SUBMODULES` / `TAX` / 대칭·연관 쌍: `src/app/erp/components/TaxInvoiceTab.tsx`
+- **규모 / 계층 / 메뉴ID**: 439줄 (21.2 KB) / `L4_UI_SUBMODULES` / `TAX` / 대칭·연관 쌍: `src/app/erp/components/TaxInvoiceTab.tsx`
 - **주요 Export 심볼**: `HometaxSyncLogItem`, `TaxUnissuedSubTabProps`, `TaxUnissuedSubTab`, `TaxHometaxSyncSubTabProps`, `TaxHometaxSyncSubTab`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/SortableTh.tsx`, `src/lib/erpFormat.ts` · 호출 API 없음
 - **역방향 피참조 (`In`, `Fan-In: 2`)**: `src/app/erp/components/TaxInvoiceTab.tsx`, `src/app/erp/components/tax-invoice/useTaxInvoiceController.ts`
@@ -1335,7 +1335,7 @@
 - **핵심 기능 명세**: 미발행 청구 일괄 세금계산서 발행 테이블(TaxUnissuedSubTab)과 홈택스 RPA 수집 설정·실행·엑셀 업로드·동기화 로그(TaxHometaxSyncSubTab)를 제공한다.
 
 #### 4.4.85 `src/app/erp/components/tax-invoice/useTaxInvoiceController.ts`
-- **규모 / 계층 / 메뉴ID**: 1109줄 (42.9 KB) / `L4_UI_SUBMODULES` / `TAX` / 대칭·연관 쌍: `src/app/erp/components/TaxInvoiceTab.tsx`
+- **규모 / 계층 / 메뉴ID**: 1139줄 (44.4 KB) / `L4_UI_SUBMODULES` / `TAX` / 대칭·연관 쌍: `src/app/erp/components/TaxInvoiceTab.tsx`
 - **주요 Export 심볼**: `UseTaxInvoiceControllerParams`, `computeTaxLedgerStats`, `useTaxInvoiceController`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/ContractTaxInvoiceSection.tsx`, `src/app/erp/components/SearchSelectCombobox.tsx`, `src/app/erp/components/SortableTh.tsx`, `src/app/erp/components/tax-invoice/TaxKpiAndFilterBar.tsx`, `src/app/erp/components/tax-invoice/TaxUnissuedAndSyncSubTabs.tsx`, `src/lib/businessEntities.ts`, `src/lib/erpAccountSubjects.ts`, `src/lib/erpFormat.ts`, `src/lib/hangulSearch.ts`, `src/lib/partnerStatusClient.ts` · 호출 API `/api/erp/partners`, `/api/erp/tax-invoices`, `/api/erp/tax-invoices/hometax`, `/api/erp/tax-invoices/popbill`, `/api/erp/tax-invoices/reconcile`
 - **역방향 피참조 (`In`, `Fan-In: 1`)**: `src/app/erp/components/TaxInvoiceTab.tsx`
@@ -1863,7 +1863,7 @@
 - **핵심 기능 명세**: GET·POST로 PostgreSQL erp_rental_assets·제품 결합 조회, 단건·일괄 DR 채번 등록 및 감사로그 기록
 
 #### 4.6.51 `src/app/api/erp/rental/billings/route.ts`
-- **규모 / 계층 / 메뉴ID**: 297줄 (12.2 KB) / `L6_API_ROUTES` / `RENTAL` / 대칭·연관 쌍: 없음
+- **규모 / 계층 / 메뉴ID**: 317줄 (12.5 KB) / `L6_API_ROUTES` / `RENTAL` / 대칭·연관 쌍: 없음
 - **주요 Export 심볼**: `dynamic`, `GET`, `POST`, `DELETE`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/erpContractTemplate.ts`, `src/lib/rentalFeeUtils.ts`, `src/lib/rentalSchemaInit.ts`, `src/lib/supabaseErp.ts` · 호출 API 없음
 - **역방향 피참조 (`In`, `Fan-In: 0`)**: 없음

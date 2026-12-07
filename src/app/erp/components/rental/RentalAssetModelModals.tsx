@@ -355,6 +355,7 @@ export const AddModelModal: React.FC<AddModelModalProps> = ({
 
 export interface AddBillingModalProps {
   applyRentalContractTemplateToBilling: (ct: any, ymStr: string) => void;
+  blBillingDate: string;
   blContractId: string;
   blDailyRate: string;
   blDays: string;
@@ -370,6 +371,7 @@ export interface AddBillingModalProps {
   contracts: any[];
   handleAddBilling: (e: React.FormEvent) => Promise<void>;
   recalcBillingAmounts: (params: { contract?: any; basis: RentalRateBasis; dailyRateStr: string; daysStr: string; useProRata: boolean; }) => void;
+  setBlBillingDate: React.Dispatch<React.SetStateAction<string>>;
   setBlContractId: React.Dispatch<React.SetStateAction<string>>;
   setBlDailyRate: React.Dispatch<React.SetStateAction<string>>;
   setBlDays: React.Dispatch<React.SetStateAction<string>>;
@@ -387,6 +389,7 @@ export interface AddBillingModalProps {
 
 export const AddBillingModal: React.FC<AddBillingModalProps> = ({
   applyRentalContractTemplateToBilling,
+  blBillingDate,
   blContractId,
   blDailyRate,
   blDays,
@@ -402,6 +405,7 @@ export const AddBillingModal: React.FC<AddBillingModalProps> = ({
   contracts,
   handleAddBilling,
   recalcBillingAmounts,
+  setBlBillingDate,
   setBlContractId,
   setBlDailyRate,
   setBlDays,
@@ -452,7 +456,7 @@ export const AddBillingModal: React.FC<AddBillingModalProps> = ({
                   />
                 </div>
 
-                <div className="grid grid-cols-4 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
                   <div className="flex flex-col gap-1">
                     <label className="text-[#57534e] font-bold whitespace-nowrap">정산 연월</label>
                     <input
@@ -542,8 +546,24 @@ export const AddBillingModal: React.FC<AddBillingModalProps> = ({
                     <input
                       type="date"
                       value={blEnd}
-                      onChange={(e) => setBlEnd(e.target.value)}
+                      onChange={(e) => {
+                        const nextEnd = e.target.value;
+                        if (!blBillingDate || blBillingDate === blEnd) {
+                          setBlBillingDate(nextEnd);
+                        }
+                        setBlEnd(nextEnd);
+                      }}
                       className="h-8 px-2 bg-[#ebe5d8] border border-[#b5a894] rounded text-[#0f172a]"
+                      required
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <label className="text-[#047857] font-bold whitespace-nowrap">청구일자(작성일) *</label>
+                    <input
+                      type="date"
+                      value={blBillingDate}
+                      onChange={(e) => setBlBillingDate(e.target.value)}
+                      className="h-8 px-2 bg-white border border-[#047857] rounded font-mono font-bold text-[#0f172a]"
                       required
                     />
                   </div>

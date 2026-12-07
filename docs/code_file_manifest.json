@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0.0",
   "targetRoute": "https://www.dragonrpa.co.kr/erp",
-  "specFingerprint": "1f6acd8bb0ed2584",
+  "specFingerprint": "e3462d71cac96ce7",
   "summary": {
     "totalErpFiles": 291,
-    "totalLines": 161989,
-    "totalKB": 9379.7,
+    "totalLines": 162081,
+    "totalKB": 9383.3,
     "godFileCount": 0,
     "largeStaticDataCount": 3,
     "highCouplingHubCount": 24,
@@ -33,15 +33,15 @@
       "key": "L3_UI_TABS",
       "label": "메뉴 탭 화면 계층",
       "fileCount": 33,
-      "totalLines": 25830,
-      "totalKB": 1096
+      "totalLines": 25837,
+      "totalKB": 1096.3
     },
     {
       "key": "L4_UI_SUBMODULES",
       "label": "도메인 하위 패널·모달·타입 계층",
       "fileCount": 93,
-      "totalLines": 46206,
-      "totalKB": 2140
+      "totalLines": 46271,
+      "totalKB": 2143.1
     },
     {
       "key": "L5_STATIC_DATA",
@@ -54,8 +54,8 @@
       "key": "L6_API_ROUTES",
       "label": "백엔드 API 라우트 및 집계 엔진 계층",
       "fileCount": 75,
-      "totalLines": 58803,
-      "totalKB": 4950.4
+      "totalLines": 58823,
+      "totalKB": 4950.7
     },
     {
       "key": "L7_LINKED_ROUTES",
@@ -1902,9 +1902,9 @@
     },
     {
       "path": "src/app/api/erp/rental/billings/route.ts",
-      "lines": 297,
-      "sizeBytes": 12525,
-      "sizeKB": 12.2,
+      "lines": 317,
+      "sizeBytes": 12812,
+      "sizeKB": 12.5,
       "layer": "L6_API_ROUTES",
       "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
       "menuId": "RENTAL",
@@ -3795,9 +3795,9 @@
     },
     {
       "path": "src/app/erp/components/RentalTab.tsx",
-      "lines": 281,
-      "sizeBytes": 16173,
-      "sizeKB": 15.8,
+      "lines": 284,
+      "sizeBytes": 16296,
+      "sizeKB": 15.9,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
       "menuId": "RENTAL",
@@ -3993,9 +3993,9 @@
     },
     {
       "path": "src/app/erp/components/TaxInvoiceTab.tsx",
-      "lines": 363,
-      "sizeBytes": 12045,
-      "sizeKB": 11.8,
+      "lines": 367,
+      "sizeBytes": 12200,
+      "sizeKB": 11.9,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
       "menuId": "TAX",
@@ -6086,9 +6086,9 @@
     },
     {
       "path": "src/app/erp/components/rental/RentalAssetModelModals.tsx",
-      "lines": 702,
-      "sizeBytes": 31420,
-      "sizeKB": 30.7,
+      "lines": 722,
+      "sizeBytes": 32363,
+      "sizeKB": 31.6,
       "layer": "L4_UI_SUBMODULES",
       "layerLabel": "도메인 하위 패널·모달·타입 계층",
       "menuId": "RENTAL",
@@ -6207,9 +6207,9 @@
     },
     {
       "path": "src/app/erp/components/rental/useRentalTabController.ts",
-      "lines": 1086,
-      "sizeBytes": 45271,
-      "sizeKB": 44.2,
+      "lines": 1089,
+      "sizeBytes": 45451,
+      "sizeKB": 44.4,
       "layer": "L4_UI_SUBMODULES",
       "layerLabel": "도메인 하위 패널·모달·타입 계층",
       "menuId": "RENTAL",
@@ -6590,9 +6590,9 @@
     },
     {
       "path": "src/app/erp/components/tax-invoice/TaxUnissuedAndSyncSubTabs.tsx",
-      "lines": 427,
-      "sizeBytes": 21085,
-      "sizeKB": 20.6,
+      "lines": 439,
+      "sizeBytes": 21661,
+      "sizeKB": 21.2,
       "layer": "L4_UI_SUBMODULES",
       "layerLabel": "도메인 하위 패널·모달·타입 계층",
       "menuId": "TAX",
@@ -6620,9 +6620,9 @@
     },
     {
       "path": "src/app/erp/components/tax-invoice/useTaxInvoiceController.ts",
-      "lines": 1109,
-      "sizeBytes": 43980,
-      "sizeKB": 42.9,
+      "lines": 1139,
+      "sizeBytes": 45447,
+      "sizeKB": 44.4,
       "layer": "L4_UI_SUBMODULES",
       "layerLabel": "도메인 하위 패널·모달·타입 계층",
       "menuId": "TAX",

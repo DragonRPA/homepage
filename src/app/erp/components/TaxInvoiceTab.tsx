@@ -80,6 +80,8 @@ export const TaxInvoiceTab: React.FC<TaxInvoiceTabProps> = ({
     getBillingUid,
     toggleSelectAll,
     toggleSelectBilling,
+    unissuedWriteDates,
+    setUnissuedWriteDate,
     unissuedSortKey,
     unissuedSortDir,
     handleUnissuedSort,
@@ -228,6 +230,8 @@ export const TaxInvoiceTab: React.FC<TaxInvoiceTabProps> = ({
             getBillingUid={getBillingUid}
             toggleSelectAll={toggleSelectAll}
             toggleSelectBilling={toggleSelectBilling}
+            unissuedWriteDates={unissuedWriteDates}
+            onChangeWriteDate={setUnissuedWriteDate}
             unissuedSortKey={unissuedSortKey}
             unissuedSortDir={unissuedSortDir}
             handleUnissuedSort={handleUnissuedSort}

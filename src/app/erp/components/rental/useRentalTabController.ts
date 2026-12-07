@@ -172,6 +172,7 @@ export function useRentalTabController({
   const [blYm, setBlYm] = useState(new Date().toISOString().slice(0, 7));
   const [blStart, setBlStart] = useState(new Date().toISOString().slice(0, 7) + "-01");
   const [blEnd, setBlEnd] = useState(new Date().toISOString().split("T")[0]);
+  const [blBillingDate, setBlBillingDate] = useState(new Date().toISOString().split("T")[0]);
   const [blDays, setBlDays] = useState("30");
   const [blRateBasis, setBlRateBasis] = useState<RentalRateBasis>("MONTHLY");
   const [blDailyRate, setBlDailyRate] = useState("20,000");
@@ -952,6 +953,7 @@ export function useRentalTabController({
             yearMonth: blYm,
             startDate: blStart,
             endDate: blEnd,
+            billingDate: blBillingDate || blEnd,
             operatingDays: blDays,
             rateBasis: blRateBasis,
             dailyRate: cleanErpNumber(blDailyRate),
@@ -1068,6 +1070,7 @@ export function useRentalTabController({
     setCtFileUrl, ctFileName, setCtFileName, isCtFileDragging, setIsCtFileDragging, ctFileInputRef,
     // Billing States
     blContractId, setBlContractId, blYm, setBlYm, blStart, setBlStart, blEnd, setBlEnd,
+    blBillingDate, setBlBillingDate,
     blDays, setBlDays, blRateBasis, setBlRateBasis, blDailyRate, setBlDailyRate,
     blUseProRata, setBlUseProRata, blSupplyAmount, setBlSupplyAmount,
     blVatAmount, setBlVatAmount, blTaxSpec, setBlTaxSpec,

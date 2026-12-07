@@ -64,6 +64,10 @@ export function useTaxInvoiceController({
   const [invoices, setInvoices] = useState<any[]>([]);
   const [unissuedBillings, setUnissuedBillings] = useState<any[]>([]);
   const [selectedBillingIds, setSelectedBillingIds] = useState<Set<string>>(new Set());
+  const [unissuedWriteDates, setUnissuedWriteDates] = useState<Record<string, string>>({});
+  const setUnissuedWriteDate = (uid: string, date: string) => {
+    setUnissuedWriteDates((prev) => ({ ...prev, [uid]: date }));
+  };
   const [registeredPartners, setRegisteredPartners] = useState<any[]>([]);
   const [detailInvoice, setDetailInvoice] = useState<any | null>(null);
 
@@ -710,10 +714,26 @@ export function useTaxInvoiceController({
       }
     }
 
+    const billingsWithWriteDates = selectedList.map((b) => {
+      const uid = getBillingUid(b);
+      const overrideDate = unissuedWriteDates[uid];
+      const resolvedDate =
+        overrideDate && /^\d{4}-\d{2}-\d{2}$/.test(overrideDate)
+          ? overrideDate
+          : b.billingDate
+          ? String(b.billingDate).slice(0, 10)
+          : new Date().toISOString().slice(0, 10);
+      return { ...b, issueDate: resolvedDate };
+    });
+
+    const uniqueDates = Array.from(new Set(billingsWithWriteDates.map((b) => b.issueDate)));
+    const writeDateDesc =
+      uniqueDates.length === 1 ? uniqueDates[0] : `${uniqueDates[0]} 외 ${uniqueDates.length - 1}종`;
+
     const totalSumFormatted = formatErpCurrency(selectedSummary.total);
     const confirmMsg = consolidate
-      ? `선택한 ${selectedList.length}건의 청구를 묶어서(동일 고객사별 1장으로 합산) 전자세금계산서를 발행하시겠습니까?\n\n- 선택 청구: ${selectedList.length}건\n- 총 공급가액: ${formatErpCurrency(selectedSummary.supply)}\n- 총 부가세: ${formatErpCurrency(selectedSummary.vat)}\n- 총 합계금액: ${totalSumFormatted}`
-      : `선택한 ${selectedList.length}건의 계약 청구건에 대해 국세청 전자세금계산서를 즉시 일괄 발행하시겠습니까?\n\n- 발행 대상: ${selectedList.length}건\n- 총 공급가액: ${formatErpCurrency(selectedSummary.supply)}\n- 총 부가세: ${formatErpCurrency(selectedSummary.vat)}\n- 총 합계금액: ${totalSumFormatted}`;
+      ? `선택한 ${billingsWithWriteDates.length}건의 청구를 묶어서(동일 고객사별 1장으로 합산) 전자세금계산서를 발행하시겠습니까?\n\n- 작성일자: ${writeDateDesc}\n- 선택 청구: ${billingsWithWriteDates.length}건\n- 총 공급가액: ${formatErpCurrency(selectedSummary.supply)}\n- 총 부가세: ${formatErpCurrency(selectedSummary.vat)}\n- 총 합계금액: ${totalSumFormatted}`
+      : `선택한 ${billingsWithWriteDates.length}건의 계약 청구건에 대해 국세청 전자세금계산서를 일괄 발행하시겠습니까?\n\n- 작성일자: ${writeDateDesc}\n- 발행 대상: ${billingsWithWriteDates.length}건\n- 총 공급가액: ${formatErpCurrency(selectedSummary.supply)}\n- 총 부가세: ${formatErpCurrency(selectedSummary.vat)}\n- 총 합계금액: ${totalSumFormatted}`;
 
     if (!window.confirm(confirmMsg)) {
       return;
@@ -723,10 +743,10 @@ export function useTaxInvoiceController({
     try {
       const data = await postTaxJson(
         "/api/erp/tax-invoices",
-        { batchIssue: true, consolidate, billings: selectedList },
+        { batchIssue: true, consolidate, billings: billingsWithWriteDates },
         "일괄 세금계산서 발행 실패"
       );
-      showToast(data.message || `선택한 ${selectedList.length}건의 전자세금계산서가 발행되었습니다.`);
+      showToast(data.message || `선택한 ${billingsWithWriteDates.length}건의 전자세금계산서가 발행되었습니다.`);
       setSelectedBillingIds(new Set());
       await fetchUnissuedBillings();
       await fetchIssuedInvoices();
@@ -749,9 +769,18 @@ export function useTaxInvoiceController({
       return;
     }
 
+    const uid = getBillingUid(billing);
+    const overrideDate = unissuedWriteDates[uid];
+    const resolvedWriteDate =
+      overrideDate && /^\d{4}-\d{2}-\d{2}$/.test(overrideDate)
+        ? overrideDate
+        : billing.billingDate
+        ? String(billing.billingDate).slice(0, 10)
+        : new Date().toISOString().slice(0, 10);
+
     if (
       !window.confirm(
-        `[${billing.customerName}] ${billing.itemName}\n공급가액: ${formatErpCurrency(billing.supplyAmount)} (합계: ${formatErpCurrency(billing.totalAmount)})\n국세청 전자세금계산서를 즉시 발행하시겠습니까?`
+        `[${billing.customerName}] ${billing.itemName}\n작성일자: ${resolvedWriteDate}\n공급가액: ${formatErpCurrency(billing.supplyAmount)} (합계: ${formatErpCurrency(billing.totalAmount)})\n국세청 전자세금계산서를 발행하시겠습니까?`
       )
     ) {
       return;
@@ -761,7 +790,7 @@ export function useTaxInvoiceController({
       setLoading(true);
       await postTaxJson(
         "/api/erp/tax-invoices",
-        { batchIssue: true, billings: [billing] },
+        { batchIssue: true, billings: [{ ...billing, issueDate: resolvedWriteDate }] },
         "세금계산서 발행 실패"
       );
       showToast(`[${billing.customerName}] 전자세금계산서 발행 완료`);
@@ -1083,6 +1112,7 @@ export function useTaxInvoiceController({
     sortedInvoices,
     sortedUnissued, filteredUnissuedCount: filteredUnissued.length,
     selectedBillingIds, getBillingUid, toggleSelectAll, toggleSelectBilling,
+    unissuedWriteDates, setUnissuedWriteDate,
     unissuedSortKey, unissuedSortDir, handleUnissuedSort, handleSingleIssueFromBilling,
     sortKey, sortDir, handleSort, openReconcileModal, handleQuickFullSettle,
     detailInvoice, setDetailInvoice, handleSendToNTS,

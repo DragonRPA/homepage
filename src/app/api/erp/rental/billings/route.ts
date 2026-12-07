@@ -73,11 +73,30 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { contractId, yearMonth, startDate, endDate, operatingDays, supplyAmount, vatAmount: customVat, dailyRate, rateBasis, taxPurpose, taxMemo, taxItems } = body;
+    const {
+      contractId,
+      yearMonth,
+      startDate,
+      endDate,
+      billingDate,
+      operatingDays,
+      supplyAmount,
+      vatAmount: customVat,
+      dailyRate,
+      rateBasis,
+      taxPurpose,
+      taxMemo,
+      taxItems,
+    } = body;
 
     if (!contractId || !yearMonth || !startDate || !endDate) {
       return NextResponse.json({ error: "계약, 정산월, 기간은 필수입니다." }, { status: 400 });
     }
+
+    const cleanBillingDate =
+      typeof billingDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(billingDate.trim())
+        ? billingDate.trim()
+        : endDate;
 
     const pool = getErpPool();
     await ensureRentalRateSchema(pool);
@@ -222,7 +241,7 @@ export async function POST(request: Request) {
          (billing_no, contract_id, year_month, start_date, end_date, operating_days, 
           pro_rata_revenue, vat_amount, total_amount, tax_purpose, tax_memo, tax_items,
           depreciation_cogs, net_margin, billing_date, payment_status)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12::jsonb, $13, $14, CURRENT_DATE, 'UNPAID')
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12::jsonb, $13, $14, $15::date, 'UNPAID')
          RETURNING *`,
         [
           billingNo,
@@ -239,6 +258,7 @@ export async function POST(request: Request) {
           JSON.stringify(finalItems),
           deprecCogs,
           netMargin,
+          cleanBillingDate,
         ]
       );
 

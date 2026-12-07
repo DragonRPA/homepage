@@ -18,6 +18,8 @@ export interface TaxUnissuedSubTabProps {
   getBillingUid: (b: any) => string;
   toggleSelectAll: () => void;
   toggleSelectBilling: (uid: string) => void;
+  unissuedWriteDates: Record<string, string>;
+  onChangeWriteDate: (uid: string, date: string) => void;
   unissuedSortKey: string;
   unissuedSortDir: SortDirection;
   handleUnissuedSort: (colKey: string) => void;
@@ -31,6 +33,8 @@ export const TaxUnissuedSubTab: React.FC<TaxUnissuedSubTabProps> = ({
   getBillingUid,
   toggleSelectAll,
   toggleSelectBilling,
+  unissuedWriteDates,
+  onChangeWriteDate,
   unissuedSortKey,
   unissuedSortDir,
   handleUnissuedSort,
@@ -62,7 +66,7 @@ export const TaxUnissuedSubTab: React.FC<TaxUnissuedSubTabProps> = ({
               <th className="p-2 text-center w-24 border-r border-[#b5a894] whitespace-nowrap">단건발행</th>
               <SortableTh label="매출분과" colKey="domainType" sortKey={unissuedSortKey} sortDir={unissuedSortDir} onSort={handleUnissuedSort} className="p-2 w-20 border-r border-[#b5a894]" iconClassName="w-3 h-3" />
               <SortableTh label="청구번호" colKey="billingNo" sortKey={unissuedSortKey} sortDir={unissuedSortDir} onSort={handleUnissuedSort} className="p-2 w-28 border-r border-[#b5a894]" iconClassName="w-3 h-3" />
-              <SortableTh label="청구일자" colKey="billingDate" sortKey={unissuedSortKey} sortDir={unissuedSortDir} onSort={handleUnissuedSort} className="p-2 w-24 border-r border-[#b5a894]" iconClassName="w-3 h-3" />
+              <SortableTh label="작성일자(청구일)" colKey="billingDate" sortKey={unissuedSortKey} sortDir={unissuedSortDir} onSort={handleUnissuedSort} className="p-2 w-36 border-r border-[#b5a894]" iconClassName="w-3 h-3" />
               <SortableTh label="공급받는자 (거래처)" colKey="customerName" sortKey={unissuedSortKey} sortDir={unissuedSortDir} onSort={handleUnissuedSort} className="p-2 border-r border-[#b5a894]" iconClassName="w-3 h-3" />
               <SortableTh label="품목명 / 프로젝트" colKey="itemName" sortKey={unissuedSortKey} sortDir={unissuedSortDir} onSort={handleUnissuedSort} className="p-2 border-r border-[#b5a894]" iconClassName="w-3 h-3" />
               <SortableTh label="공급가액" colKey="supplyAmount" sortKey={unissuedSortKey} sortDir={unissuedSortDir} onSort={handleUnissuedSort} align="right" className="p-2 w-28 border-r border-[#b5a894]" iconClassName="w-3 h-3" />
@@ -129,8 +133,16 @@ export const TaxUnissuedSubTab: React.FC<TaxUnissuedSubTabProps> = ({
                     <td className="p-2 border-r border-[#b5a894] font-mono text-[11px] whitespace-nowrap text-[#44403c]">
                       {b.billingNo}
                     </td>
-                    <td className="p-2 border-r border-[#b5a894] font-mono text-[11px] whitespace-nowrap text-[#44403c]">
-                      {b.billingDate ? String(b.billingDate).slice(0, 10) : b.yearMonth}
+                    <td className="p-1.5 border-r border-[#b5a894] whitespace-nowrap">
+                      <input
+                        type="date"
+                        value={
+                          unissuedWriteDates[uid] ??
+                          (b.billingDate ? String(b.billingDate).slice(0, 10) : "")
+                        }
+                        onChange={(e) => onChangeWriteDate(uid, e.target.value)}
+                        className="h-7 px-1.5 rounded border border-[#b5a894] bg-white font-mono text-[11px] font-bold text-[#0f172a] focus:outline-none focus:border-blue-700"
+                      />
                     </td>
                     <td className="p-2 border-r border-[#b5a894] whitespace-nowrap">
                       <div className="flex flex-col">

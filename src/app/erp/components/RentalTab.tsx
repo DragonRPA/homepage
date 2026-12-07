@@ -70,6 +70,7 @@ export const RentalTab: React.FC<RentalTabProps> = ({ currentUser, selectedEntit
     ctBillingDay, setCtBillingDay, ctDeposit, setCtDeposit, ctTaxSpec, setCtTaxSpec,
     setCtFileUrl, ctFileName, setCtFileName, isCtFileDragging, setIsCtFileDragging, ctFileInputRef,
     blContractId, setBlContractId, blYm, setBlYm, blStart, setBlStart, blEnd, setBlEnd,
+    blBillingDate, setBlBillingDate,
     blDays, setBlDays, blRateBasis, setBlRateBasis, blDailyRate, setBlDailyRate,
     blUseProRata, setBlUseProRata, blSupplyAmount, setBlSupplyAmount,
     blVatAmount, setBlVatAmount, blTaxSpec, setBlTaxSpec,
@@ -252,15 +253,17 @@ export const RentalTab: React.FC<RentalTabProps> = ({ currentUser, selectedEntit
 
       {showAddBillingModal && (
         <AddBillingModal
-          applyRentalContractTemplateToBilling={applyRentalContractTemplateToBilling} blContractId={blContractId}
-          blDailyRate={blDailyRate} blDays={blDays} blEnd={blEnd} blRateBasis={blRateBasis} blStart={blStart}
-          blSupplyAmount={blSupplyAmount} blTaxSpec={blTaxSpec} blUseProRata={blUseProRata} blVatAmount={blVatAmount}
-          blYm={blYm} contractComboboxOptions={contractComboboxOptions} contracts={contracts}
-          handleAddBilling={handleAddBilling} recalcBillingAmounts={recalcBillingAmounts} setBlContractId={setBlContractId}
-          setBlDailyRate={setBlDailyRate} setBlDays={setBlDays} setBlEnd={setBlEnd} setBlRateBasis={setBlRateBasis}
-          setBlStart={setBlStart} setBlSupplyAmount={setBlSupplyAmount} setBlTaxSpec={setBlTaxSpec}
-          setBlUseProRata={setBlUseProRata} setBlVatAmount={setBlVatAmount} setBlYm={setBlYm}
-          setShowAddBillingModal={setShowAddBillingModal} showAddBillingModal={showAddBillingModal}
+          applyRentalContractTemplateToBilling={applyRentalContractTemplateToBilling} blBillingDate={blBillingDate}
+          blContractId={blContractId} blDailyRate={blDailyRate} blDays={blDays} blEnd={blEnd}
+          blRateBasis={blRateBasis} blStart={blStart} blSupplyAmount={blSupplyAmount} blTaxSpec={blTaxSpec}
+          blUseProRata={blUseProRata} blVatAmount={blVatAmount} blYm={blYm}
+          contractComboboxOptions={contractComboboxOptions} contracts={contracts} handleAddBilling={handleAddBilling}
+          recalcBillingAmounts={recalcBillingAmounts} setBlBillingDate={setBlBillingDate}
+          setBlContractId={setBlContractId} setBlDailyRate={setBlDailyRate} setBlDays={setBlDays}
+          setBlEnd={setBlEnd} setBlRateBasis={setBlRateBasis} setBlStart={setBlStart}
+          setBlSupplyAmount={setBlSupplyAmount} setBlTaxSpec={setBlTaxSpec} setBlUseProRata={setBlUseProRata}
+          setBlVatAmount={setBlVatAmount} setBlYm={setBlYm} setShowAddBillingModal={setShowAddBillingModal}
+          showAddBillingModal={showAddBillingModal}
         />
       )}
 

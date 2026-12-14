@@ -1,0 +1,227 @@
+"use client";
+
+import React, { useMemo, useState } from "react";
+import {
+  CalendarDays,
+  Clock,
+  FileCheck2,
+  FolderKanban,
+  MessageSquare,
+  RefreshCw,
+} from "lucide-react";
+import type {
+  HrBootstrapPayload,
+  HrMobileTabKey,
+} from "@/lib/hrStandaloneTypes";
+import { HR_MOBILE_TABS } from "@/lib/hrStandaloneTypes";
+import { MobilePunchTab } from "./MobilePunchTab";
+import { MobileRequestTab } from "./MobileRequestTab";
+import { MobileRecordsTab } from "./MobileRecordsTab";
+import { MobileBoardTab } from "./MobileBoardTab";
+import { MobileDocsAndOrgTab } from "./MobileDocsAndOrgTab";
+
+export interface HrMobileAppShellProps {
+  data: HrBootstrapPayload;
+  activeTab: HrMobileTabKey;
+  onChangeTab: (t: HrMobileTabKey) => void;
+  onRefresh: (o?: { ym?: string; date?: string }) => Promise<void>;
+  onSwitchToDesktop: () => void;
+  onLogout: () => Promise<void>;
+  onError: (m: string) => void;
+  onNotify: (m: string) => void;
+  canInstallPwa?: boolean;
+  onInstallPwa?: () => void;
+}
+
+const TAB_ICONS: Record<
+  HrMobileTabKey,
+  React.ComponentType<{ className?: string }>
+> = {
+  PUNCH: Clock,
+  REQUEST: FileCheck2,
+  RECORDS: CalendarDays,
+  BOARD: MessageSquare,
+  DOCS: FolderKanban,
+};
+
+export function HrMobileAppShell({
+  data,
+  activeTab,
+  onChangeTab,
+  onRefresh,
+  onSwitchToDesktop,
+  onLogout,
+  onError,
+  onNotify,
+  canInstallPwa,
+  onInstallPwa,
+}: HrMobileAppShellProps) {
+  const [refreshing, setRefreshing] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  const unreadNoticeCount = useMemo(
+    () =>
+      data.posts.filter((p) => p.boardCategory === "NOTICE" && !p.isReadByMe)
+        .length,
+    [data.posts]
+  );
+
+  const pendingContractCount = useMemo(
+    () =>
+      data.contracts.filter(
+        (c) => c.employeeId === data.user.id && c.status === "SENT"
+      ).length,
+    [data.contracts, data.user.id]
+  );
+
+  const handleManualRefresh = async () => {
+    if (refreshing) return;
+    setRefreshing(true);
+    try {
+      await onRefresh();
+      onNotify("데이터 새로고침 완료");
+    } catch (err) {
+      onError(err instanceof Error ? err.message : "요청 처리 실패");
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
+  const handleLogoutClick = async () => {
+    if (loggingOut) return;
+    setLoggingOut(true);
+    try {
+      await onLogout();
+    } catch (err) {
+      onError(err instanceof Error ? err.message : "요청 처리 실패");
+    } finally {
+      setLoggingOut(false);
+    }
+  };
+
+  return (
+    <div className="flex-1 min-h-screen lg:min-h-full flex flex-col">
+      <header className="hr-no-print sticky top-0 z-30 border-b border-[var(--hr-line)] bg-[var(--hr-paper)]">
+        <div className="max-w-xl mx-auto px-3 h-11 flex items-center justify-between gap-2">
+          <span className="flex items-center gap-2 min-w-0 whitespace-nowrap">
+            <span className="text-sm font-bold text-[var(--hr-ink)] shrink-0">인사·근태</span>
+            <span className="text-xs text-[var(--hr-muted)] truncate">{data.user.name}</span>
+          </span>
+          <div className="flex items-center gap-1 shrink-0">
+            {canInstallPwa && onInstallPwa ? (
+              <button type="button" onClick={onInstallPwa} className="h-9 px-2 text-xs whitespace-nowrap text-[var(--hr-accent)]">
+                앱 설치
+              </button>
+            ) : null}
+            <button
+              type="button"
+              aria-label="새로고침"
+              disabled={refreshing}
+              onClick={handleManualRefresh}
+              className="h-9 w-9 inline-flex items-center justify-center text-[var(--hr-ink)]"
+            >
+              <RefreshCw className={`w-4 h-4 shrink-0 ${refreshing ? "animate-spin" : ""}`} />
+            </button>
+            <button type="button" onClick={onSwitchToDesktop} className="h-9 px-2 text-xs whitespace-nowrap text-[var(--hr-ink)]">
+              PC 화면
+            </button>
+            <button type="button" disabled={loggingOut} onClick={handleLogoutClick} className="h-9 px-2 text-xs whitespace-nowrap text-[var(--hr-ink)]">
+              로그아웃
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main className="flex-1 w-full max-w-xl mx-auto px-3 pt-3 pb-20 lg:pb-6">
+        {activeTab === "PUNCH" ? (
+          <MobilePunchTab
+            data={data}
+            onRefresh={onRefresh}
+            onError={onError}
+            onNotify={onNotify}
+            onNavigateTab={onChangeTab}
+          />
+        ) : null}
+
+        {activeTab === "REQUEST" ? (
+          <MobileRequestTab
+            data={data}
+            onRefresh={onRefresh}
+            onError={onError}
+            onNotify={onNotify}
+          />
+        ) : null}
+
+        {activeTab === "RECORDS" ? (
+          <MobileRecordsTab
+            data={data}
+            onRefresh={onRefresh}
+            onError={onError}
+            onNotify={onNotify}
+          />
+        ) : null}
+
+        {activeTab === "BOARD" ? (
+          <MobileBoardTab
+            data={data}
+            onRefresh={onRefresh}
+            onError={onError}
+            onNotify={onNotify}
+          />
+        ) : null}
+
+        {activeTab === "DOCS" ? (
+          <MobileDocsAndOrgTab
+            data={data}
+            onRefresh={onRefresh}
+            onError={onError}
+            onNotify={onNotify}
+          />
+        ) : null}
+      </main>
+
+      <nav
+        aria-label="하단 메뉴"
+        className="hr-no-print fixed bottom-0 inset-x-0 lg:sticky lg:inset-x-auto lg:w-full z-30 border-t border-[var(--hr-line)] bg-[var(--hr-paper)]"
+      >
+        <div className="max-w-xl mx-auto grid grid-cols-5">
+          {HR_MOBILE_TABS.map((tab) => {
+            const Icon = TAB_ICONS[tab.key];
+            const isActive = activeTab === tab.key;
+            const badgeCount =
+              tab.key === "BOARD"
+                ? unreadNoticeCount
+                : tab.key === "DOCS"
+                ? pendingContractCount
+                : 0;
+
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                onClick={() => onChangeTab(tab.key)}
+                className={`relative h-14 min-w-0 px-1 flex flex-col items-center justify-center gap-0.5 transition-colors duration-150 ease-out ${
+                  isActive
+                    ? "text-[var(--hr-accent)] font-bold"
+                    : "text-[var(--hr-muted)]"
+                }`}
+              >
+                <div className="relative flex items-center justify-center">
+                  <Icon className="w-4 h-4 shrink-0" />
+                  {badgeCount > 0 ? (
+                    <span className="absolute -top-1.5 -right-3 px-1 min-w-[15px] h-[15px] rounded-full bg-[var(--hr-alert)] text-[var(--hr-on-accent)] text-[9px] font-bold inline-flex items-center justify-center leading-none whitespace-nowrap shrink-0">
+                      {badgeCount}
+                    </span>
+                  ) : null}
+                </div>
+                <span className="text-[11px] leading-tight whitespace-nowrap shrink-0">
+                  {tab.label}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+    </div>
+  );
+}

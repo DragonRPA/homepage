@@ -1,0 +1,297 @@
+/* ==========================================================================
+   /hr 디자인 토큰 및 공통 스타일
+   - 색상 5종: paper(배경) · ink(글자) · muted(보조 글자) · accent(강조) · alert(경고)
+   - line / tint 는 ink 를 paper 에 섞은 농도 단계이며 별도 색상이 아니다
+   - 표면 2종: pc(흰 배경) · app(검은 배경)
+   - 그림자, 그라디언트, 질감 이미지 사용 금지
+   ========================================================================== */
+
+.hr-root,
+.hr-root[data-hr-surface="pc"] {
+  --hr-paper: #ffffff;
+  --hr-ink: #0f1419;
+  --hr-muted: #6b7280;
+  --hr-accent: #1f5fe0;
+  --hr-alert: #d92d20;
+  --hr-on-accent: #ffffff;
+}
+
+.hr-root[data-hr-surface="app"] {
+  --hr-paper: #000000;
+  --hr-ink: #f2f2f2;
+  --hr-muted: #8b8f98;
+  --hr-accent: #4d8dff;
+  --hr-alert: #ff6b6b;
+  --hr-on-accent: #000000;
+}
+
+.hr-root {
+  --hr-line: color-mix(in srgb, var(--hr-ink) 14%, var(--hr-paper));
+  --hr-line-strong: color-mix(in srgb, var(--hr-ink) 32%, var(--hr-paper));
+  --hr-tint: color-mix(in srgb, var(--hr-ink) 5%, var(--hr-paper));
+  --hr-hover: color-mix(in srgb, var(--hr-ink) 8%, var(--hr-paper));
+
+  /* 기존 토큰 별칭 (5색 체계로 연결) */
+  --hr-bg: var(--hr-paper);
+  --hr-bg-sub: var(--hr-tint);
+  --hr-bg-panel: var(--hr-paper);
+  --hr-bg-input: var(--hr-paper);
+  --hr-bg-row-alt: var(--hr-paper);
+  --hr-bg-row-hover: var(--hr-hover);
+  --hr-border: var(--hr-line);
+  --hr-border-strong: var(--hr-line-strong);
+  --hr-ink-sub: color-mix(in srgb, var(--hr-ink) 78%, var(--hr-paper));
+  --hr-ink-muted: var(--hr-muted);
+  --hr-primary: var(--hr-accent);
+  --hr-primary-hover: color-mix(in srgb, var(--hr-accent) 82%, var(--hr-ink));
+  --hr-primary-tint: color-mix(in srgb, var(--hr-accent) 12%, var(--hr-paper));
+  --hr-success: var(--hr-accent);
+  --hr-success-tint: var(--hr-primary-tint);
+  --hr-warning: var(--hr-alert);
+  --hr-warning-tint: color-mix(in srgb, var(--hr-alert) 12%, var(--hr-paper));
+  --hr-danger: var(--hr-alert);
+  --hr-danger-tint: var(--hr-warning-tint);
+
+  background-color: var(--hr-paper);
+  color: var(--hr-ink);
+  font-family: "Pretendard Variable", "Pretendard", "Malgun Gothic", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  caret-color: var(--hr-accent);
+  color-scheme: light;
+}
+
+.hr-root[data-hr-surface="app"] {
+  color-scheme: dark;
+}
+
+.hr-root ::selection {
+  background-color: var(--hr-accent);
+  color: var(--hr-on-accent);
+}
+
+.hr-root *,
+.hr-root *::before,
+.hr-root *::after {
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+.hr-root *:focus-visible {
+  outline: 2px solid var(--hr-accent);
+  outline-offset: 1px;
+}
+
+.hr-root ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.hr-root ::-webkit-scrollbar-track {
+  background: transparent;
+}
+.hr-root ::-webkit-scrollbar-thumb {
+  background: var(--hr-line-strong);
+  border-radius: 4px;
+}
+
+.hr-overlay {
+  background-color: color-mix(in srgb, var(--hr-ink) 45%, transparent);
+}
+
+/* 영역: 테두리만 사용, 채움 없음 */
+.hr-panel {
+  background-color: var(--hr-paper);
+  border: 1px solid var(--hr-line);
+  border-radius: 4px;
+}
+
+.hr-subbar {
+  background-color: var(--hr-tint);
+  border: 0;
+  border-radius: 4px;
+}
+
+/* 레이블은 입력 위에 세로 배치 */
+.hr-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.hr-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--hr-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+  line-height: 1.25;
+}
+
+.hr-input,
+.hr-select,
+.hr-textarea {
+  background-color: var(--hr-paper);
+  border: 1px solid var(--hr-line-strong);
+  border-radius: 4px;
+  color: var(--hr-ink);
+  font-size: 13px;
+  padding: 6px 10px;
+  transition: border-color 150ms ease-out;
+}
+
+.hr-input,
+.hr-select {
+  height: 36px;
+}
+
+.hr-input::placeholder,
+.hr-textarea::placeholder {
+  color: var(--hr-muted);
+}
+
+.hr-input:focus,
+.hr-select:focus,
+.hr-textarea:focus {
+  border-color: var(--hr-accent);
+  outline: none;
+}
+
+/* 버튼 */
+.hr-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 4px;
+  border: 1px solid var(--hr-line-strong);
+  background-color: var(--hr-paper);
+  color: var(--hr-ink);
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background-color 150ms ease-out, border-color 150ms ease-out;
+}
+
+.hr-btn:hover:not(:disabled) {
+  background-color: var(--hr-hover);
+}
+
+.hr-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.hr-btn-primary,
+.hr-btn-success {
+  background-color: var(--hr-accent);
+  border-color: var(--hr-accent);
+  color: var(--hr-on-accent);
+}
+.hr-btn-primary:hover:not(:disabled),
+.hr-btn-success:hover:not(:disabled) {
+  background-color: var(--hr-primary-hover);
+}
+
+.hr-btn-danger {
+  background-color: var(--hr-paper);
+  border-color: var(--hr-alert);
+  color: var(--hr-alert);
+}
+.hr-btn-danger:hover:not(:disabled) {
+  background-color: var(--hr-warning-tint);
+}
+
+.hr-btn-sm {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+/* 목록: 가로선만 사용, 행 39px */
+.hr-grid-wrap {
+  width: 100%;
+  overflow: auto;
+  border: 1px solid var(--hr-line);
+  border-radius: 4px;
+  background-color: var(--hr-paper);
+}
+
+.hr-grid {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.hr-grid thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  height: 38px;
+  padding: 0 12px;
+  background-color: var(--hr-tint);
+  border-bottom: 1px solid var(--hr-line-strong);
+  color: var(--hr-muted);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.hr-grid tbody tr {
+  height: 39px;
+  border-bottom: 1px solid var(--hr-line);
+  transition: background-color 120ms ease-out;
+}
+
+.hr-grid tbody tr:last-child {
+  border-bottom: 0;
+}
+
+.hr-grid tbody tr:hover {
+  background-color: var(--hr-hover);
+}
+
+.hr-grid tbody td {
+  height: 39px;
+  padding: 0 12px;
+  color: var(--hr-ink);
+  white-space: nowrap;
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 하단 합계 바 */
+.hr-audit-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0 0;
+  border-top: 1px solid var(--hr-line);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+@media print {
+  .hr-no-print {
+    display: none !important;
+  }
+  .hr-root,
+  .hr-root[data-hr-surface="app"] {
+    --hr-paper: #ffffff;
+    --hr-ink: #000000;
+    --hr-muted: #444444;
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .hr-print-sheet {
+    border: none !important;
+    padding: 0 !important;
+  }
+}

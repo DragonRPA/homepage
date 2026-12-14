@@ -1,0 +1,423 @@
+"use client";
+
+import React, { useCallback, useEffect, useState } from "react";
+import dynamic from "next/dynamic";
+import {
+  HR_DESKTOP_MENUS,
+  HR_ROLE_LABELS,
+  type HrBootstrapPayload,
+  type HrDesktopMenuKey,
+  type HrMobileTabKey,
+  type HrSessionUser,
+} from "@/lib/hrStandaloneTypes";
+import { getKstCurrentYm, getKstTodayYmd } from "@/lib/hrStandaloneDomain";
+import { hrApiFetch } from "@/lib/hrClientApi";
+import { HrErrorModal } from "./components/shared/HrSharedUi";
+
+const ViewLoadingFallback = () => (
+  <div className="p-6 text-sm text-[var(--hr-muted)]">
+    불러오는 중
+  </div>
+);
+
+const HrLoginScreen = dynamic(
+  () => import("./components/desktop/HrLoginScreen").then((m) => m.HrLoginScreen),
+  { ssr: false, loading: ViewLoadingFallback }
+);
+
+const HrMobileAppShell = dynamic(
+  () => import("./components/mobile/HrMobileAppShell").then((m) => m.HrMobileAppShell),
+  { ssr: false, loading: ViewLoadingFallback }
+);
+
+const DesktopAttendanceLedgerView = dynamic(
+  () =>
+    import("./components/desktop/DesktopAttendanceLedgerView").then(
+      (m) => m.DesktopAttendanceLedgerView
+    ),
+  { ssr: false, loading: ViewLoadingFallback }
+);
+
+const DesktopScheduleLocationView = dynamic(
+  () =>
+    import("./components/desktop/DesktopScheduleLocationView").then(
+      (m) => m.DesktopScheduleLocationView
+    ),
+  { ssr: false, loading: ViewLoadingFallback }
+);
+
+const DesktopApprovalInboxView = dynamic(
+  () =>
+    import("./components/desktop/DesktopApprovalInboxView").then(
+      (m) => m.DesktopApprovalInboxView
+    ),
+  { ssr: false, loading: ViewLoadingFallback }
+);
+
+const DesktopOrgDirectoryView = dynamic(
+  () =>
+    import("./components/desktop/DesktopOrgDirectoryView").then(
+      (m) => m.DesktopOrgDirectoryView
+    ),
+  { ssr: false, loading: ViewLoadingFallback }
+);
+
+const DesktopContractCertView = dynamic(
+  () =>
+    import("./components/desktop/DesktopContractCertView").then(
+      (m) => m.DesktopContractCertView
+    ),
+  { ssr: false, loading: ViewLoadingFallback }
+);
+
+const DesktopPayrollSlipView = dynamic(
+  () =>
+    import("./components/desktop/DesktopPayrollSlipView").then(
+      (m) => m.DesktopPayrollSlipView
+    ),
+  { ssr: false, loading: ViewLoadingFallback }
+);
+
+const DesktopNoticeBoardRoomView = dynamic(
+  () =>
+    import("./components/desktop/DesktopNoticeBoardRoomView").then(
+      (m) => m.DesktopNoticeBoardRoomView
+    ),
+  { ssr: false, loading: ViewLoadingFallback }
+);
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
+}
+
+export default function HrStandalonePage() {
+  const [surfaceMode, setSurfaceMode] = useState<"DESKTOP" | "MOBILE">("DESKTOP");
+  const [isMobileViewport, setIsMobileViewport] = useState(false);
+
+  const [authChecked, setAuthChecked] = useState(false);
+  const [sessionUser, setSessionUser] = useState<HrSessionUser | null>(null);
+  const [bootstrapData, setBootstrapData] = useState<HrBootstrapPayload | null>(null);
+  const [loadingData, setLoadingData] = useState(false);
+
+  const [yearMonth, setYearMonth] = useState<string>(() => getKstCurrentYm());
+  const [selectedDate, setSelectedDate] = useState<string>(() => getKstTodayYmd());
+
+  const [desktopMenu, setDesktopMenu] = useState<HrDesktopMenuKey>("ATTENDANCE_LEDGER");
+  const [mobileTab, setMobileTab] = useState<HrMobileTabKey>("PUNCH");
+
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [deferredPwaPrompt, setDeferredPwaPrompt] =
+    useState<BeforeInstallPromptEvent | null>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const modeParam = (params.get("mode") || "").toLowerCase();
+    if (modeParam === "mobile" || modeParam === "app" || modeParam === "pwa") {
+      setSurfaceMode("MOBILE");
+    } else if (modeParam === "pc" || modeParam === "desktop") {
+      setSurfaceMode("DESKTOP");
+    }
+
+    const handleResize = () => {
+      const mobileNow = window.innerWidth < 1024;
+      setIsMobileViewport(mobileNow);
+      if (mobileNow && modeParam !== "pc" && modeParam !== "desktop") {
+        setSurfaceMode("MOBILE");
+      }
+    };
+    handleResize();
+    window.addEventListener("resize", handleResize);
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/hr-sw.js", { scope: "/hr" }).catch(() => {});
+    }
+
+    const handleBeforeInstall = (e: Event) => {
+      e.preventDefault();
+      setDeferredPwaPrompt(e as BeforeInstallPromptEvent);
+    };
+    window.addEventListener("beforeinstallprompt", handleBeforeInstall);
+
+    return () => {
+      window.removeEventListener("resize", handleResize);
+      window.removeEventListener("beforeinstallprompt", handleBeforeInstall);
+    };
+  }, []);
+
+  const showToast = useCallback((msg: string) => {
+    setToastMessage(msg);
+    window.setTimeout(() => {
+      setToastMessage((prev) => (prev === msg ? null : prev));
+    }, 2800);
+  }, []);
+
+  const loadBootstrap = useCallback(
+    async (override?: { ym?: string; date?: string }) => {
+      const targetYm = override?.ym || yearMonth;
+      const targetDate = override?.date || selectedDate;
+      if (override?.ym) setYearMonth(override.ym);
+      if (override?.date) setSelectedDate(override.date);
+
+      setLoadingData(true);
+      try {
+        const res = await hrApiFetch<HrBootstrapPayload>(
+          `/api/hr/bootstrap?ym=${encodeURIComponent(targetYm)}&date=${encodeURIComponent(
+            targetDate
+          )}`
+        );
+        setBootstrapData(res);
+        setSessionUser(res.user);
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : "데이터 조회 실패";
+        if (msg.includes("인증") || msg.includes("401")) {
+          setSessionUser(null);
+          setBootstrapData(null);
+        } else {
+          setErrorMessage(msg);
+        }
+      } finally {
+        setLoadingData(false);
+        setAuthChecked(true);
+      }
+    },
+    [yearMonth, selectedDate]
+  );
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const sessionRes = await hrApiFetch<{
+          success: true;
+          authenticated: boolean;
+          user: HrSessionUser | null;
+        }>("/api/hr/auth/session");
+        if (!active) return;
+        if (sessionRes.authenticated && sessionRes.user) {
+          setSessionUser(sessionRes.user);
+          if (typeof window !== "undefined") {
+            const mp = new URLSearchParams(window.location.search).get("mode")?.toLowerCase();
+            if (mp === "mobile" || mp === "app" || mp === "pwa") {
+              setSurfaceMode("MOBILE");
+            } else if (mp === "pc" || mp === "desktop") {
+              setSurfaceMode("DESKTOP");
+            } else if (window.innerWidth < 1024) {
+              setSurfaceMode("MOBILE");
+            }
+          }
+          await loadBootstrap();
+        } else {
+          setSessionUser(null);
+          setAuthChecked(true);
+        }
+      } catch {
+        if (active) {
+          setSessionUser(null);
+          setAuthChecked(true);
+        }
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [loadBootstrap]);
+
+  const handleLogout = async () => {
+    try {
+      await hrApiFetch("/api/hr/auth/logout", { method: "POST" });
+      setSessionUser(null);
+      setBootstrapData(null);
+      showToast("로그아웃 처리되었습니다.");
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : "로그아웃 실패");
+    }
+  };
+
+  const handleInstallPwa = async () => {
+    if (!deferredPwaPrompt) return;
+    await deferredPwaPrompt.prompt();
+    await deferredPwaPrompt.userChoice;
+    setDeferredPwaPrompt(null);
+  };
+
+  const renderDesktopContent = (data: HrBootstrapPayload) => {
+    const commonProps = {
+      data,
+      onRefresh: loadBootstrap,
+      onError: setErrorMessage,
+      onNotify: showToast,
+    };
+
+    switch (desktopMenu) {
+      case "ATTENDANCE_LEDGER":
+        return <DesktopAttendanceLedgerView {...commonProps} />;
+      case "SCHEDULE_LOCATION":
+        return <DesktopScheduleLocationView {...commonProps} />;
+      case "APPROVAL_INBOX":
+        return <DesktopApprovalInboxView {...commonProps} />;
+      case "ORG_DIRECTORY":
+        return <DesktopOrgDirectoryView {...commonProps} />;
+      case "CONTRACT_CERT":
+        return <DesktopContractCertView {...commonProps} />;
+      case "PAYROLL_SLIP":
+        return <DesktopPayrollSlipView {...commonProps} />;
+      case "NOTICE_BOARD_ROOM":
+        return <DesktopNoticeBoardRoomView {...commonProps} />;
+      default:
+        return <DesktopAttendanceLedgerView {...commonProps} />;
+    }
+  };
+
+  const isAppSurface =
+    surfaceMode === "MOBILE" || (!sessionUser && isMobileViewport);
+
+  return (
+    <div
+      suppressHydrationWarning
+      data-hr-surface={isAppSurface ? "app" : "pc"}
+      className="hr-root min-h-screen w-full flex flex-col"
+    >
+      <HrErrorModal
+        message={errorMessage}
+        onClose={() => setErrorMessage(null)}
+      />
+
+      {toastMessage ? (
+        <div
+          role="status"
+          className="fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-40 px-4 h-10 inline-flex items-center rounded bg-[var(--hr-ink)] text-[var(--hr-paper)] text-sm font-semibold whitespace-nowrap"
+        >
+          {toastMessage}
+        </div>
+      ) : null}
+
+      {!authChecked ? (
+        <div className="flex-1 flex items-center justify-center p-6 text-sm text-[var(--hr-muted)]">
+          불러오는 중
+        </div>
+      ) : !sessionUser || !bootstrapData ? (
+        <HrLoginScreen
+          onLoginSuccess={async () => {
+            if (typeof window !== "undefined") {
+              const mp = new URLSearchParams(window.location.search).get("mode")?.toLowerCase();
+              if (mp === "mobile" || mp === "app" || mp === "pwa") {
+                setSurfaceMode("MOBILE");
+              } else if (mp === "pc" || mp === "desktop") {
+                setSurfaceMode("DESKTOP");
+              } else if (window.innerWidth < 1024) {
+                setSurfaceMode("MOBILE");
+              }
+            }
+            await loadBootstrap();
+          }}
+          onError={setErrorMessage}
+        />
+      ) : surfaceMode === "MOBILE" ? (
+        <div className="flex-1 flex flex-col w-full max-w-[480px] mx-auto lg:border-x lg:border-[var(--hr-line)]">
+          <HrMobileAppShell
+            data={bootstrapData}
+            activeTab={mobileTab}
+            onChangeTab={setMobileTab}
+            onRefresh={loadBootstrap}
+            onSwitchToDesktop={() => setSurfaceMode("DESKTOP")}
+            onLogout={handleLogout}
+            onError={setErrorMessage}
+            onNotify={showToast}
+            canInstallPwa={Boolean(deferredPwaPrompt)}
+            onInstallPwa={handleInstallPwa}
+          />
+        </div>
+      ) : (
+        <div className="flex-1 flex flex-col min-h-screen">
+          <header className="hr-no-print h-14 px-6 flex items-center justify-between border-b border-[var(--hr-line)]">
+            <span className="text-base font-bold text-[var(--hr-ink)] whitespace-nowrap">
+              인사·근태
+            </span>
+
+            <div className="flex items-center gap-2">
+              {deferredPwaPrompt ? (
+                <button
+                  type="button"
+                  onClick={handleInstallPwa}
+                  className="hr-btn hr-btn-sm"
+                >
+                  앱 설치
+                </button>
+              ) : null}
+              <button
+                type="button"
+                onClick={() => setSurfaceMode("MOBILE")}
+                className="hr-btn hr-btn-sm"
+              >
+                모바일 화면
+              </button>
+              <button
+                type="button"
+                onClick={() => loadBootstrap()}
+                disabled={loadingData}
+                className="hr-btn hr-btn-sm"
+              >
+                새로고침
+              </button>
+              <span className="hidden md:inline px-3 text-sm text-[var(--hr-muted)] whitespace-nowrap">
+                {sessionUser.name} · {HR_ROLE_LABELS[sessionUser.roleCode]}
+              </span>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="hr-btn hr-btn-sm"
+              >
+                로그아웃
+              </button>
+            </div>
+          </header>
+
+          <div className="flex-1 flex min-h-0">
+            <aside className="hr-no-print w-52 shrink-0 border-r border-[var(--hr-line)] py-3 px-2">
+              <nav className="flex flex-col gap-0.5" aria-label="메뉴">
+                {HR_DESKTOP_MENUS.map((item) => {
+                  const active = desktopMenu === item.key;
+                  const pendingCount =
+                    item.key === "APPROVAL_INBOX"
+                      ? bootstrapData.requests.filter((r) => r.status === "PENDING").length
+                      : item.key === "ATTENDANCE_LEDGER"
+                      ? bootstrapData.attendanceLogs.filter(
+                          (a) => a.verifyStatus === "VERIFY_REQUIRED"
+                        ).length
+                      : 0;
+
+                  return (
+                    <button
+                      key={item.key}
+                      type="button"
+                      onClick={() => setDesktopMenu(item.key)}
+                      className={`w-full h-10 flex items-center justify-between px-3 rounded text-left text-sm whitespace-nowrap transition-colors ${
+                        active
+                          ? "bg-[var(--hr-primary-tint)] text-[var(--hr-accent)] font-bold"
+                          : "text-[var(--hr-ink)] hover:bg-[var(--hr-hover)]"
+                      }`}
+                    >
+                      <span className="truncate">{item.label}</span>
+                      {pendingCount > 0 ? (
+                        <span className="text-xs font-bold text-[var(--hr-alert)] shrink-0">
+                          {pendingCount}
+                        </span>
+                      ) : null}
+                    </button>
+                  );
+                })}
+              </nav>
+            </aside>
+
+            <main className="flex-1 min-w-0 p-6 overflow-auto">
+              {renderDesktopContent(bootstrapData)}
+            </main>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

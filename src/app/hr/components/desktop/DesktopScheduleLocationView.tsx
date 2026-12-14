@@ -1,0 +1,1045 @@
+"use client";
+
+import React, { useEffect, useMemo, useState } from "react";
+import { Building2, CalendarClock, CheckCircle2, Edit3, MapPin, Plus, Save, Trash2, Wifi, X } from "lucide-react";
+import { hrApiFetch } from "@/lib/hrClientApi";
+import {
+  HR_SCHEDULE_TYPE_LABELS,
+  type HrScheduleType,
+  type HrWorkLocation,
+  type HrWorkSchedule,
+} from "@/lib/hrStandaloneTypes";
+import { HrBadge, HrField } from "../shared/HrSharedUi";
+import type { HrDesktopViewProps } from "./DesktopAttendanceLedgerView";
+
+export function DesktopScheduleLocationView({
+  data,
+  onRefresh,
+  onError,
+  onNotify,
+}: HrDesktopViewProps) {
+  const isManagerOrAdmin =
+    data.user.roleCode === "ADMIN" || data.user.roleCode === "MANAGER";
+
+  const [subTab, setSubTab] = useState<"SCHEDULE" | "LOCATION">("SCHEDULE");
+  const [busy, setBusy] = useState(false);
+
+  // 탭 1: 구성원 근무스케줄 배정 상태
+  const [deptFilter, setDeptFilter] = useState<string>("ALL");
+  const [scheduleFilter, setScheduleFilter] = useState<string>("ALL");
+  const [selectedEmpIds, setSelectedEmpIds] = useState<number[]>([]);
+  const [bulkScheduleId, setBulkScheduleId] = useState<number>(
+    data.schedules[0]?.id ?? 0
+  );
+  const [rowTargetSchedules, setRowTargetSchedules] = useState<
+    Record<number, number>
+  >({});
+
+  // 신규·수정 스케줄 모달 상태
+  const [scheduleModalOpen, setScheduleModalOpen] = useState(false);
+  const [editScheduleId, setEditScheduleId] = useState<number>(0);
+  const [schName, setSchName] = useState("");
+  const [schType, setSchType] = useState<HrScheduleType>("FIXED");
+  const [schStart, setSchStart] = useState("09:00");
+  const [schEnd, setSchEnd] = useState("18:00");
+  const [schBreak, setSchBreak] = useState<number>(60);
+  const [schWorkDays, setSchWorkDays] = useState("월,화,수,목,금");
+  const [schWeeklyHours, setSchWeeklyHours] = useState<number>(40);
+  const [schDefault, setSchDefault] = useState(false);
+
+  // 탭 2: 근무지·사내IP 마스터-디테일 상태
+  const [locStatusFilter, setLocStatusFilter] = useState<"ALL" | "ACTIVE" | "INACTIVE">("ALL");
+  const [selectedLocId, setSelectedLocId] = useState<number>(
+    data.locations[0]?.id ?? 0
+  );
+  const [locName, setLocName] = useState("");
+  const [locAddress, setLocAddress] = useState("");
+  const [locLat, setLocLat] = useState<string>("37.3943");
+  const [locLng, setLocLng] = useState<string>("126.9568");
+  const [locRadius, setLocRadius] = useState<number>(300);
+  const [locIpsText, setLocIpsText] = useState<string>("127.0.0.1");
+  const [locWifiSsidsText, setLocWifiSsidsText] = useState<string>("");
+  const [locWifiNote, setLocWifiNote] = useState<string>("");
+  const [locActive, setLocActive] = useState<boolean>(true);
+  const [gpsFetching, setGpsFetching] = useState(false);
+
+  useEffect(() => {
+    if (!bulkScheduleId && data.schedules[0]) {
+      setBulkScheduleId(data.schedules[0].id);
+    }
+  }, [data.schedules, bulkScheduleId]);
+
+  const loadLocationToForm = (loc: HrWorkLocation | null) => {
+    if (!loc) {
+      setSelectedLocId(0);
+      setLocName("");
+      setLocAddress("");
+      setLocLat("37.3943");
+      setLocLng("126.9568");
+      setLocRadius(250);
+      setLocIpsText(data.clientIp || "127.0.0.1");
+      setLocWifiSsidsText("");
+      setLocWifiNote("");
+      setLocActive(true);
+      return;
+    }
+    setSelectedLocId(loc.id);
+    setLocName(loc.name);
+    setLocAddress(loc.address);
+    setLocLat(String(loc.latitude));
+    setLocLng(String(loc.longitude));
+    setLocRadius(loc.radiusMeters);
+    setLocIpsText(loc.allowedIps.join(", "));
+    setLocWifiSsidsText((loc.wifiSsids || []).join(", "));
+    setLocWifiNote(loc.wifiNote || "");
+    setLocActive(loc.isActive);
+  };
+
+  useEffect(() => {
+    if (selectedLocId > 0) {
+      const found = data.locations.find((l) => l.id === selectedLocId);
+      if (found) {
+        loadLocationToForm(found);
+      }
+    } else if (data.locations[0] && locName === "") {
+      loadLocationToForm(data.locations[0]);
+    }
+  }, [data.locations]);
+
+  const activeEmployees = useMemo(
+    () => data.directory.filter((e) => e.employmentStatus !== "RESIGNED"),
+    [data.directory]
+  );
+
+  const filteredEmployees = useMemo(() => {
+    return activeEmployees.filter((emp) => {
+      if (deptFilter !== "ALL" && emp.departmentName !== deptFilter) {
+        return false;
+      }
+      if (scheduleFilter !== "ALL") {
+        if (scheduleFilter === "UNASSIGNED" && emp.scheduleId !== null) {
+          return false;
+        }
+        if (
+          scheduleFilter !== "UNASSIGNED" &&
+          String(emp.scheduleId || "") !== scheduleFilter
+        ) {
+          return false;
+        }
+      }
+      return true;
+    });
+  }, [activeEmployees, deptFilter, scheduleFilter]);
+
+  const scheduleAudit = useMemo(() => {
+    const total = activeEmployees.length;
+    const assigned = activeEmployees.filter((e) => e.scheduleId !== null).length;
+    const unassigned = total - assigned;
+    return { total, assigned, unassigned };
+  }, [activeEmployees]);
+
+  const filteredLocations = useMemo(() => {
+    return data.locations.filter((loc) => {
+      if (locStatusFilter === "ACTIVE" && !loc.isActive) return false;
+      if (locStatusFilter === "INACTIVE" && loc.isActive) return false;
+      return true;
+    });
+  }, [data.locations, locStatusFilter]);
+
+  const locationAudit = useMemo(() => {
+    const total = data.locations.length;
+    const active = data.locations.filter((l) => l.isActive).length;
+    const inactive = total - active;
+    return { total, active, inactive };
+  }, [data.locations]);
+
+  const openScheduleModal = (target?: HrWorkSchedule) => {
+    if (!isManagerOrAdmin) {
+      onError("스케줄 관리는 관리자 권한이 필요합니다.");
+      return;
+    }
+    if (target) {
+      setEditScheduleId(target.id);
+      setSchName(target.name);
+      setSchType(target.scheduleType);
+      setSchStart(target.startTime);
+      setSchEnd(target.endTime);
+      setSchBreak(target.breakMinutes);
+      setSchWorkDays(target.workDays);
+      setSchWeeklyHours(target.weeklyHours);
+      setSchDefault(target.isDefault);
+    } else {
+      setEditScheduleId(0);
+      setSchName("");
+      setSchType("FIXED");
+      setSchStart("09:00");
+      setSchEnd("18:00");
+      setSchBreak(60);
+      setSchWorkDays("월,화,수,목,금");
+      setSchWeeklyHours(40);
+      setSchDefault(false);
+    }
+    setScheduleModalOpen(true);
+  };
+
+  const handleSaveSchedule = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!schName.trim()) {
+      onError("근무스케줄 명칭을 입력하십시오.");
+      return;
+    }
+    setBusy(true);
+    try {
+      await hrApiFetch("/api/hr/schedules", {
+        method: "POST",
+        body: JSON.stringify({
+          action: "SAVE_SCHEDULE",
+          id: editScheduleId,
+          name: schName.trim(),
+          scheduleType: schType,
+          startTime: schStart,
+          endTime: schEnd,
+          breakMinutes: Number(schBreak || 0),
+          workDays: schWorkDays.trim(),
+          weeklyHours: Number(schWeeklyHours || 40),
+          isDefault: schDefault,
+        }),
+      });
+      setScheduleModalOpen(false);
+      onNotify("근무스케줄이 저장되었습니다.");
+      await onRefresh();
+    } catch (err) {
+      onError(err instanceof Error ? err.message : "스케줄 저장에 실패했습니다.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleAssignSchedule = async (
+    targetScheduleId: number,
+    employeeIds: number[]
+  ) => {
+    if (!isManagerOrAdmin) {
+      onError("스케줄 배정은 관리자 권한이 필요합니다.");
+      return;
+    }
+    if (!targetScheduleId || employeeIds.length === 0) {
+      onError("적용할 근무스케줄과 대상 구성원을 선택하십시오.");
+      return;
+    }
+    setBusy(true);
+    try {
+      await hrApiFetch("/api/hr/schedules", {
+        method: "POST",
+        body: JSON.stringify({
+          action: "ASSIGN_SCHEDULE",
+          scheduleId: targetScheduleId,
+          employeeIds,
+        }),
+      });
+      setSelectedEmpIds((prev) =>
+        prev.filter((id) => !employeeIds.includes(id))
+      );
+      onNotify(`${employeeIds.length}명의 근무스케줄이 배정되었습니다.`);
+      await onRefresh();
+    } catch (err) {
+      onError(err instanceof Error ? err.message : "스케줄 배정에 실패했습니다.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleApplyBrowserGps = () => {
+    if (typeof navigator === "undefined" || !navigator.geolocation) {
+      onError("현재 브라우저에서 GPS 위치 조회를 지원하지 않습니다.");
+      return;
+    }
+    setGpsFetching(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setGpsFetching(false);
+        setLocLat(pos.coords.latitude.toFixed(6));
+        setLocLng(pos.coords.longitude.toFixed(6));
+        onNotify("현재 브라우저 GPS 좌표가 반영되었습니다.");
+      },
+      (err) => {
+        setGpsFetching(false);
+        onError(`GPS 좌표 조회 실패: ${err.message}`);
+      },
+      { enableHighAccuracy: true, timeout: 8000 }
+    );
+  };
+
+  const handleAppendClientIp = () => {
+    const currentTokens = locIpsText
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (!currentTokens.includes(data.clientIp)) {
+      const next = [...currentTokens, data.clientIp].join(", ");
+      setLocIpsText(next);
+      onNotify(`접속IP ${data.clientIp} 항목이 추가되었습니다.`);
+    } else {
+      onNotify("현재 접속IP가 이미 허용 목록에 포함되어 있습니다.");
+    }
+  };
+
+  const handleSaveLocation = async () => {
+    if (!isManagerOrAdmin) {
+      onError("근무지 설정은 관리자 권한이 필요합니다.");
+      return;
+    }
+    if (!locName.trim()) {
+      onError("근무지명을 입력하십시오.");
+      return;
+    }
+    const latNum = Number(locLat);
+    const lngNum = Number(locLng);
+    if (!Number.isFinite(latNum) || !Number.isFinite(lngNum)) {
+      onError("유효한 위도 및 경도 숫자를 입력하십시오.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const res = await hrApiFetch<{ success: true; id: number }>(
+        "/api/hr/schedules",
+        {
+          method: "POST",
+          body: JSON.stringify({
+            action: "SAVE_LOCATION",
+            id: selectedLocId,
+            name: locName.trim(),
+            address: locAddress.trim(),
+            latitude: latNum,
+            longitude: lngNum,
+            radiusMeters: Number(locRadius || 250),
+            allowedIps: locIpsText
+              .split(",")
+              .map((s) => s.trim())
+              .filter(Boolean),
+            wifiSsids: locWifiSsidsText
+              .split(",")
+              .map((s) => s.trim())
+              .filter(Boolean),
+            wifiNote: locWifiNote.trim(),
+            isActive: locActive,
+          }),
+        }
+      );
+      setSelectedLocId(res.id);
+      onNotify("근무지 및 허용IP 설정이 저장되었습니다.");
+      await onRefresh();
+    } catch (err) {
+      onError(err instanceof Error ? err.message : "근무지 저장에 실패했습니다.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleDeleteLocation = async (id: number) => {
+    if (!isManagerOrAdmin) {
+      onError("근무지 삭제는 관리자 권한이 필요합니다.");
+      return;
+    }
+    setBusy(true);
+    try {
+      await hrApiFetch("/api/hr/schedules", {
+        method: "POST",
+        body: JSON.stringify({
+          action: "DELETE_LOCATION",
+          id,
+        }),
+      });
+      if (selectedLocId === id) {
+        loadLocationToForm(null);
+      }
+      onNotify("근무지가 삭제되었습니다.");
+      await onRefresh();
+    } catch (err) {
+      onError(err instanceof Error ? err.message : "근무지 삭제에 실패했습니다.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const allFilteredEmpIds = useMemo(
+    () => filteredEmployees.map((e) => e.id),
+    [filteredEmployees]
+  );
+  const isAllEmpSelected =
+    allFilteredEmpIds.length > 0 &&
+    allFilteredEmpIds.every((id) => selectedEmpIds.includes(id));
+
+  return (
+    <div className="flex flex-col gap-3 h-full">
+      {/* 상단 서브탭 전환 바 */}
+      <div className="hr-subbar p-1.5 flex items-center gap-1.5">
+        <button
+          type="button"
+          onClick={() => setSubTab("SCHEDULE")}
+          className={`hr-btn ${
+            subTab === "SCHEDULE" ? "hr-btn-primary" : ""
+          }`}
+        >
+          <CalendarClock className="w-3.5 h-3.5" />
+          <span>구성원 근무스케줄 배정</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setSubTab("LOCATION")}
+          className={`hr-btn ${
+            subTab === "LOCATION" ? "hr-btn-primary" : ""
+          }`}
+        >
+          <Building2 className="w-3.5 h-3.5" />
+          <span>출퇴근 근무지·사내IP 설정</span>
+        </button>
+      </div>
+
+      {subTab === "SCHEDULE" ? (
+        <>
+          {/* 1. 좌상단 Scope 필터 + 2. 우상단 신규 스케줄 등록 */}
+          <div className="hr-panel p-3 flex flex-wrap items-end justify-between gap-3">
+            <div className="flex flex-wrap items-end gap-2.5">
+              <HrField label="부서">
+                <select
+                  value={deptFilter}
+                  onChange={(e) => setDeptFilter(e.target.value)}
+                  className="hr-select w-36"
+                >
+                  <option value="ALL">전체</option>
+                  {data.departments.map((d) => (
+                    <option key={d.id} value={d.name}>
+                      {d.name}
+                    </option>
+                  ))}
+                </select>
+              </HrField>
+
+              <HrField label="스케줄 필터">
+                <select
+                  value={scheduleFilter}
+                  onChange={(e) => setScheduleFilter(e.target.value)}
+                  className="hr-select w-56"
+                >
+                  <option value="ALL">전체</option>
+                  {data.schedules.map((s) => (
+                    <option key={s.id} value={String(s.id)}>
+                      {s.name}
+                    </option>
+                  ))}
+                  <option value="UNASSIGNED">미지정</option>
+                </select>
+              </HrField>
+
+              <HrField label="일괄 배정 대상 스케줄">
+                <select
+                  value={bulkScheduleId}
+                  onChange={(e) => setBulkScheduleId(Number(e.target.value))}
+                  className="hr-select w-60"
+                >
+                  {data.schedules.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name}
+                    </option>
+                  ))}
+                </select>
+              </HrField>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => openScheduleModal()}
+                className="hr-btn hr-btn-primary"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>신규 스케줄 등록</span>
+              </button>
+            </div>
+          </div>
+
+          {/* 등록 스케줄 기준표 */}
+          <div className="hr-subbar px-3 py-2 flex flex-wrap items-center gap-2">
+            <span className="text-xs font-bold text-[var(--hr-ink-sub)] whitespace-nowrap">
+              등록 스케줄 기준:
+            </span>
+            {data.schedules.map((sch) => (
+              <div
+                key={sch.id}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-[var(--hr-border-strong)] bg-[var(--hr-bg-panel)] text-xs whitespace-nowrap"
+              >
+                <span className="font-bold">{sch.name}</span>
+                <span className="text-[var(--hr-ink-muted)] font-mono">
+                  {sch.startTime}~{sch.endTime} · {sch.assignedCount}명
+                </span>
+                {sch.isDefault ? (
+                  <HrBadge label="기본" tone="accent" />
+                ) : null}
+                {isManagerOrAdmin ? (
+                  <button
+                    type="button"
+                    onClick={() => openScheduleModal(sch)}
+                    className="hr-btn hr-btn-sm !h-5 !px-1.5"
+                  >
+                    <Edit3 className="w-3 h-3" />
+                    <span>편집</span>
+                  </button>
+                ) : null}
+              </div>
+            ))}
+          </div>
+
+          {/* 3. 중앙 본문 구성원 근무스케줄 배정 그리드 */}
+          <div className="hr-grid-wrap flex-1 min-h-[380px]">
+            <table className="hr-grid">
+              <thead>
+                <tr>
+                  <th>조치</th>
+                  <th className="w-9 text-center">
+                    <input
+                      type="checkbox"
+                      aria-label="전체 구성원 선택"
+                      checked={isAllEmpSelected}
+                      onChange={() =>
+                        setSelectedEmpIds(
+                          isAllEmpSelected ? [] : allFilteredEmpIds
+                        )
+                      }
+                    />
+                  </th>
+                  <th>사번</th>
+                  <th>성명</th>
+                  <th>부서</th>
+                  <th>직급·직책</th>
+                  <th>현재 근무스케줄</th>
+                  <th>소정 출퇴근시각</th>
+                  <th>변경 대상 스케줄</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredEmployees.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={9}
+                      className="text-center text-[var(--hr-ink-muted)]"
+                    >
+                      내용 없음
+                    </td>
+                  </tr>
+                ) : (
+                  filteredEmployees.map((emp) => {
+                    const rowTarget =
+                      rowTargetSchedules[emp.id] ??
+                      emp.scheduleId ??
+                      bulkScheduleId;
+                    return (
+                      <tr key={emp.id}>
+                        <td>
+                          <button
+                            type="button"
+                            disabled={busy || !isManagerOrAdmin}
+                            onClick={() =>
+                              void handleAssignSchedule(rowTarget, [emp.id])
+                            }
+                            className="hr-btn hr-btn-sm hr-btn-primary"
+                          >
+                            적용
+                          </button>
+                        </td>
+                        <td className="text-center">
+                          <input
+                            type="checkbox"
+                            aria-label={`${emp.name} 선택`}
+                            checked={selectedEmpIds.includes(emp.id)}
+                            onChange={() =>
+                              setSelectedEmpIds((prev) =>
+                                prev.includes(emp.id)
+                                  ? prev.filter((id) => id !== emp.id)
+                                  : [...prev, emp.id]
+                              )
+                            }
+                          />
+                        </td>
+                        <td className="font-mono text-[var(--hr-ink-sub)]">
+                          {emp.employeeNo}
+                        </td>
+                        <td className="font-bold">{emp.name}</td>
+                        <td>{emp.departmentName}</td>
+                        <td>
+                          {emp.positionName} · {emp.dutyName}
+                        </td>
+                        <td className="font-bold">{emp.scheduleName}</td>
+                        <td className="font-mono">
+                          {emp.scheduledStart} ~ {emp.scheduledEnd}
+                        </td>
+                        <td>
+                          <select
+                            value={rowTarget}
+                            onChange={(e) =>
+                              setRowTargetSchedules((prev) => ({
+                                ...prev,
+                                [emp.id]: Number(e.target.value),
+                              }))
+                            }
+                            className="hr-select !h-7 !py-0.5 text-xs w-56"
+                          >
+                            {data.schedules.map((s) => (
+                              <option key={s.id} value={s.id}>
+                                {s.name}
+                              </option>
+                            ))}
+                          </select>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          {/* 4. 우하단 대차대조 감사 바 */}
+          <div className="hr-audit-bar">
+            <div className="flex items-center gap-2 whitespace-nowrap">
+              <span>
+                전체 재직인원 {scheduleAudit.total}명 = 스케줄 지정{" "}
+                {scheduleAudit.assigned}명 + 미지정 {scheduleAudit.unassigned}명
+              </span>
+              {selectedEmpIds.length > 0 ? (
+                <HrBadge
+                  label={`선택 ${selectedEmpIds.length}명`}
+                  tone="accent"
+                />
+              ) : null}
+            </div>
+
+            <button
+              type="button"
+              disabled={
+                busy ||
+                !isManagerOrAdmin ||
+                selectedEmpIds.length === 0 ||
+                !bulkScheduleId
+              }
+              onClick={() =>
+                void handleAssignSchedule(bulkScheduleId, selectedEmpIds)
+              }
+              className="hr-btn hr-btn-success"
+            >
+              <CheckCircle2 className="w-4 h-4" />
+              <span>선택 구성원 스케줄 일괄적용</span>
+            </button>
+          </div>
+        </>
+      ) : (
+        <>
+          {/* 탭 2: 근무지·사내IP 설정 */}
+          <div className="hr-panel p-3 flex flex-wrap items-end justify-between gap-3">
+            <div className="flex flex-wrap items-end gap-2.5">
+              <HrField label="사용상태 필터">
+                <select
+                  value={locStatusFilter}
+                  onChange={(e) =>
+                    setLocStatusFilter(
+                      e.target.value as "ALL" | "ACTIVE" | "INACTIVE"
+                    )
+                  }
+                  className="hr-select w-36"
+                >
+                  <option value="ALL">전체</option>
+                  <option value="ACTIVE">사용중</option>
+                  <option value="INACTIVE">미사용</option>
+                </select>
+              </HrField>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => loadLocationToForm(null)}
+              className="hr-btn hr-btn-primary"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>신규 근무지 작성</span>
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 xl:grid-cols-12 gap-3 flex-1 min-h-[400px]">
+            <div className="xl:col-span-6 hr-grid-wrap">
+              <table className="hr-grid">
+                <thead>
+                  <tr>
+                    <th>조치</th>
+                    <th>근무지명</th>
+                    <th>허용반경 m</th>
+                    <th>위도·경도</th>
+                    <th>WiFi SSID</th>
+                    <th>허용 공인IP</th>
+                    <th>사용상태</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredLocations.length === 0 ? (
+                    <tr>
+                      <td
+                        colSpan={7}
+                        className="text-center text-[var(--hr-ink-muted)]"
+                      >
+                        내용 없음
+                      </td>
+                    </tr>
+                  ) : (
+                    filteredLocations.map((loc) => {
+                      const isSel = selectedLocId === loc.id;
+                      return (
+                        <tr
+                          key={loc.id}
+                          onClick={() => loadLocationToForm(loc)}
+                          className={
+                            isSel
+                              ? "!bg-[var(--hr-primary-tint)] cursor-pointer"
+                              : "cursor-pointer"
+                          }
+                        >
+                          <td>
+                            <div className="flex items-center gap-1">
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  loadLocationToForm(loc);
+                                }}
+                                className={`hr-btn hr-btn-sm ${
+                                  isSel ? "hr-btn-primary" : ""
+                                }`}
+                              >
+                                편집
+                              </button>
+                              {isManagerOrAdmin ? (
+                                <button
+                                  type="button"
+                                  disabled={busy}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    void handleDeleteLocation(loc.id);
+                                  }}
+                                  className="hr-btn hr-btn-danger hr-btn-sm"
+                                >
+                                  <Trash2 className="w-3 h-3" />
+                                  <span>삭제</span>
+                                </button>
+                              ) : null}
+                            </div>
+                          </td>
+                          <td className="font-bold">{loc.name}</td>
+                          <td className="font-mono">{loc.radiusMeters}m</td>
+                          <td className="font-mono text-[var(--hr-ink-sub)]">
+                            {loc.latitude.toFixed(4)}, {loc.longitude.toFixed(4)}
+                          </td>
+                          <td>
+                            {(loc.wifiSsids || []).join(", ") || "-"}
+                          </td>
+                          <td className="font-mono">
+                            {loc.allowedIps.join(", ") || "-"}
+                          </td>
+                          <td>
+                            <HrBadge
+                              label={loc.isActive ? "사용중" : "미사용"}
+                              tone={loc.isActive ? "accent" : "neutral"}
+                            />
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            {/* 우측 근무지 상세 편집 상세 */}
+            <div className="xl:col-span-6 hr-panel p-4 flex flex-col justify-between gap-3">
+              <div className="flex flex-col gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[var(--hr-border)]">
+                  <span className="text-sm font-bold whitespace-nowrap">
+                    {selectedLocId > 0
+                      ? `근무지 상세 편집 · ID #${selectedLocId}`
+                      : "신규 출퇴근 근무지 등록"}
+                  </span>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      disabled={gpsFetching}
+                      onClick={handleApplyBrowserGps}
+                      className="hr-btn hr-btn-sm"
+                    >
+                      <MapPin className="w-3 h-3" />
+                      <span>
+                        {gpsFetching
+                          ? "좌표 수신 중"
+                          : "현재 브라우저 GPS 좌표 반영"}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleAppendClientIp}
+                      className="hr-btn hr-btn-sm"
+                    >
+                      <Wifi className="w-3 h-3" />
+                      <span>현재 접속IP {data.clientIp} 추가</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <HrField label="근무지명" required>
+                    <input
+                      type="text"
+                      value={locName}
+                      onChange={(e) => setLocName(e.target.value)}
+                      className="hr-input w-full"
+                    />
+                  </HrField>
+
+                  <HrField label="사용상태" required>
+                    <select
+                      value={locActive ? "ACTIVE" : "INACTIVE"}
+                      onChange={(e) =>
+                        setLocActive(e.target.value === "ACTIVE")
+                      }
+                      className="hr-select w-full"
+                    >
+                      <option value="ACTIVE">사용중</option>
+                      <option value="INACTIVE">미사용</option>
+                    </select>
+                  </HrField>
+                </div>
+
+                <HrField label="주소">
+                  <input
+                    type="text"
+                    value={locAddress}
+                    onChange={(e) => setLocAddress(e.target.value)}
+                    className="hr-input w-full"
+                  />
+                </HrField>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <HrField label="위도" required>
+                    <input
+                      type="number"
+                      step="0.000001"
+                      value={locLat}
+                      onChange={(e) => setLocLat(e.target.value)}
+                      className="hr-input w-full font-mono"
+                    />
+                  </HrField>
+
+                  <HrField label="경도" required>
+                    <input
+                      type="number"
+                      step="0.000001"
+                      value={locLng}
+                      onChange={(e) => setLocLng(e.target.value)}
+                      className="hr-input w-full font-mono"
+                    />
+                  </HrField>
+
+                  <HrField label="허용반경 m" required>
+                    <input
+                      type="number"
+                      min={30}
+                      max={5000}
+                      step={10}
+                      value={locRadius}
+                      onChange={(e) => setLocRadius(Number(e.target.value))}
+                      className="hr-input w-full font-mono"
+                    />
+                  </HrField>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <HrField label="WiFi SSID 목록">
+                    <input
+                      type="text"
+                      value={locWifiSsidsText}
+                      onChange={(e) => setLocWifiSsidsText(e.target.value)}
+                      className="hr-input w-full"
+                    />
+                  </HrField>
+
+                  <HrField label="WiFi 공유기·BSSID 메모">
+                    <input
+                      type="text"
+                      value={locWifiNote}
+                      onChange={(e) => setLocWifiNote(e.target.value)}
+                      className="hr-input w-full"
+                    />
+                  </HrField>
+                </div>
+
+                <HrField label="허용 공인IP 목록">
+                  <textarea
+                    rows={3}
+                    value={locIpsText}
+                    onChange={(e) => setLocIpsText(e.target.value)}
+                    className="hr-textarea w-full font-mono"
+                  />
+                </HrField>
+              </div>
+            </div>
+          </div>
+
+          <div className="hr-audit-bar">
+            <div className="whitespace-nowrap">
+              등록 근무지 {locationAudit.total}개소 = 사용중{" "}
+              {locationAudit.active}개소 + 미사용 {locationAudit.inactive}개소
+            </div>
+
+            <button
+              type="button"
+              disabled={busy || !isManagerOrAdmin}
+              onClick={() => void handleSaveLocation()}
+              className="hr-btn hr-btn-primary"
+            >
+              <Save className="w-4 h-4" />
+              <span>근무지 저장</span>
+            </button>
+          </div>
+        </>
+      )}
+
+      {/* 신규·편집 근무스케줄 모달 */}
+      {scheduleModalOpen ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-40 flex items-center justify-center p-4 hr-overlay"
+        >
+          <form
+            onSubmit={handleSaveSchedule}
+            className="hr-panel w-full max-w-lg p-4 flex flex-col gap-3.5"
+          >
+            <div className="flex items-center justify-between pb-2.5 border-b border-[var(--hr-border)]">
+              <span className="text-sm font-bold whitespace-nowrap">
+                {editScheduleId > 0 ? "근무스케줄 편집" : "신규 근무스케줄 등록"}
+              </span>
+              <button
+                type="button"
+                onClick={() => setScheduleModalOpen(false)}
+                className="hr-btn hr-btn-sm"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+            <HrField label="근무스케줄 명칭" required>
+              <input
+                type="text"
+                value={schName}
+                onChange={(e) => setSchName(e.target.value)}
+                className="hr-input w-full"
+              />
+            </HrField>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <HrField label="근무유형" required>
+                <select
+                  value={schType}
+                  onChange={(e) => setSchType(e.target.value as HrScheduleType)}
+                  className="hr-select w-full"
+                >
+                  {(Object.keys(HR_SCHEDULE_TYPE_LABELS) as HrScheduleType[]).map(
+                    (k) => (
+                      <option key={k} value={k}>
+                        {HR_SCHEDULE_TYPE_LABELS[k]}
+                      </option>
+                    )
+                  )}
+                </select>
+              </HrField>
+
+              <HrField label="기본 스케줄 지정">
+                <select
+                  value={schDefault ? "YES" : "NO"}
+                  onChange={(e) => setSchDefault(e.target.value === "YES")}
+                  className="hr-select w-full"
+                >
+                  <option value="NO">일반</option>
+                  <option value="YES">전사 기본 스케줄</option>
+                </select>
+              </HrField>
+
+              <HrField label="출근시각" required>
+                <input
+                  type="time"
+                  value={schStart}
+                  onChange={(e) => setSchStart(e.target.value)}
+                  className="hr-input w-full"
+                />
+              </HrField>
+
+              <HrField label="퇴근시각" required>
+                <input
+                  type="time"
+                  value={schEnd}
+                  onChange={(e) => setSchEnd(e.target.value)}
+                  className="hr-input w-full"
+                />
+              </HrField>
+
+              <HrField label="휴게시간 분" required>
+                <input
+                  type="number"
+                  min={0}
+                  step={10}
+                  value={schBreak}
+                  onChange={(e) => setSchBreak(Number(e.target.value))}
+                  className="hr-input w-full"
+                />
+              </HrField>
+
+              <HrField label="주소정 근로시간" required>
+                <input
+                  type="number"
+                  min={1}
+                  step={0.5}
+                  value={schWeeklyHours}
+                  onChange={(e) => setSchWeeklyHours(Number(e.target.value))}
+                  className="hr-input w-full"
+                />
+              </HrField>
+            </div>
+
+            <HrField label="근무요일" required>
+              <input
+                type="text"
+                value={schWorkDays}
+                onChange={(e) => setSchWorkDays(e.target.value)}
+                className="hr-input w-full"
+              />
+            </HrField>
+
+            <div className="flex justify-end gap-2 pt-2 border-t border-[var(--hr-border)]">
+              <button
+                type="button"
+                onClick={() => setScheduleModalOpen(false)}
+                className="hr-btn"
+              >
+                취소
+              </button>
+              <button
+                type="submit"
+                disabled={busy}
+                className="hr-btn hr-btn-primary"
+              >
+                스케줄 저장
+              </button>
+            </div>
+          </form>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+export default DesktopScheduleLocationView;

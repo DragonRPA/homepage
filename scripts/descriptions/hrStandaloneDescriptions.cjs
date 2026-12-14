@@ -1,0 +1,303 @@
+"use strict";
+
+/**
+ * /hr 독립형 인사·근태 웹앱(모바일 PWA + PC 통합 워크스페이스 + /api/hr/* + hr_sa_* 도메인) 기능 명세 사전
+ * - 헌장 1.4조, 1.5조, 3.1조(금지 수식어 0건, 건조한 명사·동사 표준) 준수
+ */
+const HR_STANDALONE_DESCRIPTIONS = {
+  // =========================================================================
+  // L1_SHELL_SECURITY — /hr 진입 셸 및 PWA 매니페스트·서비스워커
+  // =========================================================================
+  "public/hr-manifest.json": {
+    layer: "L1_SHELL_SECURITY",
+    menuId: "HR_SHELL",
+    counterpart: "src/app/hr/layout.tsx",
+    description:
+      "독립 인사·근태 웹앱 PWA 매니페스트. 시작 경로(/hr), 스코프(/hr), standalone 표시 모드, 테마 색상 및 아이콘 규격을 정의한다.",
+  },
+  "public/hr-sw.js": {
+    layer: "L1_SHELL_SECURITY",
+    menuId: "HR_SHELL",
+    counterpart: "public/hr-manifest.json",
+    description:
+      "독립 인사·근태 모바일 웹앱 서비스 워커. /hr 앱 셸 정적 자산 캐싱 및 네트워크 장애 시 캐시 폴백 응답을 처리한다.",
+  },
+  "src/app/hr/hr-theme.css": {
+    layer: "L1_SHELL_SECURITY",
+    menuId: "HR_SHELL",
+    counterpart: "src/app/hr/layout.tsx",
+    description:
+      "독립 인사·근태 웹앱 스타일시트. 웜 코튼 페이퍼·화이트 테마 토큰, 그림자 제거, 세로 레이블 스택, 39px 고밀도 그리드 및 인쇄 규칙을 정의한다.",
+  },
+  "src/app/hr/layout.tsx": {
+    layer: "L1_SHELL_SECURITY",
+    menuId: "HR_SHELL",
+    counterpart: "public/hr-manifest.json",
+    description:
+      "독립 인사·근태 라우트 레이아웃. /hr-manifest.json 연결, 모바일 뷰포트 메타데이터 및 Apple 웹앱 속성을 설정한다.",
+  },
+  "src/app/hr/page.tsx": {
+    layer: "L1_SHELL_SECURITY",
+    menuId: "HR_SHELL",
+    counterpart: "src/app/hr/components/mobile/HrMobileAppShell.tsx",
+    description:
+      "독립 인사·근태 메인 오케스트레이터 페이지. 세션 검증, /api/hr/bootstrap 로드, 모바일 PWA 표면과 PC 7메뉴 워크스페이스 간 동적 전환 및 지연 로딩을 제어한다.",
+  },
+
+  // =========================================================================
+  // L2_UI_SHARED — /hr 공통 UI 컴포넌트
+  // =========================================================================
+  "src/app/hr/components/shared/HrSharedUi.tsx": {
+    layer: "L2_UI_SHARED",
+    menuId: "HR_SHARED",
+    counterpart: null,
+    description:
+      "독립 인사·근태 공용 UI 모듈. 상태 배지(HrBadge), 세로 스택 입력 필드(HrField), 오류 표시 모달(HrErrorModal), 캔버스 자필 전자서명 패드(HrSignatureCanvas)를 제공한다.",
+  },
+
+  // =========================================================================
+  // L3_UI_TABS — /hr PC 통합 워크스페이스 7대 메뉴 및 로그인 화면
+  // =========================================================================
+  "src/app/hr/components/desktop/HrLoginScreen.tsx": {
+    layer: "L3_UI_TABS",
+    menuId: "HR_AUTH",
+    counterpart: "src/app/api/hr/auth/login/route.ts",
+    description:
+      "독립 인사·근태 로그인 화면. /api/hr/auth/login 인증 요청 처리 및 권한별 독립 테스트 계정 즉시 로그인 선택 기능을 제공한다.",
+  },
+  "src/app/hr/components/desktop/DesktopAttendanceLedgerView.tsx": {
+    layer: "L3_UI_TABS",
+    menuId: "HR_ATTENDANCE_LEDGER",
+    counterpart: "src/app/hr/components/mobile/MobileRecordsTab.tsx",
+    description:
+      "PC 근태 대시보드·대장 메뉴 뷰. 월별 출근·조퇴·퇴근 고밀도 그리드 조회, 확인필요 건 인라인 정상 확정, 수기 기록 보정, 엑셀 내보내기 및 대차 검증식을 제공한다.",
+  },
+  "src/app/hr/components/desktop/DesktopScheduleLocationView.tsx": {
+    layer: "L3_UI_TABS",
+    menuId: "HR_SCHEDULE_LOCATION",
+    counterpart: "src/app/api/hr/schedules/route.ts",
+    description:
+      "PC 근무스케줄·근무지 설정 메뉴 뷰. 고정·시차·선택적근로 스케줄 생성 및 구성원 일괄 배정, 근무지 GPS 좌표·허용반경·사내 공인IP 허용 목록 관리를 제공한다.",
+  },
+  "src/app/hr/components/desktop/DesktopApprovalInboxView.tsx": {
+    layer: "L3_UI_TABS",
+    menuId: "HR_APPROVAL_INBOX",
+    counterpart: "src/app/hr/components/mobile/MobileRequestTab.tsx",
+    description:
+      "PC 근태·전자결재함 메뉴 뷰. 연차·조퇴·외근·재택·초과근무 및 일반기안 목록 조회, 잔여연차 대조 상세 검토, 승인·반려 처리 및 기안서 작성을 제공한다.",
+  },
+  "src/app/hr/components/desktop/DesktopOrgDirectoryView.tsx": {
+    layer: "L3_UI_TABS",
+    menuId: "HR_ORG_DIRECTORY",
+    counterpart: "src/app/hr/components/mobile/MobileDocsAndOrgTab.tsx",
+    description:
+      "PC 조직도·구성원 디렉토리 메뉴 뷰. 부서 트리 편집, 구성원 인사카드(공개·비공개 항목) 등록·수정 및 전사 공개 구성원 디렉토리 조회·엑셀 내보내기를 제공한다.",
+  },
+  "src/app/hr/components/desktop/DesktopContractCertView.tsx": {
+    layer: "L3_UI_TABS",
+    menuId: "HR_CONTRACT_CERT",
+    counterpart: "src/app/hr/components/mobile/MobileDocsAndOrgTab.tsx",
+    description:
+      "PC 전자계약·증명서 메뉴 뷰. 근로계약서 양식 관리, 대상 구성원 일괄 계약 발송, 캔버스 전자서명 체결 확인 및 재직·경력증명서 발급·A4 인쇄를 제공한다.",
+  },
+  "src/app/hr/components/desktop/DesktopPayrollSlipView.tsx": {
+    layer: "L3_UI_TABS",
+    menuId: "HR_PAYROLL_SLIP",
+    counterpart: "src/app/api/hr/payroll/route.ts",
+    description:
+      "PC 급여정산·명세서 메뉴 뷰. 근태 연동 월 급여·4대보험·원천세 산출, 수당·공제 보정, 지급·공제 대차 차액 검증, 정산 확정 및 급여명세서 배포·인쇄를 제공한다.",
+  },
+  "src/app/hr/components/desktop/DesktopNoticeBoardRoomView.tsx": {
+    layer: "L3_UI_TABS",
+    menuId: "HR_NOTICE_BOARD_ROOM",
+    counterpart: "src/app/hr/components/mobile/MobileBoardTab.tsx",
+    description:
+      "PC 사내공지·게시판·회의실 메뉴 뷰. 독립 사내공지 열람명단 검증, 자유·부서 게시판 게시글 관리 및 회의실 시간대별 중복 방지 예약 매트릭스를 제공한다.",
+  },
+
+  // =========================================================================
+  // L4_UI_SUBMODULES — /hr 임직원 모바일 PWA 셸 및 5대 하단 탭
+  // =========================================================================
+  "src/app/hr/components/mobile/HrMobileAppShell.tsx": {
+    layer: "L4_UI_SUBMODULES",
+    menuId: "HR_MOBILE_PWA",
+    counterpart: "src/app/hr/page.tsx",
+    description:
+      "임직원 모바일 단말 PWA 앱 셸. 상단 사용자·PWA 설치·PC 전환 헤더와 하단 5탭(출퇴근·근태신청·근태기록·소통·내문서) 고정 내비게이션을 렌더링한다.",
+  },
+  "src/app/hr/components/mobile/MobilePunchTab.tsx": {
+    layer: "L4_UI_SUBMODULES",
+    menuId: "HR_MOBILE_PWA",
+    counterpart: "src/app/api/hr/attendance/route.ts",
+    description:
+      "모바일 출퇴근 탭. GPS 반경 및 사내 공인IP 검증 상태 표시, 범위 외 사유 및 조퇴 사유 입력, 출근·조퇴·퇴근 등록 및 당일 기록 요약을 제공한다.",
+  },
+  "src/app/hr/components/mobile/MobileRequestTab.tsx": {
+    layer: "L4_UI_SUBMODULES",
+    menuId: "HR_MOBILE_PWA",
+    counterpart: "src/app/hr/components/desktop/DesktopApprovalInboxView.tsx",
+    description:
+      "모바일 근태신청 탭. 부여·사용·잔여연차 요약 표시, 연차·반차·조퇴·외근·재택·초과근무·일반기안 상신 및 승인·대기·반려 상태 조회와 취소·결재 처리를 제공한다.",
+  },
+  "src/app/hr/components/mobile/MobileRecordsTab.tsx": {
+    layer: "L4_UI_SUBMODULES",
+    menuId: "HR_MOBILE_PWA",
+    counterpart: "src/app/hr/components/desktop/DesktopAttendanceLedgerView.tsx",
+    description:
+      "모바일 근태기록 탭. 조회연월 선택, 주 52시간 누적 근로 게이지, 월간 근태 달력 및 일자별 출근·조퇴·퇴근 시각·근로시간·인증상태 원장 조회를 제공한다.",
+  },
+  "src/app/hr/components/mobile/MobileBoardTab.tsx": {
+    layer: "L4_UI_SUBMODULES",
+    menuId: "HR_MOBILE_PWA",
+    counterpart: "src/app/hr/components/desktop/DesktopNoticeBoardRoomView.tsx",
+    description:
+      "모바일 소통 탭. 독립 사내공지 열람 및 열람확인 기록 처리, 자유·부서 사내게시판 게시글 조회 및 신규 게시글 등록 기능을 제공한다.",
+  },
+  "src/app/hr/components/mobile/MobileDocsAndOrgTab.tsx": {
+    layer: "L4_UI_SUBMODULES",
+    menuId: "HR_MOBILE_PWA",
+    counterpart: "src/app/hr/components/desktop/DesktopContractCertView.tsx",
+    description:
+      "모바일 내문서·조직 탭. 근로계약서 캔버스 전자서명 제출, 월별 급여명세서 조회, 재직·경력증명서 발급·인쇄, 회의실 예약 및 구성원 디렉토리 검색을 제공한다.",
+  },
+
+  // =========================================================================
+  // L6_API_ROUTES — /api/hr/** 독립 백엔드 API 라우트 (12개)
+  // =========================================================================
+  "src/app/api/hr/auth/login/route.ts": {
+    layer: "L6_API_ROUTES",
+    menuId: "HR_AUTH",
+    counterpart: "src/app/hr/components/desktop/HrLoginScreen.tsx",
+    description:
+      "POST로 hr_sa_employees 자격증명을 검증하고 독립 세션 쿠키(dragonrpa_hr_session)를 발급하는 로그인 API 라우트",
+  },
+  "src/app/api/hr/auth/logout/route.ts": {
+    layer: "L6_API_ROUTES",
+    menuId: "HR_AUTH",
+    counterpart: null,
+    description:
+      "POST로 독립 세션 쿠키(dragonrpa_hr_session)를 만료 삭제하는 로그아웃 API 라우트",
+  },
+  "src/app/api/hr/auth/session/route.ts": {
+    layer: "L6_API_ROUTES",
+    menuId: "HR_AUTH",
+    counterpart: null,
+    description:
+      "GET으로 dragonrpa_hr_session 쿠키 서명 및 hr_sa_employees 재직 상태를 검증하고 접속 공인IP와 사용자 세션을 반환하는 API 라우트",
+  },
+  "src/app/api/hr/bootstrap/route.ts": {
+    layer: "L6_API_ROUTES",
+    menuId: "HR_SHELL",
+    counterpart: "src/app/hr/page.tsx",
+    description:
+      "GET으로 권한 스코프별 조직·구성원·출퇴근·결재·스케줄·근무지·공지·전자계약·증명서·급여·회의실 초기 데이터를 병렬 조회하고 비공개 필드를 분리 반환하는 API 라우트",
+  },
+  "src/app/api/hr/attendance/route.ts": {
+    layer: "L6_API_ROUTES",
+    menuId: "HR_ATTENDANCE_LEDGER",
+    counterpart: "src/app/hr/components/mobile/MobilePunchTab.tsx",
+    description:
+      "POST로 GPS 반경·공인IP 검증 기반 출근·조퇴·퇴근 기록, 범위 외 사유 저장, 확인필요 건 정상 확정 및 관리자 수기 기록 보정을 처리하는 API 라우트",
+  },
+  "src/app/api/hr/requests/route.ts": {
+    layer: "L6_API_ROUTES",
+    menuId: "HR_APPROVAL_INBOX",
+    counterpart: "src/app/hr/components/mobile/MobileRequestTab.tsx",
+    description:
+      "POST로 연차·반차·조퇴·외근·재택·초과근무·일반기안 상신, 잔여연차 한도 검증, 승인·반려 결재 처리 및 대기 건 취소를 수행하는 API 라우트",
+  },
+  "src/app/api/hr/schedules/route.ts": {
+    layer: "L6_API_ROUTES",
+    menuId: "HR_SCHEDULE_LOCATION",
+    counterpart: "src/app/hr/components/desktop/DesktopScheduleLocationView.tsx",
+    description:
+      "POST로 근무스케줄 템플릿 저장, 구성원별 근무스케줄 일괄 배정 및 출퇴근 허용 근무지(GPS 좌표·반경·공인IP) 저장·삭제를 처리하는 API 라우트",
+  },
+  "src/app/api/hr/organization/route.ts": {
+    layer: "L6_API_ROUTES",
+    menuId: "HR_ORG_DIRECTORY",
+    counterpart: "src/app/hr/components/desktop/DesktopOrgDirectoryView.tsx",
+    description:
+      "POST로 hr_sa_departments 부서 계층 저장·삭제 및 hr_sa_employees 구성원 인사카드·비밀번호 해시 등록·수정을 처리하는 API 라우트",
+  },
+  "src/app/api/hr/board/route.ts": {
+    layer: "L6_API_ROUTES",
+    menuId: "HR_NOTICE_BOARD_ROOM",
+    counterpart: "src/app/hr/components/mobile/MobileBoardTab.tsx",
+    description:
+      "POST로 독립 사내공지 및 자유·부서 게시판 게시글 작성, 공지 열람확인(hr_sa_board_reads) 기록 및 게시글 삭제를 처리하는 API 라우트",
+  },
+  "src/app/api/hr/contracts/route.ts": {
+    layer: "L6_API_ROUTES",
+    menuId: "HR_CONTRACT_CERT",
+    counterpart: "src/app/hr/components/desktop/DesktopContractCertView.tsx",
+    description:
+      "POST로 근로계약서 양식 저장, 다수 구성원 일괄 계약서 생성·발송, 캔버스 전자서명 체결 기록 및 재직·경력증명서 발급번호 채번 저장을 처리하는 API 라우트",
+  },
+  "src/app/api/hr/payroll/route.ts": {
+    layer: "L6_API_ROUTES",
+    menuId: "HR_PAYROLL_SLIP",
+    counterpart: "src/app/hr/components/desktop/DesktopPayrollSlipView.tsx",
+    description:
+      "POST로 월 근태·초과근무 연동 급여 및 4대보험·원천세 일괄 산출, 항목 보정 재계산, 정산 확정 및 급여명세서 배포 상태 전환을 처리하는 API 라우트",
+  },
+  "src/app/api/hr/rooms/route.ts": {
+    layer: "L6_API_ROUTES",
+    menuId: "HR_NOTICE_BOARD_ROOM",
+    counterpart: "src/app/hr/components/desktop/DesktopNoticeBoardRoomView.tsx",
+    description:
+      "POST로 회의실 마스터 저장, 동일 회의실 시간대 교차 중복 검증 기반 예약 등록 및 예약 취소를 처리하는 API 라우트",
+  },
+
+  // =========================================================================
+  // L8_DOMAIN_LIBS — /hr 전용 도메인·세션·스키마·클라이언트 유틸 (5개)
+  // =========================================================================
+  "src/lib/hrStandaloneTypes.ts": {
+    layer: "L8_DOMAIN_LIBS",
+    menuId: "HR_SHARED",
+    counterpart: "src/lib/hrStandaloneDomain.ts",
+    description:
+      "독립 인사·근태 웹앱 전 계층 공용 타입·상수·한글 레이블 매핑 및 부트스트랩 응답 인터페이스(HrBootstrapPayload)를 정의하는 SSOT 모듈",
+  },
+  "src/lib/hrStandaloneDomain.ts": {
+    layer: "L8_DOMAIN_LIBS",
+    menuId: "HR_SHARED",
+    counterpart: "src/lib/hrStandaloneTypes.ts",
+    description:
+      "Haversine GPS 거리 계산, 공인IP 패턴 매칭, 출퇴근 인증 판정, 근로시간·연차 차감일수 산출, 4대보험·원천세 급여 계산 및 계약서 변수 치환을 수행하는 순수 도메인 모듈",
+  },
+  "src/lib/hrStandaloneSession.ts": {
+    layer: "L8_DOMAIN_LIBS",
+    menuId: "HR_AUTH",
+    counterpart: "src/lib/erpSessionToken.ts",
+    description:
+      "독립 인사·근태 웹앱 전용 HMAC-SHA256 세션 토큰(dragonrpa_hr_session) 서명·검증, 쿠키 헤더 생성 및 클라이언트 공인IP 추출을 제공하는 보안 모듈",
+  },
+  "src/lib/hrStandaloneSchema.ts": {
+    layer: "L8_DOMAIN_LIBS",
+    menuId: "HR_SHARED",
+    counterpart: null,
+    description:
+      "기존 erp_* 테이블과 분리된 hr_sa_* 14개 PostgreSQL 테이블·인덱스 멱등 생성 및 부서·스케줄·근무지·테스트 계정·근태·공지·계약·급여 초기 시드를 초기화하는 서버 모듈",
+  },
+  "src/lib/hrClientApi.ts": {
+    layer: "L8_DOMAIN_LIBS",
+    menuId: "HR_SHARED",
+    counterpart: null,
+    description:
+      "독립 인사·근태 클라이언트 fetch 오류 검증 래퍼(hrApiFetch), SheetJS 기반 엑셀(.xlsx) 내보내기(exportHrRowsToXlsx) 및 원화 통화 포맷 함수를 제공하는 유틸 모듈",
+  },
+
+  // =========================================================================
+  // L9_DB_RPA_SCRIPTS — 명세 사전 추가 파일
+  // =========================================================================
+  "scripts/descriptions/hrStandaloneDescriptions.cjs": {
+    layer: "L9_DB_RPA_SCRIPTS",
+    menuId: "SPEC_SSOT",
+    counterpart: "scripts/code_file_descriptions.cjs",
+    description:
+      "독립 인사·근태 웹앱(/hr 및 /api/hr/*) 전 구성 파일의 계층·메뉴ID·대칭쌍·기능 명세를 정의하는 사전 모듈",
+  },
+};
+
+module.exports = { HR_STANDALONE_DESCRIPTIONS };

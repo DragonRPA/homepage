@@ -1,0 +1,826 @@
+import { NextResponse } from "next/server";
+import { ensureHrStandaloneSchema } from "@/lib/hrStandaloneSchema";
+import { getErpPool } from "@/lib/supabaseErp";
+import {
+  extractHrRequestClientIp,
+  getHrSessionFromRequest,
+} from "@/lib/hrStandaloneSession";
+import {
+  calculateWorkMinutes,
+  getKstCurrentYm,
+  getKstTodayYmd,
+} from "@/lib/hrStandaloneDomain";
+import type {
+  HrApprovalRequest,
+  HrApprovalStatus,
+  HrAttendanceRecord,
+  HrBoardCategory,
+  HrBoardPost,
+  HrBoardReaderItem,
+  HrBootstrapPayload,
+  HrCertificateIssue,
+  HrCertificateType,
+  HrContractDoc,
+  HrContractStatus,
+  HrContractTemplate,
+  HrDepartment,
+  HrEmployeeCard,
+  HrEmployeePublic,
+  HrEmploymentStatus,
+  HrMeetingRoom,
+  HrPayrollItem,
+  HrPayrollStatus,
+  HrPunchType,
+  HrRequestCategory,
+  HrRequestType,
+  HrRoleCode,
+  HrRoomBooking,
+  HrScheduleType,
+  HrSessionUser,
+  HrVerifyMethod,
+  HrVerifyStatus,
+  HrWorkLocation,
+  HrWorkSchedule,
+} from "@/lib/hrStandaloneTypes";
+
+export const dynamic = "force-dynamic";
+
+function computeWeekRangeKst(todayYmd: string): { weekStart: string; weekEnd: string } {
+  const base = new Date(`${todayYmd}T00:00:00Z`);
+  const dow = base.getUTCDay();
+  const diffToMonday = dow === 0 ? -6 : 1 - dow;
+  const mon = new Date(base);
+  mon.setUTCDate(base.getUTCDate() + diffToMonday);
+  const sun = new Date(mon);
+  sun.setUTCDate(mon.getUTCDate() + 6);
+  return {
+    weekStart: mon.toISOString().slice(0, 10),
+    weekEnd: sun.toISOString().slice(0, 10),
+  };
+}
+
+function toIsoOrNull(val: unknown): string | null {
+  if (!val) return null;
+  const d = val instanceof Date ? val : new Date(String(val));
+  return Number.isFinite(d.getTime()) ? d.toISOString() : null;
+}
+
+function toIsoStringRequired(val: unknown): string {
+  return toIsoOrNull(val) ?? new Date().toISOString();
+}
+
+function mapAttendanceRow(row: Record<string, unknown>): HrAttendanceRecord {
+  return {
+    id: Number(row.id),
+    employeeId: Number(row.employee_id),
+    employeeNo: String(row.employee_no || ""),
+    employeeName: String(row.employee_name || ""),
+    departmentName: String(row.department_name || "미배정"),
+    positionName: String(row.position_name || ""),
+    workDate: String(row.work_date || ""),
+    scheduleName: String(row.schedule_name || "기본 고정근무"),
+    scheduledStart: String(row.scheduled_start || "09:00"),
+    scheduledEnd: String(row.scheduled_end || "18:00"),
+    clockInAt: toIsoOrNull(row.clock_in_at),
+    earlyLeaveAt: toIsoOrNull(row.early_leave_at),
+    clockOutAt: toIsoOrNull(row.clock_out_at),
+    lastPunchType: row.last_punch_type
+      ? (String(row.last_punch_type) as HrPunchType)
+      : null,
+    workMinutes: Number(row.work_minutes || 0),
+    overtimeMinutes: Number(row.overtime_minutes || 0),
+    clockInLat:
+      row.clock_in_lat !== null && row.clock_in_lat !== undefined
+        ? Number(row.clock_in_lat)
+        : null,
+    clockInLng:
+      row.clock_in_lng !== null && row.clock_in_lng !== undefined
+        ? Number(row.clock_in_lng)
+        : null,
+    distanceMeters:
+      row.distance_meters !== null && row.distance_meters !== undefined
+        ? Number(row.distance_meters)
+        : null,
+    clientIp: String(row.client_ip || ""),
+    locationName: String(row.location_name || ""),
+    verifyStatus: (String(row.verify_status || "VERIFIED") as HrVerifyStatus),
+    verifyMethod: (String(row.verify_method || "WIFI_IP") as HrVerifyMethod),
+    outOfRangeReason: String(row.out_of_range_reason || ""),
+    earlyLeaveReason: String(row.early_leave_reason || ""),
+    verifiedByName: String(row.verified_by_name || ""),
+    verifiedAt: toIsoOrNull(row.verified_at),
+    note: String(row.note || ""),
+  };
+}
+
+export async function GET(req: Request) {
+  try {
+    await ensureHrStandaloneSchema();
+
+    const session = await getHrSessionFromRequest(req);
+    if (!session) {
+      return NextResponse.json(
+        { success: false, error: "로그인이 필요합니다." },
+        { status: 401 }
+      );
+    }
+
+    const url = new URL(req.url);
+    const rawYm = url.searchParams.get("ym") || "";
+    const rawDate = url.searchParams.get("date") || "";
+
+    const todayYmd = getKstTodayYmd();
+    const yearMonth = /^\d{4}-\d{2}$/.test(rawYm) ? rawYm : getKstCurrentYm();
+    const selectedDate = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : todayYmd;
+    const currentYear = todayYmd.slice(0, 4);
+    const { weekStart, weekEnd } = computeWeekRangeKst(todayYmd);
+    const clientIp = extractHrRequestClientIp(req);
+
+    const pool = getErpPool();
+
+    const [
+      deptRes,
+      schRes,
+      locRes,
+      empRes,
+      leaveUsageRes,
+      todayAttRes,
+      todayReqRes,
+    ] = await Promise.all([
+      pool.query(
+        `SELECT d.*, COALESCE(l.name, '') AS leader_name
+         FROM hr_sa_departments d
+         LEFT JOIN hr_sa_employees l ON l.id = d.leader_employee_id
+         ORDER BY d.sort_order ASC, d.id ASC`
+      ),
+      pool.query(
+        `SELECT * FROM hr_sa_work_schedules ORDER BY is_default DESC, id ASC`
+      ),
+      pool.query(`SELECT * FROM hr_sa_work_locations ORDER BY id ASC`),
+      pool.query(
+        `SELECT
+           e.*,
+           COALESCE(d.name, '미배정') AS department_name,
+           COALESCE(s.name, '표준 고정근무 (09:00~18:00)') AS schedule_name,
+           COALESCE(s.start_time, '09:00') AS scheduled_start,
+           COALESCE(s.end_time, '18:00') AS scheduled_end,
+           COALESCE(s.break_minutes, 60) AS schedule_break_minutes
+         FROM hr_sa_employees e
+         LEFT JOIN hr_sa_departments d ON d.id = e.department_id
+         LEFT JOIN hr_sa_work_schedules s ON s.id = e.schedule_id
+         ORDER BY e.id ASC`
+      ),
+      pool.query<{ employee_id: number; used_days: string }>(
+        `SELECT employee_id, COALESCE(SUM(deduct_days), 0)::text AS used_days
+         FROM hr_sa_requests
+         WHERE status = 'APPROVED'
+           AND deduct_days > 0
+           AND start_date >= $1
+           AND start_date <= $2
+         GROUP BY employee_id`,
+        [`${currentYear}-01-01`, `${currentYear}-12-31`]
+      ),
+      pool.query(
+        `SELECT
+           a.*,
+           e.employee_no,
+           e.name AS employee_name,
+           e.position_name,
+           COALESCE(d.name, '미배정') AS department_name
+         FROM hr_sa_attendance_logs a
+         JOIN hr_sa_employees e ON e.id = a.employee_id
+         LEFT JOIN hr_sa_departments d ON d.id = e.department_id
+         WHERE a.work_date = $1`,
+        [todayYmd]
+      ),
+      pool.query<{ employee_id: number; request_type: string }>(
+        `SELECT employee_id, request_type
+         FROM hr_sa_requests
+         WHERE status = 'APPROVED'
+           AND start_date <= $1
+           AND end_date >= $1
+         ORDER BY id DESC`,
+        [todayYmd]
+      ),
+    ]);
+
+    const meRaw = empRes.rows.find(
+      (r) => Number(r.id) === Number(session.uid) && r.employment_status !== "RESIGNED"
+    );
+    if (!meRaw) {
+      return NextResponse.json(
+        { success: false, error: "유효하지 않은 사용자 세션입니다." },
+        { status: 401 }
+      );
+    }
+
+    const meId = Number(meRaw.id);
+    const meRole = String(meRaw.role_code || "EMPLOYEE").toUpperCase() as HrRoleCode;
+    const isManagerOrAdmin = meRole === "ADMIN" || meRole === "MANAGER";
+    const meBreakMinutes = Number(meRaw.schedule_break_minutes || 60);
+
+    const [
+      myWeekAttRes,
+      attLogsRes,
+      requestsRes,
+      postsRes,
+      readsRes,
+      templatesRes,
+      contractsRes,
+      certsRes,
+      payrollsRes,
+      roomsRes,
+      roomBookingsRes,
+    ] = await Promise.all([
+      pool.query(
+        `SELECT work_date, clock_in_at, clock_out_at, work_minutes
+         FROM hr_sa_attendance_logs
+         WHERE employee_id = $1 AND work_date >= $2 AND work_date <= $3`,
+        [meId, weekStart, weekEnd]
+      ),
+      isManagerOrAdmin
+        ? pool.query(
+            `SELECT
+               a.*,
+               e.employee_no,
+               e.name AS employee_name,
+               e.position_name,
+               COALESCE(d.name, '미배정') AS department_name
+             FROM hr_sa_attendance_logs a
+             JOIN hr_sa_employees e ON e.id = a.employee_id
+             LEFT JOIN hr_sa_departments d ON d.id = e.department_id
+             WHERE (a.work_date LIKE $1 OR a.work_date = $2)
+             ORDER BY a.work_date DESC, a.clock_in_at DESC NULLS LAST, a.id DESC`,
+            [`${yearMonth}%`, selectedDate]
+          )
+        : pool.query(
+            `SELECT
+               a.*,
+               e.employee_no,
+               e.name AS employee_name,
+               e.position_name,
+               COALESCE(d.name, '미배정') AS department_name
+             FROM hr_sa_attendance_logs a
+             JOIN hr_sa_employees e ON e.id = a.employee_id
+             LEFT JOIN hr_sa_departments d ON d.id = e.department_id
+             WHERE a.employee_id = $3
+               AND (a.work_date LIKE $1 OR a.work_date = $2)
+             ORDER BY a.work_date DESC, a.clock_in_at DESC NULLS LAST, a.id DESC`,
+            [`${yearMonth}%`, selectedDate, meId]
+          ),
+      isManagerOrAdmin
+        ? pool.query(
+            `SELECT
+               r.*,
+               e.employee_no,
+               e.name AS employee_name,
+               e.position_name,
+               COALESCE(d.name, '미배정') AS department_name
+             FROM hr_sa_requests r
+             JOIN hr_sa_employees e ON e.id = r.employee_id
+             LEFT JOIN hr_sa_departments d ON d.id = e.department_id
+             ORDER BY CASE WHEN r.status = 'PENDING' THEN 0 ELSE 1 END, r.created_at DESC, r.id DESC`
+          )
+        : pool.query(
+            `SELECT
+               r.*,
+               e.employee_no,
+               e.name AS employee_name,
+               e.position_name,
+               COALESCE(d.name, '미배정') AS department_name
+             FROM hr_sa_requests r
+             JOIN hr_sa_employees e ON e.id = r.employee_id
+             LEFT JOIN hr_sa_departments d ON d.id = e.department_id
+             WHERE r.employee_id = $1
+             ORDER BY CASE WHEN r.status = 'PENDING' THEN 0 ELSE 1 END, r.created_at DESC, r.id DESC`,
+            [meId]
+          ),
+      pool.query(
+        `SELECT
+           p.*,
+           e.name AS author_name,
+           COALESCE(d.name, '미배정') AS department_name
+         FROM hr_sa_board_posts p
+         JOIN hr_sa_employees e ON e.id = p.author_id
+         LEFT JOIN hr_sa_departments d ON d.id = e.department_id
+         ORDER BY p.is_pinned DESC, p.created_at DESC, p.id DESC`
+      ),
+      pool.query(
+        `SELECT
+           r.post_id,
+           r.employee_id,
+           r.read_at,
+           e.name AS employee_name,
+           COALESCE(d.name, '미배정') AS department_name
+         FROM hr_sa_board_reads r
+         JOIN hr_sa_employees e ON e.id = r.employee_id
+         LEFT JOIN hr_sa_departments d ON d.id = e.department_id
+         ORDER BY r.read_at ASC`
+      ),
+      pool.query(`SELECT * FROM hr_sa_contract_templates ORDER BY id DESC`),
+      isManagerOrAdmin
+        ? pool.query(
+            `SELECT
+               c.*,
+               e.employee_no,
+               e.name AS employee_name,
+               COALESCE(d.name, '미배정') AS department_name
+             FROM hr_sa_contracts c
+             JOIN hr_sa_employees e ON e.id = c.employee_id
+             LEFT JOIN hr_sa_departments d ON d.id = e.department_id
+             ORDER BY c.id DESC`
+          )
+        : pool.query(
+            `SELECT
+               c.*,
+               e.employee_no,
+               e.name AS employee_name,
+               COALESCE(d.name, '미배정') AS department_name
+             FROM hr_sa_contracts c
+             JOIN hr_sa_employees e ON e.id = c.employee_id
+             LEFT JOIN hr_sa_departments d ON d.id = e.department_id
+             WHERE c.employee_id = $1
+             ORDER BY c.id DESC`,
+            [meId]
+          ),
+      isManagerOrAdmin
+        ? pool.query(
+            `SELECT
+               c.*,
+               e.employee_no,
+               e.name AS employee_name,
+               e.position_name,
+               e.hire_date,
+               e.resign_date,
+               COALESCE(d.name, '미배정') AS department_name
+             FROM hr_sa_certificates c
+             JOIN hr_sa_employees e ON e.id = c.employee_id
+             LEFT JOIN hr_sa_departments d ON d.id = e.department_id
+             ORDER BY c.issued_at DESC, c.id DESC`
+          )
+        : pool.query(
+            `SELECT
+               c.*,
+               e.employee_no,
+               e.name AS employee_name,
+               e.position_name,
+               e.hire_date,
+               e.resign_date,
+               COALESCE(d.name, '미배정') AS department_name
+             FROM hr_sa_certificates c
+             JOIN hr_sa_employees e ON e.id = c.employee_id
+             LEFT JOIN hr_sa_departments d ON d.id = e.department_id
+             WHERE c.employee_id = $1
+             ORDER BY c.issued_at DESC, c.id DESC`,
+            [meId]
+          ),
+      isManagerOrAdmin
+        ? pool.query(
+            `SELECT
+               p.*,
+               e.employee_no,
+               e.name AS employee_name,
+               e.position_name,
+               COALESCE(d.name, '미배정') AS department_name
+             FROM hr_sa_payrolls p
+             JOIN hr_sa_employees e ON e.id = p.employee_id
+             LEFT JOIN hr_sa_departments d ON d.id = e.department_id
+             WHERE p.year_month = $1
+             ORDER BY e.id ASC`,
+            [yearMonth]
+          )
+        : pool.query(
+            `SELECT
+               p.*,
+               e.employee_no,
+               e.name AS employee_name,
+               e.position_name,
+               COALESCE(d.name, '미배정') AS department_name
+             FROM hr_sa_payrolls p
+             JOIN hr_sa_employees e ON e.id = p.employee_id
+             LEFT JOIN hr_sa_departments d ON d.id = e.department_id
+             WHERE p.employee_id = $1 AND p.year_month = $2
+             ORDER BY p.year_month DESC, p.id DESC`,
+            [meId, yearMonth]
+          ),
+      pool.query(`SELECT * FROM hr_sa_meeting_rooms ORDER BY id ASC`),
+      pool.query(
+        `SELECT
+           b.*,
+           r.name AS room_name,
+           e.name AS employee_name,
+           COALESCE(d.name, '미배정') AS department_name
+         FROM hr_sa_room_bookings b
+         JOIN hr_sa_meeting_rooms r ON r.id = b.room_id
+         JOIN hr_sa_employees e ON e.id = b.employee_id
+         LEFT JOIN hr_sa_departments d ON d.id = e.department_id
+         WHERE b.booking_date LIKE $1
+            OR b.booking_date = $2
+            OR b.booking_date >= $3
+         ORDER BY b.booking_date ASC, b.start_time ASC, b.id ASC`,
+        [`${yearMonth}%`, selectedDate, todayYmd]
+      ),
+    ]);
+
+    const usedLeaveMap = new Map<number, number>();
+    for (const r of leaveUsageRes.rows) {
+      usedLeaveMap.set(Number(r.employee_id), Number(r.used_days || 0));
+    }
+
+    const todayAttByEmpId = new Map<number, HrAttendanceRecord>();
+    for (const r of todayAttRes.rows) {
+      const mapped = mapAttendanceRow(r);
+      todayAttByEmpId.set(mapped.employeeId, mapped);
+    }
+
+    const todayReqStatusByEmpId = new Map<number, string>();
+    const reqStatusLabelMap: Partial<Record<HrRequestType, string>> = {
+      ANNUAL: "연차",
+      HALF_AM: "오전반차",
+      HALF_PM: "오후반차",
+      FIELD_WORK: "외근",
+      REMOTE_WORK: "재택근무",
+    };
+    for (const r of todayReqRes.rows) {
+      const empId = Number(r.employee_id);
+      if (todayReqStatusByEmpId.has(empId)) continue;
+      const label = reqStatusLabelMap[r.request_type as HrRequestType];
+      if (label) {
+        todayReqStatusByEmpId.set(empId, label);
+      }
+    }
+
+    const resolveTodayStatus = (empId: number): string => {
+      const att = todayAttByEmpId.get(empId);
+      if (att) {
+        if (att.lastPunchType === "EARLY_LEAVE" || att.earlyLeaveAt) return "조퇴";
+        if (att.clockOutAt || att.lastPunchType === "CLOCK_OUT") return "퇴근";
+        if (att.clockInAt) return "출근중";
+      }
+      const reqLabel = todayReqStatusByEmpId.get(empId);
+      if (reqLabel) return reqLabel;
+      return "미출근";
+    };
+
+    const deptMemberCountMap = new Map<number, number>();
+    const schAssignedCountMap = new Map<number, number>();
+    let activeTargetCount = 0;
+
+    for (const r of empRes.rows) {
+      const status = String(r.employment_status || "ACTIVE") as HrEmploymentStatus;
+      if (status === "ACTIVE") {
+        activeTargetCount += 1;
+      }
+      if (status !== "RESIGNED") {
+        if (r.department_id !== null) {
+          const dId = Number(r.department_id);
+          deptMemberCountMap.set(dId, (deptMemberCountMap.get(dId) || 0) + 1);
+        }
+        if (r.schedule_id !== null) {
+          const sId = Number(r.schedule_id);
+          schAssignedCountMap.set(sId, (schAssignedCountMap.get(sId) || 0) + 1);
+        }
+      }
+    }
+
+    const departments: HrDepartment[] = deptRes.rows.map((r) => {
+      const id = Number(r.id);
+      return {
+        id,
+        name: String(r.name || ""),
+        code: String(r.code || ""),
+        parentId: r.parent_id !== null ? Number(r.parent_id) : null,
+        leaderEmployeeId:
+          r.leader_employee_id !== null ? Number(r.leader_employee_id) : null,
+        leaderName: String(r.leader_name || ""),
+        sortOrder: Number(r.sort_order || 10),
+        memberCount: deptMemberCountMap.get(id) || 0,
+      };
+    });
+
+    const schedules: HrWorkSchedule[] = schRes.rows.map((r) => {
+      const id = Number(r.id);
+      return {
+        id,
+        name: String(r.name || ""),
+        scheduleType: String(r.schedule_type || "FIXED") as HrScheduleType,
+        startTime: String(r.start_time || "09:00"),
+        endTime: String(r.end_time || "18:00"),
+        breakMinutes: Number(r.break_minutes || 60),
+        workDays: String(r.work_days || "월,화,수,목,금"),
+        weeklyHours: Number(r.weekly_hours || 40),
+        isDefault: Boolean(r.is_default),
+        assignedCount: schAssignedCountMap.get(id) || 0,
+      };
+    });
+
+    const locations: HrWorkLocation[] = locRes.rows.map((r) => ({
+      id: Number(r.id),
+      name: String(r.name || ""),
+      address: String(r.address || ""),
+      latitude: Number(r.latitude || 0),
+      longitude: Number(r.longitude || 0),
+      radiusMeters: Number(r.radius_meters || 250),
+      allowedIps: String(r.allowed_ips || "")
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean),
+      wifiSsids: String(r.wifi_ssids || "")
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean),
+      wifiNote: String(r.wifi_note || ""),
+      isActive: Boolean(r.is_active),
+    }));
+
+    const buildPublicEmployee = (r: Record<string, unknown>): HrEmployeePublic => {
+      const id = Number(r.id);
+      return {
+        id,
+        employeeNo: String(r.employee_no || ""),
+        loginId: String(r.login_id || ""),
+        name: String(r.name || ""),
+        departmentId: r.department_id !== null ? Number(r.department_id) : null,
+        departmentName: String(r.department_name || "미배정"),
+        positionName: String(r.position_name || ""),
+        dutyName: String(r.duty_name || ""),
+        roleCode: String(r.role_code || "EMPLOYEE").toUpperCase() as HrRoleCode,
+        employmentStatus: String(
+          r.employment_status || "ACTIVE"
+        ) as HrEmploymentStatus,
+        scheduleId: r.schedule_id !== null ? Number(r.schedule_id) : null,
+        scheduleName: String(r.schedule_name || ""),
+        scheduledStart: String(r.scheduled_start || "09:00"),
+        scheduledEnd: String(r.scheduled_end || "18:00"),
+        email: String(r.email || ""),
+        phone: String(r.phone || ""),
+        officeExt: String(r.office_ext || ""),
+        hireDate: String(r.hire_date || ""),
+        todayStatus: resolveTodayStatus(id),
+      };
+    };
+
+    const buildEmployeeCard = (r: Record<string, unknown>): HrEmployeeCard => {
+      const pub = buildPublicEmployee(r);
+      const granted = Number(r.annual_leave_granted || 0);
+      const used = Number(usedLeaveMap.get(pub.id) || 0);
+      const remaining = Math.round((granted - used) * 10) / 10;
+      return {
+        ...pub,
+        residentNoMasked: String(r.resident_no_masked || ""),
+        baseSalary: Number(r.base_salary || 0),
+        mealAllowance: Number(r.meal_allowance || 0),
+        positionAllowance: Number(r.position_allowance || 0),
+        bankName: String(r.bank_name || ""),
+        bankAccountMasked: String(r.bank_account_masked || ""),
+        emergencyContact: String(r.emergency_contact || ""),
+        address: String(r.address || ""),
+        annualLeaveGranted: granted,
+        annualLeaveUsed: used,
+        annualLeaveRemaining: remaining,
+        resignDate: String(r.resign_date || ""),
+      };
+    };
+
+    const directory: HrEmployeePublic[] = empRes.rows
+      .filter((r) => String(r.employment_status) !== "RESIGNED")
+      .map((r) => buildPublicEmployee(r));
+
+    const allCards = empRes.rows.map((r) => buildEmployeeCard(r));
+    const myCard = allCards.find((c) => c.id === meId) ?? buildEmployeeCard(meRaw);
+    const employeeCards: HrEmployeeCard[] = isManagerOrAdmin ? allCards : [myCard];
+
+    const user: HrSessionUser = {
+      id: myCard.id,
+      employeeNo: myCard.employeeNo,
+      loginId: myCard.loginId,
+      name: myCard.name,
+      departmentId: myCard.departmentId,
+      departmentName: myCard.departmentName,
+      positionName: myCard.positionName,
+      dutyName: myCard.dutyName,
+      roleCode: myCard.roleCode,
+      email: myCard.email,
+      phone: myCard.phone,
+    };
+
+    let myWeeklyMinutes = 0;
+    const nowIso = new Date().toISOString();
+    for (const r of myWeekAttRes.rows) {
+      const cIn = toIsoOrNull(r.clock_in_at);
+      const cOut = toIsoOrNull(r.clock_out_at);
+      if (String(r.work_date) === todayYmd && cIn && !cOut) {
+        const live = calculateWorkMinutes(cIn, nowIso, meBreakMinutes);
+        myWeeklyMinutes += live.workMinutes;
+      } else {
+        myWeeklyMinutes += Number(r.work_minutes || 0);
+      }
+    }
+
+    const todayAttendance = todayAttByEmpId.get(meId) ?? null;
+    const attendanceLogs: HrAttendanceRecord[] = attLogsRes.rows.map((r) =>
+      mapAttendanceRow(r)
+    );
+
+    const requests: HrApprovalRequest[] = requestsRes.rows.map((r) => ({
+      id: Number(r.id),
+      employeeId: Number(r.employee_id),
+      employeeNo: String(r.employee_no || ""),
+      employeeName: String(r.employee_name || ""),
+      departmentName: String(r.department_name || "미배정"),
+      positionName: String(r.position_name || ""),
+      category: String(r.category || "ATTENDANCE") as HrRequestCategory,
+      requestType: String(r.request_type || "ANNUAL") as HrRequestType,
+      title: String(r.title || ""),
+      startDate: String(r.start_date || ""),
+      endDate: String(r.end_date || ""),
+      startTime: String(r.start_time || ""),
+      endTime: String(r.end_time || ""),
+      deductDays: Number(r.deduct_days || 0),
+      hours: Number(r.hours || 0),
+      reason: String(r.reason || ""),
+      attachmentName: String(r.attachment_name || ""),
+      status: String(r.status || "PENDING") as HrApprovalStatus,
+      approverId: r.approver_id !== null ? Number(r.approver_id) : null,
+      approverName: String(r.approver_name || ""),
+      approverComment: String(r.approver_comment || ""),
+      decidedAt: toIsoOrNull(r.decided_at),
+      createdAt: toIsoStringRequired(r.created_at),
+    }));
+
+    const readsByPostId = new Map<number, HrBoardReaderItem[]>();
+    for (const r of readsRes.rows) {
+      const pId = Number(r.post_id);
+      const list = readsByPostId.get(pId) || [];
+      list.push({
+        employeeId: Number(r.employee_id),
+        employeeName: String(r.employee_name || ""),
+        departmentName: String(r.department_name || "미배정"),
+        readAt: toIsoStringRequired(r.read_at),
+      });
+      readsByPostId.set(pId, list);
+    }
+
+    const totalTargetCount = Math.max(1, activeTargetCount);
+    const posts: HrBoardPost[] = postsRes.rows.map((r) => {
+      const pId = Number(r.id);
+      const readersList = readsByPostId.get(pId) || [];
+      const post: HrBoardPost = {
+        id: pId,
+        boardCategory: String(r.board_category || "NOTICE") as HrBoardCategory,
+        boardName: String(r.board_name || "사내공지"),
+        title: String(r.title || ""),
+        content: String(r.content || ""),
+        isPinned: Boolean(r.is_pinned),
+        requireReadReceipt: Boolean(r.require_read_receipt),
+        attachmentName: String(r.attachment_name || ""),
+        authorId: Number(r.author_id),
+        authorName: String(r.author_name || ""),
+        departmentName: String(r.department_name || "미배정"),
+        createdAt: toIsoStringRequired(r.created_at),
+        readCount: readersList.length,
+        totalTargetCount,
+        isReadByMe: readersList.some((rd) => rd.employeeId === meId),
+      };
+      if (isManagerOrAdmin) {
+        post.readers = readersList;
+      }
+      return post;
+    });
+
+    const contractTemplates: HrContractTemplate[] = templatesRes.rows.map((r) => ({
+      id: Number(r.id),
+      title: String(r.title || ""),
+      contractKind: String(r.contract_kind || "근로계약서"),
+      bodyTemplate: String(r.body_template || ""),
+      createdAt: toIsoStringRequired(r.created_at),
+    }));
+
+    const contracts: HrContractDoc[] = contractsRes.rows.map((r) => ({
+      id: Number(r.id),
+      templateId: r.template_id !== null ? Number(r.template_id) : null,
+      contractKind: String(r.contract_kind || "근로계약서"),
+      title: String(r.title || ""),
+      employeeId: Number(r.employee_id),
+      employeeNo: String(r.employee_no || ""),
+      employeeName: String(r.employee_name || ""),
+      departmentName: String(r.department_name || "미배정"),
+      renderedBody: String(r.rendered_body || ""),
+      salaryAmount: Number(r.salary_amount || 0),
+      contractStartDate: String(r.contract_start_date || ""),
+      contractEndDate: String(r.contract_end_date || ""),
+      status: String(r.status || "SENT") as HrContractStatus,
+      sentAt: toIsoOrNull(r.sent_at),
+      signedAt: toIsoOrNull(r.signed_at),
+      signatureDataUrl: String(r.signature_data_url || ""),
+      signerIp: String(r.signer_ip || ""),
+    }));
+
+    const certificates: HrCertificateIssue[] = certsRes.rows.map((r) => ({
+      id: Number(r.id),
+      issueNo: String(r.issue_no || ""),
+      certType: String(r.cert_type || "CERT_EMPLOYMENT") as HrCertificateType,
+      employeeId: Number(r.employee_id),
+      employeeNo: String(r.employee_no || ""),
+      employeeName: String(r.employee_name || ""),
+      departmentName: String(r.department_name || "미배정"),
+      positionName: String(r.position_name || ""),
+      hireDate: String(r.hire_date || ""),
+      resignDate: String(r.resign_date || ""),
+      purpose: String(r.purpose || ""),
+      submitTo: String(r.submit_to || ""),
+      issuedAt: toIsoStringRequired(r.issued_at),
+      issuerName: String(r.issuer_name || ""),
+    }));
+
+    const payrolls: HrPayrollItem[] = payrollsRes.rows.map((r) => ({
+      id: Number(r.id),
+      yearMonth: String(r.year_month || yearMonth),
+      employeeId: Number(r.employee_id),
+      employeeNo: String(r.employee_no || ""),
+      employeeName: String(r.employee_name || ""),
+      departmentName: String(r.department_name || "미배정"),
+      positionName: String(r.position_name || ""),
+      workDays: Number(r.work_days || 0),
+      overtimeHours: Number(r.overtime_hours || 0),
+      unpaidDeductDays: Number(r.unpaid_deduct_days || 0),
+      basePay: Number(r.base_pay || 0),
+      overtimePay: Number(r.overtime_pay || 0),
+      mealAllowance: Number(r.meal_allowance || 0),
+      otherAllowance: Number(r.other_allowance || 0),
+      grossPay: Number(r.gross_pay || 0),
+      nationalPension: Number(r.national_pension || 0),
+      healthInsurance: Number(r.health_insurance || 0),
+      longTermCare: Number(r.long_term_care || 0),
+      employmentInsurance: Number(r.employment_insurance || 0),
+      incomeTax: Number(r.income_tax || 0),
+      localIncomeTax: Number(r.local_income_tax || 0),
+      otherDeduction: Number(r.other_deduction || 0),
+      deductionTotal: Number(r.deduction_total || 0),
+      netPay: Number(r.net_pay || 0),
+      status: String(r.status || "DRAFT") as HrPayrollStatus,
+      publishedAt: toIsoOrNull(r.published_at),
+      note: String(r.note || ""),
+    }));
+
+    const rooms: HrMeetingRoom[] = roomsRes.rows.map((r) => ({
+      id: Number(r.id),
+      name: String(r.name || ""),
+      location: String(r.location || ""),
+      capacity: Number(r.capacity || 0),
+      equipment: String(r.equipment || ""),
+      isActive: Boolean(r.is_active),
+    }));
+
+    const roomBookings: HrRoomBooking[] = roomBookingsRes.rows.map((r) => ({
+      id: Number(r.id),
+      roomId: Number(r.room_id),
+      roomName: String(r.room_name || ""),
+      employeeId: Number(r.employee_id),
+      employeeName: String(r.employee_name || ""),
+      departmentName: String(r.department_name || "미배정"),
+      bookingDate: String(r.booking_date || ""),
+      startTime: String(r.start_time || ""),
+      endTime: String(r.end_time || ""),
+      title: String(r.title || ""),
+      attendeeCount: Number(r.attendee_count || 2),
+      createdAt: toIsoStringRequired(r.created_at),
+    }));
+
+    const payload: HrBootstrapPayload = {
+      success: true,
+      yearMonth,
+      selectedDate,
+      clientIp,
+      user,
+      myCard,
+      todayAttendance,
+      myWeeklyMinutes,
+      departments,
+      schedules,
+      locations,
+      directory,
+      employeeCards,
+      attendanceLogs,
+      requests,
+      posts,
+      contractTemplates,
+      contracts,
+      certificates,
+      payrolls,
+      rooms,
+      roomBookings,
+    };
+
+    return NextResponse.json(payload);
+  } catch (err) {
+    console.error("[GET /api/hr/bootstrap]", err);
+    return NextResponse.json(
+      {
+        success: false,
+        error: err instanceof Error ? err.message : "초기 데이터 조회 중 오류가 발생했습니다.",
+      },
+      { status: 500 }
+    );
+  }
+}

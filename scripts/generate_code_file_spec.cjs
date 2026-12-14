@@ -94,7 +94,7 @@ const KNOWN_CORE_TABLES = new Set([
 ]);
 
 const ERP_LIB_PREFIX_PATTERN =
-  /^src\/lib\/(?:erp|forklift|rental|trade|ibk|popbill|partnerStatus|piiCrypto|r2Erp|supabaseErp|businessEntities|hangulSearch|groqServerKey|db\b)/;
+  /^src\/lib\/(?:erp|hr|scm|forklift|rental|trade|ibk|popbill|partnerStatus|piiCrypto|r2Erp|supabaseErp|businessEntities|hangulSearch|groqServerKey|db\b)/;
 
 function toPosix(p) {
   return p.split(path.sep).join("/");
@@ -182,7 +182,7 @@ function parseSourceAst(relPath, content, allKnownSet) {
 
   function addApiCandidate(rawText) {
     if (!rawText || typeof rawText !== "string") return;
-    const match = rawText.match(/^(\/api\/(?:erp|share)\/[^\s?#"'`]*)/);
+    const match = rawText.match(/^(\/api\/(?:erp|hr|scm|share)\/[^\s?#"'`]*)/);
     if (match) {
       let endpoint = match[1]
         .replace(/\/__EXPR__/g, "/[param]")
@@ -363,7 +363,7 @@ function extractDbTables(relPath, content, stringLiterals) {
       );
 
     if (hasSqlContext) {
-      for (const m of s.matchAll(/\b(erp_[a-z][a-z0-9_]*)\b/g)) {
+      for (const m of s.matchAll(/\b((?:erp|hr_sa|scm_demo)_[a-z][a-z0-9_]*)\b/g)) {
         const tbl = m[1];
         if (
           !EXCLUDE_ERP_IDENTIFIERS.has(tbl) &&
@@ -399,11 +399,11 @@ function extractDbTables(relPath, content, stringLiterals) {
 function discoverScopeFiles() {
   const allSrc = walkRelativeFiles("src");
   const allScripts = walkRelativeFiles("scripts");
-  const publicErpManifest = fs.existsSync(
-    path.join(ROOT_DIR, "public/erp-manifest.json")
-  )
-    ? ["public/erp-manifest.json"]
-    : [];
+  const publicErpManifest = [
+    "public/erp-manifest.json",
+    "public/hr-manifest.json",
+    "public/hr-sw.js",
+  ].filter((p) => fs.existsSync(path.join(ROOT_DIR, p)));
   const rootSchema = fs.existsSync(path.join(ROOT_DIR, "schema.sql"))
     ? ["schema.sql"]
     : [];
@@ -418,6 +418,11 @@ function discoverScopeFiles() {
   const seeds = [
     ...walkRelativeFiles("src/app/erp"),
     ...walkRelativeFiles("src/app/api/erp"),
+    ...walkRelativeFiles("src/app/hr"),
+    ...walkRelativeFiles("src/app/api/hr"),
+    ...walkRelativeFiles("src/app/scm"),
+    ...walkRelativeFiles("src/app/api/scm"),
+    ...walkRelativeFiles("src/app/demo"),
     "src/middleware.ts",
     "src/app/layout.tsx",
     "src/app/globals.css",
@@ -732,6 +737,7 @@ function buildAnalysisData() {
     const isEntrypointOrStatic =
       /(?:^|\/)(?:page|layout|route)\.(?:ts|tsx)$/.test(relPath) ||
       relPath === "src/middleware.ts" ||
+      relPath === "public/hr-sw.js" ||
       relPath.startsWith("scripts/") ||
       relPath === "schema.sql" ||
       /\.(css|json|d\.ts)$/.test(relPath);

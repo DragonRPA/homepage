@@ -1,14 +1,14 @@
 {
   "schemaVersion": "1.0.0",
   "targetRoute": "https://www.dragonrpa.co.kr/erp",
-  "specFingerprint": "e3462d71cac96ce7",
+  "specFingerprint": "c08024b14888f058",
   "summary": {
-    "totalErpFiles": 291,
-    "totalLines": 162081,
-    "totalKB": 9383.3,
+    "totalErpFiles": 358,
+    "totalLines": 199311,
+    "totalKB": 10771.4,
     "godFileCount": 0,
     "largeStaticDataCount": 3,
-    "highCouplingHubCount": 24,
+    "highCouplingHubCount": 33,
     "eagerRouteImportCount": 2,
     "orphanCandidateCount": 0,
     "publicDocsCount": 39,
@@ -18,30 +18,30 @@
     {
       "key": "L1_SHELL_SECURITY",
       "label": "진입 셸 및 보안 가드 계층",
-      "fileCount": 10,
-      "totalLines": 3356,
-      "totalKB": 111
+      "fileCount": 18,
+      "totalLines": 5342,
+      "totalKB": 171.1
     },
     {
       "key": "L2_UI_SHARED",
       "label": "공통 UI 컴포넌트 계층",
-      "fileCount": 9,
-      "totalLines": 2832,
-      "totalKB": 105.6
+      "fileCount": 12,
+      "totalLines": 3574,
+      "totalKB": 129.3
     },
     {
       "key": "L3_UI_TABS",
       "label": "메뉴 탭 화면 계층",
-      "fileCount": 33,
-      "totalLines": 25837,
-      "totalKB": 1096.3
+      "fileCount": 46,
+      "totalLines": 37800,
+      "totalKB": 1549.9
     },
     {
       "key": "L4_UI_SUBMODULES",
       "label": "도메인 하위 패널·모달·타입 계층",
-      "fileCount": 93,
-      "totalLines": 46271,
-      "totalKB": 2143.1
+      "fileCount": 108,
+      "totalLines": 56991,
+      "totalKB": 2543.3
     },
     {
       "key": "L5_STATIC_DATA",
@@ -53,30 +53,30 @@
     {
       "key": "L6_API_ROUTES",
       "label": "백엔드 API 라우트 및 집계 엔진 계층",
-      "fileCount": 75,
-      "totalLines": 58823,
-      "totalKB": 4950.7
+      "fileCount": 90,
+      "totalLines": 64889,
+      "totalKB": 5173.5
     },
     {
       "key": "L7_LINKED_ROUTES",
       "label": "외부 공유·주주명부 연계 라우트 계층",
-      "fileCount": 5,
-      "totalLines": 1633,
-      "totalKB": 64.5
+      "fileCount": 6,
+      "totalLines": 1650,
+      "totalKB": 65
     },
     {
       "key": "L8_DOMAIN_LIBS",
       "label": "공통 도메인·보안·연동 라이브러리 계층",
-      "fileCount": 48,
-      "totalLines": 15935,
-      "totalKB": 545.1
+      "fileCount": 58,
+      "totalLines": 21116,
+      "totalKB": 741.5
     },
     {
       "key": "L9_DB_RPA_SCRIPTS",
       "label": "DB 스키마·마이그레이션·RPA·명세 스크립트 계층",
-      "fileCount": 12,
-      "totalLines": 5224,
-      "totalKB": 227.1
+      "fileCount": 14,
+      "totalLines": 5779,
+      "totalKB": 257.6
     }
   ],
   "files": [
@@ -97,6 +97,42 @@
       "dbTables": [],
       "optimizationSignals": [],
       "description": "ERP 웹앱 PWA 매니페스트 파일. 앱 명칭, 시작 경로(/erp), 스코프(/erp), standalone 디스플레이 모드, 배경·테마 색상, 아이콘 규격 정의."
+    },
+    {
+      "path": "public/hr-manifest.json",
+      "lines": 31,
+      "sizeBytes": 734,
+      "sizeKB": 0.7,
+      "layer": "L1_SHELL_SECURITY",
+      "layerLabel": "진입 셸 및 보안 가드 계층",
+      "menuId": "HR_SHELL",
+      "counterpart": "src/app/hr/layout.tsx",
+      "exports": [],
+      "internalImports": [],
+      "importedBy": [],
+      "fanIn": 0,
+      "apiEndpointsCalled": [],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "독립 인사·근태 웹앱 PWA 매니페스트. 시작 경로(/hr), 스코프(/hr), standalone 표시 모드, 테마 색상 및 아이콘 규격을 정의한다."
+    },
+    {
+      "path": "public/hr-sw.js",
+      "lines": 47,
+      "sizeBytes": 1300,
+      "sizeKB": 1.3,
+      "layer": "L1_SHELL_SECURITY",
+      "layerLabel": "진입 셸 및 보안 가드 계층",
+      "menuId": "HR_SHELL",
+      "counterpart": "public/hr-manifest.json",
+      "exports": [],
+      "internalImports": [],
+      "importedBy": [],
+      "fanIn": 0,
+      "apiEndpointsCalled": [],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "독립 인사·근태 모바일 웹앱 서비스 워커. /hr 앱 셸 정적 자산 캐싱 및 네트워크 장애 시 캐시 폴백 응답을 처리한다."
     },
     {
       "path": "schema.sql",
@@ -138,9 +174,9 @@
     },
     {
       "path": "scripts/code_file_descriptions.cjs",
-      "lines": 71,
-      "sizeBytes": 2095,
-      "sizeKB": 2,
+      "lines": 75,
+      "sizeBytes": 2336,
+      "sizeKB": 2.3,
       "layer": "L9_DB_RPA_SCRIPTS",
       "layerLabel": "DB 스키마·마이그레이션·RPA·명세 스크립트 계층",
       "menuId": "SHARED",
@@ -150,6 +186,8 @@
         "FILES"
       ],
       "internalImports": [
+        "scripts/descriptions/hrStandaloneDescriptions.cjs",
+        "scripts/descriptions/scmDemoDescriptions.cjs",
         "scripts/descriptions/serverDescriptions.cjs",
         "scripts/descriptions/uiDescriptions.cjs",
         "scripts/descriptions/uiSubmoduleDescriptions.cjs"
@@ -160,6 +198,50 @@
       "dbTables": [],
       "optimizationSignals": [],
       "description": "계층별 분할 사전(uiDescriptions.cjs, uiSubmoduleDescriptions.cjs, serverDescriptions.cjs)을 병합해 www.dragonrpa.co.kr/erp 구성 코드 파일 명세 사전(SSOT)을 내보내는 엔트리 모듈"
+    },
+    {
+      "path": "scripts/descriptions/hrStandaloneDescriptions.cjs",
+      "lines": 304,
+      "sizeBytes": 16584,
+      "sizeKB": 16.2,
+      "layer": "L9_DB_RPA_SCRIPTS",
+      "layerLabel": "DB 스키마·마이그레이션·RPA·명세 스크립트 계층",
+      "menuId": "SPEC_SSOT",
+      "counterpart": "scripts/code_file_descriptions.cjs",
+      "exports": [
+        "HR_STANDALONE_DESCRIPTIONS"
+      ],
+      "internalImports": [],
+      "importedBy": [
+        "scripts/code_file_descriptions.cjs"
+      ],
+      "fanIn": 1,
+      "apiEndpointsCalled": [],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "독립 인사·근태 웹앱(/hr 및 /api/hr/*) 전 구성 파일의 계층·메뉴ID·대칭쌍·기능 명세를 정의하는 사전 모듈"
+    },
+    {
+      "path": "scripts/descriptions/scmDemoDescriptions.cjs",
+      "lines": 241,
+      "sizeBytes": 14063,
+      "sizeKB": 13.7,
+      "layer": "L9_DB_RPA_SCRIPTS",
+      "layerLabel": "DB 스키마·마이그레이션·RPA·명세 스크립트 계층",
+      "menuId": "SPEC_SSOT",
+      "counterpart": "scripts/code_file_descriptions.cjs",
+      "exports": [
+        "SCM_DEMO_DESCRIPTIONS"
+      ],
+      "internalImports": [],
+      "importedBy": [
+        "scripts/code_file_descriptions.cjs"
+      ],
+      "fanIn": 1,
+      "apiEndpointsCalled": [],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "식자재 구매관리 데모 웹앱(/scm, /demo/purchase 및 /api/scm/*) 전 구성 파일의 계층·메뉴ID·대칭쌍·기능 명세를 정의하는 사전 모듈"
     },
     {
       "path": "scripts/descriptions/serverDescriptions.cjs",
@@ -229,9 +311,9 @@
     },
     {
       "path": "scripts/generate_code_file_spec.cjs",
-      "lines": 1451,
-      "sizeBytes": 51724,
-      "sizeKB": 50.5,
+      "lines": 1457,
+      "sizeBytes": 52038,
+      "sizeKB": 50.8,
       "layer": "L9_DB_RPA_SCRIPTS",
       "layerLabel": "DB 스키마·마이그레이션·RPA·명세 스크립트 계층",
       "menuId": "SHARED",
@@ -2720,6 +2802,482 @@
       "description": "GET·POST·PUT·PATCH·DELETE로 PostgreSQL 업무개선보고서 CRUD, 부서장 전결 검토·승인 및 결재함 동기화"
     },
     {
+      "path": "src/app/api/hr/attendance/route.ts",
+      "lines": 602,
+      "sizeBytes": 18874,
+      "sizeKB": 18.4,
+      "layer": "L6_API_ROUTES",
+      "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
+      "menuId": "HR_ATTENDANCE_LEDGER",
+      "counterpart": "src/app/hr/components/mobile/MobilePunchTab.tsx",
+      "exports": [
+        "dynamic",
+        "POST"
+      ],
+      "internalImports": [
+        "src/lib/hrStandaloneDomain.ts",
+        "src/lib/hrStandaloneSchema.ts",
+        "src/lib/hrStandaloneSession.ts",
+        "src/lib/hrStandaloneTypes.ts",
+        "src/lib/supabaseErp.ts"
+      ],
+      "importedBy": [],
+      "fanIn": 0,
+      "apiEndpointsCalled": [],
+      "dbTables": [
+        "hr_sa_attendance_logs",
+        "hr_sa_employees",
+        "hr_sa_work_locations",
+        "hr_sa_work_schedules"
+      ],
+      "optimizationSignals": [],
+      "description": "POST로 GPS 반경·공인IP 검증 기반 출근·조퇴·퇴근 기록, 범위 외 사유 저장, 확인필요 건 정상 확정 및 관리자 수기 기록 보정을 처리하는 API 라우트"
+    },
+    {
+      "path": "src/app/api/hr/auth/login/route.ts",
+      "lines": 139,
+      "sizeBytes": 3896,
+      "sizeKB": 3.8,
+      "layer": "L6_API_ROUTES",
+      "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
+      "menuId": "HR_AUTH",
+      "counterpart": "src/app/hr/components/desktop/HrLoginScreen.tsx",
+      "exports": [
+        "dynamic",
+        "POST"
+      ],
+      "internalImports": [
+        "src/lib/hrStandaloneSchema.ts",
+        "src/lib/hrStandaloneSession.ts",
+        "src/lib/hrStandaloneTypes.ts",
+        "src/lib/piiCrypto.ts",
+        "src/lib/supabaseErp.ts"
+      ],
+      "importedBy": [],
+      "fanIn": 0,
+      "apiEndpointsCalled": [],
+      "dbTables": [
+        "hr_sa_departments",
+        "hr_sa_employees"
+      ],
+      "optimizationSignals": [],
+      "description": "POST로 hr_sa_employees 자격증명을 검증하고 독립 세션 쿠키(dragonrpa_hr_session)를 발급하는 로그인 API 라우트"
+    },
+    {
+      "path": "src/app/api/hr/auth/logout/route.ts",
+      "lines": 31,
+      "sizeBytes": 785,
+      "sizeKB": 0.8,
+      "layer": "L6_API_ROUTES",
+      "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
+      "menuId": "HR_AUTH",
+      "counterpart": null,
+      "exports": [
+        "dynamic",
+        "POST"
+      ],
+      "internalImports": [
+        "src/lib/hrStandaloneSchema.ts",
+        "src/lib/hrStandaloneSession.ts"
+      ],
+      "importedBy": [],
+      "fanIn": 0,
+      "apiEndpointsCalled": [],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "POST로 독립 세션 쿠키(dragonrpa_hr_session)를 만료 삭제하는 로그아웃 API 라우트"
+    },
+    {
+      "path": "src/app/api/hr/auth/session/route.ts",
+      "lines": 114,
+      "sizeBytes": 2962,
+      "sizeKB": 2.9,
+      "layer": "L6_API_ROUTES",
+      "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
+      "menuId": "HR_AUTH",
+      "counterpart": null,
+      "exports": [
+        "dynamic",
+        "GET"
+      ],
+      "internalImports": [
+        "src/lib/hrStandaloneSchema.ts",
+        "src/lib/hrStandaloneSession.ts",
+        "src/lib/hrStandaloneTypes.ts",
+        "src/lib/supabaseErp.ts"
+      ],
+      "importedBy": [],
+      "fanIn": 0,
+      "apiEndpointsCalled": [],
+      "dbTables": [
+        "hr_sa_departments",
+        "hr_sa_employees"
+      ],
+      "optimizationSignals": [],
+      "description": "GET으로 dragonrpa_hr_session 쿠키 서명 및 hr_sa_employees 재직 상태를 검증하고 접속 공인IP와 사용자 세션을 반환하는 API 라우트"
+    },
+    {
+      "path": "src/app/api/hr/board/route.ts",
+      "lines": 201,
+      "sizeBytes": 6035,
+      "sizeKB": 5.9,
+      "layer": "L6_API_ROUTES",
+      "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
+      "menuId": "HR_NOTICE_BOARD_ROOM",
+      "counterpart": "src/app/hr/components/mobile/MobileBoardTab.tsx",
+      "exports": [
+        "dynamic",
+        "POST"
+      ],
+      "internalImports": [
+        "src/lib/hrStandaloneSchema.ts",
+        "src/lib/hrStandaloneSession.ts",
+        "src/lib/hrStandaloneTypes.ts",
+        "src/lib/supabaseErp.ts"
+      ],
+      "importedBy": [],
+      "fanIn": 0,
+      "apiEndpointsCalled": [],
+      "dbTables": [
+        "hr_sa_board_posts",
+        "hr_sa_board_reads",
+        "hr_sa_employees"
+      ],
+      "optimizationSignals": [],
+      "description": "POST로 독립 사내공지 및 자유·부서 게시판 게시글 작성, 공지 열람확인(hr_sa_board_reads) 기록 및 게시글 삭제를 처리하는 API 라우트"
+    },
+    {
+      "path": "src/app/api/hr/bootstrap/route.ts",
+      "lines": 827,
+      "sizeBytes": 30320,
+      "sizeKB": 29.6,
+      "layer": "L6_API_ROUTES",
+      "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
+      "menuId": "HR_SHELL",
+      "counterpart": "src/app/hr/page.tsx",
+      "exports": [
+        "dynamic",
+        "GET"
+      ],
+      "internalImports": [
+        "src/lib/hrStandaloneDomain.ts",
+        "src/lib/hrStandaloneSchema.ts",
+        "src/lib/hrStandaloneSession.ts",
+        "src/lib/hrStandaloneTypes.ts",
+        "src/lib/supabaseErp.ts"
+      ],
+      "importedBy": [],
+      "fanIn": 0,
+      "apiEndpointsCalled": [],
+      "dbTables": [
+        "hr_sa_attendance_logs",
+        "hr_sa_board_posts",
+        "hr_sa_board_reads",
+        "hr_sa_certificates",
+        "hr_sa_contract_templates",
+        "hr_sa_contracts",
+        "hr_sa_departments",
+        "hr_sa_employees",
+        "hr_sa_meeting_rooms",
+        "hr_sa_payrolls",
+        "hr_sa_requests",
+        "hr_sa_room_bookings",
+        "hr_sa_work_locations",
+        "hr_sa_work_schedules"
+      ],
+      "optimizationSignals": [],
+      "description": "GET으로 권한 스코프별 조직·구성원·출퇴근·결재·스케줄·근무지·공지·전자계약·증명서·급여·회의실 초기 데이터를 병렬 조회하고 비공개 필드를 분리 반환하는 API 라우트"
+    },
+    {
+      "path": "src/app/api/hr/contracts/route.ts",
+      "lines": 404,
+      "sizeBytes": 12858,
+      "sizeKB": 12.6,
+      "layer": "L6_API_ROUTES",
+      "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
+      "menuId": "HR_CONTRACT_CERT",
+      "counterpart": "src/app/hr/components/desktop/DesktopContractCertView.tsx",
+      "exports": [
+        "dynamic",
+        "POST"
+      ],
+      "internalImports": [
+        "src/lib/hrStandaloneDomain.ts",
+        "src/lib/hrStandaloneSchema.ts",
+        "src/lib/hrStandaloneSession.ts",
+        "src/lib/hrStandaloneTypes.ts",
+        "src/lib/supabaseErp.ts"
+      ],
+      "importedBy": [],
+      "fanIn": 0,
+      "apiEndpointsCalled": [],
+      "dbTables": [
+        "hr_sa_certificates",
+        "hr_sa_contract_templates",
+        "hr_sa_contracts",
+        "hr_sa_departments",
+        "hr_sa_employees",
+        "hr_sa_work_schedules"
+      ],
+      "optimizationSignals": [],
+      "description": "POST로 근로계약서 양식 저장, 다수 구성원 일괄 계약서 생성·발송, 캔버스 전자서명 체결 기록 및 재직·경력증명서 발급번호 채번 저장을 처리하는 API 라우트"
+    },
+    {
+      "path": "src/app/api/hr/organization/route.ts",
+      "lines": 478,
+      "sizeBytes": 15374,
+      "sizeKB": 15,
+      "layer": "L6_API_ROUTES",
+      "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
+      "menuId": "HR_ORG_DIRECTORY",
+      "counterpart": "src/app/hr/components/desktop/DesktopOrgDirectoryView.tsx",
+      "exports": [
+        "dynamic",
+        "POST"
+      ],
+      "internalImports": [
+        "src/lib/hrStandaloneDomain.ts",
+        "src/lib/hrStandaloneSchema.ts",
+        "src/lib/hrStandaloneSession.ts",
+        "src/lib/hrStandaloneTypes.ts",
+        "src/lib/piiCrypto.ts",
+        "src/lib/supabaseErp.ts"
+      ],
+      "importedBy": [],
+      "fanIn": 0,
+      "apiEndpointsCalled": [],
+      "dbTables": [
+        "hr_sa_departments",
+        "hr_sa_employees",
+        "hr_sa_work_schedules"
+      ],
+      "optimizationSignals": [],
+      "description": "POST로 hr_sa_departments 부서 계층 저장·삭제 및 hr_sa_employees 구성원 인사카드·비밀번호 해시 등록·수정을 처리하는 API 라우트"
+    },
+    {
+      "path": "src/app/api/hr/payroll/route.ts",
+      "lines": 438,
+      "sizeBytes": 14059,
+      "sizeKB": 13.7,
+      "layer": "L6_API_ROUTES",
+      "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
+      "menuId": "HR_PAYROLL_SLIP",
+      "counterpart": "src/app/hr/components/desktop/DesktopPayrollSlipView.tsx",
+      "exports": [
+        "dynamic",
+        "POST"
+      ],
+      "internalImports": [
+        "src/lib/hrStandaloneDomain.ts",
+        "src/lib/hrStandaloneSchema.ts",
+        "src/lib/hrStandaloneSession.ts",
+        "src/lib/hrStandaloneTypes.ts",
+        "src/lib/supabaseErp.ts"
+      ],
+      "importedBy": [],
+      "fanIn": 0,
+      "apiEndpointsCalled": [],
+      "dbTables": [
+        "hr_sa_attendance_logs",
+        "hr_sa_employees",
+        "hr_sa_payrolls",
+        "hr_sa_requests"
+      ],
+      "optimizationSignals": [],
+      "description": "POST로 월 근태·초과근무 연동 급여 및 4대보험·원천세 일괄 산출, 항목 보정 재계산, 정산 확정 및 급여명세서 배포 상태 전환을 처리하는 API 라우트"
+    },
+    {
+      "path": "src/app/api/hr/requests/route.ts",
+      "lines": 296,
+      "sizeBytes": 8770,
+      "sizeKB": 8.6,
+      "layer": "L6_API_ROUTES",
+      "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
+      "menuId": "HR_APPROVAL_INBOX",
+      "counterpart": "src/app/hr/components/mobile/MobileRequestTab.tsx",
+      "exports": [
+        "dynamic",
+        "POST"
+      ],
+      "internalImports": [
+        "src/lib/hrStandaloneDomain.ts",
+        "src/lib/hrStandaloneSchema.ts",
+        "src/lib/hrStandaloneSession.ts",
+        "src/lib/hrStandaloneTypes.ts",
+        "src/lib/supabaseErp.ts"
+      ],
+      "importedBy": [],
+      "fanIn": 0,
+      "apiEndpointsCalled": [],
+      "dbTables": [
+        "hr_sa_employees",
+        "hr_sa_requests"
+      ],
+      "optimizationSignals": [],
+      "description": "POST로 연차·반차·조퇴·외근·재택·초과근무·일반기안 상신, 잔여연차 한도 검증, 승인·반려 결재 처리 및 대기 건 취소를 수행하는 API 라우트"
+    },
+    {
+      "path": "src/app/api/hr/rooms/route.ts",
+      "lines": 270,
+      "sizeBytes": 8519,
+      "sizeKB": 8.3,
+      "layer": "L6_API_ROUTES",
+      "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
+      "menuId": "HR_NOTICE_BOARD_ROOM",
+      "counterpart": "src/app/hr/components/desktop/DesktopNoticeBoardRoomView.tsx",
+      "exports": [
+        "dynamic",
+        "POST"
+      ],
+      "internalImports": [
+        "src/lib/hrStandaloneSchema.ts",
+        "src/lib/hrStandaloneSession.ts",
+        "src/lib/hrStandaloneTypes.ts",
+        "src/lib/supabaseErp.ts"
+      ],
+      "importedBy": [],
+      "fanIn": 0,
+      "apiEndpointsCalled": [],
+      "dbTables": [
+        "hr_sa_employees",
+        "hr_sa_meeting_rooms",
+        "hr_sa_room_bookings"
+      ],
+      "optimizationSignals": [],
+      "description": "POST로 회의실 마스터 저장, 동일 회의실 시간대 교차 중복 검증 기반 예약 등록 및 예약 취소를 처리하는 API 라우트"
+    },
+    {
+      "path": "src/app/api/hr/schedules/route.ts",
+      "lines": 306,
+      "sizeBytes": 9619,
+      "sizeKB": 9.4,
+      "layer": "L6_API_ROUTES",
+      "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
+      "menuId": "HR_SCHEDULE_LOCATION",
+      "counterpart": "src/app/hr/components/desktop/DesktopScheduleLocationView.tsx",
+      "exports": [
+        "dynamic",
+        "POST"
+      ],
+      "internalImports": [
+        "src/lib/hrStandaloneSchema.ts",
+        "src/lib/hrStandaloneSession.ts",
+        "src/lib/hrStandaloneTypes.ts",
+        "src/lib/supabaseErp.ts"
+      ],
+      "importedBy": [],
+      "fanIn": 0,
+      "apiEndpointsCalled": [],
+      "dbTables": [
+        "hr_sa_employees",
+        "hr_sa_work_locations",
+        "hr_sa_work_schedules"
+      ],
+      "optimizationSignals": [],
+      "description": "POST로 근무스케줄 템플릿 저장, 구성원별 근무스케줄 일괄 배정 및 출퇴근 허용 근무지(GPS 좌표·반경·공인IP) 저장·삭제를 처리하는 API 라우트"
+    },
+    {
+      "path": "src/app/api/scm/action/route.ts",
+      "lines": 1368,
+      "sizeBytes": 76941,
+      "sizeKB": 75.1,
+      "layer": "L6_API_ROUTES",
+      "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
+      "menuId": "SCM_SHARED",
+      "counterpart": "src/lib/scmDemoDomain.ts",
+      "exports": [
+        "dynamic",
+        "POST"
+      ],
+      "internalImports": [
+        "src/lib/scmDemoDomain.ts",
+        "src/lib/scmDemoSchema.ts",
+        "src/lib/scmDemoSeed.ts",
+        "src/lib/scmDemoTypes.ts",
+        "src/lib/supabaseErp.ts"
+      ],
+      "importedBy": [],
+      "fanIn": 0,
+      "apiEndpointsCalled": [],
+      "dbTables": [
+        "scm_demo_auth_logs",
+        "scm_demo_gr_drafts",
+        "scm_demo_grs",
+        "scm_demo_item_vendors",
+        "scm_demo_items",
+        "scm_demo_materials",
+        "scm_demo_orgs",
+        "scm_demo_period_locks",
+        "scm_demo_po_lines",
+        "scm_demo_po_logs",
+        "scm_demo_pos",
+        "scm_demo_price_hists",
+        "scm_demo_rank_logs",
+        "scm_demo_tax_invoices",
+        "scm_demo_users",
+        "scm_demo_vendors"
+      ],
+      "optimizationSignals": [],
+      "description": "POST로 발주 분리 채번·승인전송·반려·본사 대리접수·외부몰 RPA 발주·대체 재발주·업체 회신·분할입고·잔량마감·반품차감·단가 소급·순위·기준정보·세금계산서 대사·월마감·시연 초기화 31개 트랜잭션을 처리하는 API 라우트"
+    },
+    {
+      "path": "src/app/api/scm/bootstrap/route.ts",
+      "lines": 34,
+      "sizeBytes": 1192,
+      "sizeKB": 1.2,
+      "layer": "L6_API_ROUTES",
+      "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
+      "menuId": "SCM_SHELL",
+      "counterpart": "src/app/scm/page.tsx",
+      "exports": [
+        "dynamic",
+        "GET"
+      ],
+      "internalImports": [
+        "src/lib/scmDemoDomain.ts",
+        "src/lib/scmDemoSchema.ts",
+        "src/lib/supabaseErp.ts"
+      ],
+      "importedBy": [],
+      "fanIn": 0,
+      "apiEndpointsCalled": [],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "GET으로 독립 스키마(scm_demo_*) 및 초기 시드를 보장하고, 요청 사용자 또는 알림톡 보안 토큰 기준 역할·조직 격리가 적용된 부트스트랩 페이로드를 반환하는 API 라우트"
+    },
+    {
+      "path": "src/app/api/scm/ocr/route.ts",
+      "lines": 558,
+      "sizeBytes": 17983,
+      "sizeKB": 17.6,
+      "layer": "L6_API_ROUTES",
+      "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
+      "menuId": "SCM_ORDERER_INBOUND",
+      "counterpart": "src/app/scm/components/orderer/OrdererInboundView.tsx",
+      "exports": [
+        "dynamic",
+        "POST"
+      ],
+      "internalImports": [
+        "src/lib/erpOcrEngine.ts",
+        "src/lib/scmDemoSchema.ts",
+        "src/lib/scmDemoSeed.ts",
+        "src/lib/scmDemoTypes.ts",
+        "src/lib/supabaseErp.ts"
+      ],
+      "importedBy": [],
+      "fanIn": 0,
+      "apiEndpointsCalled": [],
+      "dbTables": [
+        "scm_demo_items",
+        "scm_demo_po_lines",
+        "scm_demo_pos",
+        "scm_demo_vendors"
+      ],
+      "optimizationSignals": [],
+      "description": "POST로 첨부된 거래명세서 이미지·PDF·SVG를 Groq Vision OCR 및 텍스트 파서로 판독하여 대상 발주 품목의 잔여수량과 1:1 대조 결과를 반환하는 API 라우트"
+    },
+    {
       "path": "src/app/api/share/[code]/download/route.ts",
       "lines": 99,
       "sizeBytes": 3858,
@@ -2770,6 +3328,26 @@
       ],
       "optimizationSignals": [],
       "description": "공유 코드로 erp_share_folders와 erp_share_files를 조회하고 활성·만료·비밀번호(SHA-256) 검증 후 파일 목록을 반환하는 GET·POST API"
+    },
+    {
+      "path": "src/app/demo/purchase/page.tsx",
+      "lines": 17,
+      "sizeBytes": 515,
+      "sizeKB": 0.5,
+      "layer": "L7_LINKED_ROUTES",
+      "layerLabel": "외부 공유·주주명부 연계 라우트 계층",
+      "menuId": "SCM_SHELL",
+      "counterpart": "src/app/scm/page.tsx",
+      "exports": [
+        "default (PurchaseDemoRedirectPage)"
+      ],
+      "internalImports": [],
+      "importedBy": [],
+      "fanIn": 0,
+      "apiEndpointsCalled": [],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "영업 데모 공유 경로(/demo/purchase) 진입 시 쿼리 파라미터를 보존하여 /scm 워크스페이스로 리다이렉트하는 연결 라우트"
     },
     {
       "path": "src/app/erp/components/AccountingStandardsTab.tsx",
@@ -7299,6 +7877,557 @@
       "description": "전역 스타일시트. Tailwind CSS base·components·utilities 지시어 선언, 루트 전경·배경 색상 변수, 본문 폰트 스택 및 스크롤바 스타일 정의."
     },
     {
+      "path": "src/app/hr/components/desktop/DesktopApprovalInboxView.tsx",
+      "lines": 748,
+      "sizeBytes": 26873,
+      "sizeKB": 26.2,
+      "layer": "L3_UI_TABS",
+      "layerLabel": "메뉴 탭 화면 계층",
+      "menuId": "HR_APPROVAL_INBOX",
+      "counterpart": "src/app/hr/components/mobile/MobileRequestTab.tsx",
+      "exports": [
+        "DesktopApprovalInboxView",
+        "default (DesktopApprovalInboxView)"
+      ],
+      "internalImports": [
+        "src/app/hr/components/desktop/DesktopAttendanceLedgerView.tsx",
+        "src/app/hr/components/shared/HrSharedUi.tsx",
+        "src/lib/hrClientApi.ts",
+        "src/lib/hrStandaloneDomain.ts",
+        "src/lib/hrStandaloneTypes.ts"
+      ],
+      "importedBy": [
+        "src/app/hr/page.tsx"
+      ],
+      "fanIn": 1,
+      "apiEndpointsCalled": [
+        "/api/hr/requests"
+      ],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "PC 근태·전자결재함 메뉴 뷰. 연차·조퇴·외근·재택·초과근무 및 일반기안 목록 조회, 잔여연차 대조 상세 검토, 승인·반려 처리 및 기안서 작성을 제공한다."
+    },
+    {
+      "path": "src/app/hr/components/desktop/DesktopAttendanceLedgerView.tsx",
+      "lines": 609,
+      "sizeBytes": 22273,
+      "sizeKB": 21.8,
+      "layer": "L3_UI_TABS",
+      "layerLabel": "메뉴 탭 화면 계층",
+      "menuId": "HR_ATTENDANCE_LEDGER",
+      "counterpart": "src/app/hr/components/mobile/MobileRecordsTab.tsx",
+      "exports": [
+        "HrDesktopViewProps",
+        "DesktopAttendanceLedgerView",
+        "default (DesktopAttendanceLedgerView)"
+      ],
+      "internalImports": [
+        "src/app/hr/components/shared/HrSharedUi.tsx",
+        "src/lib/hrClientApi.ts",
+        "src/lib/hrStandaloneDomain.ts",
+        "src/lib/hrStandaloneTypes.ts"
+      ],
+      "importedBy": [
+        "src/app/hr/components/desktop/DesktopApprovalInboxView.tsx",
+        "src/app/hr/components/desktop/DesktopContractCertView.tsx",
+        "src/app/hr/components/desktop/DesktopNoticeBoardRoomView.tsx",
+        "src/app/hr/components/desktop/DesktopOrgDirectoryView.tsx",
+        "src/app/hr/components/desktop/DesktopPayrollSlipView.tsx",
+        "src/app/hr/components/desktop/DesktopScheduleLocationView.tsx",
+        "src/app/hr/page.tsx"
+      ],
+      "fanIn": 7,
+      "apiEndpointsCalled": [
+        "/api/hr/attendance"
+      ],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "PC 근태 대시보드·대장 메뉴 뷰. 월별 출근·조퇴·퇴근 고밀도 그리드 조회, 확인필요 건 인라인 정상 확정, 수기 기록 보정, 엑셀 내보내기 및 대차 검증식을 제공한다."
+    },
+    {
+      "path": "src/app/hr/components/desktop/DesktopContractCertView.tsx",
+      "lines": 1139,
+      "sizeBytes": 44426,
+      "sizeKB": 43.4,
+      "layer": "L3_UI_TABS",
+      "layerLabel": "메뉴 탭 화면 계층",
+      "menuId": "HR_CONTRACT_CERT",
+      "counterpart": "src/app/hr/components/mobile/MobileDocsAndOrgTab.tsx",
+      "exports": [
+        "DesktopContractCertView",
+        "default (DesktopContractCertView)"
+      ],
+      "internalImports": [
+        "src/app/hr/components/desktop/DesktopAttendanceLedgerView.tsx",
+        "src/app/hr/components/shared/HrSharedUi.tsx",
+        "src/lib/hrClientApi.ts",
+        "src/lib/hrStandaloneDomain.ts",
+        "src/lib/hrStandaloneTypes.ts"
+      ],
+      "importedBy": [
+        "src/app/hr/page.tsx"
+      ],
+      "fanIn": 1,
+      "apiEndpointsCalled": [
+        "/api/hr/contracts"
+      ],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "PC 전자계약·증명서 메뉴 뷰. 근로계약서 양식 관리, 대상 구성원 일괄 계약 발송, 캔버스 전자서명 체결 확인 및 재직·경력증명서 발급·A4 인쇄를 제공한다."
+    },
+    {
+      "path": "src/app/hr/components/desktop/DesktopNoticeBoardRoomView.tsx",
+      "lines": 1177,
+      "sizeBytes": 43127,
+      "sizeKB": 42.1,
+      "layer": "L3_UI_TABS",
+      "layerLabel": "메뉴 탭 화면 계층",
+      "menuId": "HR_NOTICE_BOARD_ROOM",
+      "counterpart": "src/app/hr/components/mobile/MobileBoardTab.tsx",
+      "exports": [
+        "DesktopNoticeBoardRoomView",
+        "default (DesktopNoticeBoardRoomView)"
+      ],
+      "internalImports": [
+        "src/app/hr/components/desktop/DesktopAttendanceLedgerView.tsx",
+        "src/app/hr/components/shared/HrSharedUi.tsx",
+        "src/lib/hrClientApi.ts",
+        "src/lib/hrStandaloneTypes.ts"
+      ],
+      "importedBy": [
+        "src/app/hr/page.tsx"
+      ],
+      "fanIn": 1,
+      "apiEndpointsCalled": [
+        "/api/hr/board",
+        "/api/hr/rooms"
+      ],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "PC 사내공지·게시판·회의실 메뉴 뷰. 독립 사내공지 열람명단 검증, 자유·부서 게시판 게시글 관리 및 회의실 시간대별 중복 방지 예약 매트릭스를 제공한다."
+    },
+    {
+      "path": "src/app/hr/components/desktop/DesktopOrgDirectoryView.tsx",
+      "lines": 1245,
+      "sizeBytes": 45222,
+      "sizeKB": 44.2,
+      "layer": "L3_UI_TABS",
+      "layerLabel": "메뉴 탭 화면 계층",
+      "menuId": "HR_ORG_DIRECTORY",
+      "counterpart": "src/app/hr/components/mobile/MobileDocsAndOrgTab.tsx",
+      "exports": [
+        "DesktopOrgDirectoryView",
+        "default (DesktopOrgDirectoryView)"
+      ],
+      "internalImports": [
+        "src/app/hr/components/desktop/DesktopAttendanceLedgerView.tsx",
+        "src/app/hr/components/shared/HrSharedUi.tsx",
+        "src/lib/hrClientApi.ts",
+        "src/lib/hrStandaloneDomain.ts",
+        "src/lib/hrStandaloneTypes.ts"
+      ],
+      "importedBy": [
+        "src/app/hr/page.tsx"
+      ],
+      "fanIn": 1,
+      "apiEndpointsCalled": [
+        "/api/hr/organization"
+      ],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "PC 조직도·구성원 디렉토리 메뉴 뷰. 부서 트리 편집, 구성원 인사카드(공개·비공개 항목) 등록·수정 및 전사 공개 구성원 디렉토리 조회·엑셀 내보내기를 제공한다."
+    },
+    {
+      "path": "src/app/hr/components/desktop/DesktopPayrollSlipView.tsx",
+      "lines": 716,
+      "sizeBytes": 26696,
+      "sizeKB": 26.1,
+      "layer": "L3_UI_TABS",
+      "layerLabel": "메뉴 탭 화면 계층",
+      "menuId": "HR_PAYROLL_SLIP",
+      "counterpart": "src/app/api/hr/payroll/route.ts",
+      "exports": [
+        "DesktopPayrollSlipView",
+        "default (DesktopPayrollSlipView)"
+      ],
+      "internalImports": [
+        "src/app/hr/components/desktop/DesktopAttendanceLedgerView.tsx",
+        "src/app/hr/components/shared/HrSharedUi.tsx",
+        "src/lib/hrClientApi.ts",
+        "src/lib/hrStandaloneTypes.ts"
+      ],
+      "importedBy": [
+        "src/app/hr/page.tsx"
+      ],
+      "fanIn": 1,
+      "apiEndpointsCalled": [
+        "/api/hr/payroll"
+      ],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "PC 급여정산·명세서 메뉴 뷰. 근태 연동 월 급여·4대보험·원천세 산출, 수당·공제 보정, 지급·공제 대차 차액 검증, 정산 확정 및 급여명세서 배포·인쇄를 제공한다."
+    },
+    {
+      "path": "src/app/hr/components/desktop/DesktopScheduleLocationView.tsx",
+      "lines": 1046,
+      "sizeBytes": 38110,
+      "sizeKB": 37.2,
+      "layer": "L3_UI_TABS",
+      "layerLabel": "메뉴 탭 화면 계층",
+      "menuId": "HR_SCHEDULE_LOCATION",
+      "counterpart": "src/app/api/hr/schedules/route.ts",
+      "exports": [
+        "DesktopScheduleLocationView",
+        "default (DesktopScheduleLocationView)"
+      ],
+      "internalImports": [
+        "src/app/hr/components/desktop/DesktopAttendanceLedgerView.tsx",
+        "src/app/hr/components/shared/HrSharedUi.tsx",
+        "src/lib/hrClientApi.ts",
+        "src/lib/hrStandaloneTypes.ts"
+      ],
+      "importedBy": [
+        "src/app/hr/page.tsx"
+      ],
+      "fanIn": 1,
+      "apiEndpointsCalled": [
+        "/api/hr/schedules"
+      ],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "PC 근무스케줄·근무지 설정 메뉴 뷰. 고정·시차·선택적근로 스케줄 생성 및 구성원 일괄 배정, 근무지 GPS 좌표·허용반경·사내 공인IP 허용 목록 관리를 제공한다."
+    },
+    {
+      "path": "src/app/hr/components/desktop/HrLoginScreen.tsx",
+      "lines": 203,
+      "sizeBytes": 6936,
+      "sizeKB": 6.8,
+      "layer": "L3_UI_TABS",
+      "layerLabel": "메뉴 탭 화면 계층",
+      "menuId": "HR_AUTH",
+      "counterpart": "src/app/api/hr/auth/login/route.ts",
+      "exports": [
+        "HrLoginScreenProps",
+        "HrLoginScreen",
+        "default (HrLoginScreen)"
+      ],
+      "internalImports": [
+        "src/app/hr/components/shared/HrSharedUi.tsx",
+        "src/lib/hrClientApi.ts",
+        "src/lib/hrStandaloneTypes.ts"
+      ],
+      "importedBy": [
+        "src/app/hr/page.tsx"
+      ],
+      "fanIn": 1,
+      "apiEndpointsCalled": [
+        "/api/hr/auth/login"
+      ],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "독립 인사·근태 로그인 화면. /api/hr/auth/login 인증 요청 처리 및 권한별 독립 테스트 계정 즉시 로그인 선택 기능을 제공한다."
+    },
+    {
+      "path": "src/app/hr/components/mobile/HrMobileAppShell.tsx",
+      "lines": 228,
+      "sizeBytes": 7483,
+      "sizeKB": 7.3,
+      "layer": "L4_UI_SUBMODULES",
+      "layerLabel": "도메인 하위 패널·모달·타입 계층",
+      "menuId": "HR_MOBILE_PWA",
+      "counterpart": "src/app/hr/page.tsx",
+      "exports": [
+        "HrMobileAppShellProps",
+        "HrMobileAppShell"
+      ],
+      "internalImports": [
+        "src/app/hr/components/mobile/MobileBoardTab.tsx",
+        "src/app/hr/components/mobile/MobileDocsAndOrgTab.tsx",
+        "src/app/hr/components/mobile/MobilePunchTab.tsx",
+        "src/app/hr/components/mobile/MobileRecordsTab.tsx",
+        "src/app/hr/components/mobile/MobileRequestTab.tsx",
+        "src/lib/hrStandaloneTypes.ts"
+      ],
+      "importedBy": [
+        "src/app/hr/page.tsx"
+      ],
+      "fanIn": 1,
+      "apiEndpointsCalled": [],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "임직원 모바일 단말 PWA 앱 셸. 상단 사용자·PWA 설치·PC 전환 헤더와 하단 5탭(출퇴근·근태신청·근태기록·소통·내문서) 고정 내비게이션을 렌더링한다."
+    },
+    {
+      "path": "src/app/hr/components/mobile/MobileBoardTab.tsx",
+      "lines": 352,
+      "sizeBytes": 13445,
+      "sizeKB": 13.1,
+      "layer": "L4_UI_SUBMODULES",
+      "layerLabel": "도메인 하위 패널·모달·타입 계층",
+      "menuId": "HR_MOBILE_PWA",
+      "counterpart": "src/app/hr/components/desktop/DesktopNoticeBoardRoomView.tsx",
+      "exports": [
+        "MobileBoardTabProps",
+        "MobileBoardTab"
+      ],
+      "internalImports": [
+        "src/app/hr/components/shared/HrSharedUi.tsx",
+        "src/lib/hrClientApi.ts",
+        "src/lib/hrStandaloneTypes.ts"
+      ],
+      "importedBy": [
+        "src/app/hr/components/mobile/HrMobileAppShell.tsx"
+      ],
+      "fanIn": 1,
+      "apiEndpointsCalled": [
+        "/api/hr/board"
+      ],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "모바일 소통 탭. 독립 사내공지 열람 및 열람확인 기록 처리, 자유·부서 사내게시판 게시글 조회 및 신규 게시글 등록 기능을 제공한다."
+    },
+    {
+      "path": "src/app/hr/components/mobile/MobileDocsAndOrgTab.tsx",
+      "lines": 997,
+      "sizeBytes": 43399,
+      "sizeKB": 42.4,
+      "layer": "L4_UI_SUBMODULES",
+      "layerLabel": "도메인 하위 패널·모달·타입 계층",
+      "menuId": "HR_MOBILE_PWA",
+      "counterpart": "src/app/hr/components/desktop/DesktopContractCertView.tsx",
+      "exports": [
+        "MobileDocsAndOrgTabProps",
+        "MobileDocsAndOrgTab"
+      ],
+      "internalImports": [
+        "src/app/hr/components/shared/HrSharedUi.tsx",
+        "src/lib/hrClientApi.ts",
+        "src/lib/hrStandaloneDomain.ts",
+        "src/lib/hrStandaloneTypes.ts"
+      ],
+      "importedBy": [
+        "src/app/hr/components/mobile/HrMobileAppShell.tsx"
+      ],
+      "fanIn": 1,
+      "apiEndpointsCalled": [
+        "/api/hr/contracts",
+        "/api/hr/rooms"
+      ],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "모바일 내문서·조직 탭. 근로계약서 캔버스 전자서명 제출, 월별 급여명세서 조회, 재직·경력증명서 발급·인쇄, 회의실 예약 및 구성원 디렉토리 검색을 제공한다."
+    },
+    {
+      "path": "src/app/hr/components/mobile/MobilePunchTab.tsx",
+      "lines": 333,
+      "sizeBytes": 11402,
+      "sizeKB": 11.1,
+      "layer": "L4_UI_SUBMODULES",
+      "layerLabel": "도메인 하위 패널·모달·타입 계층",
+      "menuId": "HR_MOBILE_PWA",
+      "counterpart": "src/app/api/hr/attendance/route.ts",
+      "exports": [
+        "MobilePunchTabProps",
+        "MobilePunchTab"
+      ],
+      "internalImports": [
+        "src/app/hr/components/shared/HrSharedUi.tsx",
+        "src/lib/hrClientApi.ts",
+        "src/lib/hrStandaloneDomain.ts",
+        "src/lib/hrStandaloneTypes.ts"
+      ],
+      "importedBy": [
+        "src/app/hr/components/mobile/HrMobileAppShell.tsx"
+      ],
+      "fanIn": 1,
+      "apiEndpointsCalled": [
+        "/api/hr/attendance"
+      ],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "모바일 출퇴근 탭. GPS 반경 및 사내 공인IP 검증 상태 표시, 범위 외 사유 및 조퇴 사유 입력, 출근·조퇴·퇴근 등록 및 당일 기록 요약을 제공한다."
+    },
+    {
+      "path": "src/app/hr/components/mobile/MobileRecordsTab.tsx",
+      "lines": 421,
+      "sizeBytes": 15744,
+      "sizeKB": 15.4,
+      "layer": "L4_UI_SUBMODULES",
+      "layerLabel": "도메인 하위 패널·모달·타입 계층",
+      "menuId": "HR_MOBILE_PWA",
+      "counterpart": "src/app/hr/components/desktop/DesktopAttendanceLedgerView.tsx",
+      "exports": [
+        "MobileRecordsTabProps",
+        "MobileRecordsTab"
+      ],
+      "internalImports": [
+        "src/app/hr/components/shared/HrSharedUi.tsx",
+        "src/lib/hrStandaloneDomain.ts",
+        "src/lib/hrStandaloneTypes.ts"
+      ],
+      "importedBy": [
+        "src/app/hr/components/mobile/HrMobileAppShell.tsx"
+      ],
+      "fanIn": 1,
+      "apiEndpointsCalled": [],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "모바일 근태기록 탭. 조회연월 선택, 주 52시간 누적 근로 게이지, 월간 근태 달력 및 일자별 출근·조퇴·퇴근 시각·근로시간·인증상태 원장 조회를 제공한다."
+    },
+    {
+      "path": "src/app/hr/components/mobile/MobileRequestTab.tsx",
+      "lines": 544,
+      "sizeBytes": 19138,
+      "sizeKB": 18.7,
+      "layer": "L4_UI_SUBMODULES",
+      "layerLabel": "도메인 하위 패널·모달·타입 계층",
+      "menuId": "HR_MOBILE_PWA",
+      "counterpart": "src/app/hr/components/desktop/DesktopApprovalInboxView.tsx",
+      "exports": [
+        "MobileRequestTabProps",
+        "MobileRequestTab"
+      ],
+      "internalImports": [
+        "src/app/hr/components/shared/HrSharedUi.tsx",
+        "src/lib/hrClientApi.ts",
+        "src/lib/hrStandaloneDomain.ts",
+        "src/lib/hrStandaloneTypes.ts"
+      ],
+      "importedBy": [
+        "src/app/hr/components/mobile/HrMobileAppShell.tsx"
+      ],
+      "fanIn": 1,
+      "apiEndpointsCalled": [
+        "/api/hr/requests"
+      ],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "모바일 근태신청 탭. 부여·사용·잔여연차 요약 표시, 연차·반차·조퇴·외근·재택·초과근무·일반기안 상신 및 승인·대기·반려 상태 조회와 취소·결재 처리를 제공한다."
+    },
+    {
+      "path": "src/app/hr/components/shared/HrSharedUi.tsx",
+      "lines": 221,
+      "sizeBytes": 5902,
+      "sizeKB": 5.8,
+      "layer": "L2_UI_SHARED",
+      "layerLabel": "공통 UI 컴포넌트 계층",
+      "menuId": "HR_SHARED",
+      "counterpart": null,
+      "exports": [
+        "HrBadgeTone",
+        "HrBadge",
+        "HrField",
+        "HrErrorModal",
+        "HrSignatureCanvas"
+      ],
+      "internalImports": [],
+      "importedBy": [
+        "src/app/hr/components/desktop/DesktopApprovalInboxView.tsx",
+        "src/app/hr/components/desktop/DesktopAttendanceLedgerView.tsx",
+        "src/app/hr/components/desktop/DesktopContractCertView.tsx",
+        "src/app/hr/components/desktop/DesktopNoticeBoardRoomView.tsx",
+        "src/app/hr/components/desktop/DesktopOrgDirectoryView.tsx",
+        "src/app/hr/components/desktop/DesktopPayrollSlipView.tsx",
+        "src/app/hr/components/desktop/DesktopScheduleLocationView.tsx",
+        "src/app/hr/components/desktop/HrLoginScreen.tsx",
+        "src/app/hr/components/mobile/MobileBoardTab.tsx",
+        "src/app/hr/components/mobile/MobileDocsAndOrgTab.tsx",
+        "src/app/hr/components/mobile/MobilePunchTab.tsx",
+        "src/app/hr/components/mobile/MobileRecordsTab.tsx",
+        "src/app/hr/components/mobile/MobileRequestTab.tsx",
+        "src/app/hr/page.tsx"
+      ],
+      "fanIn": 14,
+      "apiEndpointsCalled": [],
+      "dbTables": [],
+      "optimizationSignals": [
+        "HIGH_COUPLING_HUB"
+      ],
+      "description": "독립 인사·근태 공용 UI 모듈. 상태 배지(HrBadge), 세로 스택 입력 필드(HrField), 오류 표시 모달(HrErrorModal), 캔버스 자필 전자서명 패드(HrSignatureCanvas)를 제공한다."
+    },
+    {
+      "path": "src/app/hr/hr-theme.css",
+      "lines": 298,
+      "sizeBytes": 6737,
+      "sizeKB": 6.6,
+      "layer": "L1_SHELL_SECURITY",
+      "layerLabel": "진입 셸 및 보안 가드 계층",
+      "menuId": "HR_SHELL",
+      "counterpart": "src/app/hr/layout.tsx",
+      "exports": [],
+      "internalImports": [],
+      "importedBy": [
+        "src/app/hr/layout.tsx"
+      ],
+      "fanIn": 1,
+      "apiEndpointsCalled": [],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "독립 인사·근태 웹앱 스타일시트. 웜 코튼 페이퍼·화이트 테마 토큰, 그림자 제거, 세로 레이블 스택, 39px 고밀도 그리드 및 인쇄 규칙을 정의한다."
+    },
+    {
+      "path": "src/app/hr/layout.tsx",
+      "lines": 30,
+      "sizeBytes": 695,
+      "sizeKB": 0.7,
+      "layer": "L1_SHELL_SECURITY",
+      "layerLabel": "진입 셸 및 보안 가드 계층",
+      "menuId": "HR_SHELL",
+      "counterpart": "public/hr-manifest.json",
+      "exports": [
+        "viewport",
+        "metadata",
+        "default (HrStandaloneLayout)"
+      ],
+      "internalImports": [
+        "src/app/hr/hr-theme.css"
+      ],
+      "importedBy": [],
+      "fanIn": 0,
+      "apiEndpointsCalled": [],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "독립 인사·근태 라우트 레이아웃. /hr-manifest.json 연결, 모바일 뷰포트 메타데이터 및 Apple 웹앱 속성을 설정한다."
+    },
+    {
+      "path": "src/app/hr/page.tsx",
+      "lines": 424,
+      "sizeBytes": 14560,
+      "sizeKB": 14.2,
+      "layer": "L1_SHELL_SECURITY",
+      "layerLabel": "진입 셸 및 보안 가드 계층",
+      "menuId": "HR_SHELL",
+      "counterpart": "src/app/hr/components/mobile/HrMobileAppShell.tsx",
+      "exports": [
+        "default (HrStandalonePage)"
+      ],
+      "internalImports": [
+        "src/app/hr/components/desktop/DesktopApprovalInboxView.tsx",
+        "src/app/hr/components/desktop/DesktopAttendanceLedgerView.tsx",
+        "src/app/hr/components/desktop/DesktopContractCertView.tsx",
+        "src/app/hr/components/desktop/DesktopNoticeBoardRoomView.tsx",
+        "src/app/hr/components/desktop/DesktopOrgDirectoryView.tsx",
+        "src/app/hr/components/desktop/DesktopPayrollSlipView.tsx",
+        "src/app/hr/components/desktop/DesktopScheduleLocationView.tsx",
+        "src/app/hr/components/desktop/HrLoginScreen.tsx",
+        "src/app/hr/components/mobile/HrMobileAppShell.tsx",
+        "src/app/hr/components/shared/HrSharedUi.tsx",
+        "src/lib/hrClientApi.ts",
+        "src/lib/hrStandaloneDomain.ts",
+        "src/lib/hrStandaloneTypes.ts"
+      ],
+      "importedBy": [],
+      "fanIn": 0,
+      "apiEndpointsCalled": [
+        "/api/hr/auth/logout",
+        "/api/hr/auth/session",
+        "/api/hr/bootstrap"
+      ],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "독립 인사·근태 메인 오케스트레이터 페이지. 세션 검증, /api/hr/bootstrap 로드, 모바일 PWA 표면과 PC 7메뉴 워크스페이스 간 동적 전환 및 지연 로딩을 제어한다."
+    },
+    {
       "path": "src/app/layout.tsx",
       "lines": 176,
       "sizeBytes": 7216,
@@ -7322,6 +8451,555 @@
       "dbTables": [],
       "optimizationSignals": [],
       "description": "루트 HTML 레이아웃. SEO 메타데이터, JSON-LD 구조화 데이터, 애드센스 스크립트, ClientSecurityGuard 전역 마운트 구성."
+    },
+    {
+      "path": "src/app/scm/components/hq/HqApprovalModals.tsx",
+      "lines": 633,
+      "sizeBytes": 21832,
+      "sizeKB": 21.3,
+      "layer": "L4_UI_SUBMODULES",
+      "layerLabel": "도메인 하위 패널·모달·타입 계층",
+      "menuId": "SCM_HQ_APPROVAL",
+      "counterpart": "src/app/scm/components/hq/HqDashboardAndApproval.tsx",
+      "exports": [
+        "hqPortalBadgeInfo",
+        "AltVendorCandidate",
+        "HqBatchRejectModal",
+        "HqPoPrintPreviewModal",
+        "HqProxyAckModal",
+        "HqCancelPoModal",
+        "HqReorderAltVendorModal"
+      ],
+      "internalImports": [
+        "src/app/scm/components/shared/ScmSharedUi.tsx",
+        "src/lib/scmClientApi.ts",
+        "src/lib/scmDemoTypes.ts"
+      ],
+      "importedBy": [
+        "src/app/scm/components/hq/HqDashboardAndApproval.tsx",
+        "src/app/scm/components/hq/HqDashboardPanel.tsx"
+      ],
+      "fanIn": 2,
+      "apiEndpointsCalled": [],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "본사 발주 승인 보조 모달 모음. 다건 일괄 반려(개별 제외 지원), 정식 발주서 인쇄 미리보기, 본사 발주 취소 및 납품불가 건 후순위 대체업체 단가 비교 재발주 모달을 제공한다."
+    },
+    {
+      "path": "src/app/scm/components/hq/HqDashboardAndApproval.tsx",
+      "lines": 1391,
+      "sizeBytes": 63894,
+      "sizeKB": 62.4,
+      "layer": "L3_UI_TABS",
+      "layerLabel": "메뉴 탭 화면 계층",
+      "menuId": "SCM_HQ_APPROVAL",
+      "counterpart": "src/app/scm/components/orderer/OrdererWorkspace.tsx",
+      "exports": [
+        "ScmHqViewProps",
+        "default (HqDashboardAndApproval)"
+      ],
+      "internalImports": [
+        "src/app/scm/components/hq/HqApprovalModals.tsx",
+        "src/app/scm/components/hq/HqDashboardPanel.tsx",
+        "src/app/scm/components/shared/ScmSharedUi.tsx",
+        "src/lib/scmClientApi.ts",
+        "src/lib/scmDemoTypes.ts"
+      ],
+      "importedBy": [
+        "src/app/scm/components/hq/HqInboundAndSettlement.tsx",
+        "src/app/scm/components/hq/HqPriceRankMaster.tsx",
+        "src/app/scm/components/hq/HqRankAndMasterPanels.tsx",
+        "src/app/scm/components/hq/HqSettlementPanel.tsx",
+        "src/app/scm/page.tsx"
+      ],
+      "fanIn": 5,
+      "apiEndpointsCalled": [],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "본사 대시보드(B-01) 및 발주 승인 관리(B-02) 화면. 상태 탭, 다건 선택 승인·전송 및 반려, 단건 아코디언 상세, 본사 대리접수, 외부 자체 발주몰 RPA 실행 및 납품불가 대체 재발주를 처리한다."
+    },
+    {
+      "path": "src/app/scm/components/hq/HqDashboardPanel.tsx",
+      "lines": 510,
+      "sizeBytes": 19819,
+      "sizeKB": 19.4,
+      "layer": "L4_UI_SUBMODULES",
+      "layerLabel": "도메인 하위 패널·모달·타입 계층",
+      "menuId": "SCM_HQ_DASHBOARD",
+      "counterpart": "src/app/scm/components/hq/HqDashboardAndApproval.tsx",
+      "exports": [
+        "HqDashboardStats",
+        "default (HqDashboardPanel)"
+      ],
+      "internalImports": [
+        "src/app/scm/components/hq/HqApprovalModals.tsx",
+        "src/app/scm/components/shared/ScmSharedUi.tsx",
+        "src/lib/scmClientApi.ts",
+        "src/lib/scmDemoTypes.ts"
+      ],
+      "importedBy": [
+        "src/app/scm/components/hq/HqDashboardAndApproval.tsx"
+      ],
+      "fanIn": 1,
+      "apiEndpointsCalled": [],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "본사 구매 대시보드 패널(B-01). 납품불가 최상단 고정 경보, 24시간 경과 지연 집계 카드, 당월 발주금액·확정금액 요약 및 조치 대상 목록을 렌더링한다."
+    },
+    {
+      "path": "src/app/scm/components/hq/HqInboundAndSettlement.tsx",
+      "lines": 967,
+      "sizeBytes": 40003,
+      "sizeKB": 39.1,
+      "layer": "L3_UI_TABS",
+      "layerLabel": "메뉴 탭 화면 계층",
+      "menuId": "SCM_HQ_SETTLEMENT",
+      "counterpart": "src/app/scm/components/orderer/OrdererInboundView.tsx",
+      "exports": [
+        "default (HqInboundAndSettlement)"
+      ],
+      "internalImports": [
+        "src/app/scm/components/hq/HqDashboardAndApproval.tsx",
+        "src/app/scm/components/hq/HqSettlementPanel.tsx",
+        "src/app/scm/components/shared/ScmSharedUi.tsx",
+        "src/lib/scmClientApi.ts",
+        "src/lib/scmDemoTypes.ts"
+      ],
+      "importedBy": [
+        "src/app/scm/page.tsx"
+      ],
+      "fanIn": 1,
+      "apiEndpointsCalled": [],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "본사 입고 현황 확인(B-03) 및 마감·정산(B-06) 컨테이너 화면. 회차별 입고·거래명세서 대조, 사후 반품·차감 등록, 본사 확인(구매완료) 전환 및 정산 패널 연결을 제어한다."
+    },
+    {
+      "path": "src/app/scm/components/hq/HqPriceRankMaster.tsx",
+      "lines": 1110,
+      "sizeBytes": 46593,
+      "sizeKB": 45.5,
+      "layer": "L3_UI_TABS",
+      "layerLabel": "메뉴 탭 화면 계층",
+      "menuId": "SCM_HQ_PRICE_MASTER",
+      "counterpart": "src/app/scm/components/hq/HqRankAndMasterPanels.tsx",
+      "exports": [
+        "default (HqPriceRankMaster)"
+      ],
+      "internalImports": [
+        "src/app/scm/components/hq/HqDashboardAndApproval.tsx",
+        "src/app/scm/components/hq/HqRankAndMasterPanels.tsx",
+        "src/app/scm/components/shared/ScmSharedUi.tsx",
+        "src/lib/scmClientApi.ts",
+        "src/lib/scmDemoTypes.ts"
+      ],
+      "importedBy": [
+        "src/app/scm/page.tsx"
+      ],
+      "fanIn": 1,
+      "apiEndpointsCalled": [],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "본사 단가 변동 관리(B-04) 및 순위·기준정보 통합 컨테이너. 단가조정 권한 가드, 미래 단가 예약, 과거 기준일 소급 미리보기·마감월 잠금 방어, 엑셀 일괄 단가 업로드 및 권한 관리 모달을 제공한다."
+    },
+    {
+      "path": "src/app/scm/components/hq/HqRankAndMasterPanels.tsx",
+      "lines": 1367,
+      "sizeBytes": 51769,
+      "sizeKB": 50.6,
+      "layer": "L4_UI_SUBMODULES",
+      "layerLabel": "도메인 하위 패널·모달·타입 계층",
+      "menuId": "SCM_HQ_PRICE_MASTER",
+      "counterpart": "src/app/scm/components/hq/HqPriceRankMaster.tsx",
+      "exports": [
+        "default (HqRankAndMasterPanels)"
+      ],
+      "internalImports": [
+        "src/app/scm/components/hq/HqDashboardAndApproval.tsx",
+        "src/app/scm/components/shared/ScmSharedUi.tsx",
+        "src/lib/scmClientApi.ts",
+        "src/lib/scmDemoTypes.ts"
+      ],
+      "importedBy": [
+        "src/app/scm/components/hq/HqPriceRankMaster.tsx"
+      ],
+      "fanIn": 1,
+      "apiEndpointsCalled": [],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "본사 공급업체 순위 관리(B-05 1~3순위 변경·2·3순위 활성 토글·이력 조회) 및 기준정보 관리(B-07 원료·정규화 품목·공급업체 포털유형 CRUD) 패널을 제공한다."
+    },
+    {
+      "path": "src/app/scm/components/hq/HqSettlementPanel.tsx",
+      "lines": 1384,
+      "sizeBytes": 53342,
+      "sizeKB": 52.1,
+      "layer": "L4_UI_SUBMODULES",
+      "layerLabel": "도메인 하위 패널·모달·타입 계층",
+      "menuId": "SCM_HQ_SETTLEMENT",
+      "counterpart": "src/app/scm/components/hq/HqTaxReconcileModals.tsx",
+      "exports": [
+        "default (HqSettlementPanel)"
+      ],
+      "internalImports": [
+        "src/app/scm/components/hq/HqDashboardAndApproval.tsx",
+        "src/app/scm/components/hq/HqTaxReconcileModals.tsx",
+        "src/app/scm/components/shared/ScmSharedUi.tsx",
+        "src/lib/scmClientApi.ts",
+        "src/lib/scmDemoTypes.ts"
+      ],
+      "importedBy": [
+        "src/app/scm/components/hq/HqInboundAndSettlement.tsx"
+      ],
+      "fanIn": 1,
+      "apiEndpointsCalled": [],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "본사 마감·정산 패널(B-06). 일·주·월·분기·연 단위 및 업체·품목·브랜드별 공급가·부가세·총액 아코디언 집계, 2시트 엑셀 다운로드, 매입 세금계산서 1:1 대사, 월 마감 잠금 및 지급요청 확정을 수행한다."
+    },
+    {
+      "path": "src/app/scm/components/hq/HqTaxReconcileModals.tsx",
+      "lines": 273,
+      "sizeBytes": 8700,
+      "sizeKB": 8.5,
+      "layer": "L4_UI_SUBMODULES",
+      "layerLabel": "도메인 하위 패널·모달·타입 계층",
+      "menuId": "SCM_HQ_SETTLEMENT",
+      "counterpart": "src/app/scm/components/hq/HqSettlementPanel.tsx",
+      "exports": [
+        "HqTaxInvoiceUpsertModal",
+        "HqTaxDiffApproveModal"
+      ],
+      "internalImports": [
+        "src/app/scm/components/shared/ScmSharedUi.tsx",
+        "src/lib/scmClientApi.ts",
+        "src/lib/scmDemoTypes.ts"
+      ],
+      "importedBy": [
+        "src/app/scm/components/hq/HqSettlementPanel.tsx"
+      ],
+      "fanIn": 1,
+      "apiEndpointsCalled": [],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "매입 전자세금계산서·면세계산서 수취 등록 및 대사 차액 소명 승인 모달을 제공하는 하위 컴포넌트"
+    },
+    {
+      "path": "src/app/scm/components/orderer/OrdererInboundHistView.tsx",
+      "lines": 560,
+      "sizeBytes": 19920,
+      "sizeKB": 19.5,
+      "layer": "L4_UI_SUBMODULES",
+      "layerLabel": "도메인 하위 패널·모달·타입 계층",
+      "menuId": "SCM_ORDERER_INBOUND_HIST",
+      "counterpart": "src/app/scm/components/hq/HqInboundAndSettlement.tsx",
+      "exports": [
+        "OrdererInboundHistProps",
+        "default (OrdererInboundHistView)"
+      ],
+      "internalImports": [
+        "src/app/scm/components/shared/ScmSharedUi.tsx",
+        "src/lib/hangulSearch.ts",
+        "src/lib/scmClientApi.ts",
+        "src/lib/scmDemoTypes.ts"
+      ],
+      "importedBy": [
+        "src/app/scm/components/orderer/OrdererWorkspace.tsx"
+      ],
+      "fanIn": 1,
+      "apiEndpointsCalled": [],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "발주자 입고 내역 화면(A-06). 소속 조직 입고·반품차감 이력 조회, 거래명세서 열람, 본사 확인 전 입고수량 정정 및 엑셀 내보내기를 제공한다."
+    },
+    {
+      "path": "src/app/scm/components/orderer/OrdererInboundView.tsx",
+      "lines": 1069,
+      "sizeBytes": 40073,
+      "sizeKB": 39.1,
+      "layer": "L4_UI_SUBMODULES",
+      "layerLabel": "도메인 하위 패널·모달·타입 계층",
+      "menuId": "SCM_ORDERER_INBOUND",
+      "counterpart": "src/app/api/scm/ocr/route.ts",
+      "exports": [
+        "OrdererInboundProcProps",
+        "OrdererInboundProcSection"
+      ],
+      "internalImports": [
+        "src/app/scm/components/shared/ScmSharedUi.tsx",
+        "src/lib/hangulSearch.ts",
+        "src/lib/scmClientApi.ts",
+        "src/lib/scmDemoTypes.ts"
+      ],
+      "importedBy": [
+        "src/app/scm/components/orderer/OrdererWorkspace.tsx"
+      ],
+      "fanIn": 1,
+      "apiEndpointsCalled": [],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "입고 확인 처리 화면(A-05). 회차별 분할입고 수량 입력, 초과입고 차단, 거래명세서 필수 첨부, 거래명세서 OCR 판독 대조 및 수량 반영, 잔량 마감 처리를 수행한다."
+    },
+    {
+      "path": "src/app/scm/components/orderer/OrdererListView.tsx",
+      "lines": 953,
+      "sizeBytes": 42974,
+      "sizeKB": 42,
+      "layer": "L4_UI_SUBMODULES",
+      "layerLabel": "도메인 하위 패널·모달·타입 계층",
+      "menuId": "SCM_ORDERER_LIST",
+      "counterpart": "src/app/scm/components/hq/HqDashboardAndApproval.tsx",
+      "exports": [
+        "OrderListStatusFilter",
+        "default (OrdererListView)"
+      ],
+      "internalImports": [
+        "src/app/scm/components/shared/ScmSharedUi.tsx",
+        "src/lib/hangulSearch.ts",
+        "src/lib/scmClientApi.ts",
+        "src/lib/scmDemoTypes.ts"
+      ],
+      "importedBy": [
+        "src/app/scm/components/orderer/OrdererWorkspace.tsx"
+      ],
+      "fanIn": 1,
+      "apiEndpointsCalled": [],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "발주 현황 및 단일 행 아코디언 상세 화면(A-03). 소속 조직 공동 조회, 4단계 진행 스텝, 발주 대 순입고 비교 그리드, 처리 이력 조회 및 작성자 본인 전용 수정·취소 제어를 제공한다."
+    },
+    {
+      "path": "src/app/scm/components/orderer/OrdererNewOrderView.tsx",
+      "lines": 1096,
+      "sizeBytes": 40784,
+      "sizeKB": 39.8,
+      "layer": "L4_UI_SUBMODULES",
+      "layerLabel": "도메인 하위 패널·모달·타입 계층",
+      "menuId": "SCM_ORDERER_NEW",
+      "counterpart": "src/app/scm/components/hq/HqRankAndMasterPanels.tsx",
+      "exports": [
+        "CartEntry",
+        "OrdererNewOrderViewProps",
+        "default (OrdererNewOrderView)"
+      ],
+      "internalImports": [
+        "src/app/scm/components/shared/ScmSharedUi.tsx",
+        "src/lib/hangulSearch.ts",
+        "src/lib/scmClientApi.ts",
+        "src/lib/scmDemoTypes.ts"
+      ],
+      "importedBy": [
+        "src/app/scm/components/orderer/OrdererWorkspace.tsx"
+      ],
+      "fanIn": 1,
+      "apiEndpointsCalled": [],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "발주 등록 화면(A-02). 임시저장 배너, 원료·별칭·초성 검색, 활성 1~3순위 업체 선택, 과다수량·배송요일·최소발주금액 경고 배지, 업체별 장바구니 자동 분리 채번 및 지난 발주 불러오기를 제공한다."
+    },
+    {
+      "path": "src/app/scm/components/orderer/OrdererWorkspace.tsx",
+      "lines": 653,
+      "sizeBytes": 22339,
+      "sizeKB": 21.8,
+      "layer": "L3_UI_TABS",
+      "layerLabel": "메뉴 탭 화면 계층",
+      "menuId": "SCM_ORDERER_HOME",
+      "counterpart": "src/app/scm/components/hq/HqDashboardAndApproval.tsx",
+      "exports": [
+        "OrdererWorkspaceProps",
+        "default (OrdererWorkspace)"
+      ],
+      "internalImports": [
+        "src/app/scm/components/orderer/OrdererInboundHistView.tsx",
+        "src/app/scm/components/orderer/OrdererInboundView.tsx",
+        "src/app/scm/components/orderer/OrdererListView.tsx",
+        "src/app/scm/components/orderer/OrdererNewOrderView.tsx",
+        "src/app/scm/components/shared/ScmSharedUi.tsx",
+        "src/lib/scmClientApi.ts",
+        "src/lib/scmDemoTypes.ts"
+      ],
+      "importedBy": [
+        "src/app/scm/page.tsx"
+      ],
+      "fanIn": 1,
+      "apiEndpointsCalled": [],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "발주자 상단 GNB(A-00), 구매관리 홈(A-01 상태 요약 카드·처리 필요 목록·처리 내역 토글) 및 발주·입고 하위 화면 전환을 담당하는 워크스페이스"
+    },
+    {
+      "path": "src/app/scm/components/shared/AlimtalkDrawer.tsx",
+      "lines": 256,
+      "sizeBytes": 10066,
+      "sizeKB": 9.8,
+      "layer": "L2_UI_SHARED",
+      "layerLabel": "공통 UI 컴포넌트 계층",
+      "menuId": "SCM_NOTI",
+      "counterpart": "src/app/scm/components/vendor/VendorMobileWorkspace.tsx",
+      "exports": [
+        "AlimtalkDrawerProps",
+        "default (AlimtalkDrawer)"
+      ],
+      "internalImports": [
+        "src/app/scm/components/shared/ScmSharedUi.tsx",
+        "src/lib/scmDemoTypes.ts"
+      ],
+      "importedBy": [
+        "src/app/scm/page.tsx"
+      ],
+      "fanIn": 1,
+      "apiEndpointsCalled": [],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "카카오 알림톡 및 LMS 대체발송 수신함 슬라이드 드로어(C-00). 수신 역할별 필터링, 말풍선 본문 조회 및 발주서 확인 링크 점프 동작을 제공한다."
+    },
+    {
+      "path": "src/app/scm/components/shared/ScmSharedUi.tsx",
+      "lines": 265,
+      "sizeBytes": 8371,
+      "sizeKB": 8.2,
+      "layer": "L2_UI_SHARED",
+      "layerLabel": "공통 UI 컴포넌트 계층",
+      "menuId": "SCM_SHARED",
+      "counterpart": null,
+      "exports": [
+        "ScmField",
+        "ScmStatusBadge",
+        "ScmErrorModal",
+        "ScmStatementPreviewModal",
+        "buildSampleStatementImage"
+      ],
+      "internalImports": [
+        "src/lib/scmClientApi.ts",
+        "src/lib/scmDemoTypes.ts"
+      ],
+      "importedBy": [
+        "src/app/scm/components/hq/HqApprovalModals.tsx",
+        "src/app/scm/components/hq/HqDashboardAndApproval.tsx",
+        "src/app/scm/components/hq/HqDashboardPanel.tsx",
+        "src/app/scm/components/hq/HqInboundAndSettlement.tsx",
+        "src/app/scm/components/hq/HqPriceRankMaster.tsx",
+        "src/app/scm/components/hq/HqRankAndMasterPanels.tsx",
+        "src/app/scm/components/hq/HqSettlementPanel.tsx",
+        "src/app/scm/components/hq/HqTaxReconcileModals.tsx",
+        "src/app/scm/components/orderer/OrdererInboundHistView.tsx",
+        "src/app/scm/components/orderer/OrdererInboundView.tsx",
+        "src/app/scm/components/orderer/OrdererListView.tsx",
+        "src/app/scm/components/orderer/OrdererNewOrderView.tsx",
+        "src/app/scm/components/orderer/OrdererWorkspace.tsx",
+        "src/app/scm/components/shared/AlimtalkDrawer.tsx",
+        "src/app/scm/components/vendor/VendorMobileWorkspace.tsx",
+        "src/app/scm/page.tsx"
+      ],
+      "fanIn": 16,
+      "apiEndpointsCalled": [],
+      "dbTables": [],
+      "optimizationSignals": [
+        "HIGH_COUPLING_HUB"
+      ],
+      "description": "식자재 구매관리 공용 UI 모듈. 세로 스택 입력 필드(ScmField), 10단계 진행상태·지연 배지(ScmStatusBadge), 오류 표시 모달(ScmErrorModal), 거래명세서 뷰어 및 시연용 명세서 이미지 생성 함수를 제공한다."
+    },
+    {
+      "path": "src/app/scm/components/vendor/VendorMobileWorkspace.tsx",
+      "lines": 959,
+      "sizeBytes": 38002,
+      "sizeKB": 37.1,
+      "layer": "L3_UI_TABS",
+      "layerLabel": "메뉴 탭 화면 계층",
+      "menuId": "SCM_VENDOR_MOBILE",
+      "counterpart": "src/app/scm/components/shared/AlimtalkDrawer.tsx",
+      "exports": [
+        "VendorMobileWorkspaceProps",
+        "default (VendorMobileWorkspace)"
+      ],
+      "internalImports": [
+        "src/app/scm/components/shared/ScmSharedUi.tsx",
+        "src/lib/scmClientApi.ts",
+        "src/lib/scmDemoTypes.ts"
+      ],
+      "importedBy": [
+        "src/app/scm/page.tsx"
+      ],
+      "fanIn": 1,
+      "apiEndpointsCalled": [],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "외부 협력업체 모바일 발주서 확인 화면(C-01·C-02). 보안 토큰 바인딩, 미확인 건수 상단 고정 배너, 아코디언 발주서 인쇄·PDF, 건별 확인 후 다음 미확인 건 자동 펼침, 조건변경 및 납품불가 회신을 제공한다."
+    },
+    {
+      "path": "src/app/scm/layout.tsx",
+      "lines": 24,
+      "sizeBytes": 690,
+      "sizeKB": 0.7,
+      "layer": "L1_SHELL_SECURITY",
+      "layerLabel": "진입 셸 및 보안 가드 계층",
+      "menuId": "SCM_SHELL",
+      "counterpart": "src/app/scm/scm-theme.css",
+      "exports": [
+        "viewport",
+        "metadata",
+        "default (ScmDemoLayout)"
+      ],
+      "internalImports": [
+        "src/app/scm/scm-theme.css"
+      ],
+      "importedBy": [],
+      "fanIn": 0,
+      "apiEndpointsCalled": [],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "식자재 구매관리 데모 라우트 레이아웃. 뷰포트 규격, 메타데이터 및 전용 테마 스타일시트를 로드한다."
+    },
+    {
+      "path": "src/app/scm/page.tsx",
+      "lines": 793,
+      "sizeBytes": 28909,
+      "sizeKB": 28.2,
+      "layer": "L1_SHELL_SECURITY",
+      "layerLabel": "진입 셸 및 보안 가드 계층",
+      "menuId": "SCM_SHELL",
+      "counterpart": "src/app/api/scm/bootstrap/route.ts",
+      "exports": [
+        "default (ScmDemoMainPage)"
+      ],
+      "internalImports": [
+        "src/app/scm/components/hq/HqDashboardAndApproval.tsx",
+        "src/app/scm/components/hq/HqInboundAndSettlement.tsx",
+        "src/app/scm/components/hq/HqPriceRankMaster.tsx",
+        "src/app/scm/components/orderer/OrdererWorkspace.tsx",
+        "src/app/scm/components/shared/AlimtalkDrawer.tsx",
+        "src/app/scm/components/shared/ScmSharedUi.tsx",
+        "src/app/scm/components/vendor/VendorMobileWorkspace.tsx",
+        "src/lib/scmClientApi.ts",
+        "src/lib/scmDemoTypes.ts"
+      ],
+      "importedBy": [],
+      "fanIn": 0,
+      "apiEndpointsCalled": [],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "식자재 구매관리 데모 메인 오케스트레이터 페이지. 역할·페르소나 전환 바, 모바일 프레임 토글, 본사 좌측 LNB, 알림톡 수신함 드로어 및 데이터 초기화 흐름을 제어한다."
+    },
+    {
+      "path": "src/app/scm/scm-theme.css",
+      "lines": 304,
+      "sizeBytes": 6726,
+      "sizeKB": 6.6,
+      "layer": "L1_SHELL_SECURITY",
+      "layerLabel": "진입 셸 및 보안 가드 계층",
+      "menuId": "SCM_SHELL",
+      "counterpart": "src/app/scm/layout.tsx",
+      "exports": [],
+      "internalImports": [],
+      "importedBy": [
+        "src/app/scm/layout.tsx"
+      ],
+      "fanIn": 1,
+      "apiEndpointsCalled": [],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "식자재 구매관리 데모 웹앱 스타일시트. 페이퍼·화이트 테마 컬러 토큰, 그림자 제거, 세로 레이블 스택, 39px 고밀도 그리드 및 발주서 인쇄 규칙을 정의한다."
     },
     {
       "path": "src/app/share/[code]/page.tsx",
@@ -8191,9 +9869,10 @@
         "src/app/api/erp/expenses/route.ts",
         "src/app/api/erp/partners/ocr-bank/route.ts",
         "src/app/api/erp/partners/ocr-biz-cert/route.ts",
-        "src/app/api/erp/partners/ocr-card/route.ts"
+        "src/app/api/erp/partners/ocr-card/route.ts",
+        "src/app/api/scm/ocr/route.ts"
       ],
-      "fanIn": 5,
+      "fanIn": 6,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [],
@@ -8740,15 +10419,309 @@
         "src/app/erp/components/service/useServiceTabController.ts",
         "src/app/erp/components/tax-invoice/useTaxInvoiceController.ts",
         "src/app/erp/components/trade/tradeHelpers.ts",
+        "src/app/scm/components/orderer/OrdererInboundHistView.tsx",
+        "src/app/scm/components/orderer/OrdererInboundView.tsx",
+        "src/app/scm/components/orderer/OrdererListView.tsx",
+        "src/app/scm/components/orderer/OrdererNewOrderView.tsx",
         "src/lib/tradeInventoryDomain.ts"
       ],
-      "fanIn": 18,
+      "fanIn": 22,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [
         "HIGH_COUPLING_HUB"
       ],
       "description": "복자음 분해, 초성 추출, 정규식 매처 캐싱, 다중 토큰 AND 통합검색, 거래처명 정제 및 가나다순 정렬을 수행하는 한글 초성 검색 유틸"
+    },
+    {
+      "path": "src/lib/hrClientApi.ts",
+      "lines": 67,
+      "sizeBytes": 2046,
+      "sizeKB": 2,
+      "layer": "L8_DOMAIN_LIBS",
+      "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
+      "menuId": "HR_SHARED",
+      "counterpart": null,
+      "exports": [
+        "hrApiFetch",
+        "exportHrRowsToXlsx",
+        "formatKrCurrency"
+      ],
+      "internalImports": [],
+      "importedBy": [
+        "src/app/hr/components/desktop/DesktopApprovalInboxView.tsx",
+        "src/app/hr/components/desktop/DesktopAttendanceLedgerView.tsx",
+        "src/app/hr/components/desktop/DesktopContractCertView.tsx",
+        "src/app/hr/components/desktop/DesktopNoticeBoardRoomView.tsx",
+        "src/app/hr/components/desktop/DesktopOrgDirectoryView.tsx",
+        "src/app/hr/components/desktop/DesktopPayrollSlipView.tsx",
+        "src/app/hr/components/desktop/DesktopScheduleLocationView.tsx",
+        "src/app/hr/components/desktop/HrLoginScreen.tsx",
+        "src/app/hr/components/mobile/MobileBoardTab.tsx",
+        "src/app/hr/components/mobile/MobileDocsAndOrgTab.tsx",
+        "src/app/hr/components/mobile/MobilePunchTab.tsx",
+        "src/app/hr/components/mobile/MobileRequestTab.tsx",
+        "src/app/hr/page.tsx"
+      ],
+      "fanIn": 13,
+      "apiEndpointsCalled": [],
+      "dbTables": [],
+      "optimizationSignals": [
+        "HIGH_COUPLING_HUB"
+      ],
+      "description": "독립 인사·근태 클라이언트 fetch 오류 검증 래퍼(hrApiFetch), SheetJS 기반 엑셀(.xlsx) 내보내기(exportHrRowsToXlsx) 및 원화 통화 포맷 함수를 제공하는 유틸 모듈"
+    },
+    {
+      "path": "src/lib/hrStandaloneDomain.ts",
+      "lines": 363,
+      "sizeBytes": 10364,
+      "sizeKB": 10.1,
+      "layer": "L8_DOMAIN_LIBS",
+      "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
+      "menuId": "HR_SHARED",
+      "counterpart": "src/lib/hrStandaloneTypes.ts",
+      "exports": [
+        "calculateHaversineMeters",
+        "normalizeClientIp",
+        "matchesAllowedIp",
+        "AttendanceVerifyEvaluation",
+        "evaluateAttendanceVerification",
+        "calculateWorkMinutes",
+        "formatMinutesAsHoursText",
+        "getKstTodayYmd",
+        "getKstCurrentYm",
+        "formatKstTimeHm",
+        "calculateLeaveDeductDays",
+        "StatutoryPayrollCalcInput",
+        "StatutoryPayrollCalcOutput",
+        "calculateStatutoryPayroll",
+        "renderContractTemplateBody"
+      ],
+      "internalImports": [
+        "src/lib/hrStandaloneTypes.ts"
+      ],
+      "importedBy": [
+        "src/app/api/hr/attendance/route.ts",
+        "src/app/api/hr/bootstrap/route.ts",
+        "src/app/api/hr/contracts/route.ts",
+        "src/app/api/hr/organization/route.ts",
+        "src/app/api/hr/payroll/route.ts",
+        "src/app/api/hr/requests/route.ts",
+        "src/app/hr/components/desktop/DesktopApprovalInboxView.tsx",
+        "src/app/hr/components/desktop/DesktopAttendanceLedgerView.tsx",
+        "src/app/hr/components/desktop/DesktopContractCertView.tsx",
+        "src/app/hr/components/desktop/DesktopOrgDirectoryView.tsx",
+        "src/app/hr/components/mobile/MobileDocsAndOrgTab.tsx",
+        "src/app/hr/components/mobile/MobilePunchTab.tsx",
+        "src/app/hr/components/mobile/MobileRecordsTab.tsx",
+        "src/app/hr/components/mobile/MobileRequestTab.tsx",
+        "src/app/hr/page.tsx",
+        "src/lib/hrStandaloneSchema.ts"
+      ],
+      "fanIn": 16,
+      "apiEndpointsCalled": [],
+      "dbTables": [],
+      "optimizationSignals": [
+        "HIGH_COUPLING_HUB"
+      ],
+      "description": "Haversine GPS 거리 계산, 공인IP 패턴 매칭, 출퇴근 인증 판정, 근로시간·연차 차감일수 산출, 4대보험·원천세 급여 계산 및 계약서 변수 치환을 수행하는 순수 도메인 모듈"
+    },
+    {
+      "path": "src/lib/hrStandaloneSchema.ts",
+      "lines": 607,
+      "sizeBytes": 33836,
+      "sizeKB": 33,
+      "layer": "L8_DOMAIN_LIBS",
+      "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
+      "menuId": "HR_SHARED",
+      "counterpart": null,
+      "exports": [
+        "ensureHrStandaloneSchema"
+      ],
+      "internalImports": [
+        "src/lib/hrStandaloneDomain.ts",
+        "src/lib/piiCrypto.ts",
+        "src/lib/supabaseErp.ts"
+      ],
+      "importedBy": [
+        "src/app/api/hr/attendance/route.ts",
+        "src/app/api/hr/auth/login/route.ts",
+        "src/app/api/hr/auth/logout/route.ts",
+        "src/app/api/hr/auth/session/route.ts",
+        "src/app/api/hr/board/route.ts",
+        "src/app/api/hr/bootstrap/route.ts",
+        "src/app/api/hr/contracts/route.ts",
+        "src/app/api/hr/organization/route.ts",
+        "src/app/api/hr/payroll/route.ts",
+        "src/app/api/hr/requests/route.ts",
+        "src/app/api/hr/rooms/route.ts",
+        "src/app/api/hr/schedules/route.ts"
+      ],
+      "fanIn": 12,
+      "apiEndpointsCalled": [],
+      "dbTables": [
+        "hr_sa_attendance_logs",
+        "hr_sa_board_posts",
+        "hr_sa_board_reads",
+        "hr_sa_certificates",
+        "hr_sa_contract_templates",
+        "hr_sa_contracts",
+        "hr_sa_departments",
+        "hr_sa_employees",
+        "hr_sa_meeting_rooms",
+        "hr_sa_payrolls",
+        "hr_sa_requests",
+        "hr_sa_room_bookings",
+        "hr_sa_work_locations",
+        "hr_sa_work_schedules"
+      ],
+      "optimizationSignals": [
+        "HIGH_COUPLING_HUB"
+      ],
+      "description": "기존 erp_* 테이블과 분리된 hr_sa_* 14개 PostgreSQL 테이블·인덱스 멱등 생성 및 부서·스케줄·근무지·테스트 계정·근태·공지·계약·급여 초기 시드를 초기화하는 서버 모듈"
+    },
+    {
+      "path": "src/lib/hrStandaloneSession.ts",
+      "lines": 184,
+      "sizeBytes": 5753,
+      "sizeKB": 5.6,
+      "layer": "L8_DOMAIN_LIBS",
+      "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
+      "menuId": "HR_AUTH",
+      "counterpart": "src/lib/erpSessionToken.ts",
+      "exports": [
+        "HR_SESSION_COOKIE_NAME",
+        "HR_SESSION_TTL_SECONDS",
+        "HrSessionPayload",
+        "signHrSessionToken",
+        "verifyHrSessionToken",
+        "extractHrCookieValue",
+        "getHrSessionFromRequest",
+        "buildHrSessionSetCookieHeader",
+        "buildHrSessionClearCookieHeader",
+        "extractHrRequestClientIp"
+      ],
+      "internalImports": [
+        "src/lib/hrStandaloneTypes.ts"
+      ],
+      "importedBy": [
+        "src/app/api/hr/attendance/route.ts",
+        "src/app/api/hr/auth/login/route.ts",
+        "src/app/api/hr/auth/logout/route.ts",
+        "src/app/api/hr/auth/session/route.ts",
+        "src/app/api/hr/board/route.ts",
+        "src/app/api/hr/bootstrap/route.ts",
+        "src/app/api/hr/contracts/route.ts",
+        "src/app/api/hr/organization/route.ts",
+        "src/app/api/hr/payroll/route.ts",
+        "src/app/api/hr/requests/route.ts",
+        "src/app/api/hr/rooms/route.ts",
+        "src/app/api/hr/schedules/route.ts",
+        "src/middleware.ts"
+      ],
+      "fanIn": 13,
+      "apiEndpointsCalled": [],
+      "dbTables": [],
+      "optimizationSignals": [
+        "HIGH_COUPLING_HUB"
+      ],
+      "description": "독립 인사·근태 웹앱 전용 HMAC-SHA256 세션 토큰(dragonrpa_hr_session) 서명·검증, 쿠키 헤더 생성 및 클라이언트 공인IP 추출을 제공하는 보안 모듈"
+    },
+    {
+      "path": "src/lib/hrStandaloneTypes.ts",
+      "lines": 452,
+      "sizeBytes": 10989,
+      "sizeKB": 10.7,
+      "layer": "L8_DOMAIN_LIBS",
+      "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
+      "menuId": "HR_SHARED",
+      "counterpart": "src/lib/hrStandaloneDomain.ts",
+      "exports": [
+        "HrRoleCode",
+        "HrEmploymentStatus",
+        "HrScheduleType",
+        "HrPunchType",
+        "HrVerifyStatus",
+        "HrVerifyMethod",
+        "HrRequestCategory",
+        "HrRequestType",
+        "HrApprovalStatus",
+        "HrContractStatus",
+        "HrCertificateType",
+        "HrPayrollStatus",
+        "HrBoardCategory",
+        "HrMobileTabKey",
+        "HrDesktopMenuKey",
+        "HR_ROLE_LABELS",
+        "HR_EMPLOYMENT_STATUS_LABELS",
+        "HR_SCHEDULE_TYPE_LABELS",
+        "HR_PUNCH_TYPE_LABELS",
+        "HR_VERIFY_STATUS_LABELS",
+        "HR_VERIFY_METHOD_LABELS",
+        "HR_REQUEST_TYPE_LABELS",
+        "HR_APPROVAL_STATUS_LABELS",
+        "HR_CONTRACT_STATUS_LABELS",
+        "HR_CERTIFICATE_TYPE_LABELS",
+        "HR_PAYROLL_STATUS_LABELS",
+        "HR_BOARD_CATEGORY_LABELS",
+        "HR_MOBILE_TABS",
+        "HR_DESKTOP_MENUS",
+        "HrSessionUser",
+        "HrDepartment",
+        "HrEmployeePublic",
+        "HrEmployeeCard",
+        "HrWorkSchedule",
+        "HrWorkLocation",
+        "HrAttendanceRecord",
+        "HrApprovalRequest",
+        "HrBoardReaderItem",
+        "HrBoardPost",
+        "HrContractTemplate",
+        "HrContractDoc",
+        "HrCertificateIssue",
+        "HrPayrollItem",
+        "HrMeetingRoom",
+        "HrRoomBooking",
+        "HrBootstrapPayload"
+      ],
+      "internalImports": [],
+      "importedBy": [
+        "src/app/api/hr/attendance/route.ts",
+        "src/app/api/hr/auth/login/route.ts",
+        "src/app/api/hr/auth/session/route.ts",
+        "src/app/api/hr/board/route.ts",
+        "src/app/api/hr/bootstrap/route.ts",
+        "src/app/api/hr/contracts/route.ts",
+        "src/app/api/hr/organization/route.ts",
+        "src/app/api/hr/payroll/route.ts",
+        "src/app/api/hr/requests/route.ts",
+        "src/app/api/hr/rooms/route.ts",
+        "src/app/api/hr/schedules/route.ts",
+        "src/app/hr/components/desktop/DesktopApprovalInboxView.tsx",
+        "src/app/hr/components/desktop/DesktopAttendanceLedgerView.tsx",
+        "src/app/hr/components/desktop/DesktopContractCertView.tsx",
+        "src/app/hr/components/desktop/DesktopNoticeBoardRoomView.tsx",
+        "src/app/hr/components/desktop/DesktopOrgDirectoryView.tsx",
+        "src/app/hr/components/desktop/DesktopPayrollSlipView.tsx",
+        "src/app/hr/components/desktop/DesktopScheduleLocationView.tsx",
+        "src/app/hr/components/desktop/HrLoginScreen.tsx",
+        "src/app/hr/components/mobile/HrMobileAppShell.tsx",
+        "src/app/hr/components/mobile/MobileBoardTab.tsx",
+        "src/app/hr/components/mobile/MobileDocsAndOrgTab.tsx",
+        "src/app/hr/components/mobile/MobilePunchTab.tsx",
+        "src/app/hr/components/mobile/MobileRecordsTab.tsx",
+        "src/app/hr/components/mobile/MobileRequestTab.tsx",
+        "src/app/hr/page.tsx",
+        "src/lib/hrStandaloneDomain.ts",
+        "src/lib/hrStandaloneSession.ts"
+      ],
+      "fanIn": 28,
+      "apiEndpointsCalled": [],
+      "dbTables": [],
+      "optimizationSignals": [
+        "HIGH_COUPLING_HUB"
+      ],
+      "description": "독립 인사·근태 웹앱 전 계층 공용 타입·상수·한글 레이블 매핑 및 부트스트랩 응답 인터페이스(HrBootstrapPayload)를 정의하는 SSOT 모듈"
     },
     {
       "path": "src/lib/ibkBankParser.ts",
@@ -8904,10 +10877,13 @@
         "src/app/api/erp/payroll/route.ts",
         "src/app/api/erp/rental-directory/route.ts",
         "src/app/api/erp/shareholder-registry/route.ts",
+        "src/app/api/hr/auth/login/route.ts",
+        "src/app/api/hr/organization/route.ts",
         "src/lib/groqServerKey.ts",
+        "src/lib/hrStandaloneSchema.ts",
         "src/lib/r2ErpVault.ts"
       ],
-      "fanIn": 12,
+      "fanIn": 15,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [
@@ -9311,6 +11287,289 @@
       "description": "erp_rental_contracts.rate_basis 및 erp_rental_assets.current_daily_rate 컬럼을 멱등 추가하는 서버 전용 렌탈 스키마 초기화 모듈"
     },
     {
+      "path": "src/lib/scmClientApi.ts",
+      "lines": 161,
+      "sizeBytes": 4838,
+      "sizeKB": 4.7,
+      "layer": "L8_DOMAIN_LIBS",
+      "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
+      "menuId": "SCM_SHARED",
+      "counterpart": "src/app/api/scm/action/route.ts",
+      "exports": [
+        "ScmActionResult",
+        "fetchScmBootstrap",
+        "postScmAction",
+        "runScmStatementOcr",
+        "fmtKrw",
+        "fmtNum",
+        "calcLineAmounts",
+        "checkShipDayMatch",
+        "statusTone",
+        "exportScmExcelSheets"
+      ],
+      "internalImports": [
+        "src/lib/scmDemoTypes.ts"
+      ],
+      "importedBy": [
+        "src/app/scm/components/hq/HqApprovalModals.tsx",
+        "src/app/scm/components/hq/HqDashboardAndApproval.tsx",
+        "src/app/scm/components/hq/HqDashboardPanel.tsx",
+        "src/app/scm/components/hq/HqInboundAndSettlement.tsx",
+        "src/app/scm/components/hq/HqPriceRankMaster.tsx",
+        "src/app/scm/components/hq/HqRankAndMasterPanels.tsx",
+        "src/app/scm/components/hq/HqSettlementPanel.tsx",
+        "src/app/scm/components/hq/HqTaxReconcileModals.tsx",
+        "src/app/scm/components/orderer/OrdererInboundHistView.tsx",
+        "src/app/scm/components/orderer/OrdererInboundView.tsx",
+        "src/app/scm/components/orderer/OrdererListView.tsx",
+        "src/app/scm/components/orderer/OrdererNewOrderView.tsx",
+        "src/app/scm/components/orderer/OrdererWorkspace.tsx",
+        "src/app/scm/components/shared/ScmSharedUi.tsx",
+        "src/app/scm/components/vendor/VendorMobileWorkspace.tsx",
+        "src/app/scm/page.tsx"
+      ],
+      "fanIn": 16,
+      "apiEndpointsCalled": [
+        "/api/scm/action",
+        "/api/scm/bootstrap",
+        "/api/scm/ocr"
+      ],
+      "dbTables": [],
+      "optimizationSignals": [
+        "HIGH_COUPLING_HUB"
+      ],
+      "description": "식자재 구매관리 데모 클라이언트 API 호출 래퍼, 통화·수량 포맷팅, 배송가능요일 매칭 검증, 상태 배지 색상 매핑 및 멀티시트 엑셀(.xlsx) 다운로드 함수를 제공하는 유틸 모듈"
+    },
+    {
+      "path": "src/lib/scmDemoDomain.ts",
+      "lines": 1182,
+      "sizeBytes": 48752,
+      "sizeKB": 47.6,
+      "layer": "L8_DOMAIN_LIBS",
+      "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
+      "menuId": "SCM_SHARED",
+      "counterpart": "src/lib/scmDemoTypes.ts",
+      "exports": [
+        "ScmDomainError",
+        "ExecuteScmActionOutput",
+        "assertHqRole",
+        "maskMobileNumber",
+        "calcScmLineAmounts",
+        "parseKstTimestampMs",
+        "computePoDelayInfo",
+        "resolveScmActiveUser",
+        "buildScmBootstrapPayload",
+        "nextPoNo",
+        "nextGrNo",
+        "insertPoLog",
+        "insertNotiLog",
+        "assertMonthUnlocked",
+        "syncPeriodLockSummary",
+        "recalculatePoInboundTotals",
+        "computeRetroPreviewRows",
+        "applySinglePriceChange"
+      ],
+      "internalImports": [
+        "src/lib/scmDemoSeed.ts",
+        "src/lib/scmDemoTypes.ts"
+      ],
+      "importedBy": [
+        "src/app/api/scm/action/route.ts",
+        "src/app/api/scm/bootstrap/route.ts"
+      ],
+      "fanIn": 2,
+      "apiEndpointsCalled": [],
+      "dbTables": [
+        "scm_demo_auth_logs",
+        "scm_demo_gr_drafts",
+        "scm_demo_grs",
+        "scm_demo_item_vendors",
+        "scm_demo_items",
+        "scm_demo_materials",
+        "scm_demo_noti_logs",
+        "scm_demo_orgs",
+        "scm_demo_period_locks",
+        "scm_demo_po_lines",
+        "scm_demo_po_logs",
+        "scm_demo_pos",
+        "scm_demo_price_hists",
+        "scm_demo_rank_logs",
+        "scm_demo_tax_invoices",
+        "scm_demo_users",
+        "scm_demo_vendors"
+      ],
+      "optimizationSignals": [],
+      "description": "연락처 마스킹, 24시간·납기 경과 지연 산출, 과세·면세 금액 계산, 역할·소속 조직별 조회 범위 격리, 입고·반품 누적 재계산, 단가 소급 시뮬레이션 및 마감월 잠금 방어를 수행하는 도메인 모듈"
+    },
+    {
+      "path": "src/lib/scmDemoSchema.ts",
+      "lines": 378,
+      "sizeBytes": 13024,
+      "sizeKB": 12.7,
+      "layer": "L8_DOMAIN_LIBS",
+      "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
+      "menuId": "SCM_SHARED",
+      "counterpart": "src/lib/scmDemoSeed.ts",
+      "exports": [
+        "ensureScmDemoReady"
+      ],
+      "internalImports": [
+        "src/lib/scmDemoSeed.ts",
+        "src/lib/supabaseErp.ts"
+      ],
+      "importedBy": [
+        "src/app/api/scm/action/route.ts",
+        "src/app/api/scm/bootstrap/route.ts",
+        "src/app/api/scm/ocr/route.ts"
+      ],
+      "fanIn": 3,
+      "apiEndpointsCalled": [],
+      "dbTables": [
+        "scm_demo_auth_logs",
+        "scm_demo_gr_drafts",
+        "scm_demo_grs",
+        "scm_demo_item_vendors",
+        "scm_demo_items",
+        "scm_demo_materials",
+        "scm_demo_noti_logs",
+        "scm_demo_orgs",
+        "scm_demo_period_locks",
+        "scm_demo_po_lines",
+        "scm_demo_po_logs",
+        "scm_demo_pos",
+        "scm_demo_price_hists",
+        "scm_demo_rank_logs",
+        "scm_demo_tax_invoices",
+        "scm_demo_users",
+        "scm_demo_vendors"
+      ],
+      "optimizationSignals": [],
+      "description": "운영 erp_* 및 hr_sa_* 테이블과 분리된 scm_demo_* 17개 PostgreSQL 테이블·인덱스 멱등 생성 및 빈 스키마 시드 자동 적재를 수행하는 서버 모듈"
+    },
+    {
+      "path": "src/lib/scmDemoSeed.ts",
+      "lines": 1327,
+      "sizeBytes": 61493,
+      "sizeKB": 60.1,
+      "layer": "L8_DOMAIN_LIBS",
+      "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
+      "menuId": "SCM_SHARED",
+      "counterpart": "src/lib/scmDemoSchema.ts",
+      "exports": [
+        "getKstNowParts",
+        "shiftKstYmd",
+        "getPrevYearMonth",
+        "StatementSvgLine",
+        "buildKoreanStatementSvgDataUrl",
+        "seedScmDemoData"
+      ],
+      "internalImports": [],
+      "importedBy": [
+        "src/app/api/scm/action/route.ts",
+        "src/app/api/scm/ocr/route.ts",
+        "src/lib/scmDemoDomain.ts",
+        "src/lib/scmDemoSchema.ts"
+      ],
+      "fanIn": 4,
+      "apiEndpointsCalled": [],
+      "dbTables": [
+        "scm_demo_auth_logs",
+        "scm_demo_gr_drafts",
+        "scm_demo_grs",
+        "scm_demo_item_vendors",
+        "scm_demo_items",
+        "scm_demo_materials",
+        "scm_demo_noti_logs",
+        "scm_demo_orgs",
+        "scm_demo_period_locks",
+        "scm_demo_po_lines",
+        "scm_demo_po_logs",
+        "scm_demo_pos",
+        "scm_demo_price_hists",
+        "scm_demo_rank_logs",
+        "scm_demo_tax_invoices",
+        "scm_demo_users",
+        "scm_demo_vendors"
+      ],
+      "optimizationSignals": [],
+      "description": "KST 기준일 상대 일자 기반으로 데모 조직 5곳, 공급업체 10곳, 페르소나 계정 10명, 원료·정규화 품목 26종, 복수 순위 단가, 상태별 발주 16건, SVG 거래명세서, 세금계산서 및 월마감 데이터를 적재·초기화하는 시드 모듈"
+    },
+    {
+      "path": "src/lib/scmDemoTypes.ts",
+      "lines": 460,
+      "sizeBytes": 10111,
+      "sizeKB": 9.9,
+      "layer": "L8_DOMAIN_LIBS",
+      "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
+      "menuId": "SCM_SHARED",
+      "counterpart": "src/lib/scmDemoDomain.ts",
+      "exports": [
+        "ScmRoleCode",
+        "ScmPoStatus",
+        "SCM_STATUS_LABELS",
+        "SCM_ROLE_LABELS",
+        "ScmOrgType",
+        "ScmTaxType",
+        "ScmVendorPortalType",
+        "ScmAckType",
+        "ScmGrType",
+        "ScmOrdererMenuKey",
+        "ScmHqMenuKey",
+        "ScmOrg",
+        "ScmVendor",
+        "ScmUser",
+        "ScmAuthLog",
+        "ScmMaterial",
+        "ScmItem",
+        "ScmItemVendor",
+        "ScmPriceHist",
+        "ScmPoLine",
+        "ScmPoHeader",
+        "ScmOcrLineMatch",
+        "ScmOcrVerificationResult",
+        "ScmGrRecord",
+        "ScmGrDraft",
+        "ScmPoLog",
+        "ScmNotiLog",
+        "ScmRankLog",
+        "ScmTaxInvoice",
+        "ScmPeriodLock",
+        "ScmRetroPreviewRow",
+        "ScmBootstrapPayload"
+      ],
+      "internalImports": [],
+      "importedBy": [
+        "src/app/api/scm/action/route.ts",
+        "src/app/api/scm/ocr/route.ts",
+        "src/app/scm/components/hq/HqApprovalModals.tsx",
+        "src/app/scm/components/hq/HqDashboardAndApproval.tsx",
+        "src/app/scm/components/hq/HqDashboardPanel.tsx",
+        "src/app/scm/components/hq/HqInboundAndSettlement.tsx",
+        "src/app/scm/components/hq/HqPriceRankMaster.tsx",
+        "src/app/scm/components/hq/HqRankAndMasterPanels.tsx",
+        "src/app/scm/components/hq/HqSettlementPanel.tsx",
+        "src/app/scm/components/hq/HqTaxReconcileModals.tsx",
+        "src/app/scm/components/orderer/OrdererInboundHistView.tsx",
+        "src/app/scm/components/orderer/OrdererInboundView.tsx",
+        "src/app/scm/components/orderer/OrdererListView.tsx",
+        "src/app/scm/components/orderer/OrdererNewOrderView.tsx",
+        "src/app/scm/components/orderer/OrdererWorkspace.tsx",
+        "src/app/scm/components/shared/AlimtalkDrawer.tsx",
+        "src/app/scm/components/shared/ScmSharedUi.tsx",
+        "src/app/scm/components/vendor/VendorMobileWorkspace.tsx",
+        "src/app/scm/page.tsx",
+        "src/lib/scmClientApi.ts",
+        "src/lib/scmDemoDomain.ts"
+      ],
+      "fanIn": 21,
+      "apiEndpointsCalled": [],
+      "dbTables": [],
+      "optimizationSignals": [
+        "HIGH_COUPLING_HUB"
+      ],
+      "description": "식자재 구매관리 데모 전 계층 공용 타입·10단계 진행상태 상수·역할 코드 및 부트스트랩 페이로드 인터페이스를 정의하는 SSOT 모듈"
+    },
+    {
       "path": "src/lib/supabaseErp.ts",
       "lines": 35,
       "sizeBytes": 1100,
@@ -9383,15 +11642,31 @@
         "src/app/api/erp/warranties/claims/route.ts",
         "src/app/api/erp/warranties/route.ts",
         "src/app/api/erp/work-improvements/route.ts",
+        "src/app/api/hr/attendance/route.ts",
+        "src/app/api/hr/auth/login/route.ts",
+        "src/app/api/hr/auth/session/route.ts",
+        "src/app/api/hr/board/route.ts",
+        "src/app/api/hr/bootstrap/route.ts",
+        "src/app/api/hr/contracts/route.ts",
+        "src/app/api/hr/organization/route.ts",
+        "src/app/api/hr/payroll/route.ts",
+        "src/app/api/hr/requests/route.ts",
+        "src/app/api/hr/rooms/route.ts",
+        "src/app/api/hr/schedules/route.ts",
+        "src/app/api/scm/action/route.ts",
+        "src/app/api/scm/bootstrap/route.ts",
+        "src/app/api/scm/ocr/route.ts",
         "src/app/api/share/[code]/download/route.ts",
         "src/app/api/share/[code]/route.ts",
         "src/lib/erpBankReconcileService.ts",
         "src/lib/erpRbacGuard.ts",
         "src/lib/erpSecurityAudit.ts",
         "src/lib/groqServerKey.ts",
-        "src/lib/r2ErpVault.ts"
+        "src/lib/hrStandaloneSchema.ts",
+        "src/lib/r2ErpVault.ts",
+        "src/lib/scmDemoSchema.ts"
       ],
-      "fanIn": 65,
+      "fanIn": 81,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [
@@ -9447,9 +11722,9 @@
     },
     {
       "path": "src/middleware.ts",
-      "lines": 110,
-      "sizeBytes": 4024,
-      "sizeKB": 3.9,
+      "lines": 145,
+      "sizeBytes": 5275,
+      "sizeKB": 5.2,
       "layer": "L1_SHELL_SECURITY",
       "layerLabel": "진입 셸 및 보안 가드 계층",
       "menuId": "SECURITY",
@@ -9459,7 +11734,8 @@
         "config"
       ],
       "internalImports": [
-        "src/lib/erpSessionToken.ts"
+        "src/lib/erpSessionToken.ts",
+        "src/lib/hrStandaloneSession.ts"
       ],
       "importedBy": [],
       "fanIn": 0,
@@ -9467,7 +11743,11 @@
         "/api/erp",
         "/api/erp/auth/login",
         "/api/erp/auth/logout",
-        "/api/erp/auth/session"
+        "/api/erp/auth/session",
+        "/api/hr",
+        "/api/hr/auth/login",
+        "/api/hr/auth/logout",
+        "/api/hr/auth/session"
       ],
       "dbTables": [],
       "optimizationSignals": [],

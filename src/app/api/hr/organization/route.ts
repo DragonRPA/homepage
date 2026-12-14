@@ -1,0 +1,477 @@
+import { NextResponse } from "next/server";
+import { ensureHrStandaloneSchema } from "@/lib/hrStandaloneSchema";
+import { getErpPool } from "@/lib/supabaseErp";
+import { getHrSessionFromRequest } from "@/lib/hrStandaloneSession";
+import { hashPassword } from "@/lib/piiCrypto";
+import { getKstTodayYmd } from "@/lib/hrStandaloneDomain";
+import type { HrEmploymentStatus, HrRoleCode } from "@/lib/hrStandaloneTypes";
+
+export const dynamic = "force-dynamic";
+
+const VALID_ROLES = new Set<HrRoleCode>(["ADMIN", "MANAGER", "EMPLOYEE"]);
+const VALID_EMP_STATUSES = new Set<HrEmploymentStatus>([
+  "ACTIVE",
+  "LEAVE",
+  "RESIGNED",
+]);
+
+export async function POST(req: Request) {
+  try {
+    await ensureHrStandaloneSchema();
+
+    const session = await getHrSessionFromRequest(req);
+    if (!session) {
+      return NextResponse.json(
+        { success: false, error: "로그인이 필요합니다." },
+        { status: 401 }
+      );
+    }
+
+    const pool = getErpPool();
+    const meRes = await pool.query<{ role_code: string }>(
+      `SELECT role_code FROM hr_sa_employees WHERE id = $1 AND employment_status <> 'RESIGNED' LIMIT 1`,
+      [session.uid]
+    );
+    const meRole = String(
+      meRes.rows[0]?.role_code || ""
+    ).toUpperCase() as HrRoleCode;
+    if (meRole !== "ADMIN" && meRole !== "MANAGER") {
+      return NextResponse.json(
+        { success: false, error: "조직 및 인사카드 관리는 관리자 권한이 필요합니다." },
+        { status: 403 }
+      );
+    }
+
+    const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
+    const action = String(body.action || "").toUpperCase();
+
+    if (action === "SAVE_DEPT") {
+      const id = Number(body.id ?? body.departmentId ?? body.deptId ?? 0);
+      const name = String(body.name || "").trim();
+      const code = String(body.code || "").trim().toUpperCase();
+      const parentId =
+        body.parentId !== null &&
+        body.parentId !== undefined &&
+        String(body.parentId) !== "" &&
+        Number(body.parentId) > 0
+          ? Number(body.parentId)
+          : null;
+      const leaderEmployeeId =
+        body.leaderEmployeeId !== null &&
+        body.leaderEmployeeId !== undefined &&
+        String(body.leaderEmployeeId) !== "" &&
+        Number(body.leaderEmployeeId) > 0
+          ? Number(body.leaderEmployeeId)
+          : null;
+      const sortOrder = Number.isFinite(Number(body.sortOrder))
+        ? Math.round(Number(body.sortOrder))
+        : 10;
+
+      if (!name || !code) {
+        return NextResponse.json(
+          { success: false, error: "부서명과 부서 코드를 입력해 주세요." },
+          { status: 400 }
+        );
+      }
+
+      if (id > 0 && parentId === id) {
+        return NextResponse.json(
+          { success: false, error: "자기 자신을 상위 부서로 지정할 수 없습니다." },
+          { status: 400 }
+        );
+      }
+
+      const dupRes = await pool.query<{ id: number }>(
+        `SELECT id FROM hr_sa_departments WHERE code = $1 AND ($2::int = 0 OR id <> $2) LIMIT 1`,
+        [code, id]
+      );
+      if (dupRes.rows.length > 0) {
+        return NextResponse.json(
+          { success: false, error: "이미 등록된 부서 코드입니다." },
+          { status: 409 }
+        );
+      }
+
+      if (id > 0) {
+        const upd = await pool.query<{ id: number }>(
+          `UPDATE hr_sa_departments
+           SET name = $2,
+               code = $3,
+               parent_id = $4,
+               leader_employee_id = $5,
+               sort_order = $6
+           WHERE id = $1
+           RETURNING id`,
+          [id, name, code, parentId, leaderEmployeeId, sortOrder]
+        );
+        if ((upd.rowCount ?? 0) === 0) {
+          return NextResponse.json(
+            { success: false, error: "수정할 부서를 찾을 수 없습니다." },
+            { status: 404 }
+          );
+        }
+        return NextResponse.json({ success: true, id: Number(upd.rows[0].id) });
+      }
+
+      const ins = await pool.query<{ id: number }>(
+        `INSERT INTO hr_sa_departments (name, code, parent_id, leader_employee_id, sort_order)
+         VALUES ($1, $2, $3, $4, $5)
+         RETURNING id`,
+        [name, code, parentId, leaderEmployeeId, sortOrder]
+      );
+      return NextResponse.json({ success: true, id: Number(ins.rows[0].id) });
+    }
+
+    if (action === "DELETE_DEPT") {
+      const id = Number(body.id ?? body.departmentId ?? body.deptId ?? 0);
+      if (!id) {
+        return NextResponse.json(
+          { success: false, error: "삭제할 부서 ID가 필요합니다." },
+          { status: 400 }
+        );
+      }
+
+      const childRes = await pool.query<{ cnt: string }>(
+        `SELECT COUNT(*)::text AS cnt FROM hr_sa_departments WHERE parent_id = $1`,
+        [id]
+      );
+      if (Number(childRes.rows[0]?.cnt || 0) > 0) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: "하위 부서가 존재하는 부서는 삭제할 수 없습니다.",
+          },
+          { status: 400 }
+        );
+      }
+
+      const empCountRes = await pool.query<{ cnt: string }>(
+        `SELECT COUNT(*)::text AS cnt FROM hr_sa_employees WHERE department_id = $1`,
+        [id]
+      );
+      if (Number(empCountRes.rows[0]?.cnt || 0) > 0) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: "소속 구성원이 존재하는 부서는 삭제할 수 없습니다.",
+          },
+          { status: 400 }
+        );
+      }
+
+      await pool.query(`DELETE FROM hr_sa_departments WHERE id = $1`, [id]);
+      return NextResponse.json({ success: true });
+    }
+
+    if (action === "SAVE_EMPLOYEE") {
+      const id = Number(body.id ?? body.employeeId ?? 0);
+      const employeeNo = String(body.employeeNo || "").trim();
+      const loginId = String(body.loginId || "").trim();
+      const rawPassword = String(body.password || "").trim();
+      const name = String(body.name || "").trim();
+      const departmentId =
+        body.departmentId !== null &&
+        body.departmentId !== undefined &&
+        String(body.departmentId) !== "" &&
+        Number(body.departmentId) > 0
+          ? Number(body.departmentId)
+          : null;
+      const positionName = String(body.positionName || "사원").trim() || "사원";
+      const dutyName = String(body.dutyName || "팀원").trim() || "팀원";
+
+      const rawRole = String(body.roleCode || "EMPLOYEE").toUpperCase() as HrRoleCode;
+      const roleCode: HrRoleCode = VALID_ROLES.has(rawRole) ? rawRole : "EMPLOYEE";
+
+      const rawStatus = String(
+        body.employmentStatus || "ACTIVE"
+      ).toUpperCase() as HrEmploymentStatus;
+      const employmentStatus: HrEmploymentStatus = VALID_EMP_STATUSES.has(rawStatus)
+        ? rawStatus
+        : "ACTIVE";
+
+      let scheduleId =
+        body.scheduleId !== null &&
+        body.scheduleId !== undefined &&
+        String(body.scheduleId) !== "" &&
+        Number(body.scheduleId) > 0
+          ? Number(body.scheduleId)
+          : null;
+
+      const email = String(body.email || "").trim();
+      const phone = String(body.phone || "").trim();
+      const officeExt = String(body.officeExt || "").trim();
+      const hireDate = String(body.hireDate || "").trim() || getKstTodayYmd();
+      const resignDate = String(body.resignDate || "").trim();
+      const residentNoMasked =
+        String(body.residentNoMasked || "").trim() || "900101-1******";
+      const baseSalary = Math.max(0, Math.round(Number(body.baseSalary ?? 3500000)));
+      const mealAllowance = Math.max(
+        0,
+        Math.round(Number(body.mealAllowance ?? 200000))
+      );
+      const positionAllowance = Math.max(
+        0,
+        Math.round(Number(body.positionAllowance ?? 0))
+      );
+      const bankName = String(body.bankName || "").trim() || "기업은행";
+      const bankAccountMasked =
+        String(body.bankAccountMasked || "").trim() || "010-******-01-011";
+      const emergencyContact = String(body.emergencyContact || "").trim();
+      const address = String(body.address || "").trim();
+      const annualLeaveGranted = Math.max(
+        0,
+        Number(body.annualLeaveGranted ?? 15)
+      );
+
+      if (!employeeNo || !loginId || !name) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: "사번, 로그인 아이디, 성명은 필수 입력 항목입니다.",
+          },
+          { status: 400 }
+        );
+      }
+
+      const dupEmp = await pool.query<{ id: number }>(
+        `SELECT id
+         FROM hr_sa_employees
+         WHERE (employee_no = $1 OR login_id = $2)
+           AND ($3::int = 0 OR id <> $3)
+         LIMIT 1`,
+        [employeeNo, loginId, id]
+      );
+      if (dupEmp.rows.length > 0) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: "이미 등록된 사번 또는 로그인 아이디입니다.",
+          },
+          { status: 409 }
+        );
+      }
+
+      if (!scheduleId) {
+        const defSch = await pool.query<{ id: number }>(
+          `SELECT id FROM hr_sa_work_schedules ORDER BY is_default DESC, id ASC LIMIT 1`
+        );
+        if (defSch.rows[0]) {
+          scheduleId = Number(defSch.rows[0].id);
+        }
+      }
+
+      if (id > 0) {
+        if (rawPassword) {
+          const passwordHash = hashPassword(rawPassword);
+          const upd = await pool.query<{ id: number }>(
+            `UPDATE hr_sa_employees
+             SET employee_no = $2,
+                 login_id = $3,
+                 password_hash = $4,
+                 name = $5,
+                 department_id = $6,
+                 position_name = $7,
+                 duty_name = $8,
+                 role_code = $9,
+                 employment_status = $10,
+                 schedule_id = $11,
+                 email = $12,
+                 phone = $13,
+                 office_ext = $14,
+                 hire_date = $15,
+                 resign_date = $16,
+                 resident_no_masked = $17,
+                 base_salary = $18,
+                 meal_allowance = $19,
+                 position_allowance = $20,
+                 bank_name = $21,
+                 bank_account_masked = $22,
+                 emergency_contact = $23,
+                 address = $24,
+                 annual_leave_granted = $25
+             WHERE id = $1
+             RETURNING id`,
+            [
+              id,
+              employeeNo,
+              loginId,
+              passwordHash,
+              name,
+              departmentId,
+              positionName,
+              dutyName,
+              roleCode,
+              employmentStatus,
+              scheduleId,
+              email,
+              phone,
+              officeExt,
+              hireDate,
+              resignDate,
+              residentNoMasked,
+              baseSalary,
+              mealAllowance,
+              positionAllowance,
+              bankName,
+              bankAccountMasked,
+              emergencyContact,
+              address,
+              annualLeaveGranted,
+            ]
+          );
+          if ((upd.rowCount ?? 0) === 0) {
+            return NextResponse.json(
+              { success: false, error: "수정할 구성원을 찾을 수 없습니다." },
+              { status: 404 }
+            );
+          }
+          return NextResponse.json({ success: true, id: Number(upd.rows[0].id) });
+        }
+
+        const updNoPwd = await pool.query<{ id: number }>(
+          `UPDATE hr_sa_employees
+           SET employee_no = $2,
+               login_id = $3,
+               name = $4,
+               department_id = $5,
+               position_name = $6,
+               duty_name = $7,
+               role_code = $8,
+               employment_status = $9,
+               schedule_id = $10,
+               email = $11,
+               phone = $12,
+               office_ext = $13,
+               hire_date = $14,
+               resign_date = $15,
+               resident_no_masked = $16,
+               base_salary = $17,
+               meal_allowance = $18,
+               position_allowance = $19,
+               bank_name = $20,
+               bank_account_masked = $21,
+               emergency_contact = $22,
+               address = $23,
+               annual_leave_granted = $24
+           WHERE id = $1
+           RETURNING id`,
+          [
+            id,
+            employeeNo,
+            loginId,
+            name,
+            departmentId,
+            positionName,
+            dutyName,
+            roleCode,
+            employmentStatus,
+            scheduleId,
+            email,
+            phone,
+            officeExt,
+            hireDate,
+            resignDate,
+            residentNoMasked,
+            baseSalary,
+            mealAllowance,
+            positionAllowance,
+            bankName,
+            bankAccountMasked,
+            emergencyContact,
+            address,
+            annualLeaveGranted,
+          ]
+        );
+        if ((updNoPwd.rowCount ?? 0) === 0) {
+          return NextResponse.json(
+            { success: false, error: "수정할 구성원을 찾을 수 없습니다." },
+            { status: 404 }
+          );
+        }
+        return NextResponse.json({
+          success: true,
+          id: Number(updNoPwd.rows[0].id),
+        });
+      }
+
+      const passwordHash = hashPassword(rawPassword || "hr1234!");
+      const ins = await pool.query<{ id: number }>(
+        `INSERT INTO hr_sa_employees (
+           employee_no,
+           login_id,
+           password_hash,
+           name,
+           department_id,
+           position_name,
+           duty_name,
+           role_code,
+           employment_status,
+           schedule_id,
+           email,
+           phone,
+           office_ext,
+           hire_date,
+           resign_date,
+           resident_no_masked,
+           base_salary,
+           meal_allowance,
+           position_allowance,
+           bank_name,
+           bank_account_masked,
+           emergency_contact,
+           address,
+           annual_leave_granted
+         ) VALUES (
+           $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15,
+           $16, $17, $18, $19, $20, $21, $22, $23, $24
+         )
+         RETURNING id`,
+        [
+          employeeNo,
+          loginId,
+          passwordHash,
+          name,
+          departmentId,
+          positionName,
+          dutyName,
+          roleCode,
+          employmentStatus,
+          scheduleId,
+          email,
+          phone,
+          officeExt,
+          hireDate,
+          resignDate,
+          residentNoMasked,
+          baseSalary,
+          mealAllowance,
+          positionAllowance,
+          bankName,
+          bankAccountMasked,
+          emergencyContact,
+          address,
+          annualLeaveGranted,
+        ]
+      );
+
+      return NextResponse.json({ success: true, id: Number(ins.rows[0].id) });
+    }
+
+    return NextResponse.json(
+      { success: false, error: "지원하지 않는 요청 구분입니다." },
+      { status: 400 }
+    );
+  } catch (err) {
+    console.error("[POST /api/hr/organization]", err);
+    return NextResponse.json(
+      {
+        success: false,
+        error:
+          err instanceof Error
+            ? err.message
+            : "조직 및 인사카드 저장 중 오류가 발생했습니다.",
+      },
+      { status: 500 }
+    );
+  }
+}

@@ -54,6 +54,13 @@ const HR_STANDALONE_DESCRIPTIONS = {
     description:
       "독립 인사·근태 공용 UI 모듈. 상태 배지(HrBadge), 세로 스택 입력 필드(HrField), 오류 표시 모달(HrErrorModal), 캔버스 자필 전자서명 패드(HrSignatureCanvas)를 제공한다.",
   },
+  "src/app/hr/components/shared/HrLocationMap.tsx": {
+    layer: "L2_UI_SHARED",
+    menuId: "HR_SHARED",
+    counterpart: "src/app/hr/components/desktop/DesktopScheduleLocationView.tsx",
+    description:
+      "독립 인사·근태 공용 Leaflet 지도 컴포넌트. 사업장 GPS 중심점 마커와 허용반경 원 표시, 지도 클릭·마커 드래그 좌표 지정 및 모바일 현재 위치 대조 마커 표기를 제공한다.",
+  },
 
   // =========================================================================
   // L3_UI_TABS — /hr PC 통합 워크스페이스 7대 메뉴 및 로그인 화면

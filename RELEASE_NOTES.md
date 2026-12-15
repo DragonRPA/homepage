@@ -1,5 +1,18 @@
 # Release Notes
 
+## [v0.5.0.Build.3] - 2026-12-16 08:55
+
+### 🗺️ `/hr` PC 사업장 위치·허용반경 지도 및 모바일 현재 위치 대조 지도 추가
+- **공용 Leaflet 지도 컴포넌트 신설 (`src/app/hr/components/shared/HrLocationMap.tsx`)**:
+  - OpenStreetMap 타일 기반 사업장 GPS 중심점 마커 및 허용반경 원(Circle) 시각화, `next/dynamic({ ssr: false })` 지연 로딩 적용
+- **PC `출퇴근 근무지·사내IP 설정` 지도 및 주소 좌표검색 추가 (`DesktopScheduleLocationView.tsx`)**:
+  - `허용 공인IP 목록` 하단에 대화형 지도 배치(지도 클릭·마커 드래그로 위도·경도 즉시 지정, 허용반경 즉시 반영)
+  - `주소 좌표검색` 버튼(Nominatim 지오코딩)으로 주소 입력 후 중심점 좌표 자동 이동
+- **모바일 `출퇴근` 탭 현재 위치 대조 지도 추가 (`MobilePunchTab.tsx`)**:
+  - `위치 확인` 시 측정 좌표·GPS 오차(`±m`)와 함께 사업장 허용반경(청색) 및 현재 위치 핀(적색) 동시 표출
+- **코드 명세 SSOT 동기화 (`docs/CODE_FILE_SPECIFICATION.md`, `docs/code_file_manifest.json`)**:
+  - 대상 359개 파일 1:1 정합성 검증 통과
+
 ## [v0.5.0.Build.2] - 2026-12-16 08:36
 
 ### 📍 `/hr` 경로 `Permissions-Policy` GPS 위치 권한 허용 패치

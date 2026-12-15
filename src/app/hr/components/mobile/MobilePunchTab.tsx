@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import type {
   HrBootstrapPayload,
   HrMobileTabKey,
@@ -15,6 +16,15 @@ import {
 } from "@/lib/hrStandaloneDomain";
 import { hrApiFetch } from "@/lib/hrClientApi";
 import { HrField } from "../shared/HrSharedUi";
+
+const HrLocationMap = dynamic(() => import("../shared/HrLocationMap"), {
+  ssr: false,
+  loading: () => (
+    <div className="w-full h-[180px] rounded border border-[var(--hr-line)] flex items-center justify-center text-xs text-[var(--hr-muted)]">
+      지도 불러오는 중
+    </div>
+  ),
+});
 
 export interface MobilePunchTabProps {
   data: HrBootstrapPayload;
@@ -45,7 +55,11 @@ export function MobilePunchTab({
     dateText: data.selectedDate || getKstTodayYmd(),
     timeText: "--:--:--",
   }));
-  const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [coords, setCoords] = useState<{
+    lat: number;
+    lng: number;
+    accuracy: number | null;
+  } | null>(null);
   const [locating, setLocating] = useState(false);
   const [outOfRangeReason, setOutOfRangeReason] = useState("");
   const [earlyLeaveReason, setEarlyLeaveReason] = useState("");
@@ -102,6 +116,9 @@ export function MobilePunchTab({
         setCoords({
           lat: Number(pos.coords.latitude.toFixed(6)),
           lng: Number(pos.coords.longitude.toFixed(6)),
+          accuracy: Number.isFinite(pos.coords.accuracy)
+            ? Math.round(pos.coords.accuracy)
+            : null,
         });
         onNotify("위치 확인 완료");
       },
@@ -230,6 +247,36 @@ export function MobilePunchTab({
             {locating ? "확인중" : "위치 확인"}
           </button>
         </div>
+
+        {coords ? (
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center justify-between gap-2 text-xs text-[var(--hr-muted)] font-mono">
+              <span className="truncate">
+                {coords.lat.toFixed(6)}, {coords.lng.toFixed(6)}
+                {coords.accuracy !== null ? ` · ±${coords.accuracy}m` : ""}
+              </span>
+              <span className="shrink-0 whitespace-nowrap">
+                청색:사업장 · 적색:현재위치
+              </span>
+            </div>
+            {(() => {
+              const targetLoc =
+                data.locations.find(
+                  (l) => l.name === evaluation.matchedLocationName
+                ) ?? data.locations.find((l) => l.isActive) ?? data.locations[0];
+              return (
+                <HrLocationMap
+                  latitude={targetLoc ? targetLoc.latitude : coords.lat}
+                  longitude={targetLoc ? targetLoc.longitude : coords.lng}
+                  radiusMeters={targetLoc ? targetLoc.radiusMeters : 0}
+                  userCoords={targetLoc ? { lat: coords.lat, lng: coords.lng } : null}
+                  interactive={false}
+                  heightClass="h-[180px]"
+                />
+              );
+            })()}
+          </div>
+        ) : null}
 
         {needReason ? (
           <HrField label="범위 외 사유" required>

@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { Building2, CalendarClock, CheckCircle2, Edit3, MapPin, Plus, Save, Trash2, Wifi, X } from "lucide-react";
+import dynamic from "next/dynamic";
+import { Building2, CalendarClock, CheckCircle2, Edit3, MapPin, Plus, Save, Search, Trash2, Wifi, X } from "lucide-react";
 import { hrApiFetch } from "@/lib/hrClientApi";
 import {
   HR_SCHEDULE_TYPE_LABELS,
@@ -11,6 +12,15 @@ import {
 } from "@/lib/hrStandaloneTypes";
 import { HrBadge, HrField } from "../shared/HrSharedUi";
 import type { HrDesktopViewProps } from "./DesktopAttendanceLedgerView";
+
+const HrLocationMap = dynamic(() => import("../shared/HrLocationMap"), {
+  ssr: false,
+  loading: () => (
+    <div className="w-full h-[260px] rounded border border-[var(--hr-border)] flex items-center justify-center text-xs text-[var(--hr-ink-muted)]">
+      지도 불러오는 중
+    </div>
+  ),
+});
 
 export function DesktopScheduleLocationView({
   data,
@@ -62,6 +72,7 @@ export function DesktopScheduleLocationView({
   const [locWifiNote, setLocWifiNote] = useState<string>("");
   const [locActive, setLocActive] = useState<boolean>(true);
   const [gpsFetching, setGpsFetching] = useState(false);
+  const [geocoding, setGeocoding] = useState(false);
 
   useEffect(() => {
     if (!bulkScheduleId && data.schedules[0]) {
@@ -246,6 +257,35 @@ export function DesktopScheduleLocationView({
       onError(err instanceof Error ? err.message : "스케줄 배정에 실패했습니다.");
     } finally {
       setBusy(false);
+    }
+  };
+
+  const handleGeocodeAddress = async () => {
+    const q = locAddress.trim();
+    if (!q) {
+      onError("검색할 주소를 입력하십시오.");
+      return;
+    }
+    setGeocoding(true);
+    try {
+      const res = await fetch(
+        `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`,
+        { headers: { Accept: "application/json" } }
+      );
+      if (!res.ok) throw new Error("주소 검색 응답 오류");
+      const items = (await res.json()) as Array<{ lat?: string; lon?: string }>;
+      const first = items[0];
+      if (!first?.lat || !first?.lon) {
+        onError("해당 주소의 좌표를 찾지 못했습니다. 지도에서 직접 클릭하여 지정하십시오.");
+        return;
+      }
+      setLocLat(Number(first.lat).toFixed(6));
+      setLocLng(Number(first.lon).toFixed(6));
+      onNotify("주소 좌표가 지도에 반영되었습니다.");
+    } catch (err) {
+      onError(err instanceof Error ? err.message : "주소 좌표 검색에 실패했습니다.");
+    } finally {
+      setGeocoding(false);
     }
   };
 
@@ -815,12 +855,23 @@ export function DesktopScheduleLocationView({
                 </div>
 
                 <HrField label="주소">
-                  <input
-                    type="text"
-                    value={locAddress}
-                    onChange={(e) => setLocAddress(e.target.value)}
-                    className="hr-input w-full"
-                  />
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      value={locAddress}
+                      onChange={(e) => setLocAddress(e.target.value)}
+                      className="hr-input flex-1 min-w-0"
+                    />
+                    <button
+                      type="button"
+                      disabled={geocoding}
+                      onClick={() => void handleGeocodeAddress()}
+                      className="hr-btn hr-btn-sm shrink-0 whitespace-nowrap"
+                    >
+                      <Search className="w-3 h-3" />
+                      <span>{geocoding ? "검색중" : "주소 좌표검색"}</span>
+                    </button>
+                  </div>
                 </HrField>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -879,10 +930,24 @@ export function DesktopScheduleLocationView({
 
                 <HrField label="허용 공인IP 목록">
                   <textarea
-                    rows={3}
+                    rows={2}
                     value={locIpsText}
                     onChange={(e) => setLocIpsText(e.target.value)}
                     className="hr-textarea w-full font-mono"
+                  />
+                </HrField>
+
+                <HrField label="사업장 위치 · 허용반경 지도">
+                  <HrLocationMap
+                    latitude={Number(locLat)}
+                    longitude={Number(locLng)}
+                    radiusMeters={Number(locRadius || 250)}
+                    interactive={isManagerOrAdmin}
+                    onSelectCoords={(lat, lng) => {
+                      setLocLat(lat.toFixed(6));
+                      setLocLng(lng.toFixed(6));
+                    }}
+                    heightClass="h-[270px]"
                   />
                 </HrField>
               </div>

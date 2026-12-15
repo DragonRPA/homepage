@@ -34,6 +34,24 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        source: "/hr",
+        headers: [
+          {
+            key: "Permissions-Policy",
+            value: "camera=(), microphone=(), geolocation=(self), interest-cohort=()",
+          },
+        ],
+      },
+      {
+        source: "/hr/:path*",
+        headers: [
+          {
+            key: "Permissions-Policy",
+            value: "camera=(), microphone=(), geolocation=(self), interest-cohort=()",
+          },
+        ],
+      },
+      {
         source: "/:path*.map",
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       },

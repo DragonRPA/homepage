@@ -1,5 +1,12 @@
 # Release Notes
 
+## [v0.5.0.Build.2] - 2026-12-16 08:36
+
+### 📍 `/hr` 경로 `Permissions-Policy` GPS 위치 권한 허용 패치
+- **`/hr` 및 `/hr/:path*` 동일 출처 Geolocation 허용 (`next.config.ts`)**:
+  - 전역 `Permissions-Policy`의 `geolocation=()` 차단을 `/hr` 및 `/hr/:path*` 경로에 한해 `geolocation=(self)`로 오버라이드하여, 모바일 웹앱 출퇴근 `위치 확인` 및 PC 사업장 `현재 브라우저 GPS 좌표 반영`이 정상 동작하도록 수정
+  - `/erp` 등 그 외 전 경로는 기존 `geolocation=()` 차단 정책 유지
+
 ## [v0.5.0.Build.1] - 2026-12-14 14:37
 
 ### 🚀 독립형 통합 인사·근태 웹앱(`/hr`) · 모바일 PWA 구축 및 5색 디자인 개편 배포

@@ -2,12 +2,17 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
-import { Building2, CalendarClock, CheckCircle2, Edit3, MapPin, Plus, Save, Search, Trash2, Wifi, X } from "lucide-react";
+import { Building2, CalendarClock, CheckCircle2, Edit3, MapPin, Plus, Save, Search, ShieldCheck, Trash2, Wifi, X } from "lucide-react";
 import { hrApiFetch } from "@/lib/hrClientApi";
 import { toIpWildcardBand } from "@/lib/hrStandaloneDomain";
 import {
+  HR_EMPLOYMENT_TYPE_LABELS,
   HR_SCHEDULE_TYPE_LABELS,
+  HR_WAGE_TYPE_LABELS,
+  type HrEmploymentPolicy,
+  type HrEmploymentType,
   type HrScheduleType,
+  type HrWageType,
   type HrWorkLocation,
   type HrWorkSchedule,
 } from "@/lib/hrStandaloneTypes";
@@ -32,7 +37,7 @@ export function DesktopScheduleLocationView({
   const isManagerOrAdmin =
     data.user.roleCode === "ADMIN" || data.user.roleCode === "MANAGER";
 
-  const [subTab, setSubTab] = useState<"SCHEDULE" | "LOCATION">("SCHEDULE");
+  const [subTab, setSubTab] = useState<"SCHEDULE" | "LOCATION" | "POLICY">("SCHEDULE");
   const [busy, setBusy] = useState(false);
 
   // 탭 1: 구성원 근무스케줄 배정 상태
@@ -71,9 +76,30 @@ export function DesktopScheduleLocationView({
   const [locIpsText, setLocIpsText] = useState<string>("127.0.0.1");
   const [locWifiSsidsText, setLocWifiSsidsText] = useState<string>("");
   const [locWifiNote, setLocWifiNote] = useState<string>("");
+  const [locOpenTime, setLocOpenTime] = useState<string>("09:00");
+  const [locCloseTime, setLocCloseTime] = useState<string>("18:00");
+  const [locDefaultBreak, setLocDefaultBreak] = useState<number>(60);
+  const [locWorkDays, setLocWorkDays] = useState<string>("월,화,수,목,금");
   const [locActive, setLocActive] = useState<boolean>(true);
   const [gpsFetching, setGpsFetching] = useState(false);
   const [geocoding, setGeocoding] = useState(false);
+
+  // 탭 3: 채용유형 근로정책 편집 상태
+  const [selectedPolicyId, setSelectedPolicyId] = useState<number>(
+    data.employmentPolicies[0]?.id ?? 0
+  );
+  const [polType, setPolType] = useState<HrEmploymentType>("REGULAR");
+  const [polName, setPolName] = useState<string>("정규직");
+  const [polWageType, setPolWageType] = useState<HrWageType>("MONTHLY");
+  const [polDailyMin, setPolDailyMin] = useState<number>(480);
+  const [polWeeklyHours, setPolWeeklyHours] = useState<number>(40);
+  const [polBreakMin, setPolBreakMin] = useState<number>(60);
+  const [polOtMult, setPolOtMult] = useState<number>(1.5);
+  const [polNightMult, setPolNightMult] = useState<number>(0.5);
+  const [polHolMult, setPolHolMult] = useState<number>(1.5);
+  const [polWeeklyHolPay, setPolWeeklyHolPay] = useState<boolean>(true);
+  const [polOtApprovalReq, setPolOtApprovalReq] = useState<boolean>(true);
+  const [polNote, setPolNote] = useState<string>("");
 
   useEffect(() => {
     if (!bulkScheduleId && data.schedules[0]) {
@@ -92,6 +118,10 @@ export function DesktopScheduleLocationView({
       setLocIpsText(toIpWildcardBand(data.clientIp) || "127.0.0.1");
       setLocWifiSsidsText("");
       setLocWifiNote("");
+      setLocOpenTime("09:00");
+      setLocCloseTime("18:00");
+      setLocDefaultBreak(60);
+      setLocWorkDays("월,화,수,목,금");
       setLocActive(true);
       return;
     }
@@ -104,8 +134,37 @@ export function DesktopScheduleLocationView({
     setLocIpsText(loc.allowedIps.join(", "));
     setLocWifiSsidsText((loc.wifiSsids || []).join(", "));
     setLocWifiNote(loc.wifiNote || "");
+    setLocOpenTime(loc.openTime || "09:00");
+    setLocCloseTime(loc.closeTime || "18:00");
+    setLocDefaultBreak(loc.defaultBreakMinutes ?? 60);
+    setLocWorkDays(loc.workDays || "월,화,수,목,금");
     setLocActive(loc.isActive);
   };
+
+  const loadPolicyToForm = (pol: HrEmploymentPolicy) => {
+    setSelectedPolicyId(pol.id);
+    setPolType(pol.employmentType);
+    setPolName(pol.name);
+    setPolWageType(pol.defaultWageType);
+    setPolDailyMin(pol.dailyMinutes);
+    setPolWeeklyHours(pol.weeklyHours);
+    setPolBreakMin(pol.breakMinutes);
+    setPolOtMult(pol.overtimeMultiplier);
+    setPolNightMult(pol.nightMultiplier);
+    setPolHolMult(pol.holidayMultiplier);
+    setPolWeeklyHolPay(pol.weeklyHolidayPayYn);
+    setPolOtApprovalReq(pol.otApprovalRequired);
+    setPolNote(pol.note || "");
+  };
+
+  useEffect(() => {
+    if (selectedPolicyId > 0) {
+      const found = data.employmentPolicies.find((p) => p.id === selectedPolicyId);
+      if (found) loadPolicyToForm(found);
+    } else if (data.employmentPolicies[0]) {
+      loadPolicyToForm(data.employmentPolicies[0]);
+    }
+  }, [data.employmentPolicies]);
 
   useEffect(() => {
     if (selectedLocId > 0) {
@@ -365,6 +424,10 @@ export function DesktopScheduleLocationView({
               .map((s) => s.trim())
               .filter(Boolean),
             wifiNote: locWifiNote.trim(),
+            openTime: locOpenTime.trim() || "09:00",
+            closeTime: locCloseTime.trim() || "18:00",
+            defaultBreakMinutes: Math.max(0, Math.round(Number(locDefaultBreak || 0))),
+            workDays: locWorkDays.trim() || "월,화,수,목,금",
             isActive: locActive,
           }),
         }
@@ -405,6 +468,41 @@ export function DesktopScheduleLocationView({
     }
   };
 
+  const handleSaveEmploymentPolicy = async () => {
+    if (!isManagerOrAdmin) {
+      onError("채용유형 근로정책 저장은 관리자 권한이 필요합니다.");
+      return;
+    }
+    setBusy(true);
+    try {
+      await hrApiFetch("/api/hr/schedules", {
+        method: "POST",
+        body: JSON.stringify({
+          action: "SAVE_EMPLOYMENT_POLICY",
+          id: selectedPolicyId,
+          employmentType: polType,
+          name: polName.trim() || HR_EMPLOYMENT_TYPE_LABELS[polType],
+          defaultWageType: polWageType,
+          dailyMinutes: Math.max(60, Math.round(Number(polDailyMin || 480))),
+          weeklyHours: Math.max(1, Number(polWeeklyHours || 40)),
+          breakMinutes: Math.max(0, Math.round(Number(polBreakMin || 0))),
+          overtimeMultiplier: Number(polOtMult || 1.5),
+          nightMultiplier: Number(polNightMult || 0.5),
+          holidayMultiplier: Number(polHolMult || 1.5),
+          weeklyHolidayPayYn: polWeeklyHolPay,
+          otApprovalRequired: polOtApprovalReq,
+          note: polNote.trim(),
+        }),
+      });
+      onNotify(`${HR_EMPLOYMENT_TYPE_LABELS[polType]} 근로정책이 저장되었습니다.`);
+      await onRefresh();
+    } catch (err) {
+      onError(err instanceof Error ? err.message : "근로정책 저장에 실패했습니다.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const allFilteredEmpIds = useMemo(
     () => filteredEmployees.map((e) => e.id),
     [filteredEmployees]
@@ -430,12 +528,22 @@ export function DesktopScheduleLocationView({
         <button
           type="button"
           onClick={() => setSubTab("LOCATION")}
-          className={`hr-btn ${
+          className={`hr-btn whitespace-nowrap ${
             subTab === "LOCATION" ? "hr-btn-primary" : ""
           }`}
         >
           <Building2 className="w-3.5 h-3.5" />
           <span>출퇴근 근무지·사내IP 설정</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setSubTab("POLICY")}
+          className={`hr-btn whitespace-nowrap ${
+            subTab === "POLICY" ? "hr-btn-primary" : ""
+          }`}
+        >
+          <ShieldCheck className="w-3.5 h-3.5" />
+          <span>채용유형 근로정책</span>
         </button>
       </div>
 
@@ -675,7 +783,7 @@ export function DesktopScheduleLocationView({
             </button>
           </div>
         </>
-      ) : (
+      ) : subTab === "LOCATION" ? (
         <>
           {/* 탭 2: 근무지·사내IP 설정 */}
           <div className="hr-panel p-3 flex flex-wrap items-end justify-between gap-3">
@@ -712,21 +820,22 @@ export function DesktopScheduleLocationView({
               <table className="hr-grid">
                 <thead>
                   <tr>
-                    <th>조치</th>
-                    <th>근무지명</th>
-                    <th>허용반경 m</th>
-                    <th>위도·경도</th>
-                    <th>WiFi SSID</th>
-                    <th>허용 공인IP</th>
-                    <th>사용상태</th>
+                    <th className="whitespace-nowrap">조치</th>
+                    <th className="whitespace-nowrap">근무지명</th>
+                    <th className="whitespace-nowrap">영업시간</th>
+                    <th className="whitespace-nowrap">허용반경 m</th>
+                    <th className="whitespace-nowrap">위도·경도</th>
+                    <th className="whitespace-nowrap">WiFi SSID</th>
+                    <th className="whitespace-nowrap">허용 공인IP</th>
+                    <th className="whitespace-nowrap">사용상태</th>
                   </tr>
                 </thead>
                 <tbody>
                   {filteredLocations.length === 0 ? (
                     <tr>
                       <td
-                        colSpan={7}
-                        className="text-center text-[var(--hr-ink-muted)]"
+                        colSpan={8}
+                        className="text-center text-[var(--hr-ink-muted)] whitespace-nowrap"
                       >
                         내용 없음
                       </td>
@@ -744,15 +853,15 @@ export function DesktopScheduleLocationView({
                               : "cursor-pointer"
                           }
                         >
-                          <td>
-                            <div className="flex items-center gap-1">
+                          <td className="whitespace-nowrap">
+                            <div className="flex items-center gap-1 whitespace-nowrap">
                               <button
                                 type="button"
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   loadLocationToForm(loc);
                                 }}
-                                className={`hr-btn hr-btn-sm ${
+                                className={`hr-btn hr-btn-sm whitespace-nowrap ${
                                   isSel ? "hr-btn-primary" : ""
                                 }`}
                               >
@@ -766,7 +875,7 @@ export function DesktopScheduleLocationView({
                                     e.stopPropagation();
                                     void handleDeleteLocation(loc.id);
                                   }}
-                                  className="hr-btn hr-btn-danger hr-btn-sm"
+                                  className="hr-btn hr-btn-danger hr-btn-sm whitespace-nowrap"
                                 >
                                   <Trash2 className="w-3 h-3" />
                                   <span>삭제</span>
@@ -774,18 +883,21 @@ export function DesktopScheduleLocationView({
                               ) : null}
                             </div>
                           </td>
-                          <td className="font-bold">{loc.name}</td>
-                          <td className="font-mono">{loc.radiusMeters}m</td>
-                          <td className="font-mono text-[var(--hr-ink-sub)]">
+                          <td className="font-bold whitespace-nowrap">{loc.name}</td>
+                          <td className="font-mono whitespace-nowrap">
+                            {loc.openTime || "09:00"}~{loc.closeTime || "18:00"}
+                          </td>
+                          <td className="font-mono whitespace-nowrap">{loc.radiusMeters}m</td>
+                          <td className="font-mono text-[var(--hr-ink-sub)] whitespace-nowrap">
                             {loc.latitude.toFixed(4)}, {loc.longitude.toFixed(4)}
                           </td>
-                          <td>
+                          <td className="whitespace-nowrap">
                             {(loc.wifiSsids || []).join(", ") || "-"}
                           </td>
-                          <td className="font-mono">
+                          <td className="font-mono whitespace-nowrap">
                             {loc.allowedIps.join(", ") || "-"}
                           </td>
-                          <td>
+                          <td className="whitespace-nowrap">
                             <HrBadge
                               label={loc.isActive ? "사용중" : "미사용"}
                               tone={loc.isActive ? "accent" : "neutral"}
@@ -911,6 +1023,46 @@ export function DesktopScheduleLocationView({
                   </HrField>
                 </div>
 
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <HrField label="개점시각">
+                    <input
+                      type="time"
+                      value={locOpenTime}
+                      onChange={(e) => setLocOpenTime(e.target.value)}
+                      className="hr-input w-full font-mono"
+                    />
+                  </HrField>
+
+                  <HrField label="폐점시각">
+                    <input
+                      type="time"
+                      value={locCloseTime}
+                      onChange={(e) => setLocCloseTime(e.target.value)}
+                      className="hr-input w-full font-mono"
+                    />
+                  </HrField>
+
+                  <HrField label="기본 휴게 분">
+                    <input
+                      type="number"
+                      min={0}
+                      step={10}
+                      value={locDefaultBreak}
+                      onChange={(e) => setLocDefaultBreak(Number(e.target.value))}
+                      className="hr-input w-full font-mono"
+                    />
+                  </HrField>
+
+                  <HrField label="영업요일">
+                    <input
+                      type="text"
+                      value={locWorkDays}
+                      onChange={(e) => setLocWorkDays(e.target.value)}
+                      className="hr-input w-full"
+                    />
+                  </HrField>
+                </div>
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <HrField label="WiFi SSID 목록">
                     <input
@@ -967,10 +1119,180 @@ export function DesktopScheduleLocationView({
               type="button"
               disabled={busy || !isManagerOrAdmin}
               onClick={() => void handleSaveLocation()}
-              className="hr-btn hr-btn-primary"
+              className="hr-btn hr-btn-primary whitespace-nowrap"
             >
               <Save className="w-4 h-4" />
               <span>근무지 저장</span>
+            </button>
+          </div>
+        </>
+      ) : (
+        <>
+          {/* 탭 3: 채용유형 근로정책 */}
+          <div className="grid grid-cols-1 xl:grid-cols-12 gap-3 flex-1 min-h-[420px]">
+            <div className="xl:col-span-7 hr-grid-wrap">
+              <table className="hr-grid">
+                <thead>
+                  <tr>
+                    <th className="whitespace-nowrap">조치</th>
+                    <th className="whitespace-nowrap">채용유형</th>
+                    <th className="whitespace-nowrap">기본 임금형태</th>
+                    <th className="whitespace-nowrap">1일 소정</th>
+                    <th className="whitespace-nowrap">주 소정</th>
+                    <th className="whitespace-nowrap">기본 휴게</th>
+                    <th className="whitespace-nowrap">가산배율(연장/야간/휴일)</th>
+                    <th className="whitespace-nowrap">주휴수당</th>
+                    <th className="whitespace-nowrap">초과 건별승인</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.employmentPolicies.length === 0 ? (
+                    <tr>
+                      <td
+                        colSpan={9}
+                        className="text-center text-[var(--hr-ink-muted)] whitespace-nowrap"
+                      >
+                        내용 없음
+                      </td>
+                    </tr>
+                  ) : (
+                    data.employmentPolicies.map((pol) => {
+                      const isSel = selectedPolicyId === pol.id;
+                      return (
+                        <tr
+                          key={pol.id}
+                          onClick={() => loadPolicyToForm(pol)}
+                          className={
+                            isSel
+                              ? "!bg-[var(--hr-primary-tint)] cursor-pointer"
+                              : "cursor-pointer"
+                          }
+                        >
+                          <td className="whitespace-nowrap">
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                loadPolicyToForm(pol);
+                              }}
+                              className={`hr-btn hr-btn-sm whitespace-nowrap ${
+                                isSel ? "hr-btn-primary" : ""
+                              }`}
+                            >
+                              편집
+                            </button>
+                          </td>
+                          <td className="font-bold whitespace-nowrap">
+                            {HR_EMPLOYMENT_TYPE_LABELS[pol.employmentType]}
+                          </td>
+                          <td className="whitespace-nowrap">
+                            <HrBadge
+                              label={HR_WAGE_TYPE_LABELS[pol.defaultWageType]}
+                              tone="neutral"
+                            />
+                          </td>
+                          <td className="font-mono whitespace-nowrap">
+                            {pol.dailyMinutes}분 ({Number((pol.dailyMinutes / 60).toFixed(1))}h)
+                          </td>
+                          <td className="font-mono whitespace-nowrap">
+                            {pol.weeklyHours}h
+                          </td>
+                          <td className="font-mono whitespace-nowrap">
+                            {pol.breakMinutes}분
+                          </td>
+                          <td className="font-mono whitespace-nowrap">
+                            {pol.overtimeMultiplier}x / {pol.nightMultiplier}x /{" "}
+                            {pol.holidayMultiplier}x
+                          </td>
+                          <td className="whitespace-nowrap">
+                            <HrBadge
+                              label={pol.weeklyHolidayPayYn ? "적용" : "미적용"}
+                              tone={pol.weeklyHolidayPayYn ? "accent" : "neutral"}
+                            />
+                          </td>
+                          <td className="whitespace-nowrap">
+                            <HrBadge
+                              label={pol.otApprovalRequired ? "필수" : "자동"}
+                              tone={pol.otApprovalRequired ? "alert" : "neutral"}
+                            />
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="xl:col-span-5 hr-panel p-4 flex flex-col gap-3">
+              <div className="flex items-center justify-between pb-2.5 border-b border-[var(--hr-border)]">
+                <span className="text-sm font-bold whitespace-nowrap">
+                  채용유형 근로정책 편집 · {HR_EMPLOYMENT_TYPE_LABELS[polType]}
+                </span>
+                <HrBadge label={HR_WAGE_TYPE_LABELS[polWageType]} tone="accent" />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <HrField label="정책명" required>
+                  <input type="text" value={polName} onChange={(e) => setPolName(e.target.value)} disabled={!isManagerOrAdmin} className="hr-input w-full" />
+                </HrField>
+                <HrField label="기본 임금형태" required>
+                  <select value={polWageType} onChange={(e) => setPolWageType(e.target.value as HrWageType)} disabled={!isManagerOrAdmin} className="hr-select w-full">
+                    {(Object.keys(HR_WAGE_TYPE_LABELS) as HrWageType[]).map((k) => (
+                      <option key={k} value={k}>{HR_WAGE_TYPE_LABELS[k]}</option>
+                    ))}
+                  </select>
+                </HrField>
+                <HrField label="1일 소정근로 분" required>
+                  <input type="number" min={60} step={30} value={polDailyMin} onChange={(e) => setPolDailyMin(Number(e.target.value))} disabled={!isManagerOrAdmin} className="hr-input w-full font-mono" />
+                </HrField>
+                <HrField label="주 소정근로 시간" required>
+                  <input type="number" min={1} step={0.5} value={polWeeklyHours} onChange={(e) => setPolWeeklyHours(Number(e.target.value))} disabled={!isManagerOrAdmin} className="hr-input w-full font-mono" />
+                </HrField>
+                <HrField label="기본 휴게 분" required>
+                  <input type="number" min={0} step={10} value={polBreakMin} onChange={(e) => setPolBreakMin(Number(e.target.value))} disabled={!isManagerOrAdmin} className="hr-input w-full font-mono" />
+                </HrField>
+                <HrField label="연장 가산배율" required>
+                  <input type="number" min={1} step={0.1} value={polOtMult} onChange={(e) => setPolOtMult(Number(e.target.value))} disabled={!isManagerOrAdmin} className="hr-input w-full font-mono" />
+                </HrField>
+                <HrField label="야간 가산배율" required>
+                  <input type="number" min={0} step={0.1} value={polNightMult} onChange={(e) => setPolNightMult(Number(e.target.value))} disabled={!isManagerOrAdmin} className="hr-input w-full font-mono" />
+                </HrField>
+                <HrField label="휴일 가산배율" required>
+                  <input type="number" min={1} step={0.1} value={polHolMult} onChange={(e) => setPolHolMult(Number(e.target.value))} disabled={!isManagerOrAdmin} className="hr-input w-full font-mono" />
+                </HrField>
+                <HrField label="주휴수당 적용">
+                  <select value={polWeeklyHolPay ? "YES" : "NO"} onChange={(e) => setPolWeeklyHolPay(e.target.value === "YES")} disabled={!isManagerOrAdmin} className="hr-select w-full">
+                    <option value="YES">적용</option>
+                    <option value="NO">미적용</option>
+                  </select>
+                </HrField>
+                <HrField label="초과근무 건별승인">
+                  <select value={polOtApprovalReq ? "YES" : "NO"} onChange={(e) => setPolOtApprovalReq(e.target.value === "YES")} disabled={!isManagerOrAdmin} className="hr-select w-full">
+                    <option value="YES">건별승인 필수</option>
+                    <option value="NO">자동인정</option>
+                  </select>
+                </HrField>
+              </div>
+              <HrField label="정책 비고">
+                <input type="text" value={polNote} onChange={(e) => setPolNote(e.target.value)} disabled={!isManagerOrAdmin} className="hr-input w-full" />
+              </HrField>
+            </div>
+          </div>
+
+          <div className="hr-audit-bar">
+            <div className="whitespace-nowrap">
+              등록 채용유형 근로정책 {data.employmentPolicies.length}종
+            </div>
+
+            <button
+              type="button"
+              disabled={busy || !isManagerOrAdmin || selectedPolicyId === 0}
+              onClick={() => void handleSaveEmploymentPolicy()}
+              className="hr-btn hr-btn-primary whitespace-nowrap"
+            >
+              <Save className="w-4 h-4" />
+              <span>정책 저장</span>
             </button>
           </div>
         </>

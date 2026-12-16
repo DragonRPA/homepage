@@ -1,8 +1,16 @@
 import { NextResponse } from "next/server";
-import { ensureHrStandaloneSchema } from "@/lib/hrStandaloneSchema";
+import {
+  ensureHrStandaloneSchema,
+  syncWorkLocationDepartments,
+} from "@/lib/hrStandaloneSchema";
 import { getErpPool } from "@/lib/supabaseErp";
 import { getHrSessionFromRequest } from "@/lib/hrStandaloneSession";
-import type { HrRoleCode, HrScheduleType } from "@/lib/hrStandaloneTypes";
+import type {
+  HrEmploymentType,
+  HrRoleCode,
+  HrScheduleType,
+  HrWageType,
+} from "@/lib/hrStandaloneTypes";
 
 export const dynamic = "force-dynamic";
 
@@ -10,6 +18,21 @@ const VALID_SCHEDULE_TYPES = new Set<HrScheduleType>([
   "FIXED",
   "STAGGERED",
   "FLEXIBLE",
+]);
+
+const VALID_EMPLOYMENT_TYPES = new Set<HrEmploymentType>([
+  "REGULAR",
+  "CONTRACT",
+  "PART_TIME",
+  "SHORT_TIME",
+  "DAILY",
+]);
+
+const VALID_WAGE_TYPES = new Set<HrWageType>([
+  "MONTHLY",
+  "HOURLY",
+  "DAILY",
+  "COMPREHENSIVE",
 ]);
 
 export async function POST(req: Request) {
@@ -205,6 +228,22 @@ export async function POST(req: Request) {
           .join(",");
       }
       const wifiNote = String(body.wifiNote || "").trim();
+      const openTime = String(body.openTime || "09:00").trim() || "09:00";
+      const closeTime = String(body.closeTime || "18:00").trim() || "18:00";
+      const defaultBreakMinutes = Number.isFinite(Number(body.defaultBreakMinutes))
+        ? Math.max(0, Math.round(Number(body.defaultBreakMinutes)))
+        : 60;
+      const workDays = String(body.workDays || "월,화,수,목,금").trim() || "월,화,수,목,금";
+
+      if (!/^\d{2}:\d{2}$/.test(openTime) || !/^\d{2}:\d{2}$/.test(closeTime)) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: "사업장 개점·폐점 시각(HH:MM)을 정확히 입력해 주세요.",
+          },
+          { status: 400 }
+        );
+      }
 
       if (!name || !Number.isFinite(latitude) || !Number.isFinite(longitude)) {
         return NextResponse.json(
@@ -227,7 +266,11 @@ export async function POST(req: Request) {
                allowed_ips = $7,
                wifi_ssids = $8,
                wifi_note = $9,
-               is_active = $10
+               open_time = $10,
+               close_time = $11,
+               default_break_minutes = $12,
+               work_days = $13,
+               is_active = $14
            WHERE id = $1
            RETURNING id`,
           [
@@ -240,6 +283,10 @@ export async function POST(req: Request) {
             allowedIpsText,
             wifiSsidsText,
             wifiNote,
+            openTime,
+            closeTime,
+            defaultBreakMinutes,
+            workDays,
             isActive,
           ]
         );
@@ -249,13 +296,14 @@ export async function POST(req: Request) {
             { status: 404 }
           );
         }
+        await syncWorkLocationDepartments(pool, { renameLinked: true });
         return NextResponse.json({ success: true, id: Number(upd.rows[0].id) });
       }
 
       const ins = await pool.query<{ id: number }>(
         `INSERT INTO hr_sa_work_locations (
-           name, address, latitude, longitude, radius_meters, allowed_ips, wifi_ssids, wifi_note, is_active
-         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+           name, address, latitude, longitude, radius_meters, allowed_ips, wifi_ssids, wifi_note, open_time, close_time, default_break_minutes, work_days, is_active
+         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
          RETURNING id`,
         [
           name,
@@ -266,10 +314,107 @@ export async function POST(req: Request) {
           allowedIpsText,
           wifiSsidsText,
           wifiNote,
+          openTime,
+          closeTime,
+          defaultBreakMinutes,
+          workDays,
           isActive,
         ]
       );
+      await syncWorkLocationDepartments(pool, { renameLinked: true });
       return NextResponse.json({ success: true, id: Number(ins.rows[0].id) });
+    }
+
+    if (action === "SAVE_EMPLOYMENT_POLICY") {
+      const rawEmpType = String(body.employmentType || "").trim().toUpperCase() as HrEmploymentType;
+      if (!VALID_EMPLOYMENT_TYPES.has(rawEmpType)) {
+        return NextResponse.json(
+          { success: false, error: "유효한 채용유형 코드를 선택해 주세요." },
+          { status: 400 }
+        );
+      }
+
+      const name = String(body.name || "").trim();
+      if (!name) {
+        return NextResponse.json(
+          { success: false, error: "채용유형 명칭을 입력해 주세요." },
+          { status: 400 }
+        );
+      }
+
+      const rawWageType = String(body.defaultWageType || "MONTHLY").trim().toUpperCase() as HrWageType;
+      const defaultWageType: HrWageType = VALID_WAGE_TYPES.has(rawWageType)
+        ? rawWageType
+        : "MONTHLY";
+      const dailyMinutes = Number.isFinite(Number(body.dailyMinutes))
+        ? Math.max(60, Math.round(Number(body.dailyMinutes)))
+        : 480;
+      const weeklyHours = Number.isFinite(Number(body.weeklyHours))
+        ? Math.max(1, Number(body.weeklyHours))
+        : 40;
+      const breakMinutes = Number.isFinite(Number(body.breakMinutes))
+        ? Math.max(0, Math.round(Number(body.breakMinutes)))
+        : 60;
+      const overtimeMultiplier = Number.isFinite(Number(body.overtimeMultiplier))
+        ? Math.max(0, Number(body.overtimeMultiplier))
+        : 1.5;
+      const nightMultiplier = Number.isFinite(Number(body.nightMultiplier))
+        ? Math.max(0, Number(body.nightMultiplier))
+        : 0.5;
+      const holidayMultiplier = Number.isFinite(Number(body.holidayMultiplier))
+        ? Math.max(0, Number(body.holidayMultiplier))
+        : 1.5;
+      const weeklyHolidayPayYn =
+        body.weeklyHolidayPayYn !== undefined ? Boolean(body.weeklyHolidayPayYn) : true;
+      const otApprovalRequired =
+        body.otApprovalRequired !== undefined ? Boolean(body.otApprovalRequired) : true;
+      const note = String(body.note || "").trim();
+
+      const res = await pool.query<{ id: number }>(
+        `INSERT INTO hr_sa_employment_policies (
+           employment_type,
+           name,
+           default_wage_type,
+           daily_minutes,
+           weekly_hours,
+           break_minutes,
+           overtime_multiplier,
+           night_multiplier,
+           holiday_multiplier,
+           weekly_holiday_pay_yn,
+           ot_approval_required,
+           note
+         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+         ON CONFLICT (employment_type) DO UPDATE SET
+           name = EXCLUDED.name,
+           default_wage_type = EXCLUDED.default_wage_type,
+           daily_minutes = EXCLUDED.daily_minutes,
+           weekly_hours = EXCLUDED.weekly_hours,
+           break_minutes = EXCLUDED.break_minutes,
+           overtime_multiplier = EXCLUDED.overtime_multiplier,
+           night_multiplier = EXCLUDED.night_multiplier,
+           holiday_multiplier = EXCLUDED.holiday_multiplier,
+           weekly_holiday_pay_yn = EXCLUDED.weekly_holiday_pay_yn,
+           ot_approval_required = EXCLUDED.ot_approval_required,
+           note = EXCLUDED.note
+         RETURNING id`,
+        [
+          rawEmpType,
+          name,
+          defaultWageType,
+          dailyMinutes,
+          weeklyHours,
+          breakMinutes,
+          overtimeMultiplier,
+          nightMultiplier,
+          holidayMultiplier,
+          weeklyHolidayPayYn,
+          otApprovalRequired,
+          note,
+        ]
+      );
+
+      return NextResponse.json({ success: true, id: Number(res.rows[0].id) });
     }
 
     if (action === "DELETE_LOCATION") {
@@ -281,6 +426,27 @@ export async function POST(req: Request) {
         );
       }
 
+      const linkedDept = await pool.query<{ id: number }>(
+        `SELECT id FROM hr_sa_departments WHERE work_location_id = $1 LIMIT 1`,
+        [id]
+      );
+      if (linkedDept.rows[0]) {
+        const deptId = Number(linkedDept.rows[0].id);
+        const memberRes = await pool.query<{ cnt: string }>(
+          `SELECT COUNT(*)::text AS cnt FROM hr_sa_employees WHERE department_id = $1`,
+          [deptId]
+        );
+        if (Number(memberRes.rows[0]?.cnt || 0) > 0) {
+          return NextResponse.json(
+            {
+              success: false,
+              error: "연동된 조직(사업장)에 소속 구성원이 있어 근무지를 삭제할 수 없습니다. 구성원 소속을 먼저 변경해 주세요.",
+            },
+            { status: 400 }
+          );
+        }
+        await pool.query(`DELETE FROM hr_sa_departments WHERE id = $1`, [deptId]);
+      }
       await pool.query(`DELETE FROM hr_sa_work_locations WHERE id = $1`, [id]);
       return NextResponse.json({ success: true });
     }

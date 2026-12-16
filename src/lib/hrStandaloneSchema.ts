@@ -90,8 +90,43 @@ async function initSchemaAndSeedInternal(): Promise<void> {
       UPDATE hr_sa_board_posts SET content = REPLACE(content, '허용 범위 외 ' || chr(53440) || chr(44033) || ' 시', '범위 밖에서 기록하면') WHERE content LIKE '%허용 범위 외 ' || chr(53440) || chr(44033) || '%';
       ALTER TABLE hr_sa_work_locations ADD COLUMN IF NOT EXISTS wifi_ssids TEXT NOT NULL DEFAULT '';
       ALTER TABLE hr_sa_work_locations ADD COLUMN IF NOT EXISTS wifi_note VARCHAR(255) NOT NULL DEFAULT '';
+      ALTER TABLE hr_sa_work_locations ADD COLUMN IF NOT EXISTS open_time VARCHAR(10) NOT NULL DEFAULT '09:00';
+      ALTER TABLE hr_sa_work_locations ADD COLUMN IF NOT EXISTS close_time VARCHAR(10) NOT NULL DEFAULT '18:00';
+      ALTER TABLE hr_sa_work_locations ADD COLUMN IF NOT EXISTS default_break_minutes INTEGER NOT NULL DEFAULT 60;
+      ALTER TABLE hr_sa_work_locations ADD COLUMN IF NOT EXISTS work_days VARCHAR(40) NOT NULL DEFAULT '월,화,수,목,금';
       UPDATE hr_sa_work_locations SET wifi_ssids = 'DragonRPA_HQ_5G,DragonRPA_HQ_2G', wifi_note = '본사 4층 메인 AP · 고정 공인IP 연동' WHERE name = '본사 사무실' AND wifi_ssids = '';
-      UPDATE hr_sa_work_locations SET wifi_ssids = 'DragonRPA_Center_5G', wifi_note = '가산센터 정비동 무선공유기' WHERE name = '수도권 기술지원센터' AND wifi_ssids = '';
+      UPDATE hr_sa_work_locations SET wifi_ssids = 'DragonRPA_Center_5G', wifi_note = '가산센터 정비동 무선공유기', open_time = '08:00', close_time = '17:00' WHERE name = '수도권 기술지원센터' AND (wifi_ssids = '' OR open_time = '09:00');
+      UPDATE hr_sa_work_locations SET open_time = '08:00', close_time = '21:00', work_days = '월,화,수,목,금,토,일' WHERE name LIKE '%마곡본점%' AND open_time = '09:00';
+      UPDATE hr_sa_work_locations SET open_time = '10:30', close_time = '20:00', work_days = '월,화,수,목,금,토,일' WHERE (name LIKE '%현대백화점%' OR name LIKE '%롯데백화점%' OR name LIKE '%신세계%') AND open_time = '09:00';
+      UPDATE hr_sa_work_locations SET open_time = '10:30', close_time = '21:00', work_days = '월,화,수,목,금,토,일' WHERE name LIKE '%아울렛%' AND open_time = '09:00';
+
+      CREATE TABLE IF NOT EXISTS hr_sa_employment_policies (
+        id SERIAL PRIMARY KEY,
+        employment_type VARCHAR(30) NOT NULL UNIQUE,
+        name VARCHAR(80) NOT NULL,
+        default_wage_type VARCHAR(30) NOT NULL DEFAULT 'MONTHLY',
+        daily_minutes INTEGER NOT NULL DEFAULT 480,
+        weekly_hours NUMERIC(5,1) NOT NULL DEFAULT 40.0,
+        break_minutes INTEGER NOT NULL DEFAULT 60,
+        overtime_multiplier NUMERIC(4,2) NOT NULL DEFAULT 1.50,
+        night_multiplier NUMERIC(4,2) NOT NULL DEFAULT 0.50,
+        holiday_multiplier NUMERIC(4,2) NOT NULL DEFAULT 1.50,
+        weekly_holiday_pay_yn BOOLEAN NOT NULL DEFAULT TRUE,
+        ot_approval_required BOOLEAN NOT NULL DEFAULT TRUE,
+        note TEXT NOT NULL DEFAULT '',
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+
+      INSERT INTO hr_sa_employment_policies (
+        employment_type, name, default_wage_type, daily_minutes, weekly_hours, break_minutes,
+        overtime_multiplier, night_multiplier, holiday_multiplier, weekly_holiday_pay_yn, ot_approval_required, note
+      ) VALUES
+        ('REGULAR', '정규직', 'MONTHLY', 480, 40.0, 60, 1.50, 0.50, 1.50, TRUE, TRUE, '주 40시간·일 8시간 표준 전일제'),
+        ('CONTRACT', '계약직', 'MONTHLY', 480, 40.0, 60, 1.50, 0.50, 1.50, TRUE, TRUE, '기간제 근로계약 기준'),
+        ('PART_TIME', '아르바이트', 'HOURLY', 300, 20.0, 30, 1.50, 0.50, 1.50, TRUE, TRUE, '시급제·주 15시간 이상 시 주휴수당 20% 가산'),
+        ('SHORT_TIME', '단시간근로', 'MONTHLY', 360, 30.0, 30, 1.50, 0.50, 1.50, TRUE, TRUE, '육아기·단축근무 비례 적용 기준'),
+        ('DAILY', '일용직', 'DAILY', 480, 40.0, 60, 1.50, 0.50, 1.50, FALSE, TRUE, '일당제·출근일수 기준 정산')
+      ON CONFLICT (employment_type) DO NOTHING;
 
       ALTER TABLE hr_sa_departments ADD COLUMN IF NOT EXISTS work_location_id INTEGER;
       CREATE UNIQUE INDEX IF NOT EXISTS uq_hr_sa_dept_work_location ON hr_sa_departments(work_location_id) WHERE work_location_id IS NOT NULL;
@@ -288,6 +323,37 @@ async function initSchemaAndSeedInternal(): Promise<void> {
       CREATE INDEX IF NOT EXISTS idx_hr_sa_req_emp ON hr_sa_requests(employee_id, status);
       CREATE INDEX IF NOT EXISTS idx_hr_sa_board_cat ON hr_sa_board_posts(board_category, created_at DESC);
       CREATE INDEX IF NOT EXISTS idx_hr_sa_room_date ON hr_sa_room_bookings(room_id, booking_date);
+
+      ALTER TABLE hr_sa_employees ADD COLUMN IF NOT EXISTS employment_type VARCHAR(30) NOT NULL DEFAULT 'REGULAR';
+      ALTER TABLE hr_sa_employees ADD COLUMN IF NOT EXISTS wage_type VARCHAR(30) NOT NULL DEFAULT 'MONTHLY';
+      ALTER TABLE hr_sa_employees ADD COLUMN IF NOT EXISTS work_location_id INTEGER REFERENCES hr_sa_work_locations(id) ON DELETE SET NULL;
+      ALTER TABLE hr_sa_employees ADD COLUMN IF NOT EXISTS hourly_wage BIGINT NOT NULL DEFAULT 0;
+      ALTER TABLE hr_sa_employees ADD COLUMN IF NOT EXISTS daily_wage BIGINT NOT NULL DEFAULT 0;
+      ALTER TABLE hr_sa_employees ADD COLUMN IF NOT EXISTS contract_start_time VARCHAR(10) NOT NULL DEFAULT '';
+      ALTER TABLE hr_sa_employees ADD COLUMN IF NOT EXISTS contract_end_time VARCHAR(10) NOT NULL DEFAULT '';
+      ALTER TABLE hr_sa_employees ADD COLUMN IF NOT EXISTS contract_break_minutes INTEGER;
+      ALTER TABLE hr_sa_employees ADD COLUMN IF NOT EXISTS contract_daily_minutes INTEGER;
+      ALTER TABLE hr_sa_employees ADD COLUMN IF NOT EXISTS contract_weekly_hours NUMERIC(5,1);
+      ALTER TABLE hr_sa_employees ADD COLUMN IF NOT EXISTS fixed_ot_hours NUMERIC(5,1) NOT NULL DEFAULT 0;
+      ALTER TABLE hr_sa_employees ADD COLUMN IF NOT EXISTS ot_approval_required BOOLEAN NOT NULL DEFAULT TRUE;
+
+      ALTER TABLE hr_sa_attendance_logs ADD COLUMN IF NOT EXISTS scheduled_minutes INTEGER NOT NULL DEFAULT 480;
+      ALTER TABLE hr_sa_attendance_logs ADD COLUMN IF NOT EXISTS rule_source VARCHAR(30) NOT NULL DEFAULT 'SCHEDULE';
+      ALTER TABLE hr_sa_attendance_logs ADD COLUMN IF NOT EXISTS night_minutes INTEGER NOT NULL DEFAULT 0;
+      ALTER TABLE hr_sa_attendance_logs ADD COLUMN IF NOT EXISTS is_holiday_work BOOLEAN NOT NULL DEFAULT FALSE;
+      ALTER TABLE hr_sa_attendance_logs ADD COLUMN IF NOT EXISTS overtime_status VARCHAR(20) NOT NULL DEFAULT 'NONE';
+      ALTER TABLE hr_sa_attendance_logs ADD COLUMN IF NOT EXISTS approved_overtime_minutes INTEGER NOT NULL DEFAULT 0;
+      ALTER TABLE hr_sa_attendance_logs ADD COLUMN IF NOT EXISTS approved_night_minutes INTEGER NOT NULL DEFAULT 0;
+      ALTER TABLE hr_sa_attendance_logs ADD COLUMN IF NOT EXISTS overtime_decided_by VARCHAR(80) NOT NULL DEFAULT '';
+      ALTER TABLE hr_sa_attendance_logs ADD COLUMN IF NOT EXISTS overtime_decided_at TIMESTAMPTZ;
+      ALTER TABLE hr_sa_attendance_logs ADD COLUMN IF NOT EXISTS overtime_decision_note TEXT NOT NULL DEFAULT '';
+      UPDATE hr_sa_attendance_logs
+      SET overtime_status = 'PENDING'
+      WHERE overtime_status = 'NONE' AND (overtime_minutes > 0 OR night_minutes > 0 OR is_holiday_work = TRUE);
+
+      ALTER TABLE hr_sa_payrolls ADD COLUMN IF NOT EXISTS night_hours NUMERIC(5,1) NOT NULL DEFAULT 0;
+      ALTER TABLE hr_sa_payrolls ADD COLUMN IF NOT EXISTS pending_overtime_hours NUMERIC(5,1) NOT NULL DEFAULT 0;
+      ALTER TABLE hr_sa_payrolls ADD COLUMN IF NOT EXISTS fixed_ot_hours NUMERIC(5,1) NOT NULL DEFAULT 0;
     `);
 
     // 멱등 시드 점검: 임직원 0명일 때만 초기 독립 테스트 시드 주입

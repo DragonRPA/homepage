@@ -8,7 +8,9 @@ import {
   hrApiFetch,
 } from "@/lib/hrClientApi";
 import {
+  HR_EMPLOYMENT_TYPE_LABELS,
   HR_PAYROLL_STATUS_LABELS,
+  HR_WAGE_TYPE_LABELS,
   type HrPayrollItem,
   type HrPayrollStatus,
 } from "@/lib/hrStandaloneTypes";
@@ -174,8 +176,13 @@ export function DesktopPayrollSlipView({
       사번: r.employeeNo,
       성명: r.employeeName,
       부서: r.departmentName,
+      채용유형: HR_EMPLOYMENT_TYPE_LABELS[r.employmentType],
+      임금형태: HR_WAGE_TYPE_LABELS[r.wageType],
       근무일수: r.workDays,
-      초과시간: r.overtimeHours,
+      승인초과h: r.overtimeHours,
+      야간h: r.nightHours,
+      미승인대기h: r.pendingOvertimeHours,
+      포괄포함h: r.fixedOtHours,
       기본급: r.basePay,
       초과수당: r.overtimePay,
       식대: r.mealAllowance,
@@ -279,33 +286,36 @@ export function DesktopPayrollSlipView({
         <table className="hr-grid">
           <thead>
             <tr>
-              <th>조치</th>
-              <th>사번</th>
-              <th>성명</th>
-              <th>부서</th>
-              <th>근무일수</th>
-              <th>초과시간</th>
-              <th>기본급</th>
-              <th>초과수당</th>
-              <th>식대</th>
-              <th>기타수당</th>
-              <th>지급총액</th>
-              <th>국민연금</th>
-              <th>건강·장기요양</th>
-              <th>고용보험</th>
-              <th>소득·지방소득세</th>
-              <th>기타공제</th>
-              <th>공제총액</th>
-              <th>실지급액</th>
-              <th>상태</th>
+              <th className="whitespace-nowrap">조치</th>
+              <th className="whitespace-nowrap">사번</th>
+              <th className="whitespace-nowrap">성명</th>
+              <th className="whitespace-nowrap">부서</th>
+              <th className="whitespace-nowrap">채용·임금</th>
+              <th className="whitespace-nowrap">근무일수</th>
+              <th className="whitespace-nowrap">승인초과(h)</th>
+              <th className="whitespace-nowrap">야간(h)</th>
+              <th className="whitespace-nowrap">미승인대기(h)</th>
+              <th className="whitespace-nowrap">기본급</th>
+              <th className="whitespace-nowrap">초과수당</th>
+              <th className="whitespace-nowrap">식대</th>
+              <th className="whitespace-nowrap">기타수당</th>
+              <th className="whitespace-nowrap">지급총액</th>
+              <th className="whitespace-nowrap">국민연금</th>
+              <th className="whitespace-nowrap">건강·장기요양</th>
+              <th className="whitespace-nowrap">고용보험</th>
+              <th className="whitespace-nowrap">소득·지방소득세</th>
+              <th className="whitespace-nowrap">기타공제</th>
+              <th className="whitespace-nowrap">공제총액</th>
+              <th className="whitespace-nowrap">실지급액</th>
+              <th className="whitespace-nowrap">상태</th>
             </tr>
           </thead>
           <tbody>
             {filteredPayrolls.length === 0 ? (
               <tr>
                 <td
-                  colSpan={19}
-                  className="text-center text-[var(--hr-ink-muted)]"
+                  colSpan={22}
+                  className="text-center text-[var(--hr-ink-muted)] whitespace-nowrap"
                 >
                   내용 없음
                 </td>
@@ -316,13 +326,13 @@ export function DesktopPayrollSlipView({
                 const taxTotal = row.incomeTax + row.localIncomeTax;
                 return (
                   <tr key={row.id}>
-                    <td>
-                      <div className="flex items-center gap-1">
+                    <td className="whitespace-nowrap">
+                      <div className="flex items-center gap-1 whitespace-nowrap">
                         {isManagerOrAdmin ? (
                           <button
                             type="button"
                             onClick={() => openEditModal(row)}
-                            className="hr-btn hr-btn-sm"
+                            className="hr-btn hr-btn-sm whitespace-nowrap"
                           >
                             <Edit3 className="w-3 h-3" />
                             <span>항목보정</span>
@@ -331,57 +341,81 @@ export function DesktopPayrollSlipView({
                         <button
                           type="button"
                           onClick={() => setSlipItem(row)}
-                          className="hr-btn hr-btn-primary hr-btn-sm"
+                          className="hr-btn hr-btn-primary hr-btn-sm whitespace-nowrap"
                         >
                           <FileText className="w-3 h-3" />
                           <span>명세서 보기</span>
                         </button>
                       </div>
                     </td>
-                    <td className="font-mono text-[var(--hr-ink-sub)]">
+                    <td className="font-mono text-[var(--hr-ink-sub)] whitespace-nowrap">
                       {row.employeeNo}
                     </td>
-                    <td className="font-bold">{row.employeeName}</td>
-                    <td>{row.departmentName}</td>
-                    <td className="font-mono text-right">{row.workDays}일</td>
-                    <td className="font-mono text-right">{row.overtimeHours}h</td>
-                    <td className="font-mono text-right">
+                    <td className="font-bold whitespace-nowrap">{row.employeeName}</td>
+                    <td className="whitespace-nowrap">{row.departmentName}</td>
+                    <td className="whitespace-nowrap">
+                      <HrBadge
+                        label={`${HR_EMPLOYMENT_TYPE_LABELS[row.employmentType]}·${
+                          HR_WAGE_TYPE_LABELS[row.wageType]
+                        }`}
+                        tone={
+                          row.wageType === "COMPREHENSIVE"
+                            ? "accent"
+                            : "neutral"
+                        }
+                      />
+                    </td>
+                    <td className="font-mono text-right whitespace-nowrap">{row.workDays}일</td>
+                    <td className="font-mono text-right whitespace-nowrap">{row.overtimeHours}h</td>
+                    <td className="font-mono text-right whitespace-nowrap">{row.nightHours}h</td>
+                    <td
+                      className={`font-mono text-right whitespace-nowrap ${
+                        row.pendingOvertimeHours > 0
+                          ? "font-bold text-amber-700 bg-amber-50 dark:text-amber-300 dark:bg-amber-950/40"
+                          : "text-[var(--hr-ink-muted)]"
+                      }`}
+                    >
+                      {row.pendingOvertimeHours > 0
+                        ? `${row.pendingOvertimeHours}h`
+                        : "-"}
+                    </td>
+                    <td className="font-mono text-right whitespace-nowrap">
                       {formatKrCurrency(row.basePay)}
                     </td>
-                    <td className="font-mono text-right">
+                    <td className="font-mono text-right whitespace-nowrap">
                       {formatKrCurrency(row.overtimePay)}
                     </td>
-                    <td className="font-mono text-right">
+                    <td className="font-mono text-right whitespace-nowrap">
                       {formatKrCurrency(row.mealAllowance)}
                     </td>
-                    <td className="font-mono text-right">
+                    <td className="font-mono text-right whitespace-nowrap">
                       {formatKrCurrency(row.otherAllowance)}
                     </td>
-                    <td className="font-mono text-right font-bold text-[var(--hr-primary)]">
+                    <td className="font-mono text-right font-bold text-[var(--hr-primary)] whitespace-nowrap">
                       {formatKrCurrency(row.grossPay)}
                     </td>
-                    <td className="font-mono text-right">
+                    <td className="font-mono text-right whitespace-nowrap">
                       {formatKrCurrency(row.nationalPension)}
                     </td>
-                    <td className="font-mono text-right">
+                    <td className="font-mono text-right whitespace-nowrap">
                       {formatKrCurrency(healthPlusCare)}
                     </td>
-                    <td className="font-mono text-right">
+                    <td className="font-mono text-right whitespace-nowrap">
                       {formatKrCurrency(row.employmentInsurance)}
                     </td>
-                    <td className="font-mono text-right">
+                    <td className="font-mono text-right whitespace-nowrap">
                       {formatKrCurrency(taxTotal)}
                     </td>
-                    <td className="font-mono text-right">
+                    <td className="font-mono text-right whitespace-nowrap">
                       {formatKrCurrency(row.otherDeduction)}
                     </td>
-                    <td className="font-mono text-right font-bold text-[var(--hr-danger)]">
+                    <td className="font-mono text-right font-bold text-[var(--hr-danger)] whitespace-nowrap">
                       {formatKrCurrency(row.deductionTotal)}
                     </td>
-                    <td className="font-mono text-right font-extrabold text-[var(--hr-success)]">
+                    <td className="font-mono text-right font-extrabold text-[var(--hr-success)] whitespace-nowrap">
                       {formatKrCurrency(row.netPay)}
                     </td>
-                    <td>
+                    <td className="whitespace-nowrap">
                       <HrBadge
                         label={HR_PAYROLL_STATUS_LABELS[row.status]}
                         tone={statusTone(row.status)}
@@ -569,10 +603,21 @@ export function DesktopPayrollSlipView({
               </p>
             </div>
 
-            <div className="grid grid-cols-3 gap-2 text-xs font-mono bg-[var(--hr-tint)] p-2.5 rounded border border-[var(--hr-line)]">
-              <div>근무일수: {slipItem.workDays}일</div>
-              <div>초과근로: {slipItem.overtimeHours}시간</div>
-              <div>무급차감: {slipItem.unpaidDeductDays}일</div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs font-mono bg-[var(--hr-tint)] p-2.5 rounded border border-[var(--hr-line)]">
+              <div className="whitespace-nowrap">
+                임금형태: {HR_EMPLOYMENT_TYPE_LABELS[slipItem.employmentType]} ·{" "}
+                {HR_WAGE_TYPE_LABELS[slipItem.wageType]}
+              </div>
+              <div className="whitespace-nowrap">근무일수: {slipItem.workDays}일</div>
+              <div className="whitespace-nowrap">무급차감: {slipItem.unpaidDeductDays}일</div>
+              <div className="whitespace-nowrap">승인초과: {slipItem.overtimeHours}시간</div>
+              <div className="whitespace-nowrap">야간근로: {slipItem.nightHours}시간</div>
+              <div className="whitespace-nowrap">
+                포괄포함: {slipItem.fixedOtHours}시간
+                {slipItem.pendingOvertimeHours > 0
+                  ? ` (미승인 ${slipItem.pendingOvertimeHours}h)`
+                  : ""}
+              </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">

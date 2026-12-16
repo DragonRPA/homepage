@@ -1,10 +1,18 @@
 import { NextResponse } from "next/server";
-import { ensureHrStandaloneSchema } from "@/lib/hrStandaloneSchema";
+import {
+  ensureHrStandaloneSchema,
+  HR_WORKPLACE_ROOT_CODE,
+} from "@/lib/hrStandaloneSchema";
 import { getErpPool } from "@/lib/supabaseErp";
 import { getHrSessionFromRequest } from "@/lib/hrStandaloneSession";
 import { hashPassword } from "@/lib/piiCrypto";
 import { getKstTodayYmd } from "@/lib/hrStandaloneDomain";
-import type { HrEmploymentStatus, HrRoleCode } from "@/lib/hrStandaloneTypes";
+import type {
+  HrEmploymentStatus,
+  HrEmploymentType,
+  HrRoleCode,
+  HrWageType,
+} from "@/lib/hrStandaloneTypes";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +21,19 @@ const VALID_EMP_STATUSES = new Set<HrEmploymentStatus>([
   "ACTIVE",
   "LEAVE",
   "RESIGNED",
+]);
+const VALID_EMP_TYPES = new Set<HrEmploymentType>([
+  "REGULAR",
+  "CONTRACT",
+  "PART_TIME",
+  "SHORT_TIME",
+  "DAILY",
+]);
+const VALID_WAGE_TYPES = new Set<HrWageType>([
+  "MONTHLY",
+  "HOURLY",
+  "DAILY",
+  "COMPREHENSIVE",
 ]);
 
 export async function POST(req: Request) {
@@ -127,6 +148,24 @@ export async function POST(req: Request) {
       if (!id) {
         return NextResponse.json(
           { success: false, error: "삭제할 부서 ID가 필요합니다." },
+          { status: 400 }
+        );
+      }
+
+      const linkedRes = await pool.query<{ work_location_id: number | null; code: string }>(
+        `SELECT work_location_id, code FROM hr_sa_departments WHERE id = $1`,
+        [id]
+      );
+      if (
+        linkedRes.rows[0] &&
+        (linkedRes.rows[0].work_location_id !== null ||
+          linkedRes.rows[0].code === HR_WORKPLACE_ROOT_CODE)
+      ) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: "근무지와 연동된 조직은 출퇴근 근무지 설정에서 삭제해 주세요.",
+          },
           { status: 400 }
         );
       }
@@ -251,7 +290,7 @@ export async function POST(req: Request) {
         );
       }
 
-      if (!scheduleId) {
+      if (!scheduleId && body.scheduleId === undefined && id === 0) {
         const defSch = await pool.query<{ id: number }>(
           `SELECT id FROM hr_sa_work_schedules ORDER BY is_default DESC, id ASC LIMIT 1`
         );
@@ -259,6 +298,126 @@ export async function POST(req: Request) {
           scheduleId = Number(defSch.rows[0].id);
         }
       }
+
+      let existingEmp: Record<string, unknown> | null = null;
+      if (id > 0) {
+        const exRes = await pool.query(
+          `SELECT
+             employment_type,
+             wage_type,
+             work_location_id,
+             hourly_wage,
+             daily_wage,
+             contract_start_time,
+             contract_end_time,
+             contract_break_minutes,
+             contract_daily_minutes,
+             contract_weekly_hours,
+             fixed_ot_hours,
+             ot_approval_required
+           FROM hr_sa_employees
+           WHERE id = $1
+           LIMIT 1`,
+          [id]
+        );
+        if (exRes.rows.length === 0) {
+          return NextResponse.json(
+            { success: false, error: "수정할 구성원을 찾을 수 없습니다." },
+            { status: 404 }
+          );
+        }
+        existingEmp = exRes.rows[0];
+      }
+
+      const rawEmpType =
+        body.employmentType !== undefined
+          ? (String(body.employmentType || "").toUpperCase() as HrEmploymentType)
+          : (String(existingEmp?.employment_type || "REGULAR").toUpperCase() as HrEmploymentType);
+      const employmentType: HrEmploymentType = VALID_EMP_TYPES.has(rawEmpType)
+        ? rawEmpType
+        : "REGULAR";
+
+      const rawWageType =
+        body.wageType !== undefined
+          ? (String(body.wageType || "").toUpperCase() as HrWageType)
+          : (String(existingEmp?.wage_type || "MONTHLY").toUpperCase() as HrWageType);
+      const wageType: HrWageType = VALID_WAGE_TYPES.has(rawWageType)
+        ? rawWageType
+        : "MONTHLY";
+
+      const workLocationId =
+        body.workLocationId !== undefined
+          ? body.workLocationId !== null &&
+            String(body.workLocationId) !== "" &&
+            Number(body.workLocationId) > 0
+            ? Number(body.workLocationId)
+            : null
+          : existingEmp && existingEmp.work_location_id !== null
+          ? Number(existingEmp.work_location_id)
+          : null;
+
+      const hourlyWage =
+        body.hourlyWage !== undefined
+          ? Math.max(0, Math.round(Number(body.hourlyWage || 0)))
+          : Number(existingEmp?.hourly_wage ?? 0);
+
+      const dailyWage =
+        body.dailyWage !== undefined
+          ? Math.max(0, Math.round(Number(body.dailyWage || 0)))
+          : Number(existingEmp?.daily_wage ?? 0);
+
+      const contractStartTime =
+        body.contractStartTime !== undefined
+          ? String(body.contractStartTime || "").trim()
+          : String(existingEmp?.contract_start_time || "");
+
+      const contractEndTime =
+        body.contractEndTime !== undefined
+          ? String(body.contractEndTime || "").trim()
+          : String(existingEmp?.contract_end_time || "");
+
+      const contractBreakMinutes =
+        body.contractBreakMinutes !== undefined
+          ? body.contractBreakMinutes === null || String(body.contractBreakMinutes) === ""
+            ? null
+            : Math.max(0, Math.round(Number(body.contractBreakMinutes)))
+          : existingEmp && existingEmp.contract_break_minutes !== null
+          ? Number(existingEmp.contract_break_minutes)
+          : null;
+
+      const contractDailyMinutes =
+        body.contractDailyMinutes !== undefined
+          ? body.contractDailyMinutes === null ||
+            String(body.contractDailyMinutes) === "" ||
+            Number(body.contractDailyMinutes) <= 0
+            ? null
+            : Math.max(60, Math.round(Number(body.contractDailyMinutes)))
+          : existingEmp && existingEmp.contract_daily_minutes !== null
+          ? Number(existingEmp.contract_daily_minutes)
+          : null;
+
+      const contractWeeklyHours =
+        body.contractWeeklyHours !== undefined
+          ? body.contractWeeklyHours === null ||
+            String(body.contractWeeklyHours) === "" ||
+            Number(body.contractWeeklyHours) <= 0
+            ? null
+            : Math.max(1, Number(body.contractWeeklyHours))
+          : existingEmp && existingEmp.contract_weekly_hours !== null
+          ? Number(existingEmp.contract_weekly_hours)
+          : null;
+
+      const fixedOtHours =
+        body.fixedOtHours !== undefined
+          ? Math.max(0, Number(body.fixedOtHours || 0))
+          : Number(existingEmp?.fixed_ot_hours ?? 0);
+
+      const otApprovalRequired =
+        body.otApprovalRequired !== undefined
+          ? Boolean(body.otApprovalRequired)
+          : existingEmp && existingEmp.ot_approval_required !== null
+          ? Boolean(existingEmp.ot_approval_required)
+          : true;
 
       if (id > 0) {
         if (rawPassword) {
@@ -288,7 +447,19 @@ export async function POST(req: Request) {
                  bank_account_masked = $22,
                  emergency_contact = $23,
                  address = $24,
-                 annual_leave_granted = $25
+                 annual_leave_granted = $25,
+                 employment_type = $26,
+                 wage_type = $27,
+                 work_location_id = $28,
+                 hourly_wage = $29,
+                 daily_wage = $30,
+                 contract_start_time = $31,
+                 contract_end_time = $32,
+                 contract_break_minutes = $33,
+                 contract_daily_minutes = $34,
+                 contract_weekly_hours = $35,
+                 fixed_ot_hours = $36,
+                 ot_approval_required = $37
              WHERE id = $1
              RETURNING id`,
             [
@@ -317,6 +488,18 @@ export async function POST(req: Request) {
               emergencyContact,
               address,
               annualLeaveGranted,
+              employmentType,
+              wageType,
+              workLocationId,
+              hourlyWage,
+              dailyWage,
+              contractStartTime,
+              contractEndTime,
+              contractBreakMinutes,
+              contractDailyMinutes,
+              contractWeeklyHours,
+              fixedOtHours,
+              otApprovalRequired,
             ]
           );
           if ((upd.rowCount ?? 0) === 0) {
@@ -352,7 +535,19 @@ export async function POST(req: Request) {
                bank_account_masked = $21,
                emergency_contact = $22,
                address = $23,
-               annual_leave_granted = $24
+               annual_leave_granted = $24,
+               employment_type = $25,
+               wage_type = $26,
+               work_location_id = $27,
+               hourly_wage = $28,
+               daily_wage = $29,
+               contract_start_time = $30,
+               contract_end_time = $31,
+               contract_break_minutes = $32,
+               contract_daily_minutes = $33,
+               contract_weekly_hours = $34,
+               fixed_ot_hours = $35,
+               ot_approval_required = $36
            WHERE id = $1
            RETURNING id`,
           [
@@ -380,6 +575,18 @@ export async function POST(req: Request) {
             emergencyContact,
             address,
             annualLeaveGranted,
+            employmentType,
+            wageType,
+            workLocationId,
+            hourlyWage,
+            dailyWage,
+            contractStartTime,
+            contractEndTime,
+            contractBreakMinutes,
+            contractDailyMinutes,
+            contractWeeklyHours,
+            fixedOtHours,
+            otApprovalRequired,
           ]
         );
         if ((updNoPwd.rowCount ?? 0) === 0) {
@@ -420,10 +627,23 @@ export async function POST(req: Request) {
            bank_account_masked,
            emergency_contact,
            address,
-           annual_leave_granted
+           annual_leave_granted,
+           employment_type,
+           wage_type,
+           work_location_id,
+           hourly_wage,
+           daily_wage,
+           contract_start_time,
+           contract_end_time,
+           contract_break_minutes,
+           contract_daily_minutes,
+           contract_weekly_hours,
+           fixed_ot_hours,
+           ot_approval_required
          ) VALUES (
            $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15,
-           $16, $17, $18, $19, $20, $21, $22, $23, $24
+           $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27, $28,
+           $29, $30, $31, $32, $33, $34, $35, $36
          )
          RETURNING id`,
         [
@@ -451,6 +671,18 @@ export async function POST(req: Request) {
           emergencyContact,
           address,
           annualLeaveGranted,
+          employmentType,
+          wageType,
+          workLocationId,
+          hourlyWage,
+          dailyWage,
+          contractStartTime,
+          contractEndTime,
+          contractBreakMinutes,
+          contractDailyMinutes,
+          contractWeeklyHours,
+          fixedOtHours,
+          otApprovalRequired,
         ]
       );
 

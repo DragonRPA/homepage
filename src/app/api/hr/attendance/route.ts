@@ -9,8 +9,11 @@ import {
   calculateWorkMinutes,
   evaluateAttendanceVerification,
   getKstTodayYmd,
+  isHolidayWorkDate,
+  resolveEffectiveWorkRule,
 } from "@/lib/hrStandaloneDomain";
 import type {
+  HrOvertimeStatus,
   HrPunchType,
   HrRoleCode,
   HrVerifyMethod,
@@ -26,6 +29,119 @@ const VALID_PUNCH_TYPES = new Set<HrPunchType>([
   "CLOCK_OUT",
 ]);
 
+async function loadEmployeeWorkRule(
+  pool: ReturnType<typeof getErpPool>,
+  employeeId: number,
+  excludeResigned: boolean = false
+) {
+  const res = await pool.query<Record<string, unknown>>(
+    `SELECT
+       e.id,
+       e.name,
+       e.role_code,
+       e.employment_status,
+       e.employment_type,
+       e.contract_start_time,
+       e.contract_end_time,
+       e.contract_break_minutes,
+       e.contract_daily_minutes,
+       e.contract_weekly_hours,
+       e.ot_approval_required,
+       s.name AS sch_name,
+       s.start_time AS sch_start_time,
+       s.end_time AS sch_end_time,
+       s.break_minutes AS sch_break_minutes,
+       s.work_days AS sch_work_days,
+       s.weekly_hours AS sch_weekly_hours,
+       l.name AS loc_name,
+       l.open_time AS loc_open_time,
+       l.close_time AS loc_close_time,
+       l.default_break_minutes AS loc_default_break_minutes,
+       l.work_days AS loc_work_days,
+       p.name AS pol_name,
+       p.daily_minutes AS pol_daily_minutes,
+       p.weekly_hours AS pol_weekly_hours,
+       p.break_minutes AS pol_break_minutes,
+       p.overtime_multiplier AS pol_overtime_multiplier,
+       p.night_multiplier AS pol_night_multiplier,
+       p.holiday_multiplier AS pol_holiday_multiplier,
+       p.weekly_holiday_pay_yn AS pol_weekly_holiday_pay_yn,
+       p.ot_approval_required AS pol_ot_approval_required
+     FROM hr_sa_employees e
+     LEFT JOIN hr_sa_departments d ON d.id = e.department_id
+     LEFT JOIN hr_sa_work_schedules s ON s.id = e.schedule_id
+     LEFT JOIN hr_sa_work_locations l ON l.id = COALESCE(e.work_location_id, d.work_location_id)
+     LEFT JOIN hr_sa_employment_policies p ON p.employment_type = e.employment_type
+     WHERE e.id = $1 ${excludeResigned ? "AND e.employment_status <> 'RESIGNED'" : ""}
+     LIMIT 1`,
+    [employeeId]
+  );
+
+  const r = res.rows[0];
+  if (!r) return null;
+
+  const rule = resolveEffectiveWorkRule({
+    employmentType: String(r.employment_type || "REGULAR"),
+    contractStartTime: String(r.contract_start_time || ""),
+    contractEndTime: String(r.contract_end_time || ""),
+    contractBreakMinutes:
+      r.contract_break_minutes !== null && r.contract_break_minutes !== undefined
+        ? Number(r.contract_break_minutes)
+        : null,
+    contractDailyMinutes:
+      r.contract_daily_minutes !== null && r.contract_daily_minutes !== undefined
+        ? Number(r.contract_daily_minutes)
+        : null,
+    contractWeeklyHours:
+      r.contract_weekly_hours !== null && r.contract_weekly_hours !== undefined
+        ? Number(r.contract_weekly_hours)
+        : null,
+    otApprovalRequired:
+      r.ot_approval_required !== null && r.ot_approval_required !== undefined
+        ? Boolean(r.ot_approval_required)
+        : null,
+    schedule: r.sch_name
+      ? {
+          name: String(r.sch_name),
+          startTime: String(r.sch_start_time || "09:00"),
+          endTime: String(r.sch_end_time || "18:00"),
+          breakMinutes: Number(r.sch_break_minutes ?? 60),
+          workDays: String(r.sch_work_days || "월,화,수,목,금"),
+          weeklyHours: Number(r.sch_weekly_hours || 40),
+        }
+      : null,
+    location: r.loc_name
+      ? {
+          name: String(r.loc_name),
+          openTime: String(r.loc_open_time || "09:00"),
+          closeTime: String(r.loc_close_time || "18:00"),
+          defaultBreakMinutes: Number(r.loc_default_break_minutes ?? 60),
+          workDays: String(r.loc_work_days || "월,화,수,목,금"),
+        }
+      : null,
+    policy: r.pol_name
+      ? {
+          name: String(r.pol_name),
+          dailyMinutes: Number(r.pol_daily_minutes || 480),
+          weeklyHours: Number(r.pol_weekly_hours || 40),
+          breakMinutes: Number(r.pol_break_minutes ?? 60),
+          overtimeMultiplier: Number(r.pol_overtime_multiplier || 1.5),
+          nightMultiplier: Number(r.pol_night_multiplier || 0.5),
+          holidayMultiplier: Number(r.pol_holiday_multiplier || 1.5),
+          weeklyHolidayPayYn: Boolean(r.pol_weekly_holiday_pay_yn),
+          otApprovalRequired: Boolean(r.pol_ot_approval_required),
+        }
+      : null,
+  });
+
+  return {
+    id: Number(r.id),
+    name: String(r.name || ""),
+    roleCode: String(r.role_code || "EMPLOYEE").toUpperCase() as HrRoleCode,
+    rule,
+  };
+}
+
 export async function POST(req: Request) {
   try {
     await ensureHrStandaloneSchema();
@@ -39,33 +155,7 @@ export async function POST(req: Request) {
     }
 
     const pool = getErpPool();
-    const meRes = await pool.query<{
-      id: number;
-      name: string;
-      role_code: string;
-      employment_status: string;
-      schedule_name: string;
-      scheduled_start: string;
-      scheduled_end: string;
-      break_minutes: number;
-    }>(
-      `SELECT
-         e.id,
-         e.name,
-         e.role_code,
-         e.employment_status,
-         COALESCE(s.name, '표준 고정근무 (09:00~18:00)') AS schedule_name,
-         COALESCE(s.start_time, '09:00') AS scheduled_start,
-         COALESCE(s.end_time, '18:00') AS scheduled_end,
-         COALESCE(s.break_minutes, 60) AS break_minutes
-       FROM hr_sa_employees e
-       LEFT JOIN hr_sa_work_schedules s ON s.id = e.schedule_id
-       WHERE e.id = $1 AND e.employment_status <> 'RESIGNED'
-       LIMIT 1`,
-      [session.uid]
-    );
-
-    const me = meRes.rows[0];
+    const me = await loadEmployeeWorkRule(pool, Number(session.uid), true);
     if (!me) {
       return NextResponse.json(
         { success: false, error: "유효하지 않은 사용자 계정입니다." },
@@ -73,8 +163,8 @@ export async function POST(req: Request) {
       );
     }
 
-    const meId = Number(me.id);
-    const meRole = String(me.role_code || "EMPLOYEE").toUpperCase() as HrRoleCode;
+    const meId = me.id;
+    const meRole = me.roleCode;
     const isManagerOrAdmin = meRole === "ADMIN" || meRole === "MANAGER";
     const clientIp = extractHrRequestClientIp(req);
 
@@ -127,6 +217,10 @@ export async function POST(req: Request) {
           .map((s) => s.trim())
           .filter(Boolean),
         wifiNote: String(r.wifi_note || ""),
+        openTime: String(r.open_time || "09:00"),
+        closeTime: String(r.close_time || "18:00"),
+        defaultBreakMinutes: Number(r.default_break_minutes ?? 60),
+        workDays: String(r.work_days || "월,화,수,목,금"),
         isActive: Boolean(r.is_active),
       }));
 
@@ -181,6 +275,9 @@ export async function POST(req: Request) {
           );
         }
 
+        const isHolidayWork = isHolidayWorkDate(todayYmd, me.rule.workDays);
+        const overtimeStatus: HrOvertimeStatus = isHolidayWork ? "PENDING" : "NONE";
+
         await pool.query(
           `INSERT INTO hr_sa_attendance_logs (
              employee_id,
@@ -188,10 +285,17 @@ export async function POST(req: Request) {
              schedule_name,
              scheduled_start,
              scheduled_end,
+             scheduled_minutes,
+             rule_source,
              clock_in_at,
              last_punch_type,
              work_minutes,
              overtime_minutes,
+             night_minutes,
+             is_holiday_work,
+             overtime_status,
+             approved_overtime_minutes,
+             approved_night_minutes,
              clock_in_lat,
              clock_in_lng,
              distance_meters,
@@ -202,14 +306,20 @@ export async function POST(req: Request) {
              out_of_range_reason,
              note
            ) VALUES (
-             $1, $2, $3, $4, $5, NOW(), 'CLOCK_IN', 0, 0, $6, $7, $8, $9, $10, $11, $12, $13, $14
+             $1, $2, $3, $4, $5, $6, $7, NOW(), 'CLOCK_IN', 0, 0, 0, $8, $9, 0, 0, $10, $11, $12, $13, $14, $15, $16, $17, $18
            )
            ON CONFLICT (employee_id, work_date) DO UPDATE SET
              schedule_name = EXCLUDED.schedule_name,
              scheduled_start = EXCLUDED.scheduled_start,
              scheduled_end = EXCLUDED.scheduled_end,
+             scheduled_minutes = EXCLUDED.scheduled_minutes,
+             rule_source = EXCLUDED.rule_source,
              clock_in_at = NOW(),
              last_punch_type = 'CLOCK_IN',
+             is_holiday_work = EXCLUDED.is_holiday_work,
+             overtime_status = EXCLUDED.overtime_status,
+             approved_overtime_minutes = 0,
+             approved_night_minutes = 0,
              clock_in_lat = EXCLUDED.clock_in_lat,
              clock_in_lng = EXCLUDED.clock_in_lng,
              distance_meters = EXCLUDED.distance_meters,
@@ -222,9 +332,13 @@ export async function POST(req: Request) {
           [
             meId,
             todayYmd,
-            me.schedule_name,
-            me.scheduled_start,
-            me.scheduled_end,
+            me.rule.ruleLabel,
+            me.rule.startTime,
+            me.rule.endTime,
+            me.rule.dailyMinutes,
+            me.rule.ruleSource,
+            isHolidayWork,
+            overtimeStatus,
             lat,
             lng,
             evalResult.distanceMeters,
@@ -270,11 +384,15 @@ export async function POST(req: Request) {
 
         const nowIso = new Date().toISOString();
         const clockInIso = new Date(String(existing.clock_in_at)).toISOString();
-        const { workMinutes, overtimeMinutes } = calculateWorkMinutes(
+        const { workMinutes, overtimeMinutes, nightMinutes } = calculateWorkMinutes(
           clockInIso,
           nowIso,
-          Number(me.break_minutes || 60)
+          me.rule.breakMinutes,
+          me.rule.dailyMinutes
         );
+        const isHolidayWork = isHolidayWorkDate(todayYmd, me.rule.workDays);
+        const overtimeStatus: HrOvertimeStatus =
+          overtimeMinutes > 0 || nightMinutes > 0 || isHolidayWork ? "PENDING" : "NONE";
 
         const prevOutReason = String(existing.out_of_range_reason || "").trim();
         let nextOutReason = prevOutReason;
@@ -302,18 +420,30 @@ export async function POST(req: Request) {
                clock_out_at = $2::timestamptz,
                last_punch_type = 'EARLY_LEAVE',
                early_leave_reason = $3,
-               work_minutes = $4,
-               overtime_minutes = $5,
-               out_of_range_reason = $6,
-               verify_status = $7,
-               verify_method = $8
+               scheduled_minutes = $4,
+               rule_source = $5,
+               work_minutes = $6,
+               overtime_minutes = $7,
+               night_minutes = $8,
+               is_holiday_work = $9,
+               overtime_status = $10,
+               approved_overtime_minutes = 0,
+               approved_night_minutes = 0,
+               out_of_range_reason = $11,
+               verify_status = $12,
+               verify_method = $13
            WHERE id = $1`,
           [
             Number(existing.id),
             nowIso,
             earlyLeaveReason,
+            me.rule.dailyMinutes,
+            me.rule.ruleSource,
             workMinutes,
             overtimeMinutes,
+            nightMinutes,
+            isHolidayWork,
+            overtimeStatus,
             nextOutReason,
             nextVerifyStatus,
             nextVerifyMethod,
@@ -325,6 +455,9 @@ export async function POST(req: Request) {
           punchType,
           workMinutes,
           overtimeMinutes,
+          nightMinutes,
+          isHolidayWork,
+          overtimeStatus,
         });
       }
 
@@ -341,20 +474,41 @@ export async function POST(req: Request) {
 
       const nowIso = new Date().toISOString();
       const clockInIso = new Date(String(existing.clock_in_at)).toISOString();
-      const { workMinutes, overtimeMinutes } = calculateWorkMinutes(
+      const { workMinutes, overtimeMinutes, nightMinutes } = calculateWorkMinutes(
         clockInIso,
         nowIso,
-        Number(me.break_minutes || 60)
+        me.rule.breakMinutes,
+        me.rule.dailyMinutes
       );
+      const isHolidayWork = isHolidayWorkDate(todayYmd, me.rule.workDays);
+      const overtimeStatus: HrOvertimeStatus =
+        overtimeMinutes > 0 || nightMinutes > 0 || isHolidayWork ? "PENDING" : "NONE";
 
       await pool.query(
         `UPDATE hr_sa_attendance_logs
          SET clock_out_at = $2::timestamptz,
              last_punch_type = 'CLOCK_OUT',
-             work_minutes = $3,
-             overtime_minutes = $4
+             scheduled_minutes = $3,
+             rule_source = $4,
+             work_minutes = $5,
+             overtime_minutes = $6,
+             night_minutes = $7,
+             is_holiday_work = $8,
+             overtime_status = $9,
+             approved_overtime_minutes = 0,
+             approved_night_minutes = 0
          WHERE id = $1`,
-        [Number(existing.id), nowIso, workMinutes, overtimeMinutes]
+        [
+          Number(existing.id),
+          nowIso,
+          me.rule.dailyMinutes,
+          me.rule.ruleSource,
+          workMinutes,
+          overtimeMinutes,
+          nightMinutes,
+          isHolidayWork,
+          overtimeStatus,
+        ]
       );
 
       return NextResponse.json({
@@ -362,6 +516,9 @@ export async function POST(req: Request) {
         punchType,
         workMinutes,
         overtimeMinutes,
+        nightMinutes,
+        isHolidayWork,
+        overtimeStatus,
       });
     }
 
@@ -476,26 +633,7 @@ export async function POST(req: Request) {
         );
       }
 
-      const empRes = await pool.query<{
-        id: number;
-        schedule_name: string;
-        scheduled_start: string;
-        scheduled_end: string;
-        break_minutes: number;
-      }>(
-        `SELECT
-           e.id,
-           COALESCE(s.name, '표준 고정근무 (09:00~18:00)') AS schedule_name,
-           COALESCE(s.start_time, '09:00') AS scheduled_start,
-           COALESCE(s.end_time, '18:00') AS scheduled_end,
-           COALESCE(s.break_minutes, 60) AS break_minutes
-         FROM hr_sa_employees e
-         LEFT JOIN hr_sa_work_schedules s ON s.id = e.schedule_id
-         WHERE e.id = $1
-         LIMIT 1`,
-        [employeeId]
-      );
-      const targetEmp = empRes.rows[0];
+      const targetEmp = await loadEmployeeWorkRule(pool, employeeId, false);
       if (!targetEmp) {
         return NextResponse.json(
           { success: false, error: "대상 구성원을 찾을 수 없습니다." },
@@ -517,11 +655,15 @@ export async function POST(req: Request) {
         ? "CLOCK_OUT"
         : "CLOCK_IN";
 
-      const { workMinutes, overtimeMinutes } = calculateWorkMinutes(
+      const { workMinutes, overtimeMinutes, nightMinutes } = calculateWorkMinutes(
         clockInIso,
         clockOutIso,
-        Number(targetEmp.break_minutes || 60)
+        targetEmp.rule.breakMinutes,
+        targetEmp.rule.dailyMinutes
       );
+      const isHolidayWork = isHolidayWorkDate(workDate, targetEmp.rule.workDays);
+      const overtimeStatus: HrOvertimeStatus =
+        overtimeMinutes > 0 || nightMinutes > 0 || isHolidayWork ? "PENDING" : "NONE";
 
       await pool.query(
         `INSERT INTO hr_sa_attendance_logs (
@@ -530,12 +672,19 @@ export async function POST(req: Request) {
            schedule_name,
            scheduled_start,
            scheduled_end,
+           scheduled_minutes,
+           rule_source,
            clock_in_at,
            early_leave_at,
            clock_out_at,
            last_punch_type,
            work_minutes,
            overtime_minutes,
+           night_minutes,
+           is_holiday_work,
+           overtime_status,
+           approved_overtime_minutes,
+           approved_night_minutes,
            client_ip,
            location_name,
            verify_status,
@@ -544,19 +693,26 @@ export async function POST(req: Request) {
            verified_at,
            note
          ) VALUES (
-           $1, $2, $3, $4, $5, $6::timestamptz, $7::timestamptz, $8::timestamptz,
-           $9, $10, $11, $12, '관리자 수기보정', $13, 'ADMIN_MANUAL', $14, NOW(), $15
+           $1, $2, $3, $4, $5, $6, $7, $8::timestamptz, $9::timestamptz, $10::timestamptz,
+           $11, $12, $13, $14, $15, $16, 0, 0, $17, '관리자 수기보정', $18, 'ADMIN_MANUAL', $19, NOW(), $20
          )
          ON CONFLICT (employee_id, work_date) DO UPDATE SET
            schedule_name = EXCLUDED.schedule_name,
            scheduled_start = EXCLUDED.scheduled_start,
            scheduled_end = EXCLUDED.scheduled_end,
+           scheduled_minutes = EXCLUDED.scheduled_minutes,
+           rule_source = EXCLUDED.rule_source,
            clock_in_at = EXCLUDED.clock_in_at,
            early_leave_at = EXCLUDED.early_leave_at,
            clock_out_at = EXCLUDED.clock_out_at,
            last_punch_type = EXCLUDED.last_punch_type,
            work_minutes = EXCLUDED.work_minutes,
            overtime_minutes = EXCLUDED.overtime_minutes,
+           night_minutes = EXCLUDED.night_minutes,
+           is_holiday_work = EXCLUDED.is_holiday_work,
+           overtime_status = EXCLUDED.overtime_status,
+           approved_overtime_minutes = 0,
+           approved_night_minutes = 0,
            verify_status = EXCLUDED.verify_status,
            verify_method = 'ADMIN_MANUAL',
            verified_by_name = EXCLUDED.verified_by_name,
@@ -565,15 +721,20 @@ export async function POST(req: Request) {
         [
           employeeId,
           workDate,
-          targetEmp.schedule_name,
-          targetEmp.scheduled_start,
-          targetEmp.scheduled_end,
+          targetEmp.rule.ruleLabel,
+          targetEmp.rule.startTime,
+          targetEmp.rule.endTime,
+          targetEmp.rule.dailyMinutes,
+          targetEmp.rule.ruleSource,
           clockInIso,
           earlyLeaveIso,
           clockOutIso,
           lastPunchType,
           workMinutes,
           overtimeMinutes,
+          nightMinutes,
+          isHolidayWork,
+          overtimeStatus,
           clientIp,
           verifyStatus,
           me.name,
@@ -582,6 +743,131 @@ export async function POST(req: Request) {
       );
 
       return NextResponse.json({ success: true });
+    }
+
+    if (action === "ADMIN_OVERTIME_DECIDE") {
+      if (!isManagerOrAdmin) {
+        return NextResponse.json(
+          { success: false, error: "관리자 권한이 필요합니다." },
+          { status: 403 }
+        );
+      }
+
+      const decision = String(body.decision || "").trim().toUpperCase();
+      if (decision !== "APPROVED" && decision !== "REJECTED") {
+        return NextResponse.json(
+          { success: false, error: "결정 구분(APPROVED/REJECTED)을 확인해 주세요." },
+          { status: 400 }
+        );
+      }
+
+      const note = String(body.note || "").trim();
+      const rawIds = Array.isArray(body.ids)
+        ? body.ids
+        : Array.isArray(body.logIds)
+        ? body.logIds
+        : [];
+      const ids = rawIds
+        .map((v) => Number(v))
+        .filter((n) => Number.isInteger(n) && n > 0);
+      const id = Number(body.id ?? body.logId ?? 0);
+
+      if (ids.length > 0) {
+        const res =
+          decision === "APPROVED"
+            ? await pool.query(
+                `UPDATE hr_sa_attendance_logs
+                 SET overtime_status = 'APPROVED',
+                     approved_overtime_minutes = overtime_minutes,
+                     approved_night_minutes = night_minutes,
+                     overtime_decided_by = $2,
+                     overtime_decided_at = NOW(),
+                     overtime_decision_note = $3
+                 WHERE id = ANY($1::int[])`,
+                [ids, me.name, note]
+              )
+            : await pool.query(
+                `UPDATE hr_sa_attendance_logs
+                 SET overtime_status = 'REJECTED',
+                     approved_overtime_minutes = 0,
+                     approved_night_minutes = 0,
+                     overtime_decided_by = $2,
+                     overtime_decided_at = NOW(),
+                     overtime_decision_note = $3
+                 WHERE id = ANY($1::int[])`,
+                [ids, me.name, note]
+              );
+
+        return NextResponse.json({
+          success: true,
+          decision,
+          updatedCount: res.rowCount ?? 0,
+        });
+      }
+
+      if (id <= 0) {
+        return NextResponse.json(
+          { success: false, error: "초과근무 결정 대상 근태 ID가 필요합니다." },
+          { status: 400 }
+        );
+      }
+
+      const rowRes = await pool.query<{
+        id: number;
+        overtime_minutes: number;
+        night_minutes: number;
+      }>(
+        `SELECT id, overtime_minutes, night_minutes
+         FROM hr_sa_attendance_logs
+         WHERE id = $1
+         LIMIT 1`,
+        [id]
+      );
+      const row = rowRes.rows[0];
+      if (!row) {
+        return NextResponse.json(
+          { success: false, error: "대상 근태 기록을 찾을 수 없습니다." },
+          { status: 404 }
+        );
+      }
+
+      const approvedOt =
+        decision === "APPROVED"
+          ? body.approvedOvertimeMinutes !== undefined &&
+            body.approvedOvertimeMinutes !== null &&
+            String(body.approvedOvertimeMinutes) !== ""
+            ? Math.max(0, Math.round(Number(body.approvedOvertimeMinutes)))
+            : Number(row.overtime_minutes || 0)
+          : 0;
+
+      const approvedNight =
+        decision === "APPROVED"
+          ? body.approvedNightMinutes !== undefined &&
+            body.approvedNightMinutes !== null &&
+            String(body.approvedNightMinutes) !== ""
+            ? Math.max(0, Math.round(Number(body.approvedNightMinutes)))
+            : Number(row.night_minutes || 0)
+          : 0;
+
+      await pool.query(
+        `UPDATE hr_sa_attendance_logs
+         SET overtime_status = $2,
+             approved_overtime_minutes = $3,
+             approved_night_minutes = $4,
+             overtime_decided_by = $5,
+             overtime_decided_at = NOW(),
+             overtime_decision_note = $6
+         WHERE id = $1`,
+        [id, decision, approvedOt, approvedNight, me.name, note]
+      );
+
+      return NextResponse.json({
+        success: true,
+        id,
+        decision,
+        approvedOvertimeMinutes: approvedOt,
+        approvedNightMinutes: approvedNight,
+      });
     }
 
     return NextResponse.json(

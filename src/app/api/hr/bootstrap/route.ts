@@ -9,6 +9,7 @@ import {
   calculateWorkMinutes,
   getKstCurrentYm,
   getKstTodayYmd,
+  resolveEffectiveWorkRule,
 } from "@/lib/hrStandaloneDomain";
 import type {
   HrApprovalRequest,
@@ -26,8 +27,11 @@ import type {
   HrDepartment,
   HrEmployeeCard,
   HrEmployeePublic,
+  HrEmploymentPolicy,
   HrEmploymentStatus,
+  HrEmploymentType,
   HrMeetingRoom,
+  HrOvertimeStatus,
   HrPayrollItem,
   HrPayrollStatus,
   HrPunchType,
@@ -35,10 +39,12 @@ import type {
   HrRequestType,
   HrRoleCode,
   HrRoomBooking,
+  HrRuleSource,
   HrScheduleType,
   HrSessionUser,
   HrVerifyMethod,
   HrVerifyStatus,
+  HrWageType,
   HrWorkLocation,
   HrWorkSchedule,
 } from "@/lib/hrStandaloneTypes";
@@ -77,10 +83,14 @@ function mapAttendanceRow(row: Record<string, unknown>): HrAttendanceRecord {
     employeeName: String(row.employee_name || ""),
     departmentName: String(row.department_name || "미배정"),
     positionName: String(row.position_name || ""),
+    employmentType: String(row.employment_type || "REGULAR").toUpperCase() as HrEmploymentType,
+    wageType: String(row.wage_type || "MONTHLY").toUpperCase() as HrWageType,
     workDate: String(row.work_date || ""),
     scheduleName: String(row.schedule_name || "기본 고정근무"),
     scheduledStart: String(row.scheduled_start || "09:00"),
     scheduledEnd: String(row.scheduled_end || "18:00"),
+    scheduledMinutes: Number(row.scheduled_minutes || 480),
+    ruleSource: String(row.rule_source || "SCHEDULE").toUpperCase() as HrRuleSource,
     clockInAt: toIsoOrNull(row.clock_in_at),
     earlyLeaveAt: toIsoOrNull(row.early_leave_at),
     clockOutAt: toIsoOrNull(row.clock_out_at),
@@ -89,6 +99,14 @@ function mapAttendanceRow(row: Record<string, unknown>): HrAttendanceRecord {
       : null,
     workMinutes: Number(row.work_minutes || 0),
     overtimeMinutes: Number(row.overtime_minutes || 0),
+    nightMinutes: Number(row.night_minutes || 0),
+    isHolidayWork: Boolean(row.is_holiday_work),
+    overtimeStatus: String(row.overtime_status || "NONE").toUpperCase() as HrOvertimeStatus,
+    approvedOvertimeMinutes: Number(row.approved_overtime_minutes || 0),
+    approvedNightMinutes: Number(row.approved_night_minutes || 0),
+    overtimeDecidedBy: String(row.overtime_decided_by || ""),
+    overtimeDecidedAt: toIsoOrNull(row.overtime_decided_at),
+    overtimeDecisionNote: String(row.overtime_decision_note || ""),
     clockInLat:
       row.clock_in_lat !== null && row.clock_in_lat !== undefined
         ? Number(row.clock_in_lat)
@@ -140,6 +158,7 @@ export async function GET(req: Request) {
 
     const [
       deptRes,
+      policyRes,
       schRes,
       locRes,
       empRes,
@@ -153,6 +172,7 @@ export async function GET(req: Request) {
          LEFT JOIN hr_sa_employees l ON l.id = d.leader_employee_id
          ORDER BY d.sort_order ASC, d.id ASC`
       ),
+      pool.query(`SELECT * FROM hr_sa_employment_policies ORDER BY id ASC`),
       pool.query(
         `SELECT * FROM hr_sa_work_schedules ORDER BY is_default DESC, id ASC`
       ),
@@ -161,6 +181,7 @@ export async function GET(req: Request) {
         `SELECT
            e.*,
            COALESCE(d.name, '미배정') AS department_name,
+           d.work_location_id AS dept_work_location_id,
            COALESCE(s.name, '표준 고정근무 (09:00~18:00)') AS schedule_name,
            COALESCE(s.start_time, '09:00') AS scheduled_start,
            COALESCE(s.end_time, '18:00') AS scheduled_end,
@@ -186,6 +207,8 @@ export async function GET(req: Request) {
            e.employee_no,
            e.name AS employee_name,
            e.position_name,
+           e.employment_type,
+           e.wage_type,
            COALESCE(d.name, '미배정') AS department_name
          FROM hr_sa_attendance_logs a
          JOIN hr_sa_employees e ON e.id = a.employee_id
@@ -245,6 +268,8 @@ export async function GET(req: Request) {
                e.employee_no,
                e.name AS employee_name,
                e.position_name,
+               e.employment_type,
+               e.wage_type,
                COALESCE(d.name, '미배정') AS department_name
              FROM hr_sa_attendance_logs a
              JOIN hr_sa_employees e ON e.id = a.employee_id
@@ -259,6 +284,8 @@ export async function GET(req: Request) {
                e.employee_no,
                e.name AS employee_name,
                e.position_name,
+               e.employment_type,
+               e.wage_type,
                COALESCE(d.name, '미배정') AS department_name
              FROM hr_sa_attendance_logs a
              JOIN hr_sa_employees e ON e.id = a.employee_id
@@ -381,6 +408,8 @@ export async function GET(req: Request) {
                e.employee_no,
                e.name AS employee_name,
                e.position_name,
+               e.employment_type,
+               e.wage_type,
                COALESCE(d.name, '미배정') AS department_name
              FROM hr_sa_payrolls p
              JOIN hr_sa_employees e ON e.id = p.employee_id
@@ -395,6 +424,8 @@ export async function GET(req: Request) {
                e.employee_no,
                e.name AS employee_name,
                e.position_name,
+               e.employment_type,
+               e.wage_type,
                COALESCE(d.name, '미배정') AS department_name
              FROM hr_sa_payrolls p
              JOIN hr_sa_employees e ON e.id = p.employee_id
@@ -498,6 +529,22 @@ export async function GET(req: Request) {
       };
     });
 
+    const employmentPolicies: HrEmploymentPolicy[] = policyRes.rows.map((r) => ({
+      id: Number(r.id),
+      employmentType: String(r.employment_type || "REGULAR").toUpperCase() as HrEmploymentType,
+      name: String(r.name || ""),
+      defaultWageType: String(r.default_wage_type || "MONTHLY").toUpperCase() as HrWageType,
+      dailyMinutes: Number(r.daily_minutes || 480),
+      weeklyHours: Number(r.weekly_hours || 40),
+      breakMinutes: Number(r.break_minutes ?? 60),
+      overtimeMultiplier: Number(r.overtime_multiplier || 1.5),
+      nightMultiplier: Number(r.night_multiplier || 0.5),
+      holidayMultiplier: Number(r.holiday_multiplier || 1.5),
+      weeklyHolidayPayYn: Boolean(r.weekly_holiday_pay_yn),
+      otApprovalRequired: Boolean(r.ot_approval_required),
+      note: String(r.note || ""),
+    }));
+
     const schedules: HrWorkSchedule[] = schRes.rows.map((r) => {
       const id = Number(r.id);
       return {
@@ -530,11 +577,66 @@ export async function GET(req: Request) {
         .map((s) => s.trim())
         .filter(Boolean),
       wifiNote: String(r.wifi_note || ""),
+      openTime: String(r.open_time || "09:00"),
+      closeTime: String(r.close_time || "18:00"),
+      defaultBreakMinutes: Number(r.default_break_minutes ?? 60),
+      workDays: String(r.work_days || "월,화,수,목,금"),
       isActive: Boolean(r.is_active),
     }));
 
+    const schById = new Map<number, HrWorkSchedule>(schedules.map((s) => [s.id, s]));
+    const locById = new Map<number, HrWorkLocation>(locations.map((l) => [l.id, l]));
+    const policyByType = new Map<HrEmploymentType, HrEmploymentPolicy>(
+      employmentPolicies.map((p) => [p.employmentType, p])
+    );
+
+    const resolveEmpRule = (r: Record<string, unknown>) => {
+      const empType = String(r.employment_type || "REGULAR").toUpperCase() as HrEmploymentType;
+      const schId = r.schedule_id !== null && r.schedule_id !== undefined ? Number(r.schedule_id) : null;
+      const directLocId =
+        r.work_location_id !== null && r.work_location_id !== undefined
+          ? Number(r.work_location_id)
+          : null;
+      const deptLocId =
+        r.dept_work_location_id !== null && r.dept_work_location_id !== undefined
+          ? Number(r.dept_work_location_id)
+          : null;
+      const effectiveLocId = directLocId ?? deptLocId;
+      const loc = effectiveLocId ? locById.get(effectiveLocId) ?? null : null;
+      const sch = schId ? schById.get(schId) ?? null : null;
+      const pol = policyByType.get(empType) ?? null;
+
+      const rule = resolveEffectiveWorkRule({
+        employmentType: empType,
+        contractStartTime: String(r.contract_start_time || ""),
+        contractEndTime: String(r.contract_end_time || ""),
+        contractBreakMinutes:
+          r.contract_break_minutes !== null && r.contract_break_minutes !== undefined
+            ? Number(r.contract_break_minutes)
+            : null,
+        contractDailyMinutes:
+          r.contract_daily_minutes !== null && r.contract_daily_minutes !== undefined
+            ? Number(r.contract_daily_minutes)
+            : null,
+        contractWeeklyHours:
+          r.contract_weekly_hours !== null && r.contract_weekly_hours !== undefined
+            ? Number(r.contract_weekly_hours)
+            : null,
+        otApprovalRequired:
+          r.ot_approval_required !== null && r.ot_approval_required !== undefined
+            ? Boolean(r.ot_approval_required)
+            : null,
+        schedule: sch,
+        location: loc,
+        policy: pol,
+      });
+
+      return { empType, effectiveLocId, loc, rule };
+    };
+
     const buildPublicEmployee = (r: Record<string, unknown>): HrEmployeePublic => {
       const id = Number(r.id);
+      const { empType, effectiveLocId, loc, rule } = resolveEmpRule(r);
       return {
         id,
         employeeNo: String(r.employee_no || ""),
@@ -548,10 +650,17 @@ export async function GET(req: Request) {
         employmentStatus: String(
           r.employment_status || "ACTIVE"
         ) as HrEmploymentStatus,
+        employmentType: empType,
+        wageType: String(r.wage_type || "MONTHLY").toUpperCase() as HrWageType,
+        workLocationId: effectiveLocId,
+        workLocationName: loc?.name || "",
         scheduleId: r.schedule_id !== null ? Number(r.schedule_id) : null,
-        scheduleName: String(r.schedule_name || ""),
-        scheduledStart: String(r.scheduled_start || "09:00"),
-        scheduledEnd: String(r.scheduled_end || "18:00"),
+        scheduleName: rule.ruleLabel,
+        scheduledStart: rule.startTime,
+        scheduledEnd: rule.endTime,
+        effectiveDailyMinutes: rule.dailyMinutes,
+        effectiveWeeklyHours: rule.weeklyHours,
+        effectiveRuleSource: rule.ruleSource,
         email: String(r.email || ""),
         phone: String(r.phone || ""),
         officeExt: String(r.office_ext || ""),
@@ -569,8 +678,29 @@ export async function GET(req: Request) {
         ...pub,
         residentNoMasked: String(r.resident_no_masked || ""),
         baseSalary: Number(r.base_salary || 0),
+        hourlyWage: Number(r.hourly_wage || 0),
+        dailyWage: Number(r.daily_wage || 0),
         mealAllowance: Number(r.meal_allowance || 0),
         positionAllowance: Number(r.position_allowance || 0),
+        contractStartTime: String(r.contract_start_time || ""),
+        contractEndTime: String(r.contract_end_time || ""),
+        contractBreakMinutes:
+          r.contract_break_minutes !== null && r.contract_break_minutes !== undefined
+            ? Number(r.contract_break_minutes)
+            : null,
+        contractDailyMinutes:
+          r.contract_daily_minutes !== null && r.contract_daily_minutes !== undefined
+            ? Number(r.contract_daily_minutes)
+            : null,
+        contractWeeklyHours:
+          r.contract_weekly_hours !== null && r.contract_weekly_hours !== undefined
+            ? Number(r.contract_weekly_hours)
+            : null,
+        fixedOtHours: Number(r.fixed_ot_hours || 0),
+        otApprovalRequired:
+          r.ot_approval_required !== null && r.ot_approval_required !== undefined
+            ? Boolean(r.ot_approval_required)
+            : true,
         bankName: String(r.bank_name || ""),
         bankAccountMasked: String(r.bank_account_masked || ""),
         emergencyContact: String(r.emergency_contact || ""),
@@ -604,13 +734,19 @@ export async function GET(req: Request) {
       phone: myCard.phone,
     };
 
+    const meResolved = resolveEmpRule(meRaw);
     let myWeeklyMinutes = 0;
     const nowIso = new Date().toISOString();
     for (const r of myWeekAttRes.rows) {
       const cIn = toIsoOrNull(r.clock_in_at);
       const cOut = toIsoOrNull(r.clock_out_at);
       if (String(r.work_date) === todayYmd && cIn && !cOut) {
-        const live = calculateWorkMinutes(cIn, nowIso, meBreakMinutes);
+        const live = calculateWorkMinutes(
+          cIn,
+          nowIso,
+          meResolved.rule.breakMinutes || meBreakMinutes,
+          meResolved.rule.dailyMinutes
+        );
         myWeeklyMinutes += live.workMinutes;
       } else {
         myWeeklyMinutes += Number(r.work_minutes || 0);
@@ -741,8 +877,13 @@ export async function GET(req: Request) {
       employeeName: String(r.employee_name || ""),
       departmentName: String(r.department_name || "미배정"),
       positionName: String(r.position_name || ""),
+      employmentType: String(r.employment_type || "REGULAR").toUpperCase() as HrEmploymentType,
+      wageType: String(r.wage_type || "MONTHLY").toUpperCase() as HrWageType,
       workDays: Number(r.work_days || 0),
       overtimeHours: Number(r.overtime_hours || 0),
+      nightHours: Number(r.night_hours || 0),
+      pendingOvertimeHours: Number(r.pending_overtime_hours || 0),
+      fixedOtHours: Number(r.fixed_ot_hours || 0),
       unpaidDeductDays: Number(r.unpaid_deduct_days || 0),
       basePay: Number(r.base_pay || 0),
       overtimePay: Number(r.overtime_pay || 0),
@@ -797,6 +938,7 @@ export async function GET(req: Request) {
       todayAttendance,
       myWeeklyMinutes,
       departments,
+      employmentPolicies,
       schedules,
       locations,
       directory,

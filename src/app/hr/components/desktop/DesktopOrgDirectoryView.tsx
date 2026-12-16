@@ -3,14 +3,19 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Download, Edit3, FolderTree, Plus, Save, Trash2, UserPlus, Users, X } from "lucide-react";
 import { exportHrRowsToXlsx, hrApiFetch } from "@/lib/hrClientApi";
-import { getKstTodayYmd } from "@/lib/hrStandaloneDomain";
+import { getKstTodayYmd, resolveEffectiveWorkRule } from "@/lib/hrStandaloneDomain";
 import {
   HR_EMPLOYMENT_STATUS_LABELS,
+  HR_EMPLOYMENT_TYPE_LABELS,
   HR_ROLE_LABELS,
+  HR_RULE_SOURCE_LABELS,
+  HR_WAGE_TYPE_LABELS,
   type HrDepartment,
   type HrEmployeeCard,
   type HrEmploymentStatus,
+  type HrEmploymentType,
   type HrRoleCode,
+  type HrWageType,
 } from "@/lib/hrStandaloneTypes";
 import { HrBadge, HrField } from "../shared/HrSharedUi";
 import type { HrDesktopViewProps } from "./DesktopAttendanceLedgerView";
@@ -65,6 +70,9 @@ export function DesktopOrgDirectoryView({
   const [empDuty, setEmpDuty] = useState("팀원");
   const [empRole, setEmpRole] = useState<HrRoleCode>("EMPLOYEE");
   const [empStatus, setEmpStatus] = useState<HrEmploymentStatus>("ACTIVE");
+  const [empType, setEmpType] = useState<HrEmploymentType>("REGULAR");
+  const [empWageType, setEmpWageType] = useState<HrWageType>("MONTHLY");
+  const [empWorkLocId, setEmpWorkLocId] = useState<string>("");
   const [empScheduleId, setEmpScheduleId] = useState<string>("");
   const [empHireDate, setEmpHireDate] = useState(() => getKstTodayYmd());
   const [empResignDate, setEmpResignDate] = useState("");
@@ -73,6 +81,15 @@ export function DesktopOrgDirectoryView({
   const [empExt, setEmpExt] = useState("");
   const [empResidentNo, setEmpResidentNo] = useState("900101-1******");
   const [empBaseSalary, setEmpBaseSalary] = useState<number>(3500000);
+  const [empHourlyWage, setEmpHourlyWage] = useState<number>(0);
+  const [empDailyWage, setEmpDailyWage] = useState<number>(0);
+  const [empFixedOtHours, setEmpFixedOtHours] = useState<number>(0);
+  const [empContractStart, setEmpContractStart] = useState<string>("");
+  const [empContractEnd, setEmpContractEnd] = useState<string>("");
+  const [empContractBreak, setEmpContractBreak] = useState<string>("");
+  const [empContractDailyMin, setEmpContractDailyMin] = useState<string>("");
+  const [empContractWeeklyHrs, setEmpContractWeeklyHrs] = useState<string>("");
+  const [empOtApprovalReq, setEmpOtApprovalReq] = useState<boolean>(true);
   const [empMealAllow, setEmpMealAllow] = useState<number>(200000);
   const [empPosAllow, setEmpPosAllow] = useState<number>(0);
   const [empBankName, setEmpBankName] = useState("기업은행");
@@ -105,8 +122,17 @@ export function DesktopOrgDirectoryView({
         ...pub,
         residentNoMasked: "비공개",
         baseSalary: 0,
+        hourlyWage: 0,
+        dailyWage: 0,
         mealAllowance: 0,
         positionAllowance: 0,
+        contractStartTime: "",
+        contractEndTime: "",
+        contractBreakMinutes: null,
+        contractDailyMinutes: null,
+        contractWeeklyHours: null,
+        fixedOtHours: 0,
+        otApprovalRequired: true,
         bankName: "-",
         bankAccountMasked: "-",
         emergencyContact: "-",
@@ -139,6 +165,9 @@ export function DesktopOrgDirectoryView({
       setEmpDuty("팀원");
       setEmpRole("EMPLOYEE");
       setEmpStatus("ACTIVE");
+      setEmpType("REGULAR");
+      setEmpWageType("MONTHLY");
+      setEmpWorkLocId("");
       setEmpScheduleId(
         data.schedules[0] ? String(data.schedules[0].id) : ""
       );
@@ -149,6 +178,15 @@ export function DesktopOrgDirectoryView({
       setEmpExt("");
       setEmpResidentNo("950101-1******");
       setEmpBaseSalary(3500000);
+      setEmpHourlyWage(0);
+      setEmpDailyWage(0);
+      setEmpFixedOtHours(0);
+      setEmpContractStart("");
+      setEmpContractEnd("");
+      setEmpContractBreak("");
+      setEmpContractDailyMin("");
+      setEmpContractWeeklyHrs("");
+      setEmpOtApprovalReq(true);
       setEmpMealAllow(200000);
       setEmpPosAllow(0);
       setEmpBankName("기업은행");
@@ -169,6 +207,9 @@ export function DesktopOrgDirectoryView({
     setEmpDuty(card.dutyName);
     setEmpRole(card.roleCode);
     setEmpStatus(card.employmentStatus);
+    setEmpType(card.employmentType || "REGULAR");
+    setEmpWageType(card.wageType || "MONTHLY");
+    setEmpWorkLocId(card.workLocationId !== null ? String(card.workLocationId) : "");
     setEmpScheduleId(card.scheduleId !== null ? String(card.scheduleId) : "");
     setEmpHireDate(card.hireDate);
     setEmpResignDate(card.resignDate || "");
@@ -177,6 +218,27 @@ export function DesktopOrgDirectoryView({
     setEmpExt(card.officeExt);
     setEmpResidentNo(card.residentNoMasked);
     setEmpBaseSalary(card.baseSalary);
+    setEmpHourlyWage(card.hourlyWage || 0);
+    setEmpDailyWage(card.dailyWage || 0);
+    setEmpFixedOtHours(card.fixedOtHours || 0);
+    setEmpContractStart(card.contractStartTime || "");
+    setEmpContractEnd(card.contractEndTime || "");
+    setEmpContractBreak(
+      card.contractBreakMinutes !== null && card.contractBreakMinutes !== undefined
+        ? String(card.contractBreakMinutes)
+        : ""
+    );
+    setEmpContractDailyMin(
+      card.contractDailyMinutes !== null && card.contractDailyMinutes !== undefined
+        ? String(card.contractDailyMinutes)
+        : ""
+    );
+    setEmpContractWeeklyHrs(
+      card.contractWeeklyHours !== null && card.contractWeeklyHours !== undefined
+        ? String(card.contractWeeklyHours)
+        : ""
+    );
+    setEmpOtApprovalReq(Boolean(card.otApprovalRequired ?? true));
     setEmpMealAllow(card.mealAllowance);
     setEmpPosAllow(card.positionAllowance);
     setEmpBankName(card.bankName);
@@ -393,6 +455,9 @@ export function DesktopOrgDirectoryView({
             dutyName: empDuty.trim(),
             roleCode: empRole,
             employmentStatus: empStatus,
+            employmentType: empType,
+            wageType: empWageType,
+            workLocationId: empWorkLocId ? Number(empWorkLocId) : null,
             scheduleId: empScheduleId ? Number(empScheduleId) : null,
             hireDate: empHireDate,
             resignDate: empResignDate,
@@ -401,6 +466,18 @@ export function DesktopOrgDirectoryView({
             officeExt: empExt.trim(),
             residentNoMasked: empResidentNo.trim(),
             baseSalary: Number(empBaseSalary || 0),
+            hourlyWage: Number(empHourlyWage || 0),
+            dailyWage: Number(empDailyWage || 0),
+            fixedOtHours: Number(empFixedOtHours || 0),
+            contractStartTime: empContractStart.trim(),
+            contractEndTime: empContractEnd.trim(),
+            contractBreakMinutes:
+              empContractBreak.trim() === "" ? null : Number(empContractBreak),
+            contractDailyMinutes:
+              empContractDailyMin.trim() === "" ? null : Number(empContractDailyMin),
+            contractWeeklyHours:
+              empContractWeeklyHrs.trim() === "" ? null : Number(empContractWeeklyHrs),
+            otApprovalRequired: empOtApprovalReq,
             mealAllowance: Number(empMealAllow || 0),
             positionAllowance: Number(empPosAllow || 0),
             bankName: empBankName.trim(),
@@ -421,6 +498,45 @@ export function DesktopOrgDirectoryView({
       setBusy(false);
     }
   };
+
+  const effectivePreviewRule = useMemo(() => {
+    const sch = empScheduleId
+      ? data.schedules.find((s) => s.id === Number(empScheduleId)) ?? null
+      : null;
+    const loc = empWorkLocId
+      ? data.locations.find((l) => l.id === Number(empWorkLocId)) ?? null
+      : null;
+    const pol =
+      data.employmentPolicies.find((p) => p.employmentType === empType) ?? null;
+    return resolveEffectiveWorkRule({
+      employmentType: empType,
+      contractStartTime: empContractStart.trim() || null,
+      contractEndTime: empContractEnd.trim() || null,
+      contractBreakMinutes:
+        empContractBreak.trim() === "" ? null : Number(empContractBreak),
+      contractDailyMinutes:
+        empContractDailyMin.trim() === "" ? null : Number(empContractDailyMin),
+      contractWeeklyHours:
+        empContractWeeklyHrs.trim() === "" ? null : Number(empContractWeeklyHrs),
+      otApprovalRequired: empOtApprovalReq,
+      schedule: sch,
+      location: loc,
+      policy: pol,
+    });
+  }, [
+    empType,
+    empScheduleId,
+    empWorkLocId,
+    empContractStart,
+    empContractEnd,
+    empContractBreak,
+    empContractDailyMin,
+    empContractWeeklyHrs,
+    empOtApprovalReq,
+    data.schedules,
+    data.locations,
+    data.employmentPolicies,
+  ]);
 
   const handleExportDirectoryExcel = () => {
     const rows = filteredDirectory.map((e) => ({
@@ -606,20 +722,21 @@ export function DesktopOrgDirectoryView({
               <table className="hr-grid">
                 <thead>
                   <tr>
-                    <th>선택</th>
-                    <th>성명</th>
-                    <th>부서</th>
-                    <th>직급</th>
-                    <th>상태</th>
-                    <th>사번</th>
+                    <th className="whitespace-nowrap">선택</th>
+                    <th className="whitespace-nowrap">성명</th>
+                    <th className="whitespace-nowrap">부서</th>
+                    <th className="whitespace-nowrap">채용·임금</th>
+                    <th className="whitespace-nowrap">적용기준</th>
+                    <th className="whitespace-nowrap">상태</th>
+                    <th className="whitespace-nowrap">사번</th>
                   </tr>
                 </thead>
                 <tbody>
                   {filteredCards.length === 0 ? (
                     <tr>
                       <td
-                        colSpan={6}
-                        className="text-center text-[var(--hr-ink-muted)]"
+                        colSpan={7}
+                        className="text-center text-[var(--hr-ink-muted)] whitespace-nowrap"
                       >
                         내용 없음
                       </td>
@@ -643,24 +760,33 @@ export function DesktopOrgDirectoryView({
                               : "cursor-pointer"
                           }
                         >
-                          <td>
+                          <td className="whitespace-nowrap">
                             <button
                               type="button"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 loadCardToForm(card);
                               }}
-                              className={`hr-btn hr-btn-sm ${
+                              className={`hr-btn hr-btn-sm whitespace-nowrap ${
                                 isSel ? "hr-btn-primary" : ""
                               }`}
                             >
                               열람
                             </button>
                           </td>
-                          <td className="font-bold">{card.name}</td>
-                          <td>{card.departmentName}</td>
-                          <td>{card.positionName}</td>
-                          <td>
+                          <td className="font-bold whitespace-nowrap">{card.name}</td>
+                          <td className="whitespace-nowrap">{card.departmentName}</td>
+                          <td className="whitespace-nowrap">
+                            <HrBadge
+                              label={`${HR_EMPLOYMENT_TYPE_LABELS[card.employmentType]}·${HR_WAGE_TYPE_LABELS[card.wageType]}`}
+                              tone="neutral"
+                            />
+                          </td>
+                          <td className="text-xs whitespace-nowrap">
+                            {HR_RULE_SOURCE_LABELS[card.effectiveRuleSource]} · 일{" "}
+                            {Number(((card.effectiveDailyMinutes || 480) / 60).toFixed(1))}h
+                          </td>
+                          <td className="whitespace-nowrap">
                             <HrBadge
                               label={
                                 HR_EMPLOYMENT_STATUS_LABELS[
@@ -670,7 +796,7 @@ export function DesktopOrgDirectoryView({
                               tone={stTone}
                             />
                           </td>
-                          <td className="font-mono text-[var(--hr-ink-sub)]">
+                          <td className="font-mono text-[var(--hr-ink-sub)] whitespace-nowrap">
                             {card.employeeNo}
                           </td>
                         </tr>
@@ -971,6 +1097,75 @@ export function DesktopOrgDirectoryView({
                     className="hr-input w-full"
                   />
                 </HrField>
+              </div>
+
+              {/* 근로계약 조건 섹션 */}
+              <div className="pt-2.5 border-t border-[var(--hr-border)] flex flex-col gap-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-bold whitespace-nowrap">
+                    근로계약 조건
+                  </span>
+                  <span className="text-[11px] font-mono px-2 py-0.5 rounded border border-[var(--hr-border-strong)] bg-[var(--hr-bg-sub)] whitespace-nowrap">
+                    적용출처: {HR_RULE_SOURCE_LABELS[effectivePreviewRule.ruleSource]} · 일{" "}
+                    {Number((effectivePreviewRule.dailyMinutes / 60).toFixed(1))}h · 주{" "}
+                    {effectivePreviewRule.weeklyHours}h
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <HrField label="채용유형">
+                    <select value={empType} onChange={(e) => setEmpType(e.target.value as HrEmploymentType)} disabled={!isManagerOrAdmin} className="hr-select w-full">
+                      {(Object.keys(HR_EMPLOYMENT_TYPE_LABELS) as HrEmploymentType[]).map((k) => (
+                        <option key={k} value={k}>{HR_EMPLOYMENT_TYPE_LABELS[k]}</option>
+                      ))}
+                    </select>
+                  </HrField>
+                  <HrField label="임금형태">
+                    <select value={empWageType} onChange={(e) => setEmpWageType(e.target.value as HrWageType)} disabled={!isManagerOrAdmin} className="hr-select w-full">
+                      {(Object.keys(HR_WAGE_TYPE_LABELS) as HrWageType[]).map((k) => (
+                        <option key={k} value={k}>{HR_WAGE_TYPE_LABELS[k]}</option>
+                      ))}
+                    </select>
+                  </HrField>
+                  <HrField label="주 근무 사업장">
+                    <select value={empWorkLocId} onChange={(e) => setEmpWorkLocId(e.target.value)} disabled={!isManagerOrAdmin} className="hr-select w-full">
+                      <option value="">부서연동/미지정</option>
+                      {data.locations.map((loc) => (
+                        <option key={loc.id} value={String(loc.id)}>{loc.name}</option>
+                      ))}
+                    </select>
+                  </HrField>
+                  <HrField label="시급 원">
+                    <input type="number" min={0} step={100} value={empHourlyWage} onChange={(e) => setEmpHourlyWage(Number(e.target.value))} disabled={!isManagerOrAdmin} className="hr-input w-full font-mono" />
+                  </HrField>
+                  <HrField label="일급 원">
+                    <input type="number" min={0} step={1000} value={empDailyWage} onChange={(e) => setEmpDailyWage(Number(e.target.value))} disabled={!isManagerOrAdmin} className="hr-input w-full font-mono" />
+                  </HrField>
+                  <HrField label="포괄 고정연장 시간">
+                    <input type="number" min={0} step={0.5} value={empFixedOtHours} onChange={(e) => setEmpFixedOtHours(Number(e.target.value))} disabled={!isManagerOrAdmin} className="hr-input w-full font-mono" />
+                  </HrField>
+                  <HrField label="개별 시업시각">
+                    <input type="time" value={empContractStart} onChange={(e) => setEmpContractStart(e.target.value)} disabled={!isManagerOrAdmin} className="hr-input w-full font-mono" />
+                  </HrField>
+                  <HrField label="개별 종업시각">
+                    <input type="time" value={empContractEnd} onChange={(e) => setEmpContractEnd(e.target.value)} disabled={!isManagerOrAdmin} className="hr-input w-full font-mono" />
+                  </HrField>
+                  <HrField label="개별 휴게 분">
+                    <input type="number" min={0} step={10} value={empContractBreak} onChange={(e) => setEmpContractBreak(e.target.value)} disabled={!isManagerOrAdmin} className="hr-input w-full font-mono" />
+                  </HrField>
+                  <HrField label="개별 1일 소정분">
+                    <input type="number" min={60} step={30} value={empContractDailyMin} onChange={(e) => setEmpContractDailyMin(e.target.value)} disabled={!isManagerOrAdmin} className="hr-input w-full font-mono" />
+                  </HrField>
+                  <HrField label="개별 주 소정시간">
+                    <input type="number" min={1} step={0.5} value={empContractWeeklyHrs} onChange={(e) => setEmpContractWeeklyHrs(e.target.value)} disabled={!isManagerOrAdmin} className="hr-input w-full font-mono" />
+                  </HrField>
+                  <HrField label="초과근무 건별승인">
+                    <label className="h-9 px-2.5 rounded border border-[var(--hr-border)] bg-[var(--hr-bg-input)] flex items-center gap-2 text-xs whitespace-nowrap cursor-pointer">
+                      <input type="checkbox" checked={empOtApprovalReq} onChange={(e) => setEmpOtApprovalReq(e.target.checked)} disabled={!isManagerOrAdmin} />
+                      <span>건별승인 필수</span>
+                    </label>
+                  </HrField>
+                </div>
               </div>
             </div>
           </div>

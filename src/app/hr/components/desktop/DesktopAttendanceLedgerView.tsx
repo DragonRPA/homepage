@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { CheckCircle2, Download, Edit3, PlusSquare, X } from "lucide-react";
+import { CheckCircle2, Clock, Download, Edit3, PlusSquare, X, XCircle } from "lucide-react";
 import { exportHrRowsToXlsx, hrApiFetch } from "@/lib/hrClientApi";
 import {
   formatKstTimeHm,
@@ -9,6 +9,8 @@ import {
   getKstTodayYmd,
 } from "@/lib/hrStandaloneDomain";
 import {
+  HR_OVERTIME_STATUS_LABELS,
+  HR_RULE_SOURCE_LABELS,
   HR_VERIFY_METHOD_LABELS,
   HR_VERIFY_STATUS_LABELS,
   type HrAttendanceRecord,
@@ -41,6 +43,9 @@ export function DesktopAttendanceLedgerView({
 
   const [deptFilter, setDeptFilter] = useState<string>("ALL");
   const [verifyFilter, setVerifyFilter] = useState<"ALL" | HrVerifyStatus>("ALL");
+  const [overtimeFilter, setOvertimeFilter] = useState<
+    "ALL" | "PENDING" | "APPROVED" | "REJECTED"
+  >("ALL");
   const [keyword, setKeyword] = useState<string>("");
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [busy, setBusy] = useState(false);
@@ -57,6 +62,12 @@ export function DesktopAttendanceLedgerView({
     useState<HrVerifyStatus>("VERIFIED");
   const [upsertNote, setUpsertNote] = useState<string>("");
 
+  // 초과근무 건별 승인·반려 모달 상태
+  const [otModalRow, setOtModalRow] = useState<HrAttendanceRecord | null>(null);
+  const [otApprovedMin, setOtApprovedMin] = useState<number>(0);
+  const [otApprovedNightMin, setOtApprovedNightMin] = useState<number>(0);
+  const [otDecisionNote, setOtDecisionNote] = useState<string>("");
+
   const todayYmd = useMemo(() => getKstTodayYmd(), []);
 
   const filteredLogs = useMemo(() => {
@@ -68,24 +79,38 @@ export function DesktopAttendanceLedgerView({
       if (verifyFilter !== "ALL" && row.verifyStatus !== verifyFilter) {
         return false;
       }
+      if (overtimeFilter !== "ALL" && row.overtimeStatus !== overtimeFilter) {
+        return false;
+      }
       if (kw) {
         const hay = `${row.employeeNo} ${row.employeeName} ${row.departmentName}`.toLowerCase();
         if (!hay.includes(kw)) return false;
       }
       return true;
     });
-  }, [data.attendanceLogs, deptFilter, verifyFilter, keyword]);
+  }, [data.attendanceLogs, deptFilter, verifyFilter, overtimeFilter, keyword]);
 
   const auditCounts = useMemo(() => {
     const total = filteredLogs.length;
     let verified = 0;
     let unverified = 0;
+    let otPending = 0;
     for (const r of filteredLogs) {
       if (r.verifyStatus === "VERIFIED") verified += 1;
       else unverified += 1;
+      if (r.overtimeStatus === "PENDING") otPending += 1;
     }
-    return { total, verified, unverified };
+    return { total, verified, unverified, otPending };
   }, [filteredLogs]);
+
+  const selectedPendingOtIds = useMemo(() => {
+    const pendingSet = new Set(
+      filteredLogs
+        .filter((r) => r.overtimeStatus === "PENDING")
+        .map((r) => r.id)
+    );
+    return selectedIds.filter((id) => pendingSet.has(id));
+  }, [filteredLogs, selectedIds]);
 
   const openNewUpsertModal = () => {
     if (!isManagerOrAdmin) {
@@ -187,6 +212,85 @@ export function DesktopAttendanceLedgerView({
     }
   };
 
+  const openOvertimeModal = (row: HrAttendanceRecord) => {
+    if (!isManagerOrAdmin) {
+      onError("관리자 또는 부서관리자 권한이 필요합니다.");
+      return;
+    }
+    setOtModalRow(row);
+    setOtApprovedMin(
+      row.overtimeStatus === "APPROVED"
+        ? row.approvedOvertimeMinutes
+        : row.overtimeMinutes
+    );
+    setOtApprovedNightMin(
+      row.overtimeStatus === "APPROVED"
+        ? row.approvedNightMinutes
+        : row.nightMinutes
+    );
+    setOtDecisionNote(row.overtimeDecisionNote || "");
+  };
+
+  const handleOvertimeDecideSingle = async (decision: "APPROVED" | "REJECTED") => {
+    if (!otModalRow) return;
+    setBusy(true);
+    try {
+      await hrApiFetch("/api/hr/attendance", {
+        method: "POST",
+        body: JSON.stringify({
+          action: "ADMIN_OVERTIME_DECIDE",
+          id: otModalRow.id,
+          decision,
+          approvedOvertimeMinutes:
+            decision === "APPROVED" ? Math.max(0, Math.round(otApprovedMin)) : 0,
+          approvedNightMinutes:
+            decision === "APPROVED" ? Math.max(0, Math.round(otApprovedNightMin)) : 0,
+          note: otDecisionNote.trim(),
+        }),
+      });
+      setOtModalRow(null);
+      onNotify(
+        decision === "APPROVED"
+          ? "초과근무 승인이 확정되었습니다."
+          : "초과근무가 반려 처리되었습니다."
+      );
+      await onRefresh();
+    } catch (err) {
+      onError(err instanceof Error ? err.message : "초과근무 승인 처리에 실패했습니다.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleOvertimeBatchApprove = async (ids: number[]) => {
+    if (!isManagerOrAdmin) {
+      onError("관리자 또는 부서관리자 권한이 필요합니다.");
+      return;
+    }
+    if (ids.length === 0) {
+      onError("일괄 승인할 초과 승인대기 건을 선택하십시오.");
+      return;
+    }
+    setBusy(true);
+    try {
+      await hrApiFetch("/api/hr/attendance", {
+        method: "POST",
+        body: JSON.stringify({
+          action: "ADMIN_OVERTIME_DECIDE",
+          ids,
+          decision: "APPROVED",
+        }),
+      });
+      setSelectedIds((prev) => prev.filter((id) => !ids.includes(id)));
+      onNotify(`${ids.length}건 초과근무 일괄 승인이 완료되었습니다.`);
+      await onRefresh();
+    } catch (err) {
+      onError(err instanceof Error ? err.message : "초과근무 일괄 승인에 실패했습니다.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const handleExportExcel = () => {
     const rows = filteredLogs.map((r) => ({
       근무일자: r.workDate,
@@ -194,18 +298,25 @@ export function DesktopAttendanceLedgerView({
       성명: r.employeeName,
       부서: r.departmentName,
       근무스케줄: r.scheduleName,
+      적용기준: `${HR_RULE_SOURCE_LABELS[r.ruleSource]} · 일 ${Number(
+        ((r.scheduledMinutes || 480) / 60).toFixed(1)
+      )}h`,
       출근시각: formatKstTimeHm(r.clockInAt),
       조퇴시각: formatKstTimeHm(r.earlyLeaveAt),
       퇴근시각: formatKstTimeHm(r.clockOutAt),
       근로시간: formatMinutesAsHoursText(r.workMinutes),
-      초과시간: formatMinutesAsHoursText(r.overtimeMinutes),
+      발생초과: formatMinutesAsHoursText(r.overtimeMinutes),
+      야간시간: formatMinutesAsHoursText(r.nightMinutes),
+      초과승인: HR_OVERTIME_STATUS_LABELS[r.overtimeStatus],
+      인정초과: formatMinutesAsHoursText(r.approvedOvertimeMinutes),
+      인정야간: formatMinutesAsHoursText(r.approvedNightMinutes),
       근무지: r.locationName || "-",
       거리m: r.distanceMeters !== null ? r.distanceMeters : "-",
       접속IP: r.clientIp || "-",
       인증상태: HR_VERIFY_STATUS_LABELS[r.verifyStatus],
       인증방식: HR_VERIFY_METHOD_LABELS[r.verifyMethod],
       사유비고:
-        [r.earlyLeaveReason, r.outOfRangeReason, r.note]
+        [r.earlyLeaveReason, r.outOfRangeReason, r.overtimeDecisionNote, r.note]
           .filter(Boolean)
           .join(" / ") || "-",
     }));
@@ -282,6 +393,23 @@ export function DesktopAttendanceLedgerView({
             </select>
           </HrField>
 
+          <HrField label="초과승인 상태">
+            <select
+              value={overtimeFilter}
+              onChange={(e) =>
+                setOvertimeFilter(
+                  e.target.value as "ALL" | "PENDING" | "APPROVED" | "REJECTED"
+                )
+              }
+              className="hr-select w-36"
+            >
+              <option value="ALL">전체</option>
+              <option value="PENDING">초과 승인대기</option>
+              <option value="APPROVED">초과 승인완료</option>
+              <option value="REJECTED">초과 반려</option>
+            </select>
+          </HrField>
+
           <HrField label="구성원 검색">
             <input
               type="text"
@@ -297,7 +425,7 @@ export function DesktopAttendanceLedgerView({
             <button
               type="button"
               onClick={openNewUpsertModal}
-              className="hr-btn"
+              className="hr-btn whitespace-nowrap"
             >
               <PlusSquare className="w-3.5 h-3.5" />
               <span>수기 등록</span>
@@ -307,7 +435,7 @@ export function DesktopAttendanceLedgerView({
           <button
             type="button"
             onClick={handleExportExcel}
-            className="hr-btn"
+            className="hr-btn whitespace-nowrap"
           >
             <Download className="w-3.5 h-3.5" />
             <span>엑셀 내보내기</span>
@@ -320,8 +448,8 @@ export function DesktopAttendanceLedgerView({
         <table className="hr-grid">
           <thead>
             <tr>
-              <th>조치</th>
-              <th className="w-9 text-center">
+              <th className="whitespace-nowrap">조치</th>
+              <th className="w-9 text-center whitespace-nowrap">
                 <input
                   type="checkbox"
                   aria-label="전체 선택"
@@ -329,26 +457,31 @@ export function DesktopAttendanceLedgerView({
                   onChange={toggleAll}
                 />
               </th>
-              <th>근무일자</th>
-              <th>사번</th>
-              <th>성명</th>
-              <th>부서</th>
-              <th>근무스케줄</th>
-              <th>출근시각</th>
-              <th>조퇴시각</th>
-              <th>퇴근시각</th>
-              <th>근로시간</th>
-              <th>초과시간</th>
-              <th>근무지·거리</th>
-              <th>접속IP</th>
-              <th>인증상태</th>
-              <th>사유·비고</th>
+              <th className="whitespace-nowrap">근무일자</th>
+              <th className="whitespace-nowrap">사번</th>
+              <th className="whitespace-nowrap">성명</th>
+              <th className="whitespace-nowrap">부서</th>
+              <th className="whitespace-nowrap">적용기준</th>
+              <th className="whitespace-nowrap">출근시각</th>
+              <th className="whitespace-nowrap">조퇴시각</th>
+              <th className="whitespace-nowrap">퇴근시각</th>
+              <th className="whitespace-nowrap">근로시간</th>
+              <th className="whitespace-nowrap">발생초과</th>
+              <th className="whitespace-nowrap">야간</th>
+              <th className="whitespace-nowrap">초과승인</th>
+              <th className="whitespace-nowrap">근무지·거리</th>
+              <th className="whitespace-nowrap">접속IP</th>
+              <th className="whitespace-nowrap">인증상태</th>
+              <th className="whitespace-nowrap">사유·비고</th>
             </tr>
           </thead>
           <tbody>
             {filteredLogs.length === 0 ? (
               <tr>
-                <td colSpan={16} className="text-center text-[var(--hr-ink-muted)]">
+                <td
+                  colSpan={18}
+                  className="text-center text-[var(--hr-ink-muted)] whitespace-nowrap"
+                >
                   내용 없음
                 </td>
               </tr>
@@ -357,6 +490,9 @@ export function DesktopAttendanceLedgerView({
                 const reasonSummary = [
                   row.earlyLeaveReason ? `조퇴: ${row.earlyLeaveReason}` : "",
                   row.outOfRangeReason ? `위치사유: ${row.outOfRangeReason}` : "",
+                  row.overtimeDecisionNote
+                    ? `초과결정: ${row.overtimeDecisionNote}`
+                    : "",
                   row.note,
                 ]
                   .filter(Boolean)
@@ -366,18 +502,53 @@ export function DesktopAttendanceLedgerView({
                     ? `${row.locationName} · ${row.distanceMeters}m`
                     : row.locationName
                   : "-";
+                const scheduledHoursLabel = Number(
+                  ((row.scheduledMinutes || 480) / 60).toFixed(1)
+                );
+                const approvedTotalText = [
+                  row.approvedOvertimeMinutes > 0
+                    ? `연장 ${formatMinutesAsHoursText(row.approvedOvertimeMinutes)}`
+                    : "",
+                  row.approvedNightMinutes > 0
+                    ? `야간 ${formatMinutesAsHoursText(row.approvedNightMinutes)}`
+                    : "",
+                ]
+                  .filter(Boolean)
+                  .join(" / ");
 
                 return (
                   <tr key={row.id}>
-                    <td>
-                      <div className="flex items-center gap-1">
+                    <td className="whitespace-nowrap">
+                      <div className="flex items-center gap-1 whitespace-nowrap">
+                        {isManagerOrAdmin && row.overtimeStatus !== "NONE" ? (
+                          <>
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => openOvertimeModal(row)}
+                              className="hr-btn hr-btn-primary hr-btn-sm whitespace-nowrap"
+                            >
+                              <Clock className="w-3 h-3" />
+                              <span>초과승인</span>
+                            </button>
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => openOvertimeModal(row)}
+                              className="hr-btn hr-btn-danger hr-btn-sm whitespace-nowrap"
+                            >
+                              <XCircle className="w-3 h-3" />
+                              <span>반려</span>
+                            </button>
+                          </>
+                        ) : null}
                         {isManagerOrAdmin &&
                         row.verifyStatus === "VERIFY_REQUIRED" ? (
                           <button
                             type="button"
                             disabled={busy}
                             onClick={() => void handleVerifyRows([row.id])}
-                            className="hr-btn hr-btn-success hr-btn-sm"
+                            className="hr-btn hr-btn-success hr-btn-sm whitespace-nowrap"
                           >
                             <CheckCircle2 className="w-3 h-3" />
                             <span>정상 확정</span>
@@ -388,19 +559,19 @@ export function DesktopAttendanceLedgerView({
                             type="button"
                             disabled={busy}
                             onClick={() => openEditRowModal(row)}
-                            className="hr-btn hr-btn-sm"
+                            className="hr-btn hr-btn-sm whitespace-nowrap"
                           >
                             <Edit3 className="w-3 h-3" />
                             <span>시각 보정</span>
                           </button>
                         ) : (
-                          <span className="text-[11px] text-[var(--hr-ink-muted)]">
+                          <span className="text-[11px] text-[var(--hr-ink-muted)] whitespace-nowrap">
                             열람
                           </span>
                         )}
                       </div>
                     </td>
-                    <td className="text-center">
+                    <td className="text-center whitespace-nowrap">
                       <input
                         type="checkbox"
                         aria-label={`${row.employeeName} ${row.workDate} 선택`}
@@ -408,37 +579,84 @@ export function DesktopAttendanceLedgerView({
                         onChange={() => toggleOne(row.id)}
                       />
                     </td>
-                    <td className="font-mono">{row.workDate}</td>
-                    <td className="font-mono text-[var(--hr-ink-sub)]">
+                    <td className="font-mono whitespace-nowrap">{row.workDate}</td>
+                    <td className="font-mono text-[var(--hr-ink-sub)] whitespace-nowrap">
                       {row.employeeNo}
                     </td>
-                    <td className="font-bold">{row.employeeName}</td>
-                    <td>{row.departmentName}</td>
-                    <td>{row.scheduleName}</td>
-                    <td className="font-mono font-bold">
+                    <td className="font-bold whitespace-nowrap">
+                      {row.employeeName}
+                    </td>
+                    <td className="whitespace-nowrap">{row.departmentName}</td>
+                    <td className="whitespace-nowrap" title={row.scheduleName}>
+                      <span className="text-xs font-semibold">
+                        {HR_RULE_SOURCE_LABELS[row.ruleSource]}
+                      </span>
+                      <span className="text-[11px] font-mono text-[var(--hr-ink-sub)] ml-1">
+                        일 {scheduledHoursLabel}h
+                      </span>
+                    </td>
+                    <td className="font-mono font-bold whitespace-nowrap">
                       {formatKstTimeHm(row.clockInAt)}
                     </td>
-                    <td className="font-mono text-[var(--hr-warning)]">
+                    <td className="font-mono text-[var(--hr-warning)] whitespace-nowrap">
                       {formatKstTimeHm(row.earlyLeaveAt)}
                     </td>
-                    <td className="font-mono font-bold">
+                    <td className="font-mono font-bold whitespace-nowrap">
                       {formatKstTimeHm(row.clockOutAt)}
                     </td>
-                    <td>{formatMinutesAsHoursText(row.workMinutes)}</td>
+                    <td className="whitespace-nowrap">
+                      {formatMinutesAsHoursText(row.workMinutes)}
+                    </td>
                     <td
-                      className={
+                      className={`whitespace-nowrap ${
                         row.overtimeMinutes > 0
                           ? "font-bold text-[var(--hr-primary)]"
                           : "text-[var(--hr-ink-muted)]"
-                      }
+                      }`}
                     >
-                      {formatMinutesAsHoursText(row.overtimeMinutes)}
+                      {row.overtimeMinutes > 0
+                        ? formatMinutesAsHoursText(row.overtimeMinutes)
+                        : "-"}
+                      {row.isHolidayWork ? (
+                        <span className="ml-1 inline-flex items-center px-1 h-4 rounded text-[10px] font-semibold border border-amber-500 text-amber-700 bg-amber-50 dark:text-amber-300 dark:bg-amber-950/40 whitespace-nowrap">
+                          휴일
+                        </span>
+                      ) : null}
                     </td>
-                    <td>{locDistance}</td>
-                    <td className="font-mono text-[var(--hr-ink-sub)]">
+                    <td
+                      className={`whitespace-nowrap ${
+                        row.nightMinutes > 0
+                          ? "font-bold text-[var(--hr-primary)]"
+                          : "text-[var(--hr-ink-muted)]"
+                      }`}
+                    >
+                      {row.nightMinutes > 0
+                        ? formatMinutesAsHoursText(row.nightMinutes)
+                        : "-"}
+                    </td>
+                    <td className="whitespace-nowrap">
+                      {row.overtimeStatus === "NONE" ? (
+                        <span className="text-[var(--hr-ink-muted)]">-</span>
+                      ) : row.overtimeStatus === "PENDING" ? (
+                        <span className="inline-flex items-center px-1.5 h-5 rounded text-[11px] font-semibold border border-amber-500 text-amber-700 bg-amber-50 dark:text-amber-300 dark:bg-amber-950/40 whitespace-nowrap shrink-0">
+                          {HR_OVERTIME_STATUS_LABELS[row.overtimeStatus]}
+                        </span>
+                      ) : row.overtimeStatus === "APPROVED" ? (
+                        <span className="inline-flex items-center px-1.5 h-5 rounded text-[11px] font-semibold border border-emerald-600 text-emerald-700 bg-emerald-50 dark:text-emerald-300 dark:bg-emerald-950/40 whitespace-nowrap shrink-0">
+                          {HR_OVERTIME_STATUS_LABELS[row.overtimeStatus]}
+                          {approvedTotalText ? ` · ${approvedTotalText}` : ""}
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center px-1.5 h-5 rounded text-[11px] font-semibold border border-red-600 text-red-700 bg-red-50 dark:text-red-300 dark:bg-red-950/40 whitespace-nowrap shrink-0">
+                          {HR_OVERTIME_STATUS_LABELS[row.overtimeStatus]}
+                        </span>
+                      )}
+                    </td>
+                    <td className="whitespace-nowrap">{locDistance}</td>
+                    <td className="font-mono text-[var(--hr-ink-sub)] whitespace-nowrap">
                       {row.clientIp || "-"}
                     </td>
-                    <td>
+                    <td className="whitespace-nowrap">
                       <HrBadge
                         label={`${HR_VERIFY_STATUS_LABELS[row.verifyStatus]} · ${
                           HR_VERIFY_METHOD_LABELS[row.verifyMethod]
@@ -448,7 +666,9 @@ export function DesktopAttendanceLedgerView({
                         }
                       />
                     </td>
-                    <td title={reasonSummary}>{reasonSummary || "-"}</td>
+                    <td className="whitespace-nowrap" title={reasonSummary}>
+                      {reasonSummary || "-"}
+                    </td>
                   </tr>
                 );
               })
@@ -464,23 +684,144 @@ export function DesktopAttendanceLedgerView({
             조회건수 {auditCounts.total}건 = 정상인증 {auditCounts.verified}건 +
             확인필요 {auditCounts.unverified}건
           </span>
+          <span
+            className={`inline-flex items-center px-1.5 h-5 rounded text-[11px] font-semibold border whitespace-nowrap ${
+              auditCounts.otPending > 0
+                ? "border-amber-500 text-amber-700 bg-amber-50 dark:text-amber-300 dark:bg-amber-950/40"
+                : "border-[var(--hr-border)] text-[var(--hr-ink-muted)]"
+            }`}
+          >
+            초과 승인대기 {auditCounts.otPending}건
+          </span>
           {selectedIds.length > 0 ? (
             <HrBadge label={`선택 ${selectedIds.length}건`} tone="accent" />
           ) : null}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={
+              busy || !isManagerOrAdmin || selectedPendingOtIds.length === 0
+            }
+            onClick={() =>
+              void handleOvertimeBatchApprove(selectedPendingOtIds)
+            }
+            className="hr-btn hr-btn-primary whitespace-nowrap"
+          >
+            <Clock className="w-4 h-4" />
+            <span>
+              선택 초과근무 일괄승인
+              {selectedPendingOtIds.length > 0
+                ? ` (${selectedPendingOtIds.length})`
+                : ""}
+            </span>
+          </button>
           <button
             type="button"
             disabled={busy || !isManagerOrAdmin || selectedIds.length === 0}
             onClick={() => void handleVerifyRows(selectedIds)}
-            className="hr-btn hr-btn-success"
+            className="hr-btn hr-btn-success whitespace-nowrap"
           >
             <CheckCircle2 className="w-4 h-4" />
             <span>선택건 일괄 정상확정</span>
           </button>
         </div>
       </div>
+
+      {/* 초과근무 건별 승인·반려 모달 */}
+      {otModalRow ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-40 flex items-center justify-center p-4 hr-overlay"
+        >
+          <div className="hr-panel w-full max-w-md p-4 flex flex-col gap-3.5">
+            <div className="flex items-center justify-between pb-2.5 border-b border-[var(--hr-border)]">
+              <span className="text-sm font-bold whitespace-nowrap">
+                초과근무 승인 · {otModalRow.employeeName} ({otModalRow.workDate})
+              </span>
+              <button
+                type="button"
+                onClick={() => setOtModalRow(null)}
+                className="hr-btn hr-btn-sm"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2 text-xs font-mono p-2.5 rounded border border-[var(--hr-border)] bg-[var(--hr-bg-sub)]">
+              <div className="whitespace-nowrap">
+                발생 초과분: {otModalRow.overtimeMinutes}분 (
+                {formatMinutesAsHoursText(otModalRow.overtimeMinutes)})
+              </div>
+              <div className="whitespace-nowrap">
+                발생 야간분: {otModalRow.nightMinutes}분 (
+                {formatMinutesAsHoursText(otModalRow.nightMinutes)})
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <HrField label="인정 초과분">
+                <input
+                  type="number"
+                  min={0}
+                  step={10}
+                  value={otApprovedMin}
+                  onChange={(e) => setOtApprovedMin(Number(e.target.value))}
+                  className="hr-input w-full font-mono"
+                />
+              </HrField>
+
+              <HrField label="인정 야간분">
+                <input
+                  type="number"
+                  min={0}
+                  step={10}
+                  value={otApprovedNightMin}
+                  onChange={(e) => setOtApprovedNightMin(Number(e.target.value))}
+                  className="hr-input w-full font-mono"
+                />
+              </HrField>
+            </div>
+
+            <HrField label="결정 사유">
+              <input
+                type="text"
+                value={otDecisionNote}
+                onChange={(e) => setOtDecisionNote(e.target.value)}
+                className="hr-input w-full"
+              />
+            </HrField>
+
+            <div className="flex justify-end gap-2 pt-2 border-t border-[var(--hr-border)]">
+              <button
+                type="button"
+                onClick={() => setOtModalRow(null)}
+                className="hr-btn whitespace-nowrap"
+              >
+                취소
+              </button>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void handleOvertimeDecideSingle("REJECTED")}
+                className="hr-btn hr-btn-danger whitespace-nowrap"
+              >
+                반려 확정
+              </button>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void handleOvertimeDecideSingle("APPROVED")}
+                className="hr-btn hr-btn-primary whitespace-nowrap"
+              >
+                승인 확정
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       {/* 관리자 수기 등록·시각 보정 모달 */}
       {upsertModalOpen ? (
@@ -586,14 +927,14 @@ export function DesktopAttendanceLedgerView({
               <button
                 type="button"
                 onClick={() => setUpsertModalOpen(false)}
-                className="hr-btn"
+                className="hr-btn whitespace-nowrap"
               >
                 취소
               </button>
               <button
                 type="submit"
                 disabled={busy}
-                className="hr-btn hr-btn-primary"
+                className="hr-btn hr-btn-primary whitespace-nowrap"
               >
                 저장 확정
               </button>

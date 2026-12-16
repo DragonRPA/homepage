@@ -1,8 +1,13 @@
 import type {
+  HrEmploymentPolicy,
+  HrEmploymentType,
   HrRequestType,
+  HrRuleSource,
   HrVerifyMethod,
   HrVerifyStatus,
+  HrWageType,
   HrWorkLocation,
+  HrWorkSchedule,
 } from "./hrStandaloneTypes";
 
 /**
@@ -180,24 +185,309 @@ export function evaluateAttendanceVerification(params: {
   };
 }
 
+export function parseHmToMinutes(hm: string | null | undefined): number | null {
+  if (!hm) return null;
+  const m = String(hm).trim().match(/^(\d{1,2}):(\d{2})$/);
+  if (!m) return null;
+  const h = Number(m[1]);
+  const min = Number(m[2]);
+  if (!Number.isFinite(h) || !Number.isFinite(min) || h < 0 || h > 29 || min < 0 || min > 59) {
+    return null;
+  }
+  return h * 60 + min;
+}
+
+export function computeSpanNetMinutes(
+  startHm: string | null | undefined,
+  endHm: string | null | undefined,
+  breakMinutes: number
+): number | null {
+  const s = parseHmToMinutes(startHm);
+  const e = parseHmToMinutes(endHm);
+  if (s === null || e === null) return null;
+  const gross = e > s ? e - s : e + 1440 - s;
+  if (gross <= 0) return null;
+  return Math.max(60, gross - Math.max(0, breakMinutes));
+}
+
+export interface EffectiveWorkRuleInput {
+  employmentType?: HrEmploymentType | string | null;
+  contractStartTime?: string | null;
+  contractEndTime?: string | null;
+  contractBreakMinutes?: number | null;
+  contractDailyMinutes?: number | null;
+  contractWeeklyHours?: number | null;
+  otApprovalRequired?: boolean | null;
+  schedule?: Pick<
+    HrWorkSchedule,
+    "name" | "startTime" | "endTime" | "breakMinutes" | "workDays" | "weeklyHours"
+  > | null;
+  location?: Pick<
+    HrWorkLocation,
+    "name" | "openTime" | "closeTime" | "defaultBreakMinutes" | "workDays"
+  > | null;
+  policy?: Pick<
+    HrEmploymentPolicy,
+    | "name"
+    | "dailyMinutes"
+    | "weeklyHours"
+    | "breakMinutes"
+    | "overtimeMultiplier"
+    | "nightMultiplier"
+    | "holidayMultiplier"
+    | "weeklyHolidayPayYn"
+    | "otApprovalRequired"
+  > | null;
+}
+
+export interface EffectiveWorkRule {
+  ruleSource: HrRuleSource;
+  ruleLabel: string;
+  startTime: string;
+  endTime: string;
+  breakMinutes: number;
+  dailyMinutes: number;
+  weeklyHours: number;
+  workDays: string;
+  overtimeMultiplier: number;
+  nightMultiplier: number;
+  holidayMultiplier: number;
+  weeklyHolidayPayYn: boolean;
+  otApprovalRequired: boolean;
+}
+
+/**
+ * 4계층 근로조건 결정 엔진 (우선순위: 1.임직원 개별계약 -> 2.근무스케줄 -> 3.사업장 개점/폐점 -> 4.채용유형 정책 -> 5.기본표준)
+ */
+export function resolveEffectiveWorkRule(
+  input: EffectiveWorkRuleInput
+): EffectiveWorkRule {
+  const pol = input.policy || null;
+  const loc = input.location || null;
+  const sch = input.schedule || null;
+
+  const baseOtMult = Number(pol?.overtimeMultiplier ?? 1.5) || 1.5;
+  const baseNightMult = Number(pol?.nightMultiplier ?? 0.5) || 0.5;
+  const baseHolMult = Number(pol?.holidayMultiplier ?? 1.5) || 1.5;
+  const baseWeeklyHolPay = pol ? Boolean(pol.weeklyHolidayPayYn) : true;
+  const baseOtReq =
+    input.otApprovalRequired !== null && input.otApprovalRequired !== undefined
+      ? Boolean(input.otApprovalRequired)
+      : pol
+      ? Boolean(pol.otApprovalRequired)
+      : true;
+
+  const hasIndivTime =
+    Boolean(input.contractStartTime && input.contractStartTime.trim()) &&
+    Boolean(input.contractEndTime && input.contractEndTime.trim());
+  const hasIndivDaily =
+    input.contractDailyMinutes !== null &&
+    input.contractDailyMinutes !== undefined &&
+    Number(input.contractDailyMinutes) > 0;
+
+  if (hasIndivTime || hasIndivDaily) {
+    const startTime =
+      (hasIndivTime ? String(input.contractStartTime).trim() : "") ||
+      sch?.startTime ||
+      loc?.openTime ||
+      "09:00";
+    const endTime =
+      (hasIndivTime ? String(input.contractEndTime).trim() : "") ||
+      sch?.endTime ||
+      loc?.closeTime ||
+      "18:00";
+    const breakMinutes =
+      input.contractBreakMinutes !== null && input.contractBreakMinutes !== undefined
+        ? Math.max(0, Math.round(Number(input.contractBreakMinutes)))
+        : sch?.breakMinutes ?? loc?.defaultBreakMinutes ?? pol?.breakMinutes ?? 60;
+    const spanMin = computeSpanNetMinutes(startTime, endTime, breakMinutes);
+    const dailyMinutes = hasIndivDaily
+      ? Math.max(60, Math.round(Number(input.contractDailyMinutes)))
+      : spanMin ?? pol?.dailyMinutes ?? 480;
+    const weeklyHours =
+      input.contractWeeklyHours !== null &&
+      input.contractWeeklyHours !== undefined &&
+      Number(input.contractWeeklyHours) > 0
+        ? Number(input.contractWeeklyHours)
+        : pol?.weeklyHours ?? Number(((dailyMinutes / 60) * 5).toFixed(1));
+    const workDays = sch?.workDays || loc?.workDays || "월,화,수,목,금";
+    return {
+      ruleSource: "INDIVIDUAL",
+      ruleLabel: `개별계약 (${startTime}~${endTime}, 일 ${(dailyMinutes / 60).toFixed(1).replace(/\.0$/, "")}h)`,
+      startTime,
+      endTime,
+      breakMinutes,
+      dailyMinutes,
+      weeklyHours,
+      workDays,
+      overtimeMultiplier: baseOtMult,
+      nightMultiplier: baseNightMult,
+      holidayMultiplier: baseHolMult,
+      weeklyHolidayPayYn: baseWeeklyHolPay,
+      otApprovalRequired: baseOtReq,
+    };
+  }
+
+  if (sch) {
+    const startTime = sch.startTime || "09:00";
+    const endTime = sch.endTime || "18:00";
+    const breakMinutes = Math.max(0, Math.round(Number(sch.breakMinutes ?? 60)));
+    const spanMin = computeSpanNetMinutes(startTime, endTime, breakMinutes);
+    const dailyMinutes = spanMin ?? pol?.dailyMinutes ?? 480;
+    return {
+      ruleSource: "SCHEDULE",
+      ruleLabel: sch.name,
+      startTime,
+      endTime,
+      breakMinutes,
+      dailyMinutes,
+      weeklyHours: Number(sch.weeklyHours || pol?.weeklyHours || 40),
+      workDays: sch.workDays || "월,화,수,목,금",
+      overtimeMultiplier: baseOtMult,
+      nightMultiplier: baseNightMult,
+      holidayMultiplier: baseHolMult,
+      weeklyHolidayPayYn: baseWeeklyHolPay,
+      otApprovalRequired: baseOtReq,
+    };
+  }
+
+  if (loc && loc.openTime && loc.closeTime) {
+    const startTime = loc.openTime;
+    const endTime = loc.closeTime;
+    const breakMinutes = Math.max(0, Math.round(Number(loc.defaultBreakMinutes ?? 60)));
+    const spanMin = computeSpanNetMinutes(startTime, endTime, breakMinutes);
+    const dailyMinutes = Math.min(480, spanMin ?? pol?.dailyMinutes ?? 480);
+    return {
+      ruleSource: "LOCATION",
+      ruleLabel: `${loc.name} (${startTime}~${endTime})`,
+      startTime,
+      endTime,
+      breakMinutes,
+      dailyMinutes,
+      weeklyHours: Number(pol?.weeklyHours || 40),
+      workDays: loc.workDays || "월,화,수,목,금,토,일",
+      overtimeMultiplier: baseOtMult,
+      nightMultiplier: baseNightMult,
+      holidayMultiplier: baseHolMult,
+      weeklyHolidayPayYn: baseWeeklyHolPay,
+      otApprovalRequired: baseOtReq,
+    };
+  }
+
+  if (pol) {
+    const dailyMinutes = Math.max(60, Math.round(Number(pol.dailyMinutes || 480)));
+    const breakMinutes = Math.max(0, Math.round(Number(pol.breakMinutes ?? 60)));
+    const endMin = 9 * 60 + dailyMinutes + breakMinutes;
+    const endH = String(Math.floor(endMin / 60) % 24).padStart(2, "0");
+    const endM = String(endMin % 60).padStart(2, "0");
+    return {
+      ruleSource: "EMPLOYMENT_TYPE",
+      ruleLabel: `${pol.name} 기준 (일 ${(dailyMinutes / 60).toFixed(1).replace(/\.0$/, "")}h)`,
+      startTime: "09:00",
+      endTime: `${endH}:${endM}`,
+      breakMinutes,
+      dailyMinutes,
+      weeklyHours: Number(pol.weeklyHours || 40),
+      workDays: "월,화,수,목,금",
+      overtimeMultiplier: baseOtMult,
+      nightMultiplier: baseNightMult,
+      holidayMultiplier: baseHolMult,
+      weeklyHolidayPayYn: baseWeeklyHolPay,
+      otApprovalRequired: baseOtReq,
+    };
+  }
+
+  return {
+    ruleSource: "DEFAULT",
+    ruleLabel: "표준 고정근무 (09:00~18:00)",
+    startTime: "09:00",
+    endTime: "18:00",
+    breakMinutes: 60,
+    dailyMinutes: 480,
+    weeklyHours: 40,
+    workDays: "월,화,수,목,금",
+    overtimeMultiplier: 1.5,
+    nightMultiplier: 0.5,
+    holidayMultiplier: 1.5,
+    weeklyHolidayPayYn: true,
+    otApprovalRequired: true,
+  };
+}
+
+/**
+ * KST 야간근로(22:00~06:00) 중첩 분수 정밀 산출
+ */
+export function calculateNightMinutes(
+  clockInIso: string | null | undefined,
+  endIso: string | null | undefined
+): number {
+  if (!clockInIso || !endIso) return 0;
+  const startMs = new Date(clockInIso).getTime();
+  const endMs = new Date(endIso).getTime();
+  if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || endMs <= startMs) {
+    return 0;
+  }
+  const kstOffset = 9 * 60 * 60 * 1000;
+  const startMinAbs = Math.floor((startMs + kstOffset) / 60000);
+  const endMinAbs = Math.floor((endMs + kstOffset) / 60000);
+  const maxLoop = Math.min(endMinAbs, startMinAbs + 1440);
+  let night = 0;
+  for (let m = startMinAbs; m < maxLoop; m++) {
+    const mod = ((m % 1440) + 1440) % 1440;
+    if (mod >= 22 * 60 || mod < 6 * 60) {
+      night += 1;
+    }
+  }
+  return night;
+}
+
+const KOR_DOW_NAMES = ["일", "월", "화", "수", "목", "금", "토"];
+
+export function isHolidayWorkDate(
+  workDateYmd: string,
+  workDaysCsv: string = "월,화,수,목,금"
+): boolean {
+  if (!workDateYmd || !/^\d{4}-\d{2}-\d{2}$/.test(workDateYmd)) return false;
+  const mmdd = workDateYmd.slice(5, 10);
+  if (FIXED_SOLAR_HOLIDAYS.has(mmdd)) return true;
+  const dt = new Date(`${workDateYmd}T00:00:00Z`);
+  if (!Number.isFinite(dt.getTime())) return false;
+  const dowName = KOR_DOW_NAMES[dt.getUTCDay()];
+  const allowed = workDaysCsv
+    .split(/[,/\s]+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (allowed.length === 0) return false;
+  return !allowed.includes(dowName);
+}
+
 export function calculateWorkMinutes(
   clockInIso: string | null | undefined,
   endIso: string | null | undefined,
-  breakMinutes: number = 60
-): { workMinutes: number; overtimeMinutes: number } {
+  breakMinutes: number = 60,
+  scheduledDailyMinutes: number = 480
+): { workMinutes: number; overtimeMinutes: number; nightMinutes: number } {
   if (!clockInIso || !endIso) {
-    return { workMinutes: 0, overtimeMinutes: 0 };
+    return { workMinutes: 0, overtimeMinutes: 0, nightMinutes: 0 };
   }
   const startMs = new Date(clockInIso).getTime();
   const endMs = new Date(endIso).getTime();
   if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || endMs <= startMs) {
-    return { workMinutes: 0, overtimeMinutes: 0 };
+    return { workMinutes: 0, overtimeMinutes: 0, nightMinutes: 0 };
   }
   const grossMin = Math.floor((endMs - startMs) / 60000);
-  const deductBreak = grossMin >= 270 ? Math.max(0, breakMinutes) : 0;
+  const safeBreak = Math.max(0, Math.round(breakMinutes || 0));
+  const deductBreak =
+    grossMin >= 480
+      ? safeBreak
+      : grossMin >= 270
+      ? Math.min(safeBreak, 30)
+      : 0;
   const workMinutes = Math.max(0, grossMin - deductBreak);
-  const overtimeMinutes = Math.max(0, workMinutes - 480);
-  return { workMinutes, overtimeMinutes };
+  const baseScheduled = Math.max(60, Math.round(scheduledDailyMinutes || 480));
+  const overtimeMinutes = Math.max(0, workMinutes - baseScheduled);
+  const nightMinutes = calculateNightMinutes(clockInIso, endIso);
+  return { workMinutes, overtimeMinutes, nightMinutes };
 }
 
 export function formatMinutesAsHoursText(totalMinutes: number): string {
@@ -267,10 +557,22 @@ export function calculateLeaveDeductDays(
 }
 
 export interface StatutoryPayrollCalcInput {
+  wageType?: HrWageType;
   baseSalary: number;
+  hourlyWage?: number;
+  dailyWage?: number;
+  workDays?: number;
+  regularWorkHours?: number;
+  weeklyHours?: number;
+  dailyMinutes?: number;
+  fixedOtHours?: number;
   mealAllowance: number;
   positionAllowance: number;
   overtimeHours: number;
+  nightHours?: number;
+  overtimeMultiplier?: number;
+  nightMultiplier?: number;
+  weeklyHolidayPayYn?: boolean;
   unpaidDeductDays: number;
   otherAllowance?: number;
   otherDeduction?: number;
@@ -294,24 +596,70 @@ export interface StatutoryPayrollCalcOutput {
 }
 
 /**
- * 근태 연동 급여 산출 및 4대보험·원천세 결정론적 계산
+ * 다계층 임금형태(월급제·시급제·일급제·포괄임금제) 및 승인 초과·야간근로 연동 급여 산출
  * - 대차 보존식: 지급총액(grossPay) === 실지급액(netPay) + 공제총액(deductionTotal) 1원 오차 없음 보장
  */
 export function calculateStatutoryPayroll(
   input: StatutoryPayrollCalcInput
 ): StatutoryPayrollCalcOutput {
+  const wageType: HrWageType = input.wageType || "MONTHLY";
   const rawBase = Math.max(0, Math.round(input.baseSalary || 0));
+  const hourlyWage = Math.max(0, Math.round(input.hourlyWage || 0));
+  const dailyWage = Math.max(0, Math.round(input.dailyWage || 0));
+  const workDays = Math.max(0, Number(input.workDays ?? 0));
+  const regularWorkHours = Math.max(0, Number(input.regularWorkHours ?? 0));
+  const weeklyHours = Math.max(1, Number(input.weeklyHours ?? 40));
+  const dailyHours = Math.max(1, Number(input.dailyMinutes ?? 480) / 60);
+  const fixedOtHours = Math.max(0, Number(input.fixedOtHours ?? 0));
   const meal = Math.max(0, Math.round(input.mealAllowance || 0));
   const posAllow = Math.max(0, Math.round(input.positionAllowance || 0));
   const extraAllow = Math.max(0, Math.round(input.otherAllowance || 0));
   const unpaidDays = Math.max(0, Number(input.unpaidDeductDays || 0));
+  const otHours = Math.max(0, Number(input.overtimeHours || 0));
+  const nightHours = Math.max(0, Number(input.nightHours || 0));
+  const otMult = Number(input.overtimeMultiplier ?? 1.5) || 1.5;
+  const nightMult = Number(input.nightMultiplier ?? 0.5) || 0.5;
+  const weeklyHolPayYn =
+    input.weeklyHolidayPayYn !== undefined ? Boolean(input.weeklyHolidayPayYn) : true;
 
-  const dailyRate = Math.round(rawBase / 30);
-  const basePay = Math.max(0, rawBase - Math.round(dailyRate * unpaidDays));
-  const hourlyOrdinary = Math.round((rawBase + posAllow) / 209);
+  // 주 소정근로시간 비례 월 소정유급시간 (주 40h -> 209h)
+  const monthlyOrdinaryHours =
+    weeklyHours >= 40
+      ? 209
+      : Math.max(1, Math.round((weeklyHours + (weeklyHours >= 15 ? weeklyHours / 5 : 0)) * 4.345));
+
+  let basePay = 0;
+  let hourlyOrdinary = 0;
+  let billableOtHours = otHours;
+
+  if (wageType === "HOURLY") {
+    const effRate = hourlyWage > 0 ? hourlyWage : Math.round(rawBase / monthlyOrdinaryHours);
+    hourlyOrdinary = effRate;
+    const regPay = Math.round(effRate * regularWorkHours);
+    // 주 15시간 이상 근로자 주휴수당(소정근로의 20%) 반영
+    const weeklyHolPay =
+      weeklyHolPayYn && weeklyHours >= 15 ? Math.round(regPay * 0.2) : 0;
+    basePay = Math.max(0, regPay + weeklyHolPay);
+  } else if (wageType === "DAILY") {
+    const effDaily = dailyWage > 0 ? dailyWage : Math.round(rawBase / 21);
+    hourlyOrdinary = Math.round(effDaily / dailyHours);
+    basePay = Math.max(0, Math.round(effDaily * Math.max(0, workDays - unpaidDays)));
+  } else if (wageType === "COMPREHENSIVE") {
+    const dailyRate = Math.round(rawBase / 30);
+    basePay = Math.max(0, rawBase - Math.round(dailyRate * unpaidDays));
+    hourlyOrdinary = Math.round((rawBase + posAllow) / monthlyOrdinaryHours);
+    // 포괄임금제: 월 고정연장 포함시간 초과분만 추가 수당 지급
+    billableOtHours = Math.max(0, otHours - fixedOtHours);
+  } else {
+    const dailyRate = Math.round(rawBase / 30);
+    basePay = Math.max(0, rawBase - Math.round(dailyRate * unpaidDays));
+    hourlyOrdinary = Math.round((rawBase + posAllow) / monthlyOrdinaryHours);
+  }
+
   const overtimePay = Math.max(
     0,
-    Math.round(hourlyOrdinary * 1.5 * Math.max(0, Number(input.overtimeHours || 0)))
+    Math.round(hourlyOrdinary * otMult * billableOtHours) +
+      Math.round(hourlyOrdinary * nightMult * nightHours)
   );
   const otherAllowance = posAllow + extraAllow;
   const grossPay = basePay + overtimePay + meal + otherAllowance;

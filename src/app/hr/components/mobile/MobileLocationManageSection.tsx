@@ -45,6 +45,10 @@ export function MobileLocationManageSection({
   const [locIpsText, setLocIpsText] = useState(clientIpBand || "127.0.0.1");
   const [locWifiSsidsText, setLocWifiSsidsText] = useState("");
   const [locWifiNote, setLocWifiNote] = useState("");
+  const [locOpenTime, setLocOpenTime] = useState("09:00");
+  const [locCloseTime, setLocCloseTime] = useState("18:00");
+  const [locDefaultBreak, setLocDefaultBreak] = useState<number>(60);
+  const [locWorkDays, setLocWorkDays] = useState("월,화,수,목,금");
   const [locActive, setLocActive] = useState(true);
   const [gpsFetching, setGpsFetching] = useState(false);
   const [geocoding, setGeocoding] = useState(false);
@@ -61,6 +65,10 @@ export function MobileLocationManageSection({
       setLocIpsText(clientIpBand || "127.0.0.1");
       setLocWifiSsidsText("");
       setLocWifiNote("");
+      setLocOpenTime("09:00");
+      setLocCloseTime("18:00");
+      setLocDefaultBreak(60);
+      setLocWorkDays("월,화,수,목,금");
       setLocActive(true);
       return;
     }
@@ -73,6 +81,10 @@ export function MobileLocationManageSection({
     setLocIpsText(loc.allowedIps.join(", "));
     setLocWifiSsidsText((loc.wifiSsids || []).join(", "));
     setLocWifiNote(loc.wifiNote || "");
+    setLocOpenTime(loc.openTime || "09:00");
+    setLocCloseTime(loc.closeTime || "18:00");
+    setLocDefaultBreak(loc.defaultBreakMinutes ?? 60);
+    setLocWorkDays(loc.workDays || "월,화,수,목,금");
     setLocActive(loc.isActive);
   };
 
@@ -183,6 +195,10 @@ export function MobileLocationManageSection({
               .map((s) => s.trim())
               .filter(Boolean),
             wifiNote: locWifiNote.trim(),
+            openTime: locOpenTime.trim() || "09:00",
+            closeTime: locCloseTime.trim() || "18:00",
+            defaultBreakMinutes: Math.max(0, Math.round(Number(locDefaultBreak || 0))),
+            workDays: locWorkDays.trim() || "월,화,수,목,금",
             isActive: locActive,
           }),
         }
@@ -354,6 +370,46 @@ export function MobileLocationManageSection({
             value={locRadius}
             onChange={(e) => setLocRadius(Number(e.target.value))}
             className="hr-input w-full font-mono text-xs"
+          />
+        </HrField>
+      </div>
+
+      <div className="grid grid-cols-2 gap-2">
+        <HrField label="개점시각">
+          <input
+            type="time"
+            value={locOpenTime}
+            onChange={(e) => setLocOpenTime(e.target.value)}
+            className="hr-input w-full font-mono text-xs"
+          />
+        </HrField>
+
+        <HrField label="폐점시각">
+          <input
+            type="time"
+            value={locCloseTime}
+            onChange={(e) => setLocCloseTime(e.target.value)}
+            className="hr-input w-full font-mono text-xs"
+          />
+        </HrField>
+
+        <HrField label="기본 휴게 분">
+          <input
+            type="number"
+            min={0}
+            step={10}
+            value={locDefaultBreak}
+            onChange={(e) => setLocDefaultBreak(Number(e.target.value))}
+            className="hr-input w-full font-mono text-xs"
+          />
+        </HrField>
+
+        <HrField label="영업요일">
+          <input
+            type="text"
+            value={locWorkDays}
+            onChange={(e) => setLocWorkDays(e.target.value)}
+            className="hr-input w-full text-xs"
           />
         </HrField>
       </div>

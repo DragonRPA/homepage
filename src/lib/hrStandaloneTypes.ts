@@ -8,6 +8,24 @@ export type HrRoleCode = "ADMIN" | "MANAGER" | "EMPLOYEE";
 
 export type HrEmploymentStatus = "ACTIVE" | "LEAVE" | "RESIGNED";
 
+export type HrEmploymentType =
+  | "REGULAR"
+  | "CONTRACT"
+  | "PART_TIME"
+  | "SHORT_TIME"
+  | "DAILY";
+
+export type HrWageType = "MONTHLY" | "HOURLY" | "DAILY" | "COMPREHENSIVE";
+
+export type HrOvertimeStatus = "NONE" | "PENDING" | "APPROVED" | "REJECTED";
+
+export type HrRuleSource =
+  | "INDIVIDUAL"
+  | "SCHEDULE"
+  | "LOCATION"
+  | "EMPLOYMENT_TYPE"
+  | "DEFAULT";
+
 export type HrScheduleType = "FIXED" | "STAGGERED" | "FLEXIBLE";
 
 export type HrPunchType = "CLOCK_IN" | "EARLY_LEAVE" | "CLOCK_OUT";
@@ -64,6 +82,36 @@ export const HR_EMPLOYMENT_STATUS_LABELS: Record<HrEmploymentStatus, string> = {
   ACTIVE: "재직",
   LEAVE: "휴직",
   RESIGNED: "퇴직",
+};
+
+export const HR_EMPLOYMENT_TYPE_LABELS: Record<HrEmploymentType, string> = {
+  REGULAR: "정규직",
+  CONTRACT: "계약직",
+  PART_TIME: "아르바이트",
+  SHORT_TIME: "단시간근로",
+  DAILY: "일용직",
+};
+
+export const HR_WAGE_TYPE_LABELS: Record<HrWageType, string> = {
+  MONTHLY: "월급제",
+  HOURLY: "시급제",
+  DAILY: "일급제",
+  COMPREHENSIVE: "포괄임금제",
+};
+
+export const HR_OVERTIME_STATUS_LABELS: Record<HrOvertimeStatus, string> = {
+  NONE: "해당없음",
+  PENDING: "승인대기",
+  APPROVED: "승인완료",
+  REJECTED: "반려",
+};
+
+export const HR_RULE_SOURCE_LABELS: Record<HrRuleSource, string> = {
+  INDIVIDUAL: "개별계약",
+  SCHEDULE: "근무스케줄",
+  LOCATION: "사업장기준",
+  EMPLOYMENT_TYPE: "채용유형",
+  DEFAULT: "기본기준",
 };
 
 export const HR_SCHEDULE_TYPE_LABELS: Record<HrScheduleType, string> = {
@@ -179,6 +227,22 @@ export interface HrDepartment {
   memberCount: number;
 }
 
+export interface HrEmploymentPolicy {
+  id: number;
+  employmentType: HrEmploymentType;
+  name: string;
+  defaultWageType: HrWageType;
+  dailyMinutes: number;
+  weeklyHours: number;
+  breakMinutes: number;
+  overtimeMultiplier: number;
+  nightMultiplier: number;
+  holidayMultiplier: number;
+  weeklyHolidayPayYn: boolean;
+  otApprovalRequired: boolean;
+  note: string;
+}
+
 export interface HrEmployeePublic {
   id: number;
   employeeNo: string;
@@ -190,10 +254,17 @@ export interface HrEmployeePublic {
   dutyName: string;
   roleCode: HrRoleCode;
   employmentStatus: HrEmploymentStatus;
+  employmentType: HrEmploymentType;
+  wageType: HrWageType;
+  workLocationId: number | null;
+  workLocationName: string;
   scheduleId: number | null;
   scheduleName: string;
   scheduledStart: string;
   scheduledEnd: string;
+  effectiveDailyMinutes: number;
+  effectiveWeeklyHours: number;
+  effectiveRuleSource: HrRuleSource;
   email: string;
   phone: string;
   officeExt: string;
@@ -204,8 +275,17 @@ export interface HrEmployeePublic {
 export interface HrEmployeeCard extends HrEmployeePublic {
   residentNoMasked: string;
   baseSalary: number;
+  hourlyWage: number;
+  dailyWage: number;
   mealAllowance: number;
   positionAllowance: number;
+  contractStartTime: string;
+  contractEndTime: string;
+  contractBreakMinutes: number | null;
+  contractDailyMinutes: number | null;
+  contractWeeklyHours: number | null;
+  fixedOtHours: number;
+  otApprovalRequired: boolean;
   bankName: string;
   bankAccountMasked: string;
   emergencyContact: string;
@@ -239,6 +319,10 @@ export interface HrWorkLocation {
   allowedIps: string[];
   wifiSsids: string[];
   wifiNote: string;
+  openTime: string;
+  closeTime: string;
+  defaultBreakMinutes: number;
+  workDays: string;
   isActive: boolean;
 }
 
@@ -249,16 +333,28 @@ export interface HrAttendanceRecord {
   employeeName: string;
   departmentName: string;
   positionName: string;
+  employmentType: HrEmploymentType;
+  wageType: HrWageType;
   workDate: string;
   scheduleName: string;
   scheduledStart: string;
   scheduledEnd: string;
+  scheduledMinutes: number;
+  ruleSource: HrRuleSource;
   clockInAt: string | null;
   earlyLeaveAt: string | null;
   clockOutAt: string | null;
   lastPunchType: HrPunchType | null;
   workMinutes: number;
   overtimeMinutes: number;
+  nightMinutes: number;
+  isHolidayWork: boolean;
+  overtimeStatus: HrOvertimeStatus;
+  approvedOvertimeMinutes: number;
+  approvedNightMinutes: number;
+  overtimeDecidedBy: string;
+  overtimeDecidedAt: string | null;
+  overtimeDecisionNote: string;
   clockInLat: number | null;
   clockInLng: number | null;
   distanceMeters: number | null;
@@ -378,8 +474,13 @@ export interface HrPayrollItem {
   employeeName: string;
   departmentName: string;
   positionName: string;
+  employmentType: HrEmploymentType;
+  wageType: HrWageType;
   workDays: number;
   overtimeHours: number;
+  nightHours: number;
+  pendingOvertimeHours: number;
+  fixedOtHours: number;
   unpaidDeductDays: number;
   basePay: number;
   overtimePay: number;
@@ -434,6 +535,7 @@ export interface HrBootstrapPayload {
   todayAttendance: HrAttendanceRecord | null;
   myWeeklyMinutes: number;
   departments: HrDepartment[];
+  employmentPolicies: HrEmploymentPolicy[];
   schedules: HrWorkSchedule[];
   locations: HrWorkLocation[];
   directory: HrEmployeePublic[];

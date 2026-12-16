@@ -43,6 +43,16 @@ export function normalizeClientIp(rawIp: string | null | undefined): string {
   return first;
 }
 
+export function toIpWildcardBand(rawIp: string | null | undefined): string {
+  const ip = normalizeClientIp(rawIp);
+  if (ip === "127.0.0.1" || ip === "0.0.0.0") return ip;
+  const parts = ip.split(".");
+  if (parts.length === 4 && parts.every((p) => /^\d{1,3}$/.test(p))) {
+    return `${parts[0]}.${parts[1]}.${parts[2]}.*`;
+  }
+  return ip;
+}
+
 export function matchesAllowedIp(clientIp: string, allowedPattern: string): boolean {
   const ip = normalizeClientIp(clientIp);
   const pat = allowedPattern.trim();

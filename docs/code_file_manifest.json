@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0.0",
   "targetRoute": "https://www.dragonrpa.co.kr/erp",
-  "specFingerprint": "e302d87a12aaf7bb",
+  "specFingerprint": "b3be4d8155ad2133",
   "summary": {
-    "totalErpFiles": 359,
-    "totalLines": 199611,
-    "totalKB": 10781.2,
+    "totalErpFiles": 360,
+    "totalLines": 200064,
+    "totalKB": 10795.4,
     "godFileCount": 0,
     "largeStaticDataCount": 3,
     "highCouplingHubCount": 33,
@@ -33,15 +33,15 @@
       "key": "L3_UI_TABS",
       "label": "메뉴 탭 화면 계층",
       "fileCount": 46,
-      "totalLines": 37865,
-      "totalKB": 1552.5
+      "totalLines": 37868,
+      "totalKB": 1552.6
     },
     {
       "key": "L4_UI_SUBMODULES",
       "label": "도메인 하위 패널·모달·타입 계층",
-      "fileCount": 108,
-      "totalLines": 57038,
-      "totalKB": 2545
+      "fileCount": 109,
+      "totalLines": 57471,
+      "totalKB": 2558.2
     },
     {
       "key": "L5_STATIC_DATA",
@@ -68,15 +68,15 @@
       "key": "L8_DOMAIN_LIBS",
       "label": "공통 도메인·보안·연동 라이브러리 계층",
       "fileCount": 58,
-      "totalLines": 21116,
-      "totalKB": 741.5
+      "totalLines": 21126,
+      "totalKB": 741.9
     },
     {
       "key": "L9_DB_RPA_SCRIPTS",
       "label": "DB 스키마·마이그레이션·RPA·명세 스크립트 계층",
       "fileCount": 14,
-      "totalLines": 5786,
-      "totalKB": 258
+      "totalLines": 5793,
+      "totalKB": 258.5
     }
   ],
   "files": [
@@ -201,9 +201,9 @@
     },
     {
       "path": "scripts/descriptions/hrStandaloneDescriptions.cjs",
-      "lines": 311,
-      "sizeBytes": 17032,
-      "sizeKB": 16.6,
+      "lines": 318,
+      "sizeBytes": 17530,
+      "sizeKB": 17.1,
       "layer": "L9_DB_RPA_SCRIPTS",
       "layerLabel": "DB 스키마·마이그레이션·RPA·명세 스크립트 계층",
       "menuId": "SPEC_SSOT",
@@ -8069,9 +8069,9 @@
     },
     {
       "path": "src/app/hr/components/desktop/DesktopScheduleLocationView.tsx",
-      "lines": 1111,
-      "sizeBytes": 40735,
-      "sizeKB": 39.8,
+      "lines": 1114,
+      "sizeBytes": 40881,
+      "sizeKB": 39.9,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
       "menuId": "HR_SCHEDULE_LOCATION",
@@ -8085,6 +8085,7 @@
         "src/app/hr/components/shared/HrLocationMap.tsx",
         "src/app/hr/components/shared/HrSharedUi.tsx",
         "src/lib/hrClientApi.ts",
+        "src/lib/hrStandaloneDomain.ts",
         "src/lib/hrStandaloneTypes.ts"
       ],
       "importedBy": [
@@ -8189,9 +8190,9 @@
     },
     {
       "path": "src/app/hr/components/mobile/MobileDocsAndOrgTab.tsx",
-      "lines": 997,
-      "sizeBytes": 43399,
-      "sizeKB": 42.4,
+      "lines": 1019,
+      "sizeBytes": 44053,
+      "sizeKB": 43,
       "layer": "L4_UI_SUBMODULES",
       "layerLabel": "도메인 하위 패널·모달·타입 계층",
       "menuId": "HR_MOBILE_PWA",
@@ -8201,6 +8202,7 @@
         "MobileDocsAndOrgTab"
       ],
       "internalImports": [
+        "src/app/hr/components/mobile/MobileLocationManageSection.tsx",
         "src/app/hr/components/shared/HrSharedUi.tsx",
         "src/lib/hrClientApi.ts",
         "src/lib/hrStandaloneDomain.ts",
@@ -8216,7 +8218,38 @@
       ],
       "dbTables": [],
       "optimizationSignals": [],
-      "description": "모바일 내문서·조직 탭. 근로계약서 캔버스 전자서명 제출, 월별 급여명세서 조회, 재직·경력증명서 발급·인쇄, 회의실 예약 및 구성원 디렉토리 검색을 제공한다."
+      "description": "모바일 내문서·조직 탭. 근로계약서 캔버스 전자서명 제출, 월별 급여명세서 조회, 재직·경력증명서 발급·인쇄, 회의실 예약, 구성원 디렉토리 검색 및 관리자 근무지 설정 전환을 제공한다."
+    },
+    {
+      "path": "src/app/hr/components/mobile/MobileLocationManageSection.tsx",
+      "lines": 411,
+      "sizeBytes": 12818,
+      "sizeKB": 12.5,
+      "layer": "L4_UI_SUBMODULES",
+      "layerLabel": "도메인 하위 패널·모달·타입 계층",
+      "menuId": "HR_MOBILE_PWA",
+      "counterpart": "src/app/hr/components/desktop/DesktopScheduleLocationView.tsx",
+      "exports": [
+        "MobileLocationManageSectionProps",
+        "MobileLocationManageSection"
+      ],
+      "internalImports": [
+        "src/app/hr/components/shared/HrLocationMap.tsx",
+        "src/app/hr/components/shared/HrSharedUi.tsx",
+        "src/lib/hrClientApi.ts",
+        "src/lib/hrStandaloneDomain.ts",
+        "src/lib/hrStandaloneTypes.ts"
+      ],
+      "importedBy": [
+        "src/app/hr/components/mobile/MobileDocsAndOrgTab.tsx"
+      ],
+      "fanIn": 1,
+      "apiEndpointsCalled": [
+        "/api/hr/schedules"
+      ],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "모바일 근무지 등록·편집 섹션. 모바일 단말 GPS 좌표 반영, 대화형 지도 중심점 지정, 주소 좌표검색, 허용반경·WiFi SSID 및 와일드카드(*) 공인IP 대역 저장을 제공한다."
     },
     {
       "path": "src/app/hr/components/mobile/MobilePunchTab.tsx",
@@ -8323,9 +8356,10 @@
       "internalImports": [],
       "importedBy": [
         "src/app/hr/components/desktop/DesktopScheduleLocationView.tsx",
+        "src/app/hr/components/mobile/MobileLocationManageSection.tsx",
         "src/app/hr/components/mobile/MobilePunchTab.tsx"
       ],
-      "fanIn": 2,
+      "fanIn": 3,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [],
@@ -8359,12 +8393,13 @@
         "src/app/hr/components/desktop/HrLoginScreen.tsx",
         "src/app/hr/components/mobile/MobileBoardTab.tsx",
         "src/app/hr/components/mobile/MobileDocsAndOrgTab.tsx",
+        "src/app/hr/components/mobile/MobileLocationManageSection.tsx",
         "src/app/hr/components/mobile/MobilePunchTab.tsx",
         "src/app/hr/components/mobile/MobileRecordsTab.tsx",
         "src/app/hr/components/mobile/MobileRequestTab.tsx",
         "src/app/hr/page.tsx"
       ],
-      "fanIn": 14,
+      "fanIn": 15,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [
@@ -10486,11 +10521,12 @@
         "src/app/hr/components/desktop/HrLoginScreen.tsx",
         "src/app/hr/components/mobile/MobileBoardTab.tsx",
         "src/app/hr/components/mobile/MobileDocsAndOrgTab.tsx",
+        "src/app/hr/components/mobile/MobileLocationManageSection.tsx",
         "src/app/hr/components/mobile/MobilePunchTab.tsx",
         "src/app/hr/components/mobile/MobileRequestTab.tsx",
         "src/app/hr/page.tsx"
       ],
-      "fanIn": 13,
+      "fanIn": 14,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [
@@ -10500,9 +10536,9 @@
     },
     {
       "path": "src/lib/hrStandaloneDomain.ts",
-      "lines": 363,
-      "sizeBytes": 10364,
-      "sizeKB": 10.1,
+      "lines": 373,
+      "sizeBytes": 10711,
+      "sizeKB": 10.5,
       "layer": "L8_DOMAIN_LIBS",
       "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
       "menuId": "HR_SHARED",
@@ -10510,6 +10546,7 @@
       "exports": [
         "calculateHaversineMeters",
         "normalizeClientIp",
+        "toIpWildcardBand",
         "matchesAllowedIp",
         "AttendanceVerifyEvaluation",
         "evaluateAttendanceVerification",
@@ -10538,14 +10575,16 @@
         "src/app/hr/components/desktop/DesktopAttendanceLedgerView.tsx",
         "src/app/hr/components/desktop/DesktopContractCertView.tsx",
         "src/app/hr/components/desktop/DesktopOrgDirectoryView.tsx",
+        "src/app/hr/components/desktop/DesktopScheduleLocationView.tsx",
         "src/app/hr/components/mobile/MobileDocsAndOrgTab.tsx",
+        "src/app/hr/components/mobile/MobileLocationManageSection.tsx",
         "src/app/hr/components/mobile/MobilePunchTab.tsx",
         "src/app/hr/components/mobile/MobileRecordsTab.tsx",
         "src/app/hr/components/mobile/MobileRequestTab.tsx",
         "src/app/hr/page.tsx",
         "src/lib/hrStandaloneSchema.ts"
       ],
-      "fanIn": 16,
+      "fanIn": 18,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [
@@ -10735,6 +10774,7 @@
         "src/app/hr/components/mobile/HrMobileAppShell.tsx",
         "src/app/hr/components/mobile/MobileBoardTab.tsx",
         "src/app/hr/components/mobile/MobileDocsAndOrgTab.tsx",
+        "src/app/hr/components/mobile/MobileLocationManageSection.tsx",
         "src/app/hr/components/mobile/MobilePunchTab.tsx",
         "src/app/hr/components/mobile/MobileRecordsTab.tsx",
         "src/app/hr/components/mobile/MobileRequestTab.tsx",
@@ -10742,7 +10782,7 @@
         "src/lib/hrStandaloneDomain.ts",
         "src/lib/hrStandaloneSession.ts"
       ],
-      "fanIn": 28,
+      "fanIn": 29,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [

@@ -165,7 +165,14 @@ const HR_STANDALONE_DESCRIPTIONS = {
     menuId: "HR_MOBILE_PWA",
     counterpart: "src/app/hr/components/desktop/DesktopContractCertView.tsx",
     description:
-      "모바일 내문서·조직 탭. 근로계약서 캔버스 전자서명 제출, 월별 급여명세서 조회, 재직·경력증명서 발급·인쇄, 회의실 예약 및 구성원 디렉토리 검색을 제공한다.",
+      "모바일 내문서·조직 탭. 근로계약서 캔버스 전자서명 제출, 월별 급여명세서 조회, 재직·경력증명서 발급·인쇄, 회의실 예약, 구성원 디렉토리 검색 및 관리자 근무지 설정 전환을 제공한다.",
+  },
+  "src/app/hr/components/mobile/MobileLocationManageSection.tsx": {
+    layer: "L4_UI_SUBMODULES",
+    menuId: "HR_MOBILE_PWA",
+    counterpart: "src/app/hr/components/desktop/DesktopScheduleLocationView.tsx",
+    description:
+      "모바일 근무지 등록·편집 섹션. 모바일 단말 GPS 좌표 반영, 대화형 지도 중심점 지정, 주소 좌표검색, 허용반경·WiFi SSID 및 와일드카드(*) 공인IP 대역 저장을 제공한다.",
   },
 
   // =========================================================================

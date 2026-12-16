@@ -1,5 +1,15 @@
 # Release Notes
 
+## [v0.5.0.Build.4] - 2026-12-16 09:06
+
+### 📱 `/hr` 공인IP `*` 대역 자동 등록 및 모바일 근무지 좌표·IP 설정 추가
+- **공인IP 와일드카드(`*`) 대역 자동 변환 (`src/lib/hrStandaloneDomain.ts`, `DesktopScheduleLocationView.tsx`)**:
+  - `toIpWildcardBand` 유틸 신설로 접속 공인IP(`a.b.c.d`)를 C클래스 대역(`a.b.c.*`)으로 자동 변환하여 유동 IP 환경에서도 안정적인 사내 WiFi 인증 지원
+- **모바일 웹앱 관리자 근무지 설정 추가 (`MobileLocationManageSection.tsx`, `MobileDocsAndOrgTab.tsx`)**:
+  - 핸드폰 하단 `내 문서` → `근무지설정` 탭(관리자·부서관리자 전용)에서 현장 `현재 GPS 반영`, `IP 대역` 추가, 대화형 지도 중심점·허용반경 지정, 주소 `좌표검색`, WiFi SSID·허용IP 대역 저장 및 삭제 지원
+- **코드 명세 SSOT 동기화 (`docs/CODE_FILE_SPECIFICATION.md`, `docs/code_file_manifest.json`)**:
+  - 대상 360개 파일 1:1 정합성 검증 통과
+
 ## [v0.5.0.Build.3] - 2026-12-16 08:55
 
 ### 🗺️ `/hr` PC 사업장 위치·허용반경 지도 및 모바일 현재 위치 대조 지도 추가

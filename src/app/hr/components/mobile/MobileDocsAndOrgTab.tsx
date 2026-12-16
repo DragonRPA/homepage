@@ -14,6 +14,7 @@ import {
 import { getKstTodayYmd } from "@/lib/hrStandaloneDomain";
 import { formatKrCurrency, hrApiFetch } from "@/lib/hrClientApi";
 import { HrBadge, HrField, HrSignatureCanvas } from "../shared/HrSharedUi";
+import { MobileLocationManageSection } from "./MobileLocationManageSection";
 
 export interface MobileDocsAndOrgTabProps {
   data: HrBootstrapPayload;
@@ -27,14 +28,20 @@ type DocsSubSegment =
   | "PAYROLL"
   | "CERTIFICATE"
   | "ROOM"
-  | "DIRECTORY";
+  | "DIRECTORY"
+  | "LOCATION";
 
-const SUB_SEGMENTS: Array<{ key: DocsSubSegment; label: string }> = [
+const SUB_SEGMENTS: Array<{
+  key: DocsSubSegment;
+  label: string;
+  adminOnly?: boolean;
+}> = [
   { key: "CONTRACT", label: "근로계약서" },
   { key: "PAYROLL", label: "급여명세서" },
   { key: "CERTIFICATE", label: "증명서발급" },
   { key: "ROOM", label: "회의실예약" },
   { key: "DIRECTORY", label: "구성원조회" },
+  { key: "LOCATION", label: "근무지설정", adminOnly: true },
 ];
 
 export function MobileDocsAndOrgTab({
@@ -44,6 +51,12 @@ export function MobileDocsAndOrgTab({
   onNotify,
 }: MobileDocsAndOrgTabProps) {
   const todayYmd = data.selectedDate || getKstTodayYmd();
+  const isManagerOrAdmin =
+    data.user.roleCode === "ADMIN" || data.user.roleCode === "MANAGER";
+  const visibleSegments = useMemo(
+    () => SUB_SEGMENTS.filter((s) => !s.adminOnly || isManagerOrAdmin),
+    [isManagerOrAdmin]
+  );
   const [segment, setSegment] = useState<DocsSubSegment>("CONTRACT");
 
   // 1. 근로계약서 상태
@@ -259,7 +272,7 @@ export function MobileDocsAndOrgTab({
     <div className="flex flex-col gap-3">
       <section className="py-2 border-b border-[var(--hr-line)] hr-no-print">
         <div className="flex items-center gap-1.5 overflow-x-auto">
-          {SUB_SEGMENTS.map((seg) => {
+          {visibleSegments.map((seg) => {
             const hasBadge =
               seg.key === "CONTRACT" && pendingContractCount > 0;
             return (
@@ -990,6 +1003,15 @@ export function MobileDocsAndOrgTab({
             </div>
           )}
         </section>
+      ) : null}
+
+      {segment === "LOCATION" && isManagerOrAdmin ? (
+        <MobileLocationManageSection
+          data={data}
+          onRefresh={onRefresh}
+          onError={onError}
+          onNotify={onNotify}
+        />
       ) : null}
     </div>
   );

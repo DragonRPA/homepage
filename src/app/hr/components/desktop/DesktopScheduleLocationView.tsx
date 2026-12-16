@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { Building2, CalendarClock, CheckCircle2, Edit3, MapPin, Plus, Save, Search, Trash2, Wifi, X } from "lucide-react";
 import { hrApiFetch } from "@/lib/hrClientApi";
+import { toIpWildcardBand } from "@/lib/hrStandaloneDomain";
 import {
   HR_SCHEDULE_TYPE_LABELS,
   type HrScheduleType,
@@ -88,7 +89,7 @@ export function DesktopScheduleLocationView({
       setLocLat("37.3943");
       setLocLng("126.9568");
       setLocRadius(250);
-      setLocIpsText(data.clientIp || "127.0.0.1");
+      setLocIpsText(toIpWildcardBand(data.clientIp) || "127.0.0.1");
       setLocWifiSsidsText("");
       setLocWifiNote("");
       setLocActive(true);
@@ -310,17 +311,19 @@ export function DesktopScheduleLocationView({
     );
   };
 
+  const clientIpBand = toIpWildcardBand(data.clientIp);
+
   const handleAppendClientIp = () => {
     const currentTokens = locIpsText
       .split(",")
       .map((s) => s.trim())
       .filter(Boolean);
-    if (!currentTokens.includes(data.clientIp)) {
-      const next = [...currentTokens, data.clientIp].join(", ");
+    if (!currentTokens.includes(clientIpBand)) {
+      const next = [...currentTokens, clientIpBand].join(", ");
       setLocIpsText(next);
-      onNotify(`접속IP ${data.clientIp} 항목이 추가되었습니다.`);
+      onNotify(`접속IP 대역 ${clientIpBand} 항목이 추가되었습니다.`);
     } else {
-      onNotify("현재 접속IP가 이미 허용 목록에 포함되어 있습니다.");
+      onNotify("현재 접속IP 대역이 이미 허용 목록에 포함되어 있습니다.");
     }
   };
 
@@ -825,7 +828,7 @@ export function DesktopScheduleLocationView({
                       className="hr-btn hr-btn-sm"
                     >
                       <Wifi className="w-3 h-3" />
-                      <span>현재 접속IP {data.clientIp} 추가</span>
+                      <span>접속IP 대역 {clientIpBand} 추가</span>
                     </button>
                   </div>
                 </div>

@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0.0",
   "targetRoute": "https://www.dragonrpa.co.kr/erp",
-  "specFingerprint": "7a88d6ff13e605f8",
+  "specFingerprint": "9f5fe27363e921b9",
   "summary": {
     "totalErpFiles": 360,
-    "totalLines": 200101,
-    "totalKB": 10797.6,
+    "totalLines": 200218,
+    "totalKB": 10803,
     "godFileCount": 0,
     "largeStaticDataCount": 3,
     "highCouplingHubCount": 33,
@@ -54,8 +54,8 @@
       "key": "L6_API_ROUTES",
       "label": "백엔드 API 라우트 및 집계 엔진 계층",
       "fileCount": 90,
-      "totalLines": 64889,
-      "totalKB": 5173.5
+      "totalLines": 64936,
+      "totalKB": 5176
     },
     {
       "key": "L7_LINKED_ROUTES",
@@ -68,8 +68,8 @@
       "key": "L8_DOMAIN_LIBS",
       "label": "공통 도메인·보안·연동 라이브러리 계층",
       "fileCount": 58,
-      "totalLines": 21135,
-      "totalKB": 743.7
+      "totalLines": 21205,
+      "totalKB": 746.7
     },
     {
       "key": "L9_DB_RPA_SCRIPTS",
@@ -3024,9 +3024,9 @@
     },
     {
       "path": "src/app/api/hr/organization/route.ts",
-      "lines": 478,
-      "sizeBytes": 15374,
-      "sizeKB": 15,
+      "lines": 499,
+      "sizeBytes": 16503,
+      "sizeKB": 16.1,
       "layer": "L6_API_ROUTES",
       "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
       "menuId": "HR_ORG_DIRECTORY",
@@ -3148,9 +3148,9 @@
     },
     {
       "path": "src/app/api/hr/schedules/route.ts",
-      "lines": 306,
-      "sizeBytes": 9619,
-      "sizeKB": 9.4,
+      "lines": 332,
+      "sizeBytes": 11017,
+      "sizeKB": 10.8,
       "layer": "L6_API_ROUTES",
       "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
       "menuId": "HR_SCHEDULE_LOCATION",
@@ -3169,6 +3169,7 @@
       "fanIn": 0,
       "apiEndpointsCalled": [],
       "dbTables": [
+        "hr_sa_departments",
         "hr_sa_employees",
         "hr_sa_work_locations",
         "hr_sa_work_schedules"
@@ -10594,14 +10595,16 @@
     },
     {
       "path": "src/lib/hrStandaloneSchema.ts",
-      "lines": 616,
-      "sizeBytes": 35683,
-      "sizeKB": 34.8,
+      "lines": 686,
+      "sizeBytes": 38721,
+      "sizeKB": 37.8,
       "layer": "L8_DOMAIN_LIBS",
       "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
       "menuId": "HR_SHARED",
       "counterpart": null,
       "exports": [
+        "HR_WORKPLACE_ROOT_CODE",
+        "syncWorkLocationDepartments",
         "ensureHrStandaloneSchema"
       ],
       "internalImports": [

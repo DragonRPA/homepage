@@ -93,6 +93,9 @@ async function initSchemaAndSeedInternal(): Promise<void> {
       UPDATE hr_sa_work_locations SET wifi_ssids = 'DragonRPA_HQ_5G,DragonRPA_HQ_2G', wifi_note = '본사 4층 메인 AP · 고정 공인IP 연동' WHERE name = '본사 사무실' AND wifi_ssids = '';
       UPDATE hr_sa_work_locations SET wifi_ssids = 'DragonRPA_Center_5G', wifi_note = '가산센터 정비동 무선공유기' WHERE name = '수도권 기술지원센터' AND wifi_ssids = '';
 
+      ALTER TABLE hr_sa_departments ADD COLUMN IF NOT EXISTS work_location_id INTEGER;
+      CREATE UNIQUE INDEX IF NOT EXISTS uq_hr_sa_dept_work_location ON hr_sa_departments(work_location_id) WHERE work_location_id IS NOT NULL;
+
       CREATE TABLE IF NOT EXISTS hr_sa_employees (
         id SERIAL PRIMARY KEY,
         employee_no VARCHAR(30) NOT NULL UNIQUE,
@@ -593,12 +596,79 @@ async function initSchemaAndSeedInternal(): Promise<void> {
       }
     }
 
+    // 사업장(근무지) 목록을 조직 트리에 연동 (멱등)
+    await syncWorkLocationDepartments(client);
+
     await client.query("COMMIT");
   } catch (err) {
     await client.query("ROLLBACK").catch(() => {});
     throw err;
   } finally {
     client.release();
+  }
+}
+
+interface HrSqlRunner {
+  query(
+    text: string,
+    params?: unknown[]
+  ): Promise<{ rows: Record<string, unknown>[]; rowCount: number | null }>;
+}
+
+export const HR_WORKPLACE_ROOT_CODE = "WORKPLACES";
+
+/**
+ * 근무지(hr_sa_work_locations) 전체를 조직(hr_sa_departments)의 '사업장' 상위 부서 하위에 1:1 연동한다.
+ * - 연동 키: hr_sa_departments.work_location_id
+ * - renameLinked=true이면 이미 연동된 부서명을 근무지 명칭으로 갱신한다.
+ */
+export async function syncWorkLocationDepartments(
+  runner: HrSqlRunner,
+  opts?: { renameLinked?: boolean }
+): Promise<void> {
+  const locRes = await runner.query(
+    `SELECT id, name FROM hr_sa_work_locations ORDER BY id ASC`
+  );
+  if (locRes.rows.length === 0) return;
+
+  let rootId: number;
+  const rootRes = await runner.query(
+    `SELECT id FROM hr_sa_departments WHERE code = $1 LIMIT 1`,
+    [HR_WORKPLACE_ROOT_CODE]
+  );
+  if (rootRes.rows[0]) {
+    rootId = Number(rootRes.rows[0].id);
+  } else {
+    const insRoot = await runner.query(
+      `INSERT INTO hr_sa_departments (name, code, parent_id, sort_order)
+       VALUES ('사업장', $1, NULL, 90) RETURNING id`,
+      [HR_WORKPLACE_ROOT_CODE]
+    );
+    rootId = Number(insRoot.rows[0].id);
+  }
+
+  for (const loc of locRes.rows) {
+    const locId = Number(loc.id);
+    const locName = String(loc.name);
+    const linked = await runner.query(
+      `SELECT id FROM hr_sa_departments WHERE work_location_id = $1 LIMIT 1`,
+      [locId]
+    );
+    if (linked.rows[0]) {
+      if (opts?.renameLinked) {
+        await runner.query(
+          `UPDATE hr_sa_departments SET name = $2 WHERE id = $1`,
+          [Number(linked.rows[0].id), locName]
+        );
+      }
+      continue;
+    }
+    await runner.query(
+      `INSERT INTO hr_sa_departments (name, code, parent_id, sort_order, work_location_id)
+       VALUES ($1, $2, $3, $4, $5)
+       ON CONFLICT (code) DO NOTHING`,
+      [locName, `LOC-${locId}`, rootId, 100 + locId, locId]
+    );
   }
 }
 

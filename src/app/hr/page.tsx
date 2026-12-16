@@ -322,7 +322,6 @@ export default function HrStandalonePage() {
             activeTab={mobileTab}
             onChangeTab={setMobileTab}
             onRefresh={loadBootstrap}
-            onSwitchToDesktop={() => setSurfaceMode("DESKTOP")}
             onLogout={handleLogout}
             onError={setErrorMessage}
             onNotify={showToast}
@@ -347,13 +346,6 @@ export default function HrStandalonePage() {
                   앱 설치
                 </button>
               ) : null}
-              <button
-                type="button"
-                onClick={() => setSurfaceMode("MOBILE")}
-                className="hr-btn hr-btn-sm"
-              >
-                모바일 화면
-              </button>
               <button
                 type="button"
                 onClick={() => loadBootstrap()}

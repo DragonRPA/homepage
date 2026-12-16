@@ -4,8 +4,8 @@
 > 본 문서는 전사 시스템 개발 표준 헌장 **1.5조** 및 **카테고리 XV(15.1~15.5조)**에 따라 TypeScript AST 분석 엔진(`scripts/generate_code_file_spec.cjs`)과 기능 설명 사전(`scripts/code_file_descriptions.cjs`)으로 생성되는 단일 진실의 원천(SSOT)이다.
 
 - **대상 서비스**: `https://www.dragonrpa.co.kr/erp` (드래곤알피에이 통합 ERP & 그룹웨어 웹앱)
-- **스키마 버전 / 무결성 지문**: `v1.0.0` / `b3be4d8155ad2133`
-- **총 구성 코드 파일**: **360개** (200,064줄, 10,795.4 KB)
+- **스키마 버전 / 무결성 지문**: `v1.0.0` / `aa9b148f4f7dbf02`
+- **총 구성 코드 파일**: **360개** (200,092줄, 10,795.8 KB)
 - **기계 판독 매니페스트**: [code_file_manifest.json](file:///D:/01.AntiGravity/www.dragonrpa.co.kr/docs/code_file_manifest.json)
 - **비대상 경계**: 동일 저장소 내 공식 홈페이지·스토어·스케치 릴레이·배포 정리 파일(47개)은 부록 B에 분리 명시한다.
 
@@ -17,16 +17,16 @@
 
 | 계층 코드 | 계층명 | 대상 경로 범위 | 파일 수 | 총 라인 수 | 총 용량(KB) | 명세 시작 라인 |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: |
-| `L1_SHELL_SECURITY` | 진입 셸 및 보안 가드 계층 | src/app/erp/ · src/middleware.ts · ClientSecurityGuard | 18 | 5,342 | 171.1 | L273 |
+| `L1_SHELL_SECURITY` | 진입 셸 및 보안 가드 계층 | src/app/erp/ · src/middleware.ts · ClientSecurityGuard | 18 | 5,334 | 170.9 | L273 |
 | `L2_UI_SHARED` | 공통 UI 컴포넌트 계층 | src/app/erp/components/* | 13 | 3,755 | 134.5 | L421 |
 | `L3_UI_TABS` | 메뉴 탭 화면 계층 | src/app/erp/components/*Tab.tsx | 46 | 37,868 | 1,552.6 | L529 |
-| `L4_UI_SUBMODULES` | 도메인 하위 패널·모달·타입 계층 | src/app/erp/components/<domain>/* | 109 | 57,471 | 2,558.2 | L901 |
+| `L4_UI_SUBMODULES` | 도메인 하위 패널·모달·타입 계층 | src/app/erp/components/<domain>/* | 109 | 57,507 | 2,558.9 | L901 |
 | `L5_STATIC_DATA` | 회계기준 정적 데이터 계층 | src/app/erp/data/* | 6 | 2,170 | 140.1 | L1777 |
 | `L6_API_ROUTES` | 백엔드 API 라우트 및 집계 엔진 계층 | src/app/api/erp/** | 90 | 64,889 | 5,173.5 | L1829 |
 | `L7_LINKED_ROUTES` | 외부 공유·주주명부 연계 라우트 계층 | src/app/share/** · src/app/shareholder-registry/** | 6 | 1,650 | 65 | L2553 |
 | `L8_DOMAIN_LIBS` | 공통 도메인·보안·연동 라이브러리 계층 | src/lib/* · src/types/* | 58 | 21,126 | 741.9 | L2605 |
 | `L9_DB_RPA_SCRIPTS` | DB 스키마·마이그레이션·RPA·명세 스크립트 계층 | schema.sql · scripts/*.cjs | 14 | 5,793 | 258.5 | L3073 |
-| **합계** | **전체 9개 계층** | **`/erp` 종단 의존성 범위 전수** | **360** | **200,064** | **10,795.4** | **L271** |
+| **합계** | **전체 9개 계층** | **`/erp` 종단 의존성 범위 전수** | **360** | **200,092** | **10,795.8** | **L271** |
 
 ### 1.2 전체 목차 및 시작 라인 색인
 
@@ -363,7 +363,7 @@
 - **핵심 기능 명세**: 독립 인사·근태 라우트 레이아웃. /hr-manifest.json 연결, 모바일 뷰포트 메타데이터 및 Apple 웹앱 속성을 설정한다.
 
 #### 4.1.12 `src/app/hr/page.tsx`
-- **규모 / 계층 / 메뉴ID**: 424줄 (14.2 KB) / `L1_SHELL_SECURITY` / `HR_SHELL` / 대칭·연관 쌍: `src/app/hr/components/mobile/HrMobileAppShell.tsx`
+- **규모 / 계층 / 메뉴ID**: 416줄 (13.9 KB) / `L1_SHELL_SECURITY` / `HR_SHELL` / 대칭·연관 쌍: `src/app/hr/components/mobile/HrMobileAppShell.tsx`
 - **주요 Export 심볼**: `default (HrStandalonePage)`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/hr/components/desktop/DesktopApprovalInboxView.tsx`, `src/app/hr/components/desktop/DesktopAttendanceLedgerView.tsx`, `src/app/hr/components/desktop/DesktopContractCertView.tsx`, `src/app/hr/components/desktop/DesktopNoticeBoardRoomView.tsx`, `src/app/hr/components/desktop/DesktopOrgDirectoryView.tsx`, `src/app/hr/components/desktop/DesktopPayrollSlipView.tsx`, `src/app/hr/components/desktop/DesktopScheduleLocationView.tsx`, `src/app/hr/components/desktop/HrLoginScreen.tsx`, `src/app/hr/components/mobile/HrMobileAppShell.tsx`, `src/app/hr/components/shared/HrSharedUi.tsx`, `src/lib/hrClientApi.ts`, `src/lib/hrStandaloneDomain.ts`, `src/lib/hrStandaloneTypes.ts` · 호출 API `/api/hr/auth/logout`, `/api/hr/auth/session`, `/api/hr/bootstrap`
 - **역방향 피참조 (`In`, `Fan-In: 0`)**: 없음
@@ -1647,7 +1647,7 @@
 - **핵심 기능 명세**: 업무개선 보고서·번호항목맵·사진·첨부파일·임직원 옵션 인터페이스, 개선유형 상수, 날짜·용량 포맷터 및 결재선 연동 초기 보고서 생성기를 정의한다.
 
 #### 4.4.94 `src/app/hr/components/mobile/HrMobileAppShell.tsx`
-- **규모 / 계층 / 메뉴ID**: 228줄 (7.3 KB) / `L4_UI_SUBMODULES` / `HR_MOBILE_PWA` / 대칭·연관 쌍: `src/app/hr/page.tsx`
+- **규모 / 계층 / 메뉴ID**: 254줄 (7.7 KB) / `L4_UI_SUBMODULES` / `HR_MOBILE_PWA` / 대칭·연관 쌍: `src/app/hr/page.tsx`
 - **주요 Export 심볼**: `HrMobileAppShellProps`, `HrMobileAppShell`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/hr/components/mobile/MobileBoardTab.tsx`, `src/app/hr/components/mobile/MobileDocsAndOrgTab.tsx`, `src/app/hr/components/mobile/MobilePunchTab.tsx`, `src/app/hr/components/mobile/MobileRecordsTab.tsx`, `src/app/hr/components/mobile/MobileRequestTab.tsx`, `src/lib/hrStandaloneTypes.ts` · 호출 API 없음
 - **역방향 피참조 (`In`, `Fan-In: 1`)**: `src/app/hr/page.tsx`
@@ -1663,7 +1663,7 @@
 - **핵심 기능 명세**: 모바일 소통 탭. 독립 사내공지 열람 및 열람확인 기록 처리, 자유·부서 사내게시판 게시글 조회 및 신규 게시글 등록 기능을 제공한다.
 
 #### 4.4.96 `src/app/hr/components/mobile/MobileDocsAndOrgTab.tsx`
-- **규모 / 계층 / 메뉴ID**: 1019줄 (43 KB) / `L4_UI_SUBMODULES` / `HR_MOBILE_PWA` / 대칭·연관 쌍: `src/app/hr/components/desktop/DesktopContractCertView.tsx`
+- **규모 / 계층 / 메뉴ID**: 1029줄 (43.3 KB) / `L4_UI_SUBMODULES` / `HR_MOBILE_PWA` / 대칭·연관 쌍: `src/app/hr/components/desktop/DesktopContractCertView.tsx`
 - **주요 Export 심볼**: `MobileDocsAndOrgTabProps`, `MobileDocsAndOrgTab`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/hr/components/mobile/MobileLocationManageSection.tsx`, `src/app/hr/components/shared/HrSharedUi.tsx`, `src/lib/hrClientApi.ts`, `src/lib/hrStandaloneDomain.ts`, `src/lib/hrStandaloneTypes.ts` · 호출 API `/api/hr/contracts`, `/api/hr/rooms`
 - **역방향 피참조 (`In`, `Fan-In: 1`)**: `src/app/hr/components/mobile/HrMobileAppShell.tsx`

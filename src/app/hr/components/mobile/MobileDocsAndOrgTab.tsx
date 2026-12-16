@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Phone } from "lucide-react";
 import type {
   HrBootstrapPayload,
@@ -21,6 +21,7 @@ export interface MobileDocsAndOrgTabProps {
   onRefresh: (opts?: { ym?: string; date?: string }) => Promise<void>;
   onError: (message: string) => void;
   onNotify: (message: string) => void;
+  openLocationNonce?: number;
 }
 
 type DocsSubSegment =
@@ -36,12 +37,12 @@ const SUB_SEGMENTS: Array<{
   label: string;
   adminOnly?: boolean;
 }> = [
+  { key: "LOCATION", label: "근무지설정", adminOnly: true },
   { key: "CONTRACT", label: "근로계약서" },
   { key: "PAYROLL", label: "급여명세서" },
   { key: "CERTIFICATE", label: "증명서발급" },
   { key: "ROOM", label: "회의실예약" },
   { key: "DIRECTORY", label: "구성원조회" },
-  { key: "LOCATION", label: "근무지설정", adminOnly: true },
 ];
 
 export function MobileDocsAndOrgTab({
@@ -49,6 +50,7 @@ export function MobileDocsAndOrgTab({
   onRefresh,
   onError,
   onNotify,
+  openLocationNonce = 0,
 }: MobileDocsAndOrgTabProps) {
   const todayYmd = data.selectedDate || getKstTodayYmd();
   const isManagerOrAdmin =
@@ -57,7 +59,15 @@ export function MobileDocsAndOrgTab({
     () => SUB_SEGMENTS.filter((s) => !s.adminOnly || isManagerOrAdmin),
     [isManagerOrAdmin]
   );
-  const [segment, setSegment] = useState<DocsSubSegment>("CONTRACT");
+  const [segment, setSegment] = useState<DocsSubSegment>(
+    openLocationNonce > 0 && isManagerOrAdmin ? "LOCATION" : "CONTRACT"
+  );
+
+  useEffect(() => {
+    if (openLocationNonce > 0 && isManagerOrAdmin) {
+      setSegment("LOCATION");
+    }
+  }, [openLocationNonce, isManagerOrAdmin]);
 
   // 1. 근로계약서 상태
   const myContracts = useMemo(

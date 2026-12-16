@@ -25,7 +25,6 @@ export interface HrMobileAppShellProps {
   activeTab: HrMobileTabKey;
   onChangeTab: (t: HrMobileTabKey) => void;
   onRefresh: (o?: { ym?: string; date?: string }) => Promise<void>;
-  onSwitchToDesktop: () => void;
   onLogout: () => Promise<void>;
   onError: (m: string) => void;
   onNotify: (m: string) => void;
@@ -49,7 +48,6 @@ export function HrMobileAppShell({
   activeTab,
   onChangeTab,
   onRefresh,
-  onSwitchToDesktop,
   onLogout,
   onError,
   onNotify,
@@ -58,6 +56,9 @@ export function HrMobileAppShell({
 }: HrMobileAppShellProps) {
   const [refreshing, setRefreshing] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [locationOpenNonce, setLocationOpenNonce] = useState(0);
+  const isManagerOrAdmin =
+    data.user.roleCode === "ADMIN" || data.user.roleCode === "MANAGER";
 
   const unreadNoticeCount = useMemo(
     () =>
@@ -104,12 +105,20 @@ export function HrMobileAppShell({
       <header className="hr-no-print sticky top-0 z-30 border-b border-[var(--hr-line)] bg-[var(--hr-paper)]">
         <div className="max-w-xl mx-auto px-3 h-11 flex items-center justify-between gap-2">
           <span className="flex items-center gap-2 min-w-0 whitespace-nowrap">
-            <span className="text-sm font-bold text-[var(--hr-ink)] shrink-0">인사·근태</span>
-            <span className="text-xs text-[var(--hr-muted)] truncate">{data.user.name}</span>
+            <span className="text-sm font-bold text-[var(--hr-ink)] shrink-0">
+              인사·근태
+            </span>
+            <span className="text-xs text-[var(--hr-muted)] truncate">
+              {data.user.name}
+            </span>
           </span>
           <div className="flex items-center gap-1 shrink-0">
             {canInstallPwa && onInstallPwa ? (
-              <button type="button" onClick={onInstallPwa} className="h-9 px-2 text-xs whitespace-nowrap text-[var(--hr-accent)]">
+              <button
+                type="button"
+                onClick={onInstallPwa}
+                className="h-9 px-2 text-xs whitespace-nowrap text-[var(--hr-accent)]"
+              >
                 앱 설치
               </button>
             ) : null}
@@ -120,12 +129,28 @@ export function HrMobileAppShell({
               onClick={handleManualRefresh}
               className="h-9 w-9 inline-flex items-center justify-center text-[var(--hr-ink)]"
             >
-              <RefreshCw className={`w-4 h-4 shrink-0 ${refreshing ? "animate-spin" : ""}`} />
+              <RefreshCw
+                className={`w-4 h-4 shrink-0 ${refreshing ? "animate-spin" : ""}`}
+              />
             </button>
-            <button type="button" onClick={onSwitchToDesktop} className="h-9 px-2 text-xs whitespace-nowrap text-[var(--hr-ink)]">
-              PC 화면
-            </button>
-            <button type="button" disabled={loggingOut} onClick={handleLogoutClick} className="h-9 px-2 text-xs whitespace-nowrap text-[var(--hr-ink)]">
+            {isManagerOrAdmin ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setLocationOpenNonce((n) => n + 1);
+                  onChangeTab("DOCS");
+                }}
+                className="h-9 px-2 text-xs whitespace-nowrap text-[var(--hr-accent)] font-bold"
+              >
+                근무지
+              </button>
+            ) : null}
+            <button
+              type="button"
+              disabled={loggingOut}
+              onClick={handleLogoutClick}
+              className="h-9 px-2 text-xs whitespace-nowrap text-[var(--hr-ink)]"
+            >
               로그아웃
             </button>
           </div>
@@ -176,6 +201,7 @@ export function HrMobileAppShell({
             onRefresh={onRefresh}
             onError={onError}
             onNotify={onNotify}
+            openLocationNonce={locationOpenNonce}
           />
         ) : null}
       </main>

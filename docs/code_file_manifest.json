@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0.0",
   "targetRoute": "https://www.dragonrpa.co.kr/erp",
-  "specFingerprint": "aa9b148f4f7dbf02",
+  "specFingerprint": "7a88d6ff13e605f8",
   "summary": {
     "totalErpFiles": 360,
-    "totalLines": 200092,
-    "totalKB": 10795.8,
+    "totalLines": 200101,
+    "totalKB": 10797.6,
     "godFileCount": 0,
     "largeStaticDataCount": 3,
     "highCouplingHubCount": 33,
@@ -68,8 +68,8 @@
       "key": "L8_DOMAIN_LIBS",
       "label": "공통 도메인·보안·연동 라이브러리 계층",
       "fileCount": 58,
-      "totalLines": 21126,
-      "totalKB": 741.9
+      "totalLines": 21135,
+      "totalKB": 743.7
     },
     {
       "key": "L9_DB_RPA_SCRIPTS",
@@ -10594,9 +10594,9 @@
     },
     {
       "path": "src/lib/hrStandaloneSchema.ts",
-      "lines": 607,
-      "sizeBytes": 33836,
-      "sizeKB": 33,
+      "lines": 616,
+      "sizeBytes": 35683,
+      "sizeKB": 34.8,
       "layer": "L8_DOMAIN_LIBS",
       "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
       "menuId": "HR_SHARED",

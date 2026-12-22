@@ -187,6 +187,12 @@ async function initSchemaAndSeedInternal(): Promise<void> {
       );
 
       ALTER TABLE hr_sa_departments ADD COLUMN IF NOT EXISTS company_id INTEGER REFERENCES hr_sa_companies(id) ON DELETE SET NULL;
+      ALTER TABLE hr_sa_departments ADD COLUMN IF NOT EXISTS address VARCHAR(255) NOT NULL DEFAULT '';
+      ALTER TABLE hr_sa_departments ADD COLUMN IF NOT EXISTS latitude DOUBLE PRECISION;
+      ALTER TABLE hr_sa_departments ADD COLUMN IF NOT EXISTS longitude DOUBLE PRECISION;
+      ALTER TABLE hr_sa_departments ADD COLUMN IF NOT EXISTS radius_meters INTEGER NOT NULL DEFAULT 200;
+      ALTER TABLE hr_sa_departments ADD COLUMN IF NOT EXISTS allowed_ips TEXT NOT NULL DEFAULT '';
+      ALTER TABLE hr_sa_departments ADD COLUMN IF NOT EXISTS wifi_ssids TEXT NOT NULL DEFAULT '';
       ALTER TABLE hr_sa_work_locations ADD COLUMN IF NOT EXISTS company_id INTEGER REFERENCES hr_sa_companies(id) ON DELETE SET NULL;
       ALTER TABLE hr_sa_employees ADD COLUMN IF NOT EXISTS company_id INTEGER REFERENCES hr_sa_companies(id) ON DELETE SET NULL;
       ALTER TABLE hr_sa_employees ADD COLUMN IF NOT EXISTS nationality_type VARCHAR(20) NOT NULL DEFAULT '내국인';

@@ -256,6 +256,34 @@ export async function POST(req: Request) {
       const sortOrder = Number.isFinite(Number(body.sortOrder))
         ? Math.round(Number(body.sortOrder))
         : 10;
+      const address = String(body.address || "").trim();
+      const rawLat =
+        body.latitude !== null &&
+        body.latitude !== undefined &&
+        String(body.latitude).trim() !== ""
+          ? Number(body.latitude)
+          : null;
+      const rawLng =
+        body.longitude !== null &&
+        body.longitude !== undefined &&
+        String(body.longitude).trim() !== ""
+          ? Number(body.longitude)
+          : null;
+      const latitude = rawLat !== null && Number.isFinite(rawLat) ? rawLat : null;
+      const longitude = rawLng !== null && Number.isFinite(rawLng) ? rawLng : null;
+      const radiusMeters = Number.isFinite(Number(body.radiusMeters))
+        ? Math.max(30, Math.round(Number(body.radiusMeters)))
+        : 200;
+      const allowedIpsText = Array.isArray(body.allowedIps)
+        ? body.allowedIps.map((s) => String(s).trim()).filter(Boolean).join(",")
+        : typeof body.allowedIps === "string"
+        ? body.allowedIps.split(",").map((s) => s.trim()).filter(Boolean).join(",")
+        : "";
+      const wifiSsidsText = Array.isArray(body.wifiSsids)
+        ? body.wifiSsids.map((s) => String(s).trim()).filter(Boolean).join(",")
+        : typeof body.wifiSsids === "string"
+        ? body.wifiSsids.split(",").map((s) => s.trim()).filter(Boolean).join(",")
+        : "";
 
       if (!name || !code) {
         return NextResponse.json(
@@ -290,10 +318,30 @@ export async function POST(req: Request) {
                parent_id = $4,
                leader_employee_id = $5,
                sort_order = $6,
-               company_id = COALESCE($7, company_id)
+               company_id = COALESCE($7, company_id),
+               address = $8,
+               latitude = $9,
+               longitude = $10,
+               radius_meters = $11,
+               allowed_ips = $12,
+               wifi_ssids = $13
            WHERE id = $1
            RETURNING id`,
-          [id, name, code, parentId, leaderEmployeeId, sortOrder, companyId]
+          [
+            id,
+            name,
+            code,
+            parentId,
+            leaderEmployeeId,
+            sortOrder,
+            companyId,
+            address,
+            latitude,
+            longitude,
+            radiusMeters,
+            allowedIpsText,
+            wifiSsidsText,
+          ]
         );
         if ((upd.rowCount ?? 0) === 0) {
           return NextResponse.json(
@@ -305,31 +353,32 @@ export async function POST(req: Request) {
       }
 
       const ins = await pool.query<{ id: number }>(
-        `INSERT INTO hr_sa_departments (company_id, name, code, parent_id, leader_employee_id, sort_order)
-         VALUES (COALESCE($1, (SELECT id FROM hr_sa_companies WHERE code = 'ONEDATA' LIMIT 1)), $2, $3, $4, $5, $6)
+        `INSERT INTO hr_sa_departments (
+           company_id, name, code, parent_id, leader_employee_id, sort_order,
+           address, latitude, longitude, radius_meters, allowed_ips, wifi_ssids
+         )
+         VALUES (
+           COALESCE($1, (SELECT id FROM hr_sa_companies WHERE code = 'ONEDATA' LIMIT 1)),
+           $2, $3, $4, $5, $6,
+           $7, $8, $9, $10, $11, $12
+         )
          RETURNING id`,
-        [companyId, name, code, parentId, leaderEmployeeId, sortOrder]
+        [
+          companyId,
+          name,
+          code,
+          parentId,
+          leaderEmployeeId,
+          sortOrder,
+          address,
+          latitude,
+          longitude,
+          radiusMeters,
+          allowedIpsText,
+          wifiSsidsText,
+        ]
       );
-      const newEmpId = Number(ins.rows[0].id);
-      if (companyId) {
-        await pool.query(
-          `UPDATE hr_sa_employees SET company_id = $2 WHERE id = $1`,
-          [newEmpId, companyId]
-        );
-      } else {
-        await pool.query(
-          `UPDATE hr_sa_employees SET company_id = (SELECT id FROM hr_sa_companies WHERE code = 'ONEDATA' LIMIT 1) WHERE id = $1 AND company_id IS NULL`,
-          [newEmpId]
-        );
-      }
-
-      if (permissionGroupId) {
-        await pool.query(
-          `UPDATE hr_sa_employees SET permission_group_id = $2 WHERE id = $1`,
-          [newEmpId, permissionGroupId]
-        );
-      }
-      return NextResponse.json({ success: true, id: newEmpId });
+      return NextResponse.json({ success: true, id: Number(ins.rows[0].id) });
     }
 
     if (action === "DELETE_DEPT") {

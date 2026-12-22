@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { Building2, Download, Edit3, FolderTree, Plus, Save, Trash2, UserPlus, Users, X } from "lucide-react";
+import dynamic from "next/dynamic";
+import { Building2, Download, Edit3, FolderTree, MapPin, Plus, Save, Search, Trash2, UserPlus, Users, Wifi, X } from "lucide-react";
 import { exportHrRowsToXlsx, hrApiFetch } from "@/lib/hrClientApi";
-import { getKstTodayYmd, resolveEffectiveWorkRule } from "@/lib/hrStandaloneDomain";
+import { getKstTodayYmd, resolveEffectiveWorkRule, toIpWildcardBand } from "@/lib/hrStandaloneDomain";
 import {
   HR_COMPANY_TYPE_LABELS,
   HR_EMPLOYMENT_STATUS_LABELS,
@@ -21,6 +22,15 @@ import {
 import { HrBadge, HrField } from "../shared/HrSharedUi";
 import { DesktopCompanyManagePanel } from "./DesktopCompanyManagePanel";
 import type { HrDesktopViewProps } from "./DesktopAttendanceLedgerView";
+
+const HrLocationMap = dynamic(() => import("../shared/HrLocationMap"), {
+  ssr: false,
+  loading: () => (
+    <div className="w-full h-[200px] rounded border border-[var(--hr-border)] flex items-center justify-center text-xs text-[var(--hr-ink-muted)]">
+      지도 불러오는 중
+    </div>
+  ),
+});
 
 interface DeptTreeNode extends HrDepartment {
   children: DeptTreeNode[];
@@ -105,11 +115,20 @@ export function DesktopOrgDirectoryView({
   // 부서 추가·편집 모달 상태
   const [deptModalOpen, setDeptModalOpen] = useState(false);
   const [deptEditId, setDeptEditId] = useState<number>(0);
+  const [deptCompanyId, setDeptCompanyId] = useState<string>("");
   const [deptName, setDeptName] = useState("");
   const [deptCode, setDeptCode] = useState("");
   const [deptParentId, setDeptParentId] = useState<string>("");
   const [deptLeaderId, setDeptLeaderId] = useState<string>("");
   const [deptSortOrder, setDeptSortOrder] = useState<number>(10);
+  const [deptAddress, setDeptAddress] = useState("");
+  const [deptLat, setDeptLat] = useState<string>("");
+  const [deptLng, setDeptLng] = useState<string>("");
+  const [deptRadius, setDeptRadius] = useState<number>(200);
+  const [deptIpsText, setDeptIpsText] = useState("");
+  const [deptWifiSsidsText, setDeptWifiSsidsText] = useState("");
+  const [deptGpsBusy, setDeptGpsBusy] = useState(false);
+  const [deptGeoBusy, setDeptGeoBusy] = useState(false);
 
   // 탭 2: 전사 구성원 디렉토리 필터
   const [dirDeptFilter, setDirDeptFilter] = useState<string>("ALL");
@@ -373,6 +392,7 @@ export function DesktopOrgDirectoryView({
     }
     if (dept) {
       setDeptEditId(dept.id);
+      setDeptCompanyId(dept.companyId ? String(dept.companyId) : "");
       setDeptName(dept.name);
       setDeptCode(dept.code);
       setDeptParentId(dept.parentId !== null ? String(dept.parentId) : "");
@@ -380,8 +400,29 @@ export function DesktopOrgDirectoryView({
         dept.leaderEmployeeId !== null ? String(dept.leaderEmployeeId) : ""
       );
       setDeptSortOrder(dept.sortOrder);
+      setDeptAddress(dept.address || "");
+      setDeptLat(
+        dept.latitude !== null && dept.latitude !== undefined
+          ? String(dept.latitude)
+          : ""
+      );
+      setDeptLng(
+        dept.longitude !== null && dept.longitude !== undefined
+          ? String(dept.longitude)
+          : ""
+      );
+      setDeptRadius(dept.radiusMeters || 200);
+      setDeptIpsText((dept.allowedIps || []).join(", "));
+      setDeptWifiSsidsText((dept.wifiSsids || []).join(", "));
     } else {
       setDeptEditId(0);
+      setDeptCompanyId(
+        companyFilter !== "ALL"
+          ? companyFilter
+          : data.companies[0]
+          ? String(data.companies[0].id)
+          : ""
+      );
       setDeptName("");
       setDeptCode("");
       setDeptParentId(
@@ -389,8 +430,79 @@ export function DesktopOrgDirectoryView({
       );
       setDeptLeaderId("");
       setDeptSortOrder(20);
+      setDeptAddress("");
+      setDeptLat("");
+      setDeptLng("");
+      setDeptRadius(200);
+      setDeptIpsText("");
+      setDeptWifiSsidsText("");
     }
     setDeptModalOpen(true);
+  };
+
+  const deptClientIpBand = toIpWildcardBand(data.clientIp);
+
+  const handleDeptGeocodeAddress = async () => {
+    const q = deptAddress.trim();
+    if (!q) {
+      onError("검색할 부서 주소를 입력하십시오.");
+      return;
+    }
+    setDeptGeoBusy(true);
+    try {
+      const res = await fetch(
+        `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`,
+        { headers: { Accept: "application/json" } }
+      );
+      if (!res.ok) throw new Error("주소 검색 응답 오류");
+      const items = (await res.json()) as Array<{ lat?: string; lon?: string }>;
+      const hit = items[0];
+      if (!hit?.lat || !hit?.lon) {
+        onError("해당 주소의 좌표를 찾지 못했습니다. 지도에서 직접 지정하십시오.");
+        return;
+      }
+      setDeptLat(Number(hit.lat).toFixed(6));
+      setDeptLng(Number(hit.lon).toFixed(6));
+      onNotify("부서 주소 좌표가 반영되었습니다.");
+    } catch (err) {
+      onError(err instanceof Error ? err.message : "주소 좌표 검색에 실패했습니다.");
+    } finally {
+      setDeptGeoBusy(false);
+    }
+  };
+
+  const handleDeptApplyGps = () => {
+    if (typeof navigator === "undefined" || !navigator.geolocation) {
+      onError("현재 브라우저에서 GPS 위치 조회를 지원하지 않습니다.");
+      return;
+    }
+    setDeptGpsBusy(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setDeptGpsBusy(false);
+        setDeptLat(pos.coords.latitude.toFixed(6));
+        setDeptLng(pos.coords.longitude.toFixed(6));
+        onNotify("현재 GPS 좌표가 부서에 반영되었습니다.");
+      },
+      (err) => {
+        setDeptGpsBusy(false);
+        onError(`GPS 좌표 조회 실패: ${err.message}`);
+      },
+      { enableHighAccuracy: true, timeout: 8000 }
+    );
+  };
+
+  const handleDeptAppendIpBand = () => {
+    const tokens = deptIpsText
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (!tokens.includes(deptClientIpBand)) {
+      setDeptIpsText([...tokens, deptClientIpBand].join(", "));
+      onNotify(`접속IP 대역 ${deptClientIpBand} 추가 완료`);
+    } else {
+      onNotify("현재 접속IP 대역이 이미 포함되어 있습니다.");
+    }
   };
 
   const selectedCardForBio = mergedCards.find((c) => c.id === editingEmpId) ?? null;
@@ -428,11 +540,24 @@ export function DesktopOrgDirectoryView({
         body: JSON.stringify({
           action: "SAVE_DEPT",
           id: deptEditId,
+          companyId: deptCompanyId ? Number(deptCompanyId) : null,
           name: deptName.trim(),
           code: deptCode.trim().toUpperCase(),
           parentId: deptParentId ? Number(deptParentId) : null,
           leaderEmployeeId: deptLeaderId ? Number(deptLeaderId) : null,
           sortOrder: Number(deptSortOrder || 10),
+          address: deptAddress.trim(),
+          latitude: deptLat.trim() !== "" ? Number(deptLat) : null,
+          longitude: deptLng.trim() !== "" ? Number(deptLng) : null,
+          radiusMeters: Number(deptRadius || 200),
+          allowedIps: deptIpsText
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean),
+          wifiSsids: deptWifiSsidsText
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean),
         }),
       });
       setDeptModalOpen(false);
@@ -1436,7 +1561,7 @@ export function DesktopOrgDirectoryView({
         </>
       )}
 
-      {/* 부서 등록·편집 모달 */}
+      {/* 부서 등록·편집 모달 (주소·GPS·지도·IP대역 포함) */}
       {deptModalOpen ? (
         <div
           role="dialog"
@@ -1445,11 +1570,11 @@ export function DesktopOrgDirectoryView({
         >
           <form
             onSubmit={handleSaveDept}
-            className="hr-panel w-full max-w-md p-4 flex flex-col gap-3.5"
+            className="hr-panel w-full max-w-2xl max-h-[90vh] overflow-y-auto p-4 flex flex-col gap-3"
           >
             <div className="flex items-center justify-between pb-2.5 border-b border-[var(--hr-border)]">
               <span className="text-sm font-bold whitespace-nowrap">
-                {deptEditId > 0 ? "부서 정보 편집" : "신규 부서 등록"}
+                {deptEditId > 0 ? "부서 정보·주소·GPS·IP 편집" : "신규 부서 등록"}
               </span>
               <button
                 type="button"
@@ -1460,42 +1585,59 @@ export function DesktopOrgDirectoryView({
               </button>
             </div>
 
-            <HrField label="부서명" required>
-              <input
-                type="text"
-                value={deptName}
-                onChange={(e) => setDeptName(e.target.value)}
-                className="hr-input w-full"
-              />
-            </HrField>
-
-            <HrField label="부서 코드" required>
-              <input
-                type="text"
-                value={deptCode}
-                onChange={(e) => setDeptCode(e.target.value)}
-                className="hr-input w-full font-mono"
-              />
-            </HrField>
-
-            <HrField label="상위 부서">
-              <select
-                value={deptParentId}
-                onChange={(e) => setDeptParentId(e.target.value)}
-                className="hr-select w-full"
-              >
-                <option value="">최상위 본부</option>
-                {data.departments
-                  .filter((d) => d.id !== deptEditId)
-                  .map((d) => (
-                    <option key={d.id} value={String(d.id)}>
-                      {d.name}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <HrField label="소속 회사" required>
+                <select
+                  value={deptCompanyId}
+                  onChange={(e) => setDeptCompanyId(e.target.value)}
+                  className="hr-select w-full"
+                >
+                  <option value="">미지정</option>
+                  {data.companies.map((c) => (
+                    <option key={c.id} value={String(c.id)}>
+                      [{HR_COMPANY_TYPE_LABELS[c.companyType]}] {c.name}
                     </option>
                   ))}
-              </select>
-            </HrField>
+                </select>
+              </HrField>
 
-            <div className="grid grid-cols-2 gap-3">
+              <HrField label="부서명" required>
+                <input
+                  type="text"
+                  value={deptName}
+                  onChange={(e) => setDeptName(e.target.value)}
+                  className="hr-input w-full"
+                />
+              </HrField>
+
+              <HrField label="부서 코드" required>
+                <input
+                  type="text"
+                  value={deptCode}
+                  onChange={(e) => setDeptCode(e.target.value)}
+                  className="hr-input w-full font-mono uppercase"
+                />
+              </HrField>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <HrField label="상위 부서">
+                <select
+                  value={deptParentId}
+                  onChange={(e) => setDeptParentId(e.target.value)}
+                  className="hr-select w-full"
+                >
+                  <option value="">최상위 본부</option>
+                  {data.departments
+                    .filter((d) => d.id !== deptEditId)
+                    .map((d) => (
+                      <option key={d.id} value={String(d.id)}>
+                        {d.name}
+                      </option>
+                    ))}
+                </select>
+              </HrField>
+
               <HrField label="부서장 지정">
                 <select
                   value={deptLeaderId}
@@ -1520,6 +1662,117 @@ export function DesktopOrgDirectoryView({
                   className="hr-input w-full font-mono"
                 />
               </HrField>
+            </div>
+
+            <div className="pt-2 border-t border-[var(--hr-border)] flex flex-col gap-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-bold text-[var(--hr-ink)] whitespace-nowrap">
+                  부서 주소지 · GPS · 허용 IP 대역
+                </span>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    disabled={deptGpsBusy}
+                    onClick={handleDeptApplyGps}
+                    className="hr-btn hr-btn-sm"
+                  >
+                    <MapPin className="w-3 h-3" />
+                    <span>{deptGpsBusy ? "수신중" : "현재 GPS 반영"}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleDeptAppendIpBand}
+                    className="hr-btn hr-btn-sm"
+                  >
+                    <Wifi className="w-3 h-3" />
+                    <span>IP 대역 {deptClientIpBand} 추가</span>
+                  </button>
+                </div>
+              </div>
+
+              <HrField label="부서 주소">
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    value={deptAddress}
+                    onChange={(e) => setDeptAddress(e.target.value)}
+                    className="hr-input flex-1 min-w-0"
+                  />
+                  <button
+                    type="button"
+                    disabled={deptGeoBusy}
+                    onClick={() => void handleDeptGeocodeAddress()}
+                    className="hr-btn hr-btn-sm shrink-0 whitespace-nowrap"
+                  >
+                    <Search className="w-3 h-3" />
+                    <span>{deptGeoBusy ? "검색중" : "주소 좌표검색"}</span>
+                  </button>
+                </div>
+              </HrField>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <HrField label="위도">
+                  <input
+                    type="number"
+                    step="0.000001"
+                    value={deptLat}
+                    onChange={(e) => setDeptLat(e.target.value)}
+                    className="hr-input w-full font-mono"
+                  />
+                </HrField>
+                <HrField label="경도">
+                  <input
+                    type="number"
+                    step="0.000001"
+                    value={deptLng}
+                    onChange={(e) => setDeptLng(e.target.value)}
+                    className="hr-input w-full font-mono"
+                  />
+                </HrField>
+                <HrField label="허용반경 m">
+                  <input
+                    type="number"
+                    min={30}
+                    max={5000}
+                    step={10}
+                    value={deptRadius}
+                    onChange={(e) => setDeptRadius(Number(e.target.value))}
+                    className="hr-input w-full font-mono"
+                  />
+                </HrField>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <HrField label="허용 공인IP 대역">
+                  <input
+                    type="text"
+                    value={deptIpsText}
+                    onChange={(e) => setDeptIpsText(e.target.value)}
+                    placeholder="예: 39.115.67.*"
+                    className="hr-input w-full font-mono"
+                  />
+                </HrField>
+                <HrField label="WiFi SSID 목록">
+                  <input
+                    type="text"
+                    value={deptWifiSsidsText}
+                    onChange={(e) => setDeptWifiSsidsText(e.target.value)}
+                    className="hr-input w-full"
+                  />
+                </HrField>
+              </div>
+
+              <HrLocationMap
+                latitude={deptLat ? Number(deptLat) : 37.559128}
+                longitude={deptLng ? Number(deptLng) : 126.834953}
+                radiusMeters={Number(deptRadius || 200)}
+                interactive={true}
+                onSelectCoords={(lat, lng) => {
+                  setDeptLat(lat.toFixed(6));
+                  setDeptLng(lng.toFixed(6));
+                }}
+                heightClass="h-[200px]"
+              />
             </div>
 
             <div className="flex justify-end gap-2 pt-2 border-t border-[var(--hr-border)]">

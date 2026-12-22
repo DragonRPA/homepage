@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0.0",
   "targetRoute": "https://www.dragonrpa.co.kr/erp",
-  "specFingerprint": "d3e1ab12d7468c8a",
+  "specFingerprint": "072784aca818ecbe",
   "summary": {
     "totalErpFiles": 366,
-    "totalLines": 206202,
-    "totalKB": 11037.9,
+    "totalLines": 206569,
+    "totalKB": 11051.8,
     "godFileCount": 1,
     "largeStaticDataCount": 3,
     "highCouplingHubCount": 34,
@@ -33,8 +33,8 @@
       "key": "L3_UI_TABS",
       "label": "메뉴 탭 화면 계층",
       "fileCount": 48,
-      "totalLines": 40251,
-      "totalKB": 1652
+      "totalLines": 40504,
+      "totalKB": 1661.7
     },
     {
       "key": "L4_UI_SUBMODULES",
@@ -54,8 +54,8 @@
       "key": "L6_API_ROUTES",
       "label": "백엔드 API 라우트 및 집계 엔진 계층",
       "fileCount": 92,
-      "totalLines": 67034,
-      "totalKB": 5252.1
+      "totalLines": 67136,
+      "totalKB": 5255.6
     },
     {
       "key": "L7_LINKED_ROUTES",
@@ -68,8 +68,8 @@
       "key": "L8_DOMAIN_LIBS",
       "label": "공통 도메인·보안·연동 라이브러리 계층",
       "fileCount": 60,
-      "totalLines": 22474,
-      "totalKB": 796.6
+      "totalLines": 22486,
+      "totalKB": 797.3
     },
     {
       "key": "L9_DB_RPA_SCRIPTS",
@@ -2803,9 +2803,9 @@
     },
     {
       "path": "src/app/api/hr/attendance/route.ts",
-      "lines": 932,
-      "sizeBytes": 31023,
-      "sizeKB": 30.3,
+      "lines": 967,
+      "sizeBytes": 32397,
+      "sizeKB": 31.6,
       "layer": "L6_API_ROUTES",
       "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
       "menuId": "HR_ATTENDANCE_LEDGER",
@@ -2952,9 +2952,9 @@
     },
     {
       "path": "src/app/api/hr/bootstrap/route.ts",
-      "lines": 1141,
-      "sizeBytes": 43592,
-      "sizeKB": 42.6,
+      "lines": 1159,
+      "sizeBytes": 44208,
+      "sizeKB": 43.2,
       "layer": "L6_API_ROUTES",
       "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
       "menuId": "HR_SHELL",
@@ -3033,9 +3033,9 @@
     },
     {
       "path": "src/app/api/hr/organization/route.ts",
-      "lines": 944,
-      "sizeBytes": 32237,
-      "sizeKB": 31.5,
+      "lines": 993,
+      "sizeBytes": 33798,
+      "sizeKB": 33,
       "layer": "L6_API_ROUTES",
       "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
       "menuId": "HR_ORG_DIRECTORY",
@@ -8118,9 +8118,9 @@
     },
     {
       "path": "src/app/hr/components/desktop/DesktopOrgDirectoryView.tsx",
-      "lines": 1549,
-      "sizeBytes": 60371,
-      "sizeKB": 59,
+      "lines": 1802,
+      "sizeBytes": 70333,
+      "sizeKB": 68.7,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
       "menuId": "HR_ORG_DIRECTORY",
@@ -8132,6 +8132,7 @@
       "internalImports": [
         "src/app/hr/components/desktop/DesktopAttendanceLedgerView.tsx",
         "src/app/hr/components/desktop/DesktopCompanyManagePanel.tsx",
+        "src/app/hr/components/shared/HrLocationMap.tsx",
         "src/app/hr/components/shared/HrSharedUi.tsx",
         "src/lib/hrClientApi.ts",
         "src/lib/hrStandaloneDomain.ts",
@@ -8499,11 +8500,12 @@
       ],
       "internalImports": [],
       "importedBy": [
+        "src/app/hr/components/desktop/DesktopOrgDirectoryView.tsx",
         "src/app/hr/components/desktop/DesktopScheduleLocationView.tsx",
         "src/app/hr/components/mobile/MobileLocationManageSection.tsx",
         "src/app/hr/components/mobile/MobilePunchTab.tsx"
       ],
-      "fanIn": 3,
+      "fanIn": 4,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [],
@@ -10785,9 +10787,9 @@
     },
     {
       "path": "src/lib/hrStandaloneSchema.ts",
-      "lines": 893,
-      "sizeBytes": 54692,
-      "sizeKB": 53.4,
+      "lines": 899,
+      "sizeBytes": 55280,
+      "sizeKB": 54,
       "layer": "L8_DOMAIN_LIBS",
       "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
       "menuId": "HR_SHARED",
@@ -10898,9 +10900,9 @@
     },
     {
       "path": "src/lib/hrStandaloneTypes.ts",
-      "lines": 647,
-      "sizeBytes": 16570,
-      "sizeKB": 16.2,
+      "lines": 653,
+      "sizeBytes": 16721,
+      "sizeKB": 16.3,
       "layer": "L8_DOMAIN_LIBS",
       "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
       "menuId": "HR_SHARED",

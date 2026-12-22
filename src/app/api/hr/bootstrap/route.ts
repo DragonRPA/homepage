@@ -662,6 +662,24 @@ export async function GET(req: Request) {
         leaderName: String(r.leader_name || ""),
         sortOrder: Number(r.sort_order || 10),
         memberCount: deptMemberCountMap.get(id) || 0,
+        address: String(r.address || ""),
+        latitude:
+          r.latitude !== null && r.latitude !== undefined
+            ? Number(r.latitude)
+            : null,
+        longitude:
+          r.longitude !== null && r.longitude !== undefined
+            ? Number(r.longitude)
+            : null,
+        radiusMeters: Number(r.radius_meters || 200),
+        allowedIps: String(r.allowed_ips || "")
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean),
+        wifiSsids: String(r.wifi_ssids || "")
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean),
       };
     });
 

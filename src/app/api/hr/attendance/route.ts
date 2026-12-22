@@ -237,36 +237,71 @@ export async function POST(req: Request) {
         }
       }
 
-      const locRes = await pool.query(
-        `SELECT * FROM hr_sa_work_locations ORDER BY id ASC`
-      );
-      const locations: HrWorkLocation[] = locRes.rows.map((r) => ({
-        id: Number(r.id),
-        companyId:
-          r.company_id !== null && r.company_id !== undefined
-            ? Number(r.company_id)
-            : null,
-        companyName: "",
-        name: String(r.name || ""),
-        address: String(r.address || ""),
-        latitude: Number(r.latitude || 0),
-        longitude: Number(r.longitude || 0),
-        radiusMeters: Number(r.radius_meters || 250),
-        allowedIps: String(r.allowed_ips || "")
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean),
-        wifiSsids: String(r.wifi_ssids || "")
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean),
-        wifiNote: String(r.wifi_note || ""),
-        openTime: String(r.open_time || "09:00"),
-        closeTime: String(r.close_time || "18:00"),
-        defaultBreakMinutes: Number(r.default_break_minutes ?? 60),
-        workDays: String(r.work_days || "월,화,수,목,금"),
-        isActive: Boolean(r.is_active),
-      }));
+      const [locRes, deptLocRes] = await Promise.all([
+        pool.query(`SELECT * FROM hr_sa_work_locations ORDER BY id ASC`),
+        pool.query(
+          `SELECT id, company_id, name, address, latitude, longitude, radius_meters, allowed_ips, wifi_ssids
+           FROM hr_sa_departments
+           WHERE (latitude IS NOT NULL AND longitude IS NOT NULL) OR COALESCE(allowed_ips, '') <> ''
+           ORDER BY id ASC`
+        ),
+      ]);
+      const locations: HrWorkLocation[] = [
+        ...locRes.rows.map((r) => ({
+          id: Number(r.id),
+          companyId:
+            r.company_id !== null && r.company_id !== undefined
+              ? Number(r.company_id)
+              : null,
+          companyName: "",
+          name: String(r.name || ""),
+          address: String(r.address || ""),
+          latitude: Number(r.latitude || 0),
+          longitude: Number(r.longitude || 0),
+          radiusMeters: Number(r.radius_meters || 250),
+          allowedIps: String(r.allowed_ips || "")
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean),
+          wifiSsids: String(r.wifi_ssids || "")
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean),
+          wifiNote: String(r.wifi_note || ""),
+          openTime: String(r.open_time || "09:00"),
+          closeTime: String(r.close_time || "18:00"),
+          defaultBreakMinutes: Number(r.default_break_minutes ?? 60),
+          workDays: String(r.work_days || "월,화,수,목,금"),
+          isActive: Boolean(r.is_active),
+        })),
+        ...deptLocRes.rows.map((d) => ({
+          id: 100000 + Number(d.id),
+          companyId:
+            d.company_id !== null && d.company_id !== undefined
+              ? Number(d.company_id)
+              : null,
+          companyName: "",
+          name: `${String(d.name || "")} (부서)`,
+          address: String(d.address || ""),
+          latitude: Number(d.latitude || 0),
+          longitude: Number(d.longitude || 0),
+          radiusMeters: Number(d.radius_meters || 200),
+          allowedIps: String(d.allowed_ips || "")
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean),
+          wifiSsids: String(d.wifi_ssids || "")
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean),
+          wifiNote: "",
+          openTime: "09:00",
+          closeTime: "18:00",
+          defaultBreakMinutes: 60,
+          workDays: "월,화,수,목,금",
+          isActive: true,
+        })),
+      ];
 
       const requestedSimIp = String(
         body.clientIpOverride || body.simulatedIp || ""

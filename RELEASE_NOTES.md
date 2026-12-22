@@ -1,5 +1,18 @@
 # Release Notes
 
+## [v0.6.3.Build.1] - 2026-12-22 13:53
+
+### 📍 `/hr` 부서별 주소지·GPS·지도·허용 IP 대역 등록 및 출퇴근 인증 연동 배포
+- **부서 마스터 위치·IP 스키마 및 API 확장 (`hrStandaloneSchema.ts`, `hrStandaloneTypes.ts`, `/api/hr/organization`, `/api/hr/bootstrap`)**:
+  - `hr_sa_departments`에 `address`, `latitude`, `longitude`, `radius_meters`, `allowed_ips`, `wifi_ssids` 컬럼 추가 및 `SAVE_DEPT` 저장 지원
+  - `지점리스트.xlsx` 기반 21개 실제 부서 주소지·GPS 중심 좌표·허용반경 운영 DB 일괄 반영 (구 시드 부서 4개 정리 완료)
+- **부서 GPS·IP 대역 출퇴근 인증 자동 연동 (`/api/hr/attendance`)**:
+  - 출퇴근 기록 시 기존 사업장(`hr_sa_work_locations`)뿐 아니라 부서에 등록된 GPS 허용반경·공인IP 대역(`*`)까지 통합 검증
+- **PC 부서 편집 모달 고도화 (`DesktopOrgDirectoryView.tsx`)**:
+  - 부서 추가·편집 모달에 소속 회사, 부서 주소 + `주소 좌표검색`, 위도·경도·허용반경, `현재 GPS 반영`, `IP 대역 a.b.c.* 추가`, WiFi SSID 및 대화형 Leaflet 지도 탑재
+- **코드 명세 SSOT 동기화 (`docs/CODE_FILE_SPECIFICATION.md`, `docs/code_file_manifest.json`)**:
+  - 대상 366개 파일 1:1 정합성 검증 통과
+
 ## [v0.6.2.Build.2] - 2026-12-22 12:54
 
 ### 📝 `/hr` 전자 근로계약서 타임스탬프·SHA-256 무결성 해시 부인방지 증적 저장

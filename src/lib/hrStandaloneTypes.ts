@@ -298,6 +298,12 @@ export interface HrDepartment {
   leaderName: string;
   sortOrder: number;
   memberCount: number;
+  address?: string;
+  latitude?: number | null;
+  longitude?: number | null;
+  radiusMeters?: number;
+  allowedIps?: string[];
+  wifiSsids?: string[];
 }
 
 export interface HrEmploymentPolicy {

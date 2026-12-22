@@ -197,6 +197,45 @@ export async function POST(req: Request) {
       const outOfRangeReason = String(body.outOfRangeReason || "").trim();
       const earlyLeaveReason = String(body.earlyLeaveReason || "").trim();
       const punchNote = String(body.note || "").trim();
+      const biometricToken = String(body.biometricToken || "").trim();
+
+      // 등록된 생체인증 기기가 있는 임직원은 1회용 생체인증 토큰 검증 필수
+      const bioCredRes = await pool.query<{ id: number }>(
+        `SELECT id FROM hr_sa_webauthn_credentials WHERE employee_id = $1 LIMIT 1`,
+        [meId]
+      );
+      if (bioCredRes.rows.length > 0) {
+        if (!biometricToken) {
+          return NextResponse.json(
+            {
+              success: false,
+              error: "생체인증(지문·Face ID) 확인 후 출퇴근을 진행하십시오.",
+            },
+            { status: 400 }
+          );
+        }
+        const bioConsume = await pool.query<{ id: number }>(
+          `UPDATE hr_sa_webauthn_challenges
+           SET consumed_at = NOW()
+           WHERE employee_id = $1
+             AND purpose = 'AUTH'
+             AND token = $2
+             AND verified_at IS NOT NULL
+             AND consumed_at IS NULL
+             AND expires_at > NOW()
+           RETURNING id`,
+          [meId, biometricToken]
+        );
+        if ((bioConsume.rowCount ?? 0) === 0) {
+          return NextResponse.json(
+            {
+              success: false,
+              error: "생체인증 확인이 만료되었거나 유효하지 않습니다. 다시 인증해 주세요.",
+            },
+            { status: 400 }
+          );
+        }
+      }
 
       const locRes = await pool.query(
         `SELECT * FROM hr_sa_work_locations ORDER BY id ASC`

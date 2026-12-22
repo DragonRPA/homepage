@@ -1,5 +1,19 @@
 # Release Notes
 
+## [v0.6.2.Build.1] - 2026-12-22 12:32
+
+### 🔐 `/hr` 권한그룹·메뉴표시 통제, WebAuthn(지문·Face ID) 출퇴근 생체인증 및 PC 고정 레이아웃 배포
+- **임직원별 권한그룹 및 메뉴 표시 통제 (`hr_sa_permission_groups`, `DesktopPermissionAdminView.tsx`, `/api/hr/permissions`)**:
+  - PC 좌측 8번째 독립 메뉴 **`권한관리`** 신설: 권한그룹 생성·수정·삭제, 그룹별 PC 8메뉴·모바일 6항목 `[메뉴 표시]`·`[편집·승인]` 매트릭스 설정 및 임직원별 권한그룹 개별·일괄 지정 지원
+  - PC 좌측 사이드바 및 모바일 하단 탭·`근무지` 버튼의 표시 여부를 로그인 사용자의 권한그룹 설정으로 통제
+- **대리 출퇴근 방지 WebAuthn 생체인증 (`/api/hr/webauthn`, `hrWebAuthnClient.ts`, `MobilePunchTab.tsx`)**:
+  - 삼성 갤럭시(지문) 및 애플 아이폰(Face ID·Touch ID) 공통 표준 WebAuthn(플랫폼 내장 생체센서 1인 1단말기 바인딩) 적용
+  - 모바일 `출퇴근` 화면 1탭 `지문·Face ID 등록` 및 출근·조퇴·퇴근 시 1회용 챌린지 서명 토큰 검증, PC 인사카드 관리자 `생체기기 초기화` 지원
+- **PC `/hr` 헤더·사이드바 고정 및 본문 독립 스크롤 레이아웃 (`src/app/hr/page.tsx`)**:
+  - 상단 헤더와 좌측 메뉴 사이드바를 뷰포트에 고정하고 우측 `<main>` 본문 영역만 스크롤되도록 개선
+- **코드 명세 SSOT 동기화 (`docs/CODE_FILE_SPECIFICATION.md`, `docs/code_file_manifest.json`)**:
+  - 대상 366개 파일 1:1 정합성 검증 통과
+
 ## [v0.6.1.Build.1] - 2026-12-22 11:26
 
 ### 🏢 `/hr` 본사·자회사 통합 관리, 사업장별 법인·GPS·IP 대역 관리 및 엑셀 임직원 일괄 업로드 배포

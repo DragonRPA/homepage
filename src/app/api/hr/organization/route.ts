@@ -230,6 +230,13 @@ export async function POST(req: Request) {
         Number(body.companyId) > 0
           ? Number(body.companyId)
           : null;
+      const permissionGroupId =
+        body.permissionGroupId !== null &&
+        body.permissionGroupId !== undefined &&
+        String(body.permissionGroupId) !== "" &&
+        Number(body.permissionGroupId) > 0
+          ? Number(body.permissionGroupId)
+          : null;
       const name = String(body.name || "").trim();
       const code = String(body.code || "").trim().toUpperCase();
       const parentId =
@@ -316,6 +323,12 @@ export async function POST(req: Request) {
         );
       }
 
+      if (permissionGroupId) {
+        await pool.query(
+          `UPDATE hr_sa_employees SET permission_group_id = $2 WHERE id = $1`,
+          [newEmpId, permissionGroupId]
+        );
+      }
       return NextResponse.json({ success: true, id: newEmpId });
     }
 
@@ -386,6 +399,13 @@ export async function POST(req: Request) {
         String(body.companyId) !== "" &&
         Number(body.companyId) > 0
           ? Number(body.companyId)
+          : null;
+      const permissionGroupId =
+        body.permissionGroupId !== null &&
+        body.permissionGroupId !== undefined &&
+        String(body.permissionGroupId) !== "" &&
+        Number(body.permissionGroupId) > 0
+          ? Number(body.permissionGroupId)
           : null;
       const employeeNo = String(body.employeeNo || "").trim();
       const loginId = String(body.loginId || "").trim();
@@ -784,6 +804,12 @@ export async function POST(req: Request) {
             [id, companyId]
           );
         }
+        if (permissionGroupId) {
+          await pool.query(
+            `UPDATE hr_sa_employees SET permission_group_id = $2 WHERE id = $1`,
+            [id, permissionGroupId]
+          );
+        }
         return NextResponse.json({
           success: true,
           id: Number(updNoPwd.rows[0].id),
@@ -888,6 +914,12 @@ export async function POST(req: Request) {
         );
       }
 
+      if (permissionGroupId) {
+        await pool.query(
+          `UPDATE hr_sa_employees SET permission_group_id = $2 WHERE id = $1`,
+          [newEmpId, permissionGroupId]
+        );
+      }
       return NextResponse.json({ success: true, id: newEmpId });
     }
 

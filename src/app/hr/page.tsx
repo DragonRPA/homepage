@@ -86,6 +86,14 @@ const DesktopNoticeBoardRoomView = dynamic(
   { ssr: false, loading: ViewLoadingFallback }
 );
 
+const DesktopPermissionAdminView = dynamic(
+  () =>
+    import("./components/desktop/DesktopPermissionAdminView").then(
+      (m) => m.DesktopPermissionAdminView
+    ),
+  { ssr: false, loading: ViewLoadingFallback }
+);
+
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
@@ -243,7 +251,28 @@ export default function HrStandalonePage() {
     setDeferredPwaPrompt(null);
   };
 
+  const visibleDesktopMenus = bootstrapData
+    ? HR_DESKTOP_MENUS.filter(
+        (item) => bootstrapData.myMenuPermissions?.[item.key]?.canView !== false
+      )
+    : HR_DESKTOP_MENUS;
+
+  useEffect(() => {
+    if (!bootstrapData || visibleDesktopMenus.length === 0) return;
+    if (!visibleDesktopMenus.some((m) => m.key === desktopMenu)) {
+      setDesktopMenu(visibleDesktopMenus[0].key);
+    }
+  }, [bootstrapData, visibleDesktopMenus, desktopMenu]);
+
   const renderDesktopContent = (data: HrBootstrapPayload) => {
+    if (data.myMenuPermissions?.[desktopMenu]?.canView === false) {
+      return (
+        <div className="p-6 text-sm text-[var(--hr-muted)]">
+          표시 권한이 부여되지 않은 메뉴입니다. 권한관리자에게 문의하십시오.
+        </div>
+      );
+    }
+
     const commonProps = {
       data,
       onRefresh: loadBootstrap,
@@ -266,6 +295,8 @@ export default function HrStandalonePage() {
         return <DesktopPayrollSlipView {...commonProps} />;
       case "NOTICE_BOARD_ROOM":
         return <DesktopNoticeBoardRoomView {...commonProps} />;
+      case "PERMISSION_ADMIN":
+        return <DesktopPermissionAdminView {...commonProps} />;
       default:
         return <DesktopAttendanceLedgerView {...commonProps} />;
     }
@@ -278,7 +309,11 @@ export default function HrStandalonePage() {
     <div
       suppressHydrationWarning
       data-hr-surface={isAppSurface ? "app" : "pc"}
-      className="hr-root min-h-screen w-full flex flex-col"
+      className={`hr-root w-full flex flex-col ${
+        !isAppSurface && sessionUser && bootstrapData
+          ? "h-screen overflow-hidden print:h-auto print:overflow-visible"
+          : "min-h-screen"
+      }`}
     >
       <HrErrorModal
         message={errorMessage}
@@ -330,8 +365,8 @@ export default function HrStandalonePage() {
           />
         </div>
       ) : (
-        <div className="flex-1 flex flex-col min-h-screen">
-          <header className="hr-no-print h-14 px-6 flex items-center justify-between border-b border-[var(--hr-line)]">
+        <div className="flex-1 flex flex-col h-full min-h-0 overflow-hidden print:h-auto print:overflow-visible">
+          <header className="hr-no-print h-14 shrink-0 px-6 flex items-center justify-between border-b border-[var(--hr-line)] bg-[var(--hr-paper)]">
             <span className="text-base font-bold text-[var(--hr-ink)] whitespace-nowrap">
               인사·근태
             </span>
@@ -367,10 +402,10 @@ export default function HrStandalonePage() {
             </div>
           </header>
 
-          <div className="flex-1 flex min-h-0">
-            <aside className="hr-no-print w-52 shrink-0 border-r border-[var(--hr-line)] py-3 px-2">
+          <div className="flex-1 flex min-h-0 overflow-hidden print:overflow-visible">
+            <aside className="hr-no-print w-52 shrink-0 border-r border-[var(--hr-line)] py-3 px-2 overflow-y-auto bg-[var(--hr-paper)]">
               <nav className="flex flex-col gap-0.5" aria-label="메뉴">
-                {HR_DESKTOP_MENUS.map((item) => {
+                {visibleDesktopMenus.map((item) => {
                   const active = desktopMenu === item.key;
                   const pendingCount =
                     item.key === "APPROVAL_INBOX"
@@ -404,7 +439,7 @@ export default function HrStandalonePage() {
               </nav>
             </aside>
 
-            <main className="flex-1 min-w-0 p-6 overflow-auto">
+            <main className="flex-1 min-w-0 min-h-0 p-6 overflow-y-auto overflow-x-hidden print:overflow-visible">
               {renderDesktopContent(bootstrapData)}
             </main>
           </div>

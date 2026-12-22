@@ -217,6 +217,87 @@ async function initSchemaAndSeedInternal(): Promise<void> {
       SET company_id = (SELECT id FROM hr_sa_companies WHERE code = 'ONEDATA' LIMIT 1)
       WHERE company_id IS NULL;
 
+      CREATE TABLE IF NOT EXISTS hr_sa_permission_groups (
+        id SERIAL PRIMARY KEY,
+        code VARCHAR(40) NOT NULL UNIQUE,
+        name VARCHAR(80) NOT NULL,
+        description VARCHAR(255) NOT NULL DEFAULT '',
+        is_system BOOLEAN NOT NULL DEFAULT FALSE,
+        is_active BOOLEAN NOT NULL DEFAULT TRUE,
+        sort_order INTEGER NOT NULL DEFAULT 10,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+
+      CREATE TABLE IF NOT EXISTS hr_sa_permission_group_menus (
+        id SERIAL PRIMARY KEY,
+        group_id INTEGER NOT NULL REFERENCES hr_sa_permission_groups(id) ON DELETE CASCADE,
+        menu_key VARCHAR(40) NOT NULL,
+        can_view BOOLEAN NOT NULL DEFAULT TRUE,
+        can_edit BOOLEAN NOT NULL DEFAULT FALSE,
+        UNIQUE(group_id, menu_key)
+      );
+
+      ALTER TABLE hr_sa_employees ADD COLUMN IF NOT EXISTS permission_group_id INTEGER REFERENCES hr_sa_permission_groups(id) ON DELETE SET NULL;
+
+      INSERT INTO hr_sa_permission_groups (code, name, description, is_system, is_active, sort_order)
+      VALUES
+        ('SYS_ADMIN', '총괄관리자', 'PC·모바일 전 메뉴 및 권한관리 접근', TRUE, TRUE, 1),
+        ('HR_MANAGER', '인사담당자', '근태·조직·계약·급여·근무지 전사 관리', TRUE, TRUE, 2),
+        ('STORE_MANAGER', '지점·팀 관리자', '근태·결재·일정·소통 관리 (급여·권한 제외)', TRUE, TRUE, 3),
+        ('GENERAL_EMP', '일반임직원', '모바일 출퇴근·신청·기록·소통·문서', TRUE, TRUE, 4)
+      ON CONFLICT (code) DO NOTHING;
+
+      INSERT INTO hr_sa_permission_group_menus (group_id, menu_key, can_view, can_edit)
+      SELECT g.id, m.menu_key, m.can_view, m.can_edit
+      FROM hr_sa_permission_groups g
+      JOIN (VALUES
+        ('SYS_ADMIN','ATTENDANCE_LEDGER',TRUE,TRUE),('SYS_ADMIN','SCHEDULE_LOCATION',TRUE,TRUE),('SYS_ADMIN','APPROVAL_INBOX',TRUE,TRUE),('SYS_ADMIN','ORG_DIRECTORY',TRUE,TRUE),('SYS_ADMIN','CONTRACT_CERT',TRUE,TRUE),('SYS_ADMIN','PAYROLL_SLIP',TRUE,TRUE),('SYS_ADMIN','NOTICE_BOARD_ROOM',TRUE,TRUE),('SYS_ADMIN','PERMISSION_ADMIN',TRUE,TRUE),
+        ('SYS_ADMIN','MOBILE_PUNCH',TRUE,TRUE),('SYS_ADMIN','MOBILE_REQUEST',TRUE,TRUE),('SYS_ADMIN','MOBILE_RECORDS',TRUE,TRUE),('SYS_ADMIN','MOBILE_BOARD',TRUE,TRUE),('SYS_ADMIN','MOBILE_DOCS',TRUE,TRUE),('SYS_ADMIN','MOBILE_LOCATION',TRUE,TRUE),
+        ('HR_MANAGER','ATTENDANCE_LEDGER',TRUE,TRUE),('HR_MANAGER','SCHEDULE_LOCATION',TRUE,TRUE),('HR_MANAGER','APPROVAL_INBOX',TRUE,TRUE),('HR_MANAGER','ORG_DIRECTORY',TRUE,TRUE),('HR_MANAGER','CONTRACT_CERT',TRUE,TRUE),('HR_MANAGER','PAYROLL_SLIP',TRUE,TRUE),('HR_MANAGER','NOTICE_BOARD_ROOM',TRUE,TRUE),('HR_MANAGER','PERMISSION_ADMIN',FALSE,FALSE),
+        ('HR_MANAGER','MOBILE_PUNCH',TRUE,TRUE),('HR_MANAGER','MOBILE_REQUEST',TRUE,TRUE),('HR_MANAGER','MOBILE_RECORDS',TRUE,TRUE),('HR_MANAGER','MOBILE_BOARD',TRUE,TRUE),('HR_MANAGER','MOBILE_DOCS',TRUE,TRUE),('HR_MANAGER','MOBILE_LOCATION',TRUE,TRUE),
+        ('STORE_MANAGER','ATTENDANCE_LEDGER',TRUE,TRUE),('STORE_MANAGER','SCHEDULE_LOCATION',TRUE,FALSE),('STORE_MANAGER','APPROVAL_INBOX',TRUE,TRUE),('STORE_MANAGER','ORG_DIRECTORY',TRUE,FALSE),('STORE_MANAGER','CONTRACT_CERT',FALSE,FALSE),('STORE_MANAGER','PAYROLL_SLIP',FALSE,FALSE),('STORE_MANAGER','NOTICE_BOARD_ROOM',TRUE,TRUE),('STORE_MANAGER','PERMISSION_ADMIN',FALSE,FALSE),
+        ('STORE_MANAGER','MOBILE_PUNCH',TRUE,TRUE),('STORE_MANAGER','MOBILE_REQUEST',TRUE,TRUE),('STORE_MANAGER','MOBILE_RECORDS',TRUE,TRUE),('STORE_MANAGER','MOBILE_BOARD',TRUE,TRUE),('STORE_MANAGER','MOBILE_DOCS',TRUE,TRUE),('STORE_MANAGER','MOBILE_LOCATION',TRUE,TRUE),
+        ('GENERAL_EMP','ATTENDANCE_LEDGER',TRUE,FALSE),('GENERAL_EMP','SCHEDULE_LOCATION',FALSE,FALSE),('GENERAL_EMP','APPROVAL_INBOX',TRUE,FALSE),('GENERAL_EMP','ORG_DIRECTORY',FALSE,FALSE),('GENERAL_EMP','CONTRACT_CERT',TRUE,FALSE),('GENERAL_EMP','PAYROLL_SLIP',FALSE,FALSE),('GENERAL_EMP','NOTICE_BOARD_ROOM',TRUE,FALSE),('GENERAL_EMP','PERMISSION_ADMIN',FALSE,FALSE),
+        ('GENERAL_EMP','MOBILE_PUNCH',TRUE,TRUE),('GENERAL_EMP','MOBILE_REQUEST',TRUE,TRUE),('GENERAL_EMP','MOBILE_RECORDS',TRUE,TRUE),('GENERAL_EMP','MOBILE_BOARD',TRUE,TRUE),('GENERAL_EMP','MOBILE_DOCS',TRUE,TRUE),('GENERAL_EMP','MOBILE_LOCATION',FALSE,FALSE)
+      ) AS m(g_code, menu_key, can_view, can_edit) ON g.code = m.g_code
+      ON CONFLICT (group_id, menu_key) DO NOTHING;
+
+      UPDATE hr_sa_employees
+      SET permission_group_id = (SELECT id FROM hr_sa_permission_groups WHERE code = 'SYS_ADMIN' LIMIT 1)
+      WHERE permission_group_id IS NULL AND role_code = 'ADMIN';
+
+      UPDATE hr_sa_employees
+      SET permission_group_id = (SELECT id FROM hr_sa_permission_groups WHERE code = 'STORE_MANAGER' LIMIT 1)
+      WHERE permission_group_id IS NULL AND role_code = 'MANAGER';
+
+      UPDATE hr_sa_employees
+      SET permission_group_id = (SELECT id FROM hr_sa_permission_groups WHERE code = 'GENERAL_EMP' LIMIT 1)
+      WHERE permission_group_id IS NULL;
+
+      CREATE TABLE IF NOT EXISTS hr_sa_webauthn_credentials (
+        id SERIAL PRIMARY KEY,
+        employee_id INTEGER NOT NULL REFERENCES hr_sa_employees(id) ON DELETE CASCADE,
+        credential_id TEXT NOT NULL UNIQUE,
+        public_key TEXT NOT NULL,
+        counter BIGINT NOT NULL DEFAULT 0,
+        transports TEXT NOT NULL DEFAULT 'internal',
+        device_label VARCHAR(120) NOT NULL DEFAULT '',
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        last_used_at TIMESTAMPTZ
+      );
+
+      CREATE TABLE IF NOT EXISTS hr_sa_webauthn_challenges (
+        id SERIAL PRIMARY KEY,
+        employee_id INTEGER NOT NULL REFERENCES hr_sa_employees(id) ON DELETE CASCADE,
+        challenge TEXT NOT NULL,
+        purpose VARCHAR(20) NOT NULL DEFAULT 'AUTH',
+        token VARCHAR(80) NOT NULL DEFAULT '',
+        verified_at TIMESTAMPTZ,
+        consumed_at TIMESTAMPTZ,
+        expires_at TIMESTAMPTZ NOT NULL,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+
       CREATE TABLE IF NOT EXISTS hr_sa_attendance_logs (
         id SERIAL PRIMARY KEY,
         employee_id INTEGER NOT NULL REFERENCES hr_sa_employees(id) ON DELETE CASCADE,

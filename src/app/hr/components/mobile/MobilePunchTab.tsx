@@ -15,6 +15,10 @@ import {
   getKstTodayYmd,
 } from "@/lib/hrStandaloneDomain";
 import { hrApiFetch } from "@/lib/hrClientApi";
+import {
+  registerHrBiometricDevice,
+  verifyHrBiometricForPunch,
+} from "@/lib/hrWebAuthnClient";
 import { HrField } from "../shared/HrSharedUi";
 
 const HrLocationMap = dynamic(() => import("../shared/HrLocationMap"), {
@@ -65,6 +69,22 @@ export function MobilePunchTab({
   const [earlyLeaveReason, setEarlyLeaveReason] = useState("");
   const [showEarlyLeaveField, setShowEarlyLeaveField] = useState(false);
   const [submittingPunch, setSubmittingPunch] = useState<HrPunchType | null>(null);
+  const [registeringBio, setRegisteringBio] = useState(false);
+  const hasBiometric = Boolean(data.myCard.hasBiometricCredential);
+
+  const handleRegisterBiometric = async () => {
+    if (registeringBio) return;
+    setRegisteringBio(true);
+    try {
+      const res = await registerHrBiometricDevice();
+      await onRefresh();
+      onNotify(`생체인증 등록 완료 (${res.deviceLabel})`);
+    } catch (err) {
+      onError(err instanceof Error ? err.message : "생체인증 등록 실패");
+    } finally {
+      setRegisteringBio(false);
+    }
+  };
 
   useEffect(() => {
     const tick = () => setClock(formatKstClock(new Date()));
@@ -151,11 +171,16 @@ export function MobilePunchTab({
 
     setSubmittingPunch(punchType);
     try {
+      let biometricToken = "";
+      if (hasBiometric) {
+        biometricToken = await verifyHrBiometricForPunch();
+      }
       await hrApiFetch("/api/hr/attendance", {
         method: "POST",
         body: JSON.stringify({
           action: "PUNCH",
           punchType,
+          biometricToken,
           lat: coords?.lat ?? null,
           lng: coords?.lng ?? null,
           latitude: coords?.lat ?? null,
@@ -299,6 +324,28 @@ export function MobilePunchTab({
             />
           </HrField>
         ) : null}
+
+        <div className="flex items-center justify-between gap-2 text-xs">
+          <span className="whitespace-nowrap">
+            {hasBiometric ? (
+              <span className="font-bold text-[var(--hr-accent)]">
+                생체인증 등록됨 · {data.myCard.biometricDeviceLabel || "본인 단말"}
+              </span>
+            ) : (
+              <span className="text-[var(--hr-muted)]">생체인증 미등록</span>
+            )}
+          </span>
+          {!hasBiometric ? (
+            <button
+              type="button"
+              disabled={registeringBio}
+              onClick={() => void handleRegisterBiometric()}
+              className="hr-btn h-9 px-3 text-xs whitespace-nowrap shrink-0"
+            >
+              {registeringBio ? "등록중" : "지문·Face ID 등록"}
+            </button>
+          ) : null}
+        </div>
 
         <div className="grid grid-cols-3 gap-2">
           <button

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   CalendarDays,
   Clock,
@@ -12,6 +12,7 @@ import {
 import type {
   HrBootstrapPayload,
   HrMobileTabKey,
+  HrPermissionMenuKey,
 } from "@/lib/hrStandaloneTypes";
 import { HR_MOBILE_TABS } from "@/lib/hrStandaloneTypes";
 import { MobilePunchTab } from "./MobilePunchTab";
@@ -59,6 +60,23 @@ export function HrMobileAppShell({
   const [locationOpenNonce, setLocationOpenNonce] = useState(0);
   const isManagerOrAdmin =
     data.user.roleCode === "ADMIN" || data.user.roleCode === "MANAGER";
+  const canViewMobileLocation =
+    data.myMenuPermissions?.MOBILE_LOCATION?.canView ?? isManagerOrAdmin;
+
+  const visibleTabs = useMemo(
+    () =>
+      HR_MOBILE_TABS.filter((tab) => {
+        const permKey = `MOBILE_${tab.key}` as HrPermissionMenuKey;
+        return data.myMenuPermissions?.[permKey]?.canView !== false;
+      }),
+    [data.myMenuPermissions]
+  );
+
+  useEffect(() => {
+    if (visibleTabs.length > 0 && !visibleTabs.some((t) => t.key === activeTab)) {
+      onChangeTab(visibleTabs[0].key);
+    }
+  }, [visibleTabs, activeTab, onChangeTab]);
 
   const unreadNoticeCount = useMemo(
     () =>
@@ -133,7 +151,7 @@ export function HrMobileAppShell({
                 className={`w-4 h-4 shrink-0 ${refreshing ? "animate-spin" : ""}`}
               />
             </button>
-            {isManagerOrAdmin ? (
+            {canViewMobileLocation ? (
               <button
                 type="button"
                 onClick={() => {
@@ -210,8 +228,13 @@ export function HrMobileAppShell({
         aria-label="하단 메뉴"
         className="hr-no-print fixed bottom-0 inset-x-0 lg:sticky lg:inset-x-auto lg:w-full z-30 border-t border-[var(--hr-line)] bg-[var(--hr-paper)]"
       >
-        <div className="max-w-xl mx-auto grid grid-cols-5">
-          {HR_MOBILE_TABS.map((tab) => {
+        <div
+          className="max-w-xl mx-auto grid"
+          style={{
+            gridTemplateColumns: `repeat(${Math.max(1, visibleTabs.length)}, minmax(0, 1fr))`,
+          }}
+        >
+          {visibleTabs.map((tab) => {
             const Icon = TAB_ICONS[tab.key];
             const isActive = activeTab === tab.key;
             const badgeCount =

@@ -128,6 +128,13 @@ const HR_STANDALONE_DESCRIPTIONS = {
     description:
       "PC 사내공지·게시판·회의실 메뉴 뷰. 독립 사내공지 열람명단 검증, 자유·부서 게시판 게시글 관리 및 회의실 시간대별 중복 방지 예약 매트릭스를 제공한다.",
   },
+  "src/app/hr/components/desktop/DesktopPermissionAdminView.tsx": {
+    layer: "L3_UI_TABS",
+    menuId: "HR_PERMISSION_ADMIN",
+    counterpart: "src/app/api/hr/permissions/route.ts",
+    description:
+      "PC 권한관리 독립 메뉴 뷰. 권한그룹 생성·수정·삭제, 그룹별 PC·모바일 메뉴 표시·편집 매트릭스 설정 및 임직원별 권한그룹 개별·일괄 지정을 제공한다.",
+  },
 
   // =========================================================================
   // L4_UI_SUBMODULES — /hr 임직원 모바일 PWA 셸 및 5대 하단 탭
@@ -269,6 +276,20 @@ const HR_STANDALONE_DESCRIPTIONS = {
     description:
       "POST로 회의실 마스터 저장, 동일 회의실 시간대 교차 중복 검증 기반 예약 등록 및 예약 취소를 처리하는 API 라우트",
   },
+  "src/app/api/hr/permissions/route.ts": {
+    layer: "L6_API_ROUTES",
+    menuId: "HR_PERMISSION_ADMIN",
+    counterpart: "src/app/hr/components/desktop/DesktopPermissionAdminView.tsx",
+    description:
+      "POST로 권한그룹 등록·수정·삭제, 그룹별 PC·모바일 메뉴 표시·편집 권한 매트릭스 저장 및 임직원별 권한그룹 일괄 지정을 처리하는 API 라우트",
+  },
+  "src/app/api/hr/webauthn/route.ts": {
+    layer: "L6_API_ROUTES",
+    menuId: "HR_ATTENDANCE_LEDGER",
+    counterpart: "src/lib/hrWebAuthnClient.ts",
+    description:
+      "POST로 WebAuthn(지문·Face ID) 단말기 등록 챌린지·검증, 출퇴근 본인 생체인증 1회용 토큰 발급 및 관리자 기기 초기화를 처리하는 API 라우트",
+  },
 
   // =========================================================================
   // L8_DOMAIN_LIBS — /hr 전용 도메인·세션·스키마·클라이언트 유틸 (5개)
@@ -314,6 +335,13 @@ const HR_STANDALONE_DESCRIPTIONS = {
     counterpart: "src/app/api/hr/organization/route.ts",
     description:
       "본사·자회사별 임직원 엑셀 일괄 업로드 트랜잭션 서비스. 사원코드 기준 UPSERT, 회사별 부서 자동 생성, 근무지 매칭 및 주민번호·계좌번호 마스킹 저장을 수행한다.",
+  },
+  "src/lib/hrWebAuthnClient.ts": {
+    layer: "L8_DOMAIN_LIBS",
+    menuId: "HR_MOBILE_PWA",
+    counterpart: "src/app/api/hr/webauthn/route.ts",
+    description:
+      "삼성 갤럭시 지문 및 애플 아이폰 Face ID·Touch ID 출퇴근 인증을 위한 브라우저 WebAuthn(navigator.credentials) 등록·검증 클라이언트 모듈",
   },
 
   // =========================================================================

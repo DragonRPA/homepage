@@ -11,44 +11,48 @@ import {
   getKstTodayYmd,
   resolveEffectiveWorkRule,
 } from "@/lib/hrStandaloneDomain";
-import type {
-  HrApprovalRequest,
-  HrApprovalStatus,
-  HrAttendanceRecord,
-  HrBoardCategory,
-  HrBoardPost,
-  HrBoardReaderItem,
-  HrBootstrapPayload,
-  HrCertificateIssue,
-  HrCertificateType,
-  HrCompany,
-  HrCompanyType,
-  HrContractDoc,
-  HrContractStatus,
-  HrContractTemplate,
-  HrDepartment,
-  HrEmployeeCard,
-  HrEmployeePublic,
-  HrEmploymentPolicy,
-  HrEmploymentStatus,
-  HrEmploymentType,
-  HrMeetingRoom,
-  HrOvertimeStatus,
-  HrPayrollItem,
-  HrPayrollStatus,
-  HrPunchType,
-  HrRequestCategory,
-  HrRequestType,
-  HrRoleCode,
-  HrRoomBooking,
-  HrRuleSource,
-  HrScheduleType,
-  HrSessionUser,
-  HrVerifyMethod,
-  HrVerifyStatus,
-  HrWageType,
-  HrWorkLocation,
-  HrWorkSchedule,
+import {
+  HR_PERMISSION_MENU_ITEMS,
+  type HrApprovalRequest,
+  type HrApprovalStatus,
+  type HrAttendanceRecord,
+  type HrBoardCategory,
+  type HrBoardPost,
+  type HrBoardReaderItem,
+  type HrBootstrapPayload,
+  type HrCertificateIssue,
+  type HrCertificateType,
+  type HrCompany,
+  type HrCompanyType,
+  type HrContractDoc,
+  type HrContractStatus,
+  type HrContractTemplate,
+  type HrDepartment,
+  type HrEmployeeCard,
+  type HrEmployeePublic,
+  type HrEmploymentPolicy,
+  type HrEmploymentStatus,
+  type HrEmploymentType,
+  type HrMeetingRoom,
+  type HrMenuPermissionGrant,
+  type HrOvertimeStatus,
+  type HrPayrollItem,
+  type HrPayrollStatus,
+  type HrPermissionGroup,
+  type HrPermissionMenuKey,
+  type HrPunchType,
+  type HrRequestCategory,
+  type HrRequestType,
+  type HrRoleCode,
+  type HrRoomBooking,
+  type HrRuleSource,
+  type HrScheduleType,
+  type HrSessionUser,
+  type HrVerifyMethod,
+  type HrVerifyStatus,
+  type HrWageType,
+  type HrWorkLocation,
+  type HrWorkSchedule,
 } from "@/lib/hrStandaloneTypes";
 
 export const dynamic = "force-dynamic";
@@ -160,6 +164,9 @@ export async function GET(req: Request) {
 
     const [
       compRes,
+      permGroupRes,
+      permMenuRes,
+      bioCredRes,
       deptRes,
       policyRes,
       schRes,
@@ -171,6 +178,15 @@ export async function GET(req: Request) {
     ] = await Promise.all([
       pool.query(
         `SELECT * FROM hr_sa_companies ORDER BY sort_order ASC, id ASC`
+      ),
+      pool.query(
+        `SELECT * FROM hr_sa_permission_groups ORDER BY sort_order ASC, id ASC`
+      ),
+      pool.query(
+        `SELECT * FROM hr_sa_permission_group_menus ORDER BY group_id ASC, id ASC`
+      ),
+      pool.query<{ employee_id: number; device_label: string }>(
+        `SELECT employee_id, device_label FROM hr_sa_webauthn_credentials`
       ),
       pool.query(
         `SELECT d.*, COALESCE(l.name, '') AS leader_name
@@ -499,6 +515,11 @@ export async function GET(req: Request) {
       return "미출근";
     };
 
+    const bioDeviceByEmpId = new Map<number, string>();
+    for (const b of bioCredRes.rows) {
+      bioDeviceByEmpId.set(Number(b.employee_id), String(b.device_label || "등록 단말"));
+    }
+
     const compNameById = new Map<number, string>();
     for (const c of compRes.rows) {
       compNameById.set(Number(c.id), String(c.name || ""));
@@ -511,6 +532,7 @@ export async function GET(req: Request) {
       }
     }
     const compEmpCountMap = new Map<number, number>();
+    const permEmpCountMap = new Map<number, number>();
 
     const deptMemberCountMap = new Map<number, number>();
     const schAssignedCountMap = new Map<number, number>();
@@ -526,6 +548,10 @@ export async function GET(req: Request) {
           const cId = Number(r.company_id);
           compEmpCountMap.set(cId, (compEmpCountMap.get(cId) || 0) + 1);
         }
+        if (r.permission_group_id !== null && r.permission_group_id !== undefined) {
+          const gId = Number(r.permission_group_id);
+          permEmpCountMap.set(gId, (permEmpCountMap.get(gId) || 0) + 1);
+        }
         if (r.department_id !== null) {
           const dId = Number(r.department_id);
           deptMemberCountMap.set(dId, (deptMemberCountMap.get(dId) || 0) + 1);
@@ -535,6 +561,64 @@ export async function GET(req: Request) {
           schAssignedCountMap.set(sId, (schAssignedCountMap.get(sId) || 0) + 1);
         }
       }
+    }
+
+    const permMenuMapByGroup = new Map<
+      number,
+      Record<HrPermissionMenuKey, HrMenuPermissionGrant>
+    >();
+    const makeEmptyPermMap = (): Record<
+      HrPermissionMenuKey,
+      HrMenuPermissionGrant
+    > => {
+      const obj = {} as Record<HrPermissionMenuKey, HrMenuPermissionGrant>;
+      for (const item of HR_PERMISSION_MENU_ITEMS) {
+        obj[item.key] = { canView: false, canEdit: false };
+      }
+      return obj;
+    };
+    for (const g of permGroupRes.rows) {
+      permMenuMapByGroup.set(Number(g.id), makeEmptyPermMap());
+    }
+    for (const pm of permMenuRes.rows) {
+      const gId = Number(pm.group_id);
+      const map = permMenuMapByGroup.get(gId);
+      const mk = String(pm.menu_key || "") as HrPermissionMenuKey;
+      if (map && mk in map) {
+        map[mk] = {
+          canView: Boolean(pm.can_view),
+          canEdit: Boolean(pm.can_view) && Boolean(pm.can_edit),
+        };
+      }
+    }
+    const permGroupNameById = new Map<number, string>();
+    const permissionGroups: HrPermissionGroup[] = permGroupRes.rows.map((g) => {
+      const id = Number(g.id);
+      const name = String(g.name || "");
+      permGroupNameById.set(id, name);
+      return {
+        id,
+        code: String(g.code || ""),
+        name,
+        description: String(g.description || ""),
+        isSystem: Boolean(g.is_system),
+        isActive: Boolean(g.is_active),
+        sortOrder: Number(g.sort_order || 10),
+        memberCount: permEmpCountMap.get(id) || 0,
+        menuPermissions: permMenuMapByGroup.get(id) || makeEmptyPermMap(),
+      };
+    });
+
+    const myPermGroupId =
+      meRaw.permission_group_id !== null && meRaw.permission_group_id !== undefined
+        ? Number(meRaw.permission_group_id)
+        : null;
+    const myMenuPermissions: Record<HrPermissionMenuKey, HrMenuPermissionGrant> =
+      myPermGroupId && permMenuMapByGroup.has(myPermGroupId)
+        ? { ...permMenuMapByGroup.get(myPermGroupId)! }
+        : makeEmptyPermMap();
+    if (meRole === "ADMIN") {
+      myMenuPermissions.PERMISSION_ADMIN = { canView: true, canEdit: true };
     }
 
     const companies: HrCompany[] = compRes.rows.map((r) => {
@@ -713,6 +797,16 @@ export async function GET(req: Request) {
         positionName: String(r.position_name || ""),
         dutyName: String(r.duty_name || ""),
         roleCode: String(r.role_code || "EMPLOYEE").toUpperCase() as HrRoleCode,
+        permissionGroupId:
+          r.permission_group_id !== null && r.permission_group_id !== undefined
+            ? Number(r.permission_group_id)
+            : null,
+        permissionGroupName:
+          r.permission_group_id !== null && r.permission_group_id !== undefined
+            ? permGroupNameById.get(Number(r.permission_group_id)) || ""
+            : "",
+        hasBiometricCredential: bioDeviceByEmpId.has(id),
+        biometricDeviceLabel: bioDeviceByEmpId.get(id) || "",
         employmentStatus: String(
           r.employment_status || "ACTIVE"
         ) as HrEmploymentStatus,
@@ -1011,6 +1105,8 @@ export async function GET(req: Request) {
       todayAttendance,
       myWeeklyMinutes,
       companies,
+      permissionGroups,
+      myMenuPermissions,
       departments,
       employmentPolicies,
       schedules,

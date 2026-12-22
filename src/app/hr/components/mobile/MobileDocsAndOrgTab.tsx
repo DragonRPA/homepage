@@ -54,7 +54,8 @@ export function MobileDocsAndOrgTab({
 }: MobileDocsAndOrgTabProps) {
   const todayYmd = data.selectedDate || getKstTodayYmd();
   const isManagerOrAdmin =
-    data.user.roleCode === "ADMIN" || data.user.roleCode === "MANAGER";
+    data.myMenuPermissions?.MOBILE_LOCATION?.canView ??
+    (data.user.roleCode === "ADMIN" || data.user.roleCode === "MANAGER");
   const visibleSegments = useMemo(
     () => SUB_SEGMENTS.filter((s) => !s.adminOnly || isManagerOrAdmin),
     [isManagerOrAdmin]

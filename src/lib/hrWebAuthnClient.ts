@@ -1,0 +1,189 @@
+"use client";
+
+import { hrApiFetch } from "@/lib/hrClientApi";
+
+/**
+ * /hr WebAuthn(지문·Face ID) 클라이언트 헬퍼
+ * - 삼성 갤럭시(Android 지문) 및 애플 아이폰(iOS Face ID / Touch ID) 공통 표준
+ */
+
+function base64UrlToBuffer(base64url: string): ArrayBuffer {
+  const pad = "=".repeat((4 - (base64url.length % 4)) % 4);
+  const b64 = (base64url + pad).replace(/-/g, "+").replace(/_/g, "/");
+  const bin = window.atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) {
+    bytes[i] = bin.charCodeAt(i);
+  }
+  return bytes.buffer;
+}
+
+function bufferToBase64Url(buf: ArrayBuffer | Uint8Array): string {
+  const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
+  let bin = "";
+  for (let i = 0; i < bytes.byteLength; i++) {
+    bin += String.fromCharCode(bytes[i]);
+  }
+  return window
+    .btoa(bin)
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/g, "");
+}
+
+export function isWebAuthnSupported(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    typeof window.PublicKeyCredential !== "undefined" &&
+    typeof navigator !== "undefined" &&
+    Boolean(navigator.credentials)
+  );
+}
+
+export async function registerHrBiometricDevice(): Promise<{ deviceLabel: string }> {
+  if (!isWebAuthnSupported()) {
+    throw new Error("현재 기기 또는 브라우저에서 생체인증을 지원하지 않습니다.");
+  }
+
+  const optRes = await hrApiFetch<{
+    success: true;
+    options: {
+      challenge: string;
+      rp: PublicKeyCredentialRpEntity;
+      user: { id: string; name: string; displayName: string };
+      pubKeyCredParams: PublicKeyCredentialParameters[];
+      timeout?: number;
+      excludeCredentials?: Array<{ id: string; type: "public-key"; transports?: AuthenticatorTransport[] }>;
+      authenticatorSelection?: AuthenticatorSelectionCriteria;
+      attestation?: AttestationConveyancePreference;
+    };
+  }>("/api/hr/webauthn", {
+    method: "POST",
+    body: JSON.stringify({ action: "REGISTER_OPTIONS" }),
+  });
+
+  const opt = optRes.options;
+  const publicKey: PublicKeyCredentialCreationOptions = {
+    challenge: base64UrlToBuffer(opt.challenge),
+    rp: opt.rp,
+    user: {
+      id: base64UrlToBuffer(opt.user.id),
+      name: opt.user.name,
+      displayName: opt.user.displayName,
+    },
+    pubKeyCredParams: opt.pubKeyCredParams,
+    timeout: opt.timeout ?? 60000,
+    attestation: opt.attestation ?? "none",
+    authenticatorSelection: opt.authenticatorSelection ?? {
+      authenticatorAttachment: "platform",
+      userVerification: "required",
+      residentKey: "preferred",
+    },
+    excludeCredentials: (opt.excludeCredentials || []).map((c) => ({
+      id: base64UrlToBuffer(c.id),
+      type: "public-key",
+      transports: c.transports,
+    })),
+  };
+
+  const cred = (await navigator.credentials.create({
+    publicKey,
+  })) as PublicKeyCredential | null;
+
+  if (!cred) {
+    throw new Error("생체인증 등록이 취소되었습니다.");
+  }
+
+  const attResp = cred.response as AuthenticatorAttestationResponse;
+  const transports =
+    typeof attResp.getTransports === "function" ? attResp.getTransports() : ["internal"];
+
+  const payload = {
+    id: cred.id,
+    rawId: bufferToBase64Url(cred.rawId),
+    type: cred.type,
+    authenticatorAttachment: cred.authenticatorAttachment ?? "platform",
+    clientExtensionResults: cred.getClientExtensionResults(),
+    response: {
+      clientDataJSON: bufferToBase64Url(attResp.clientDataJSON),
+      attestationObject: bufferToBase64Url(attResp.attestationObject),
+      transports,
+    },
+  };
+
+  const verRes = await hrApiFetch<{ success: true; deviceLabel: string }>(
+    "/api/hr/webauthn",
+    {
+      method: "POST",
+      body: JSON.stringify({ action: "REGISTER_VERIFY", response: payload }),
+    }
+  );
+  return { deviceLabel: verRes.deviceLabel };
+}
+
+export async function verifyHrBiometricForPunch(): Promise<string> {
+  if (!isWebAuthnSupported()) {
+    throw new Error("현재 기기 또는 브라우저에서 생체인증을 지원하지 않습니다.");
+  }
+
+  const optRes = await hrApiFetch<{
+    success: true;
+    options: {
+      challenge: string;
+      rpId?: string;
+      timeout?: number;
+      userVerification?: UserVerificationRequirement;
+      allowCredentials?: Array<{ id: string; type: "public-key"; transports?: AuthenticatorTransport[] }>;
+    };
+  }>("/api/hr/webauthn", {
+    method: "POST",
+    body: JSON.stringify({ action: "AUTH_OPTIONS" }),
+  });
+
+  const opt = optRes.options;
+  const publicKey: PublicKeyCredentialRequestOptions = {
+    challenge: base64UrlToBuffer(opt.challenge),
+    rpId: opt.rpId,
+    timeout: opt.timeout ?? 60000,
+    userVerification: opt.userVerification ?? "required",
+    allowCredentials: (opt.allowCredentials || []).map((c) => ({
+      id: base64UrlToBuffer(c.id),
+      type: "public-key",
+      transports: c.transports,
+    })),
+  };
+
+  const assertion = (await navigator.credentials.get({
+    publicKey,
+  })) as PublicKeyCredential | null;
+
+  if (!assertion) {
+    throw new Error("생체인증(지문·Face ID) 확인이 취소되었습니다.");
+  }
+
+  const authResp = assertion.response as AuthenticatorAssertionResponse;
+  const payload = {
+    id: assertion.id,
+    rawId: bufferToBase64Url(assertion.rawId),
+    type: assertion.type,
+    authenticatorAttachment: assertion.authenticatorAttachment ?? "platform",
+    clientExtensionResults: assertion.getClientExtensionResults(),
+    response: {
+      clientDataJSON: bufferToBase64Url(authResp.clientDataJSON),
+      authenticatorData: bufferToBase64Url(authResp.authenticatorData),
+      signature: bufferToBase64Url(authResp.signature),
+      userHandle: authResp.userHandle
+        ? bufferToBase64Url(authResp.userHandle)
+        : undefined,
+    },
+  };
+
+  const verRes = await hrApiFetch<{ success: true; biometricToken: string }>(
+    "/api/hr/webauthn",
+    {
+      method: "POST",
+      body: JSON.stringify({ action: "AUTH_VERIFY", response: payload }),
+    }
+  );
+  return verRes.biometricToken;
+}

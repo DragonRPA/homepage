@@ -393,6 +393,28 @@ export function DesktopOrgDirectoryView({
     setDeptModalOpen(true);
   };
 
+  const selectedCardForBio = mergedCards.find((c) => c.id === editingEmpId) ?? null;
+
+  const handleResetEmployeeBiometric = async () => {
+    if (!isManagerOrAdmin || !editingEmpId) return;
+    setBusy(true);
+    try {
+      await hrApiFetch("/api/hr/webauthn", {
+        method: "POST",
+        body: JSON.stringify({
+          action: "ADMIN_RESET",
+          employeeId: editingEmpId,
+        }),
+      });
+      onNotify("생체인증 기기가 초기화되었습니다.");
+      await onRefresh();
+    } catch (err) {
+      onError(err instanceof Error ? err.message : "생체인증 기기 초기화에 실패했습니다.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const handleSaveDept = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!deptName.trim() || !deptCode.trim()) {
@@ -866,22 +888,36 @@ export function DesktopOrgDirectoryView({
 
             {/* 우측 인사카드 상세 편집기 */}
             <div className="xl:col-span-5 hr-panel p-4 flex flex-col gap-3 overflow-auto">
-              <div className="flex items-center justify-between pb-2 border-b border-[var(--hr-border)]">
+              <div className="flex items-center justify-between gap-2 pb-2 border-b border-[var(--hr-border)]">
                 <span className="text-sm font-bold whitespace-nowrap">
                   {editingEmpId > 0
                     ? `인사카드 편집 · ${empName}`
                     : "신규 구성원 인사카드 등록"}
                 </span>
-                <HrBadge
-                  label={HR_ROLE_LABELS[empRole]}
-                  tone={
-                    empRole === "ADMIN"
-                      ? "alert"
-                      : empRole === "MANAGER"
-                      ? "accent"
-                      : "neutral"
-                  }
-                />
+                <div className="flex items-center gap-1.5 shrink-0">
+                  {isManagerOrAdmin &&
+                  editingEmpId > 0 &&
+                  selectedCardForBio?.hasBiometricCredential ? (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => void handleResetEmployeeBiometric()}
+                      className="hr-btn hr-btn-sm whitespace-nowrap"
+                    >
+                      생체기기 초기화
+                    </button>
+                  ) : null}
+                  <HrBadge
+                    label={HR_ROLE_LABELS[empRole]}
+                    tone={
+                      empRole === "ADMIN"
+                        ? "alert"
+                        : empRole === "MANAGER"
+                        ? "accent"
+                        : "neutral"
+                    }
+                  />
+                </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">

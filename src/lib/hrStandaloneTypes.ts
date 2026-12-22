@@ -70,7 +70,55 @@ export type HrDesktopMenuKey =
   | "ORG_DIRECTORY"
   | "CONTRACT_CERT"
   | "PAYROLL_SLIP"
-  | "NOTICE_BOARD_ROOM";
+  | "NOTICE_BOARD_ROOM"
+  | "PERMISSION_ADMIN";
+
+export type HrPermissionMenuKey =
+  | HrDesktopMenuKey
+  | "MOBILE_PUNCH"
+  | "MOBILE_REQUEST"
+  | "MOBILE_RECORDS"
+  | "MOBILE_BOARD"
+  | "MOBILE_DOCS"
+  | "MOBILE_LOCATION";
+
+export interface HrMenuPermissionGrant {
+  canView: boolean;
+  canEdit: boolean;
+}
+
+export interface HrPermissionGroup {
+  id: number;
+  code: string;
+  name: string;
+  description: string;
+  isSystem: boolean;
+  isActive: boolean;
+  sortOrder: number;
+  memberCount: number;
+  menuPermissions: Record<HrPermissionMenuKey, HrMenuPermissionGrant>;
+}
+
+export const HR_PERMISSION_MENU_ITEMS: Array<{
+  key: HrPermissionMenuKey;
+  surface: "PC" | "MOBILE";
+  label: string;
+}> = [
+  { key: "ATTENDANCE_LEDGER", surface: "PC", label: "근태 현황" },
+  { key: "SCHEDULE_LOCATION", surface: "PC", label: "근무 일정·근무지" },
+  { key: "APPROVAL_INBOX", surface: "PC", label: "결재함" },
+  { key: "ORG_DIRECTORY", surface: "PC", label: "조직·구성원" },
+  { key: "CONTRACT_CERT", surface: "PC", label: "계약·증명서" },
+  { key: "PAYROLL_SLIP", surface: "PC", label: "급여" },
+  { key: "NOTICE_BOARD_ROOM", surface: "PC", label: "공지·게시판·회의실" },
+  { key: "PERMISSION_ADMIN", surface: "PC", label: "권한관리" },
+  { key: "MOBILE_PUNCH", surface: "MOBILE", label: "모바일 출퇴근" },
+  { key: "MOBILE_REQUEST", surface: "MOBILE", label: "모바일 근태신청" },
+  { key: "MOBILE_RECORDS", surface: "MOBILE", label: "모바일 내 기록" },
+  { key: "MOBILE_BOARD", surface: "MOBILE", label: "모바일 소통" },
+  { key: "MOBILE_DOCS", surface: "MOBILE", label: "모바일 내 문서" },
+  { key: "MOBILE_LOCATION", surface: "MOBILE", label: "모바일 근무지설정" },
+];
 
 export const HR_ROLE_LABELS: Record<HrRoleCode, string> = {
   ADMIN: "총괄관리자",
@@ -200,6 +248,7 @@ export const HR_DESKTOP_MENUS: Array<{
   { key: "CONTRACT_CERT", group: "계약·증명", label: "계약·증명서" },
   { key: "PAYROLL_SLIP", group: "급여관리", label: "급여" },
   { key: "NOTICE_BOARD_ROOM", group: "사내소통", label: "공지·게시판·회의실" },
+  { key: "PERMISSION_ADMIN", group: "시스템", label: "권한관리" },
 ];
 
 export interface HrSessionUser {
@@ -279,6 +328,10 @@ export interface HrEmployeePublic {
   positionName: string;
   dutyName: string;
   roleCode: HrRoleCode;
+  permissionGroupId: number | null;
+  permissionGroupName: string;
+  hasBiometricCredential?: boolean;
+  biometricDeviceLabel?: string;
   employmentStatus: HrEmploymentStatus;
   employmentType: HrEmploymentType;
   wageType: HrWageType;
@@ -570,6 +623,8 @@ export interface HrBootstrapPayload {
   todayAttendance: HrAttendanceRecord | null;
   myWeeklyMinutes: number;
   companies: HrCompany[];
+  permissionGroups: HrPermissionGroup[];
+  myMenuPermissions: Record<HrPermissionMenuKey, HrMenuPermissionGrant>;
   departments: HrDepartment[];
   employmentPolicies: HrEmploymentPolicy[];
   schedules: HrWorkSchedule[];

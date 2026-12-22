@@ -98,7 +98,14 @@ const HR_STANDALONE_DESCRIPTIONS = {
     menuId: "HR_ORG_DIRECTORY",
     counterpart: "src/app/hr/components/mobile/MobileDocsAndOrgTab.tsx",
     description:
-      "PC 조직도·구성원 디렉토리 메뉴 뷰. 부서 트리 편집, 구성원 인사카드(공개·비공개 항목) 등록·수정 및 전사 공개 구성원 디렉토리 조회·엑셀 내보내기를 제공한다.",
+      "PC 조직도·구성원 디렉토리 메뉴 뷰. 본사·자회사 관리 탭 연결, 회사별 부서 트리 편집, 구성원 인사카드 등록·수정 및 전사 공개 구성원 디렉토리 조회·엑셀 내보내기를 제공한다.",
+  },
+  "src/app/hr/components/desktop/DesktopCompanyManagePanel.tsx": {
+    layer: "L3_UI_TABS",
+    menuId: "HR_ORG_DIRECTORY",
+    counterpart: "src/app/api/hr/organization/route.ts",
+    description:
+      "PC 본사·자회사 법인 관리 패널. 본사·자회사 등록·편집·삭제, 소속 사업장·임직원 수 집계 및 선택 회사별 엑셀(.xlsx) 임직원 일괄 업로드를 제공한다.",
   },
   "src/app/hr/components/desktop/DesktopContractCertView.tsx": {
     layer: "L3_UI_TABS",
@@ -300,6 +307,13 @@ const HR_STANDALONE_DESCRIPTIONS = {
     counterpart: null,
     description:
       "독립 인사·근태 클라이언트 fetch 오류 검증 래퍼(hrApiFetch), SheetJS 기반 엑셀(.xlsx) 내보내기(exportHrRowsToXlsx) 및 원화 통화 포맷 함수를 제공하는 유틸 모듈",
+  },
+  "src/lib/hrEmployeeImportService.ts": {
+    layer: "L8_DOMAIN_LIBS",
+    menuId: "HR_ORG_DIRECTORY",
+    counterpart: "src/app/api/hr/organization/route.ts",
+    description:
+      "본사·자회사별 임직원 엑셀 일괄 업로드 트랜잭션 서비스. 사원코드 기준 UPSERT, 회사별 부서 자동 생성, 근무지 매칭 및 주민번호·계좌번호 마스킹 저장을 수행한다.",
   },
 
   // =========================================================================

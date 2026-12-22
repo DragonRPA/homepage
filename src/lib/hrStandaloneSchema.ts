@@ -50,6 +50,32 @@ async function initSchemaAndSeedInternal(): Promise<void> {
     await client.query("BEGIN");
 
     await client.query(`
+      CREATE TABLE IF NOT EXISTS hr_sa_companies (
+        id SERIAL PRIMARY KEY,
+        code VARCHAR(40) NOT NULL UNIQUE,
+        name VARCHAR(120) NOT NULL,
+        company_type VARCHAR(20) NOT NULL DEFAULT 'SUBSIDIARY',
+        parent_company_id INTEGER REFERENCES hr_sa_companies(id) ON DELETE SET NULL,
+        biz_reg_no VARCHAR(40) NOT NULL DEFAULT '',
+        ceo_name VARCHAR(80) NOT NULL DEFAULT '',
+        address VARCHAR(255) NOT NULL DEFAULT '',
+        is_active BOOLEAN NOT NULL DEFAULT TRUE,
+        sort_order INTEGER NOT NULL DEFAULT 10,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+
+      INSERT INTO hr_sa_companies (code, name, company_type, ceo_name, address, is_active, sort_order)
+      VALUES
+        ('ONEDATA', '(주)원데이타', 'HQ', '양종운', '서울특별시 강서구 공항대로 237, 216호', TRUE, 1),
+        ('BAGELIST', '베이글리스트', 'SUBSIDIARY', '양종운', '서울특별시 강서구 마곡동로 55, 102호', TRUE, 2),
+        ('LACROUTE', '라크루뜨 서울', 'SUBSIDIARY', '양종운', '서울특별시 강서구 공항대로 237, 111-112호', TRUE, 3),
+        ('FIVEIT', '파이븟잇', 'SUBSIDIARY', '양종운', '서울특별시 강서구 공항대로 237, 217호', TRUE, 4)
+      ON CONFLICT (code) DO NOTHING;
+
+      UPDATE hr_sa_companies
+      SET parent_company_id = (SELECT id FROM hr_sa_companies WHERE code = 'ONEDATA' LIMIT 1)
+      WHERE company_type = 'SUBSIDIARY' AND parent_company_id IS NULL;
+
       CREATE TABLE IF NOT EXISTS hr_sa_departments (
         id SERIAL PRIMARY KEY,
         name VARCHAR(100) NOT NULL,
@@ -159,6 +185,37 @@ async function initSchemaAndSeedInternal(): Promise<void> {
         annual_leave_granted NUMERIC(5,1) NOT NULL DEFAULT 15.0,
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       );
+
+      ALTER TABLE hr_sa_departments ADD COLUMN IF NOT EXISTS company_id INTEGER REFERENCES hr_sa_companies(id) ON DELETE SET NULL;
+      ALTER TABLE hr_sa_work_locations ADD COLUMN IF NOT EXISTS company_id INTEGER REFERENCES hr_sa_companies(id) ON DELETE SET NULL;
+      ALTER TABLE hr_sa_employees ADD COLUMN IF NOT EXISTS company_id INTEGER REFERENCES hr_sa_companies(id) ON DELETE SET NULL;
+      ALTER TABLE hr_sa_employees ADD COLUMN IF NOT EXISTS nationality_type VARCHAR(20) NOT NULL DEFAULT '내국인';
+      ALTER TABLE hr_sa_employees ADD COLUMN IF NOT EXISTS nationality_code VARCHAR(10) NOT NULL DEFAULT 'KR';
+      ALTER TABLE hr_sa_employees ADD COLUMN IF NOT EXISTS country_name VARCHAR(40) NOT NULL DEFAULT '대한민국';
+      ALTER TABLE hr_sa_employees ADD COLUMN IF NOT EXISTS gender VARCHAR(10) NOT NULL DEFAULT '';
+      ALTER TABLE hr_sa_employees ADD COLUMN IF NOT EXISTS zip_code VARCHAR(20) NOT NULL DEFAULT '';
+      ALTER TABLE hr_sa_employees ADD COLUMN IF NOT EXISTS account_holder VARCHAR(80) NOT NULL DEFAULT '';
+      ALTER TABLE hr_sa_employees ADD COLUMN IF NOT EXISTS note TEXT NOT NULL DEFAULT '';
+
+      UPDATE hr_sa_work_locations
+      SET company_id = (SELECT id FROM hr_sa_companies WHERE code = 'BAGELIST' LIMIT 1)
+      WHERE company_id IS NULL AND (name LIKE '%베이글%' OR name LIKE '%판교%' OR name LIKE '%평촌%' OR name LIKE '%구리%' OR name LIKE '%압구정%' OR name LIKE '%무역센터%' OR name LIKE '%목동%' OR name LIKE '%타임스퀘어%' OR name LIKE '%중동%');
+
+      UPDATE hr_sa_work_locations
+      SET company_id = (SELECT id FROM hr_sa_companies WHERE code = 'LACROUTE' LIMIT 1)
+      WHERE company_id IS NULL AND (name LIKE '%라크루뜨%' OR name LIKE '%김포%');
+
+      UPDATE hr_sa_work_locations
+      SET company_id = (SELECT id FROM hr_sa_companies WHERE code = 'ONEDATA' LIMIT 1)
+      WHERE company_id IS NULL;
+
+      UPDATE hr_sa_departments
+      SET company_id = (SELECT id FROM hr_sa_companies WHERE code = 'ONEDATA' LIMIT 1)
+      WHERE company_id IS NULL;
+
+      UPDATE hr_sa_employees
+      SET company_id = (SELECT id FROM hr_sa_companies WHERE code = 'ONEDATA' LIMIT 1)
+      WHERE company_id IS NULL;
 
       CREATE TABLE IF NOT EXISTS hr_sa_attendance_logs (
         id SERIAL PRIMARY KEY,

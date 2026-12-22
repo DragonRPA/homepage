@@ -6,6 +6,7 @@ import { Building2, CalendarClock, CheckCircle2, Edit3, MapPin, Plus, Save, Sear
 import { hrApiFetch } from "@/lib/hrClientApi";
 import { toIpWildcardBand } from "@/lib/hrStandaloneDomain";
 import {
+  HR_COMPANY_TYPE_LABELS,
   HR_EMPLOYMENT_TYPE_LABELS,
   HR_SCHEDULE_TYPE_LABELS,
   HR_WAGE_TYPE_LABELS,
@@ -64,9 +65,13 @@ export function DesktopScheduleLocationView({
   const [schDefault, setSchDefault] = useState(false);
 
   // 탭 2: 근무지·사내IP 마스터-디테일 상태
+  const [locCompanyFilter, setLocCompanyFilter] = useState<string>("ALL");
   const [locStatusFilter, setLocStatusFilter] = useState<"ALL" | "ACTIVE" | "INACTIVE">("ALL");
   const [selectedLocId, setSelectedLocId] = useState<number>(
     data.locations[0]?.id ?? 0
+  );
+  const [locCompanyId, setLocCompanyId] = useState<string>(
+    data.locations[0]?.companyId ? String(data.locations[0].companyId) : ""
   );
   const [locName, setLocName] = useState("");
   const [locAddress, setLocAddress] = useState("");
@@ -110,6 +115,13 @@ export function DesktopScheduleLocationView({
   const loadLocationToForm = (loc: HrWorkLocation | null) => {
     if (!loc) {
       setSelectedLocId(0);
+      setLocCompanyId(
+        locCompanyFilter !== "ALL"
+          ? locCompanyFilter
+          : data.companies[0]
+          ? String(data.companies[0].id)
+          : ""
+      );
       setLocName("");
       setLocAddress("");
       setLocLat("37.3943");
@@ -126,6 +138,7 @@ export function DesktopScheduleLocationView({
       return;
     }
     setSelectedLocId(loc.id);
+    setLocCompanyId(loc.companyId ? String(loc.companyId) : "");
     setLocName(loc.name);
     setLocAddress(loc.address);
     setLocLat(String(loc.latitude));
@@ -211,11 +224,14 @@ export function DesktopScheduleLocationView({
 
   const filteredLocations = useMemo(() => {
     return data.locations.filter((loc) => {
+      if (locCompanyFilter !== "ALL" && String(loc.companyId || "") !== locCompanyFilter) {
+        return false;
+      }
       if (locStatusFilter === "ACTIVE" && !loc.isActive) return false;
       if (locStatusFilter === "INACTIVE" && loc.isActive) return false;
       return true;
     });
-  }, [data.locations, locStatusFilter]);
+  }, [data.locations, locCompanyFilter, locStatusFilter]);
 
   const locationAudit = useMemo(() => {
     const total = data.locations.length;
@@ -410,6 +426,7 @@ export function DesktopScheduleLocationView({
           body: JSON.stringify({
             action: "SAVE_LOCATION",
             id: selectedLocId,
+            companyId: locCompanyId ? Number(locCompanyId) : null,
             name: locName.trim(),
             address: locAddress.trim(),
             latitude: latNum,
@@ -788,6 +805,21 @@ export function DesktopScheduleLocationView({
           {/* 탭 2: 근무지·사내IP 설정 */}
           <div className="hr-panel p-3 flex flex-wrap items-end justify-between gap-3">
             <div className="flex flex-wrap items-end gap-2.5">
+              <HrField label="회사(본사·자회사)">
+                <select
+                  value={locCompanyFilter}
+                  onChange={(e) => setLocCompanyFilter(e.target.value)}
+                  className="hr-select w-48"
+                >
+                  <option value="ALL">전체 ({data.companies.length}개사)</option>
+                  {data.companies.map((c) => (
+                    <option key={c.id} value={String(c.id)}>
+                      [{HR_COMPANY_TYPE_LABELS[c.companyType]}] {c.name} ({c.locationCount}개소)
+                    </option>
+                  ))}
+                </select>
+              </HrField>
+
               <HrField label="사용상태 필터">
                 <select
                   value={locStatusFilter}
@@ -821,6 +853,7 @@ export function DesktopScheduleLocationView({
                 <thead>
                   <tr>
                     <th className="whitespace-nowrap">조치</th>
+                    <th className="whitespace-nowrap">소속 회사</th>
                     <th className="whitespace-nowrap">근무지명</th>
                     <th className="whitespace-nowrap">영업시간</th>
                     <th className="whitespace-nowrap">허용반경 m</th>
@@ -834,7 +867,7 @@ export function DesktopScheduleLocationView({
                   {filteredLocations.length === 0 ? (
                     <tr>
                       <td
-                        colSpan={8}
+                        colSpan={9}
                         className="text-center text-[var(--hr-ink-muted)] whitespace-nowrap"
                       >
                         내용 없음
@@ -882,6 +915,9 @@ export function DesktopScheduleLocationView({
                                 </button>
                               ) : null}
                             </div>
+                          </td>
+                          <td className="whitespace-nowrap text-[var(--hr-ink-sub)]">
+                            {loc.companyName || "-"}
                           </td>
                           <td className="font-bold whitespace-nowrap">{loc.name}</td>
                           <td className="font-mono whitespace-nowrap">
@@ -945,7 +981,22 @@ export function DesktopScheduleLocationView({
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <HrField label="소속 회사" required>
+                    <select
+                      value={locCompanyId}
+                      onChange={(e) => setLocCompanyId(e.target.value)}
+                      className="hr-select w-full"
+                    >
+                      <option value="">미지정</option>
+                      {data.companies.map((c) => (
+                        <option key={c.id} value={String(c.id)}>
+                          [{HR_COMPANY_TYPE_LABELS[c.companyType]}] {c.name}
+                        </option>
+                      ))}
+                    </select>
+                  </HrField>
+
                   <HrField label="근무지명" required>
                     <input
                       type="text"

@@ -1,10 +1,11 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { Download, Edit3, FolderTree, Plus, Save, Trash2, UserPlus, Users, X } from "lucide-react";
+import { Building2, Download, Edit3, FolderTree, Plus, Save, Trash2, UserPlus, Users, X } from "lucide-react";
 import { exportHrRowsToXlsx, hrApiFetch } from "@/lib/hrClientApi";
 import { getKstTodayYmd, resolveEffectiveWorkRule } from "@/lib/hrStandaloneDomain";
 import {
+  HR_COMPANY_TYPE_LABELS,
   HR_EMPLOYMENT_STATUS_LABELS,
   HR_EMPLOYMENT_TYPE_LABELS,
   HR_ROLE_LABELS,
@@ -18,6 +19,7 @@ import {
   type HrWageType,
 } from "@/lib/hrStandaloneTypes";
 import { HrBadge, HrField } from "../shared/HrSharedUi";
+import { DesktopCompanyManagePanel } from "./DesktopCompanyManagePanel";
 import type { HrDesktopViewProps } from "./DesktopAttendanceLedgerView";
 
 interface DeptTreeNode extends HrDepartment {
@@ -49,10 +51,11 @@ export function DesktopOrgDirectoryView({
   const isManagerOrAdmin =
     data.user.roleCode === "ADMIN" || data.user.roleCode === "MANAGER";
 
-  const [subTab, setSubTab] = useState<"ORG_CARD" | "DIRECTORY">("ORG_CARD");
+  const [subTab, setSubTab] = useState<"COMPANIES" | "ORG_CARD" | "DIRECTORY">("ORG_CARD");
   const [busy, setBusy] = useState(false);
 
   // 탭 1: 조직도 + 부서원 + 인사카드 상태
+  const [companyFilter, setCompanyFilter] = useState<string>("ALL");
   const [selectedDeptId, setSelectedDeptId] = useState<number | "ALL">("ALL");
   const [empStatusFilter, setEmpStatusFilter] = useState<
     "ALL" | HrEmploymentStatus
@@ -61,6 +64,7 @@ export function DesktopOrgDirectoryView({
   const [editingEmpId, setEditingEmpId] = useState<number>(data.myCard.id);
 
   // 인사카드 폼 필드
+  const [empCompanyId, setEmpCompanyId] = useState<string>("");
   const [empNo, setEmpNo] = useState("");
   const [empLoginId, setEmpLoginId] = useState("");
   const [empPassword, setEmpPassword] = useState("");
@@ -150,6 +154,13 @@ export function DesktopOrgDirectoryView({
       const nextSeq = String(mergedCards.length + 1).padStart(3, "0");
       const year = getKstTodayYmd().slice(0, 4);
       setEditingEmpId(0);
+      setEmpCompanyId(
+        companyFilter !== "ALL"
+          ? companyFilter
+          : data.companies[0]
+          ? String(data.companies[0].id)
+          : ""
+      );
       setEmpNo(`HR-${year}-${nextSeq}`);
       setEmpLoginId("");
       setEmpPassword("hr1234!");
@@ -198,6 +209,7 @@ export function DesktopOrgDirectoryView({
     }
 
     setEditingEmpId(card.id);
+    setEmpCompanyId(card.companyId !== null ? String(card.companyId) : "");
     setEmpNo(card.employeeNo);
     setEmpLoginId(card.loginId);
     setEmpPassword("");
@@ -257,9 +269,15 @@ export function DesktopOrgDirectoryView({
     }
   }, [mergedCards]);
 
+  const filteredDepartments = useMemo(() => {
+    if (companyFilter === "ALL") return data.departments;
+    const cid = Number(companyFilter);
+    return data.departments.filter((d) => d.companyId === cid);
+  }, [data.departments, companyFilter]);
+
   const deptTree = useMemo(
-    () => buildDepartmentTree(data.departments),
-    [data.departments]
+    () => buildDepartmentTree(filteredDepartments),
+    [filteredDepartments]
   );
 
   const descendantDeptIds = useMemo(() => {
@@ -281,6 +299,9 @@ export function DesktopOrgDirectoryView({
   const filteredCards = useMemo(() => {
     const kw = orgKeyword.trim().toLowerCase();
     return mergedCards.filter((c) => {
+      if (companyFilter !== "ALL" && String(c.companyId || "") !== companyFilter) {
+        return false;
+      }
       if (descendantDeptIds && (c.departmentId === null || !descendantDeptIds.has(c.departmentId))) {
         return false;
       }
@@ -446,6 +467,7 @@ export function DesktopOrgDirectoryView({
           body: JSON.stringify({
             action: "SAVE_EMPLOYEE",
             id: editingEmpId,
+            companyId: empCompanyId ? Number(empCompanyId) : null,
             employeeNo: empNo.trim(),
             loginId: empLoginId.trim(),
             password: empPassword.trim(),
@@ -612,6 +634,16 @@ export function DesktopOrgDirectoryView({
       <div className="hr-subbar p-1.5 flex items-center gap-1.5">
         <button
           type="button"
+          onClick={() => setSubTab("COMPANIES")}
+          className={`hr-btn ${
+            subTab === "COMPANIES" ? "hr-btn-primary" : ""
+          }`}
+        >
+          <Building2 className="w-3.5 h-3.5" />
+          <span>본사·자회사 관리</span>
+        </button>
+        <button
+          type="button"
           onClick={() => setSubTab("ORG_CARD")}
           className={`hr-btn ${
             subTab === "ORG_CARD" ? "hr-btn-primary" : ""
@@ -632,11 +664,36 @@ export function DesktopOrgDirectoryView({
         </button>
       </div>
 
-      {subTab === "ORG_CARD" ? (
+      {subTab === "COMPANIES" ? (
+        <DesktopCompanyManagePanel
+          data={data}
+          onRefresh={onRefresh}
+          onError={onError}
+          onNotify={onNotify}
+        />
+      ) : subTab === "ORG_CARD" ? (
         <>
           {/* 1. 좌상단 Scope 필터 + 2. 우상단 부서·구성원 등록 버튼 */}
           <div className="hr-panel p-3 flex flex-wrap items-end justify-between gap-3">
             <div className="flex flex-wrap items-end gap-2.5">
+              <HrField label="회사(본사·자회사)">
+                <select
+                  value={companyFilter}
+                  onChange={(e) => {
+                    setCompanyFilter(e.target.value);
+                    setSelectedDeptId("ALL");
+                  }}
+                  className="hr-select w-48"
+                >
+                  <option value="ALL">전체 ({data.companies.length}개사)</option>
+                  {data.companies.map((c) => (
+                    <option key={c.id} value={String(c.id)}>
+                      [{HR_COMPANY_TYPE_LABELS[c.companyType]}] {c.name} ({c.employeeCount}명)
+                    </option>
+                  ))}
+                </select>
+              </HrField>
+
               <HrField label="재직상태">
                 <select
                   value={empStatusFilter}
@@ -828,6 +885,22 @@ export function DesktopOrgDirectoryView({
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <HrField label="소속 회사" required>
+                  <select
+                    value={empCompanyId}
+                    onChange={(e) => setEmpCompanyId(e.target.value)}
+                    disabled={!isManagerOrAdmin}
+                    className="hr-select w-full"
+                  >
+                    <option value="">미지정</option>
+                    {data.companies.map((c) => (
+                      <option key={c.id} value={String(c.id)}>
+                        [{HR_COMPANY_TYPE_LABELS[c.companyType]}] {c.name}
+                      </option>
+                    ))}
+                  </select>
+                </HrField>
+
                 <HrField label="사번" required>
                   <input
                     type="text"

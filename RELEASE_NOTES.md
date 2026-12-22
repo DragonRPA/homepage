@@ -1,5 +1,18 @@
 # Release Notes
 
+## [v0.6.1.Build.1] - 2026-12-22 11:26
+
+### 🏢 `/hr` 본사·자회사 통합 관리, 사업장별 법인·GPS·IP 대역 관리 및 엑셀 임직원 일괄 업로드 배포
+- **본사·자회사 법인 스키마 및 API 구축 (`hr_sa_companies`, `hrEmployeeImportService.ts`)**:
+  - `hr_sa_companies` 테이블 신설 및 부서·사업장·임직원 `company_id` 외래키 연동
+  - `/api/hr/organization`에 `SAVE_COMPANY`, `DELETE_COMPANY`, `IMPORT_EMPLOYEES`(사원코드 기준 UPSERT, 회사별 부서 자동 생성, 주민번호·계좌번호 마스킹 저장) 추가
+  - 운영 DB 4개 법인(`(주)원데이타` 본사 + `베이글리스트`·`라크루뜨 서울`·`파이븟잇` 자회사), 17개 공식 사업장 및 113명 임직원 업로드 완료
+- **PC·모바일 본사·자회사 관리 및 엑셀 업로드 UI 반영**:
+  - PC `조직·구성원`에 **`본사·자회사 관리`** 탭(`DesktopCompanyManagePanel.tsx`) 및 회사별 엑셀(`.xlsx`) 임직원 업로드 추가, 회사별 필터 및 인사카드 `소속 회사` 편집 지원
+  - PC `출퇴근 근무지·사내IP 설정` 및 모바일 `근무지설정`에 사업장별 `소속 회사` 필터·지정 기능 추가
+- **코드 명세 SSOT 동기화 (`docs/CODE_FILE_SPECIFICATION.md`, `docs/code_file_manifest.json`)**:
+  - 대상 362개 파일 1:1 정합성 검증 통과
+
 ## [v0.6.0.Build.2] - 2026-12-16 11:27
 
 ### 📍 `/hr` 베이글리스트 전국 9개 사업장 기본 근무지 데이터 반영

@@ -21,6 +21,8 @@ import type {
   HrBootstrapPayload,
   HrCertificateIssue,
   HrCertificateType,
+  HrCompany,
+  HrCompanyType,
   HrContractDoc,
   HrContractStatus,
   HrContractTemplate,
@@ -157,6 +159,7 @@ export async function GET(req: Request) {
     const pool = getErpPool();
 
     const [
+      compRes,
       deptRes,
       policyRes,
       schRes,
@@ -166,6 +169,9 @@ export async function GET(req: Request) {
       todayAttRes,
       todayReqRes,
     ] = await Promise.all([
+      pool.query(
+        `SELECT * FROM hr_sa_companies ORDER BY sort_order ASC, id ASC`
+      ),
       pool.query(
         `SELECT d.*, COALESCE(l.name, '') AS leader_name
          FROM hr_sa_departments d
@@ -493,6 +499,19 @@ export async function GET(req: Request) {
       return "미출근";
     };
 
+    const compNameById = new Map<number, string>();
+    for (const c of compRes.rows) {
+      compNameById.set(Number(c.id), String(c.name || ""));
+    }
+    const compLocCountMap = new Map<number, number>();
+    for (const l of locRes.rows) {
+      if (l.company_id !== null && l.company_id !== undefined) {
+        const cId = Number(l.company_id);
+        compLocCountMap.set(cId, (compLocCountMap.get(cId) || 0) + 1);
+      }
+    }
+    const compEmpCountMap = new Map<number, number>();
+
     const deptMemberCountMap = new Map<number, number>();
     const schAssignedCountMap = new Map<number, number>();
     let activeTargetCount = 0;
@@ -503,6 +522,10 @@ export async function GET(req: Request) {
         activeTargetCount += 1;
       }
       if (status !== "RESIGNED") {
+        if (r.company_id !== null && r.company_id !== undefined) {
+          const cId = Number(r.company_id);
+          compEmpCountMap.set(cId, (compEmpCountMap.get(cId) || 0) + 1);
+        }
         if (r.department_id !== null) {
           const dId = Number(r.department_id);
           deptMemberCountMap.set(dId, (deptMemberCountMap.get(dId) || 0) + 1);
@@ -514,10 +537,39 @@ export async function GET(req: Request) {
       }
     }
 
-    const departments: HrDepartment[] = deptRes.rows.map((r) => {
+    const companies: HrCompany[] = compRes.rows.map((r) => {
       const id = Number(r.id);
       return {
         id,
+        code: String(r.code || ""),
+        name: String(r.name || ""),
+        companyType: (String(r.company_type || "SUBSIDIARY").toUpperCase() === "HQ"
+          ? "HQ"
+          : "SUBSIDIARY") as HrCompanyType,
+        parentCompanyId:
+          r.parent_company_id !== null && r.parent_company_id !== undefined
+            ? Number(r.parent_company_id)
+            : null,
+        bizRegNo: String(r.biz_reg_no || ""),
+        ceoName: String(r.ceo_name || ""),
+        address: String(r.address || ""),
+        isActive: Boolean(r.is_active),
+        sortOrder: Number(r.sort_order || 10),
+        locationCount: compLocCountMap.get(id) || 0,
+        employeeCount: compEmpCountMap.get(id) || 0,
+      };
+    });
+
+    const departments: HrDepartment[] = deptRes.rows.map((r) => {
+      const id = Number(r.id);
+      const companyId =
+        r.company_id !== null && r.company_id !== undefined
+          ? Number(r.company_id)
+          : null;
+      return {
+        id,
+        companyId,
+        companyName: companyId ? compNameById.get(companyId) || "" : "",
         name: String(r.name || ""),
         code: String(r.code || ""),
         parentId: r.parent_id !== null ? Number(r.parent_id) : null,
@@ -561,28 +613,36 @@ export async function GET(req: Request) {
       };
     });
 
-    const locations: HrWorkLocation[] = locRes.rows.map((r) => ({
-      id: Number(r.id),
-      name: String(r.name || ""),
-      address: String(r.address || ""),
-      latitude: Number(r.latitude || 0),
-      longitude: Number(r.longitude || 0),
-      radiusMeters: Number(r.radius_meters || 250),
-      allowedIps: String(r.allowed_ips || "")
-        .split(",")
-        .map((s) => s.trim())
-        .filter(Boolean),
-      wifiSsids: String(r.wifi_ssids || "")
-        .split(",")
-        .map((s) => s.trim())
-        .filter(Boolean),
-      wifiNote: String(r.wifi_note || ""),
-      openTime: String(r.open_time || "09:00"),
-      closeTime: String(r.close_time || "18:00"),
-      defaultBreakMinutes: Number(r.default_break_minutes ?? 60),
-      workDays: String(r.work_days || "월,화,수,목,금"),
-      isActive: Boolean(r.is_active),
-    }));
+    const locations: HrWorkLocation[] = locRes.rows.map((r) => {
+      const companyId =
+        r.company_id !== null && r.company_id !== undefined
+          ? Number(r.company_id)
+          : null;
+      return {
+        id: Number(r.id),
+        companyId,
+        companyName: companyId ? compNameById.get(companyId) || "" : "",
+        name: String(r.name || ""),
+        address: String(r.address || ""),
+        latitude: Number(r.latitude || 0),
+        longitude: Number(r.longitude || 0),
+        radiusMeters: Number(r.radius_meters || 250),
+        allowedIps: String(r.allowed_ips || "")
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean),
+        wifiSsids: String(r.wifi_ssids || "")
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean),
+        wifiNote: String(r.wifi_note || ""),
+        openTime: String(r.open_time || "09:00"),
+        closeTime: String(r.close_time || "18:00"),
+        defaultBreakMinutes: Number(r.default_break_minutes ?? 60),
+        workDays: String(r.work_days || "월,화,수,목,금"),
+        isActive: Boolean(r.is_active),
+      };
+    });
 
     const schById = new Map<number, HrWorkSchedule>(schedules.map((s) => [s.id, s]));
     const locById = new Map<number, HrWorkLocation>(locations.map((l) => [l.id, l]));
@@ -636,9 +696,15 @@ export async function GET(req: Request) {
 
     const buildPublicEmployee = (r: Record<string, unknown>): HrEmployeePublic => {
       const id = Number(r.id);
+      const companyId =
+        r.company_id !== null && r.company_id !== undefined
+          ? Number(r.company_id)
+          : null;
       const { empType, effectiveLocId, loc, rule } = resolveEmpRule(r);
       return {
         id,
+        companyId,
+        companyName: companyId ? compNameById.get(companyId) || "" : "",
         employeeNo: String(r.employee_no || ""),
         loginId: String(r.login_id || ""),
         name: String(r.name || ""),
@@ -709,6 +775,13 @@ export async function GET(req: Request) {
         annualLeaveUsed: used,
         annualLeaveRemaining: remaining,
         resignDate: String(r.resign_date || ""),
+        nationalityType: String(r.nationality_type || "내국인"),
+        nationalityCode: String(r.nationality_code || "KR"),
+        countryName: String(r.country_name || "대한민국"),
+        gender: String(r.gender || ""),
+        zipCode: String(r.zip_code || ""),
+        accountHolder: String(r.account_holder || ""),
+        note: String(r.note || ""),
       };
     };
 
@@ -937,6 +1010,7 @@ export async function GET(req: Request) {
       myCard,
       todayAttendance,
       myWeeklyMinutes,
+      companies,
       departments,
       employmentPolicies,
       schedules,

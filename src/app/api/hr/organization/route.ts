@@ -7,6 +7,10 @@ import { getErpPool } from "@/lib/supabaseErp";
 import { getHrSessionFromRequest } from "@/lib/hrStandaloneSession";
 import { hashPassword } from "@/lib/piiCrypto";
 import { getKstTodayYmd } from "@/lib/hrStandaloneDomain";
+import {
+  importHrEmployeesForCompany,
+  type HrEmployeeImportRow,
+} from "@/lib/hrEmployeeImportService";
 import type {
   HrEmploymentStatus,
   HrEmploymentType,
@@ -66,8 +70,166 @@ export async function POST(req: Request) {
     const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
     const action = String(body.action || "").toUpperCase();
 
+    if (action === "SAVE_COMPANY") {
+      const id = Number(body.id ?? body.companyId ?? 0);
+      const name = String(body.name || "").trim();
+      const code = String(body.code || "").trim().toUpperCase();
+      const companyType =
+        String(body.companyType || "SUBSIDIARY").toUpperCase() === "HQ"
+          ? "HQ"
+          : "SUBSIDIARY";
+      const parentCompanyId =
+        body.parentCompanyId !== null &&
+        body.parentCompanyId !== undefined &&
+        String(body.parentCompanyId) !== "" &&
+        Number(body.parentCompanyId) > 0
+          ? Number(body.parentCompanyId)
+          : null;
+      const bizRegNo = String(body.bizRegNo || "").trim();
+      const ceoName = String(body.ceoName || "").trim();
+      const address = String(body.address || "").trim();
+      const isActive = body.isActive !== undefined ? Boolean(body.isActive) : true;
+      const sortOrder = Number.isFinite(Number(body.sortOrder))
+        ? Math.round(Number(body.sortOrder))
+        : 10;
+
+      if (!name || !code) {
+        return NextResponse.json(
+          { success: false, error: "회사명과 회사 코드를 입력해 주세요." },
+          { status: 400 }
+        );
+      }
+
+      const dupComp = await pool.query<{ id: number }>(
+        `SELECT id FROM hr_sa_companies WHERE code = $1 AND ($2::int = 0 OR id <> $2) LIMIT 1`,
+        [code, id]
+      );
+      if (dupComp.rows.length > 0) {
+        return NextResponse.json(
+          { success: false, error: "이미 등록된 회사 코드입니다." },
+          { status: 409 }
+        );
+      }
+
+      if (id > 0) {
+        const upd = await pool.query<{ id: number }>(
+          `UPDATE hr_sa_companies
+           SET code = $2,
+               name = $3,
+               company_type = $4,
+               parent_company_id = $5,
+               biz_reg_no = $6,
+               ceo_name = $7,
+               address = $8,
+               is_active = $9,
+               sort_order = $10
+           WHERE id = $1
+           RETURNING id`,
+          [
+            id,
+            code,
+            name,
+            companyType,
+            companyType === "HQ" ? null : parentCompanyId,
+            bizRegNo,
+            ceoName,
+            address,
+            isActive,
+            sortOrder,
+          ]
+        );
+        if ((upd.rowCount ?? 0) === 0) {
+          return NextResponse.json(
+            { success: false, error: "수정할 회사를 찾을 수 없습니다." },
+            { status: 404 }
+          );
+        }
+        return NextResponse.json({ success: true, id: Number(upd.rows[0].id) });
+      }
+
+      const ins = await pool.query<{ id: number }>(
+        `INSERT INTO hr_sa_companies (
+           code, name, company_type, parent_company_id, biz_reg_no, ceo_name, address, is_active, sort_order
+         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+         RETURNING id`,
+        [
+          code,
+          name,
+          companyType,
+          companyType === "HQ" ? null : parentCompanyId,
+          bizRegNo,
+          ceoName,
+          address,
+          isActive,
+          sortOrder,
+        ]
+      );
+      return NextResponse.json({ success: true, id: Number(ins.rows[0].id) });
+    }
+
+    if (action === "DELETE_COMPANY") {
+      const id = Number(body.id ?? body.companyId ?? 0);
+      if (!id) {
+        return NextResponse.json(
+          { success: false, error: "삭제할 회사 ID가 필요합니다." },
+          { status: 400 }
+        );
+      }
+      const [empCnt, locCnt, deptCnt] = await Promise.all([
+        pool.query<{ cnt: string }>(
+          `SELECT COUNT(*)::text AS cnt FROM hr_sa_employees WHERE company_id = $1`,
+          [id]
+        ),
+        pool.query<{ cnt: string }>(
+          `SELECT COUNT(*)::text AS cnt FROM hr_sa_work_locations WHERE company_id = $1`,
+          [id]
+        ),
+        pool.query<{ cnt: string }>(
+          `SELECT COUNT(*)::text AS cnt FROM hr_sa_departments WHERE company_id = $1`,
+          [id]
+        ),
+      ]);
+      if (
+        Number(empCnt.rows[0]?.cnt || 0) > 0 ||
+        Number(locCnt.rows[0]?.cnt || 0) > 0 ||
+        Number(deptCnt.rows[0]?.cnt || 0) > 0
+      ) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: "소속 임직원, 사업장 또는 부서가 존재하는 회사는 삭제할 수 없습니다.",
+          },
+          { status: 400 }
+        );
+      }
+      await pool.query(`DELETE FROM hr_sa_companies WHERE id = $1`, [id]);
+      return NextResponse.json({ success: true });
+    }
+
+    if (action === "IMPORT_EMPLOYEES") {
+      const companyId = Number(body.companyId || 0);
+      const rows = Array.isArray(body.rows)
+        ? (body.rows as HrEmployeeImportRow[])
+        : [];
+      if (!companyId || rows.length === 0) {
+        return NextResponse.json(
+          { success: false, error: "대상 회사와 업로드할 임직원 행 데이터가 필요합니다." },
+          { status: 400 }
+        );
+      }
+      const result = await importHrEmployeesForCompany(pool, companyId, rows);
+      return NextResponse.json({ success: true, ...result });
+    }
+
     if (action === "SAVE_DEPT") {
       const id = Number(body.id ?? body.departmentId ?? body.deptId ?? 0);
+      const companyId =
+        body.companyId !== null &&
+        body.companyId !== undefined &&
+        String(body.companyId) !== "" &&
+        Number(body.companyId) > 0
+          ? Number(body.companyId)
+          : null;
       const name = String(body.name || "").trim();
       const code = String(body.code || "").trim().toUpperCase();
       const parentId =
@@ -120,10 +282,11 @@ export async function POST(req: Request) {
                code = $3,
                parent_id = $4,
                leader_employee_id = $5,
-               sort_order = $6
+               sort_order = $6,
+               company_id = COALESCE($7, company_id)
            WHERE id = $1
            RETURNING id`,
-          [id, name, code, parentId, leaderEmployeeId, sortOrder]
+          [id, name, code, parentId, leaderEmployeeId, sortOrder, companyId]
         );
         if ((upd.rowCount ?? 0) === 0) {
           return NextResponse.json(
@@ -135,12 +298,25 @@ export async function POST(req: Request) {
       }
 
       const ins = await pool.query<{ id: number }>(
-        `INSERT INTO hr_sa_departments (name, code, parent_id, leader_employee_id, sort_order)
-         VALUES ($1, $2, $3, $4, $5)
+        `INSERT INTO hr_sa_departments (company_id, name, code, parent_id, leader_employee_id, sort_order)
+         VALUES (COALESCE($1, (SELECT id FROM hr_sa_companies WHERE code = 'ONEDATA' LIMIT 1)), $2, $3, $4, $5, $6)
          RETURNING id`,
-        [name, code, parentId, leaderEmployeeId, sortOrder]
+        [companyId, name, code, parentId, leaderEmployeeId, sortOrder]
       );
-      return NextResponse.json({ success: true, id: Number(ins.rows[0].id) });
+      const newEmpId = Number(ins.rows[0].id);
+      if (companyId) {
+        await pool.query(
+          `UPDATE hr_sa_employees SET company_id = $2 WHERE id = $1`,
+          [newEmpId, companyId]
+        );
+      } else {
+        await pool.query(
+          `UPDATE hr_sa_employees SET company_id = (SELECT id FROM hr_sa_companies WHERE code = 'ONEDATA' LIMIT 1) WHERE id = $1 AND company_id IS NULL`,
+          [newEmpId]
+        );
+      }
+
+      return NextResponse.json({ success: true, id: newEmpId });
     }
 
     if (action === "DELETE_DEPT") {
@@ -204,6 +380,13 @@ export async function POST(req: Request) {
 
     if (action === "SAVE_EMPLOYEE") {
       const id = Number(body.id ?? body.employeeId ?? 0);
+      const companyId =
+        body.companyId !== null &&
+        body.companyId !== undefined &&
+        String(body.companyId) !== "" &&
+        Number(body.companyId) > 0
+          ? Number(body.companyId)
+          : null;
       const employeeNo = String(body.employeeNo || "").trim();
       const loginId = String(body.loginId || "").trim();
       const rawPassword = String(body.password || "").trim();
@@ -595,6 +778,12 @@ export async function POST(req: Request) {
             { status: 404 }
           );
         }
+        if (companyId) {
+          await pool.query(
+            `UPDATE hr_sa_employees SET company_id = $2 WHERE id = $1`,
+            [id, companyId]
+          );
+        }
         return NextResponse.json({
           success: true,
           id: Number(updNoPwd.rows[0].id),
@@ -686,7 +875,20 @@ export async function POST(req: Request) {
         ]
       );
 
-      return NextResponse.json({ success: true, id: Number(ins.rows[0].id) });
+      const newEmpId = Number(ins.rows[0].id);
+      if (companyId) {
+        await pool.query(
+          `UPDATE hr_sa_employees SET company_id = $2 WHERE id = $1`,
+          [newEmpId, companyId]
+        );
+      } else {
+        await pool.query(
+          `UPDATE hr_sa_employees SET company_id = (SELECT id FROM hr_sa_companies WHERE code = 'ONEDATA' LIMIT 1) WHERE id = $1 AND company_id IS NULL`,
+          [newEmpId]
+        );
+      }
+
+      return NextResponse.json({ success: true, id: newEmpId });
     }
 
     return NextResponse.json(

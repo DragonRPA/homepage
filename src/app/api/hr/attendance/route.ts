@@ -203,6 +203,11 @@ export async function POST(req: Request) {
       );
       const locations: HrWorkLocation[] = locRes.rows.map((r) => ({
         id: Number(r.id),
+        companyId:
+          r.company_id !== null && r.company_id !== undefined
+            ? Number(r.company_id)
+            : null,
+        companyName: "",
         name: String(r.name || ""),
         address: String(r.address || ""),
         latitude: Number(r.latitude || 0),

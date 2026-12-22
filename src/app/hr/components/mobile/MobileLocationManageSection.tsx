@@ -2,9 +2,10 @@
 
 import React, { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
-import type {
-  HrBootstrapPayload,
-  HrWorkLocation,
+import {
+  HR_COMPANY_TYPE_LABELS,
+  type HrBootstrapPayload,
+  type HrWorkLocation,
 } from "@/lib/hrStandaloneTypes";
 import { toIpWildcardBand } from "@/lib/hrStandaloneDomain";
 import { hrApiFetch } from "@/lib/hrClientApi";
@@ -37,6 +38,9 @@ export function MobileLocationManageSection({
   const [selectedLocId, setSelectedLocId] = useState<number>(
     data.locations[0]?.id ?? 0
   );
+  const [locCompanyId, setLocCompanyId] = useState<string>(
+    data.locations[0]?.companyId ? String(data.locations[0].companyId) : ""
+  );
   const [locName, setLocName] = useState("");
   const [locAddress, setLocAddress] = useState("");
   const [locLat, setLocLat] = useState("37.3943");
@@ -57,6 +61,7 @@ export function MobileLocationManageSection({
   const loadLocation = (loc: HrWorkLocation | null) => {
     if (!loc) {
       setSelectedLocId(0);
+      setLocCompanyId(data.companies[0] ? String(data.companies[0].id) : "");
       setLocName("");
       setLocAddress("");
       setLocLat("37.3943");
@@ -73,6 +78,7 @@ export function MobileLocationManageSection({
       return;
     }
     setSelectedLocId(loc.id);
+    setLocCompanyId(loc.companyId ? String(loc.companyId) : "");
     setLocName(loc.name);
     setLocAddress(loc.address);
     setLocLat(String(loc.latitude));
@@ -181,6 +187,7 @@ export function MobileLocationManageSection({
           body: JSON.stringify({
             action: "SAVE_LOCATION",
             id: selectedLocId,
+            companyId: locCompanyId ? Number(locCompanyId) : null,
             name: locName.trim(),
             address: locAddress.trim(),
             latitude: latNum,
@@ -298,6 +305,21 @@ export function MobileLocationManageSection({
         }}
         heightClass="h-[220px]"
       />
+
+      <HrField label="소속 회사" required>
+        <select
+          value={locCompanyId}
+          onChange={(e) => setLocCompanyId(e.target.value)}
+          className="hr-select w-full"
+        >
+          <option value="">미지정</option>
+          {data.companies.map((c) => (
+            <option key={c.id} value={String(c.id)}>
+              [{HR_COMPANY_TYPE_LABELS[c.companyType]}] {c.name}
+            </option>
+          ))}
+        </select>
+      </HrField>
 
       <div className="grid grid-cols-2 gap-2">
         <HrField label="근무지명" required>

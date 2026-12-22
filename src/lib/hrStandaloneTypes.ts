@@ -216,8 +216,32 @@ export interface HrSessionUser {
   phone: string;
 }
 
+export type HrCompanyType = "HQ" | "SUBSIDIARY";
+
+export const HR_COMPANY_TYPE_LABELS: Record<HrCompanyType, string> = {
+  HQ: "본사",
+  SUBSIDIARY: "자회사",
+};
+
+export interface HrCompany {
+  id: number;
+  code: string;
+  name: string;
+  companyType: HrCompanyType;
+  parentCompanyId: number | null;
+  bizRegNo: string;
+  ceoName: string;
+  address: string;
+  isActive: boolean;
+  sortOrder: number;
+  locationCount: number;
+  employeeCount: number;
+}
+
 export interface HrDepartment {
   id: number;
+  companyId: number | null;
+  companyName: string;
   name: string;
   code: string;
   parentId: number | null;
@@ -245,6 +269,8 @@ export interface HrEmploymentPolicy {
 
 export interface HrEmployeePublic {
   id: number;
+  companyId: number | null;
+  companyName: string;
   employeeNo: string;
   loginId: string;
   name: string;
@@ -294,6 +320,13 @@ export interface HrEmployeeCard extends HrEmployeePublic {
   annualLeaveUsed: number;
   annualLeaveRemaining: number;
   resignDate: string;
+  nationalityType?: string;
+  nationalityCode?: string;
+  countryName?: string;
+  gender?: string;
+  zipCode?: string;
+  accountHolder?: string;
+  note?: string;
 }
 
 export interface HrWorkSchedule {
@@ -311,6 +344,8 @@ export interface HrWorkSchedule {
 
 export interface HrWorkLocation {
   id: number;
+  companyId: number | null;
+  companyName: string;
   name: string;
   address: string;
   latitude: number;
@@ -534,6 +569,7 @@ export interface HrBootstrapPayload {
   myCard: HrEmployeeCard;
   todayAttendance: HrAttendanceRecord | null;
   myWeeklyMinutes: number;
+  companies: HrCompany[];
   departments: HrDepartment[];
   employmentPolicies: HrEmploymentPolicy[];
   schedules: HrWorkSchedule[];

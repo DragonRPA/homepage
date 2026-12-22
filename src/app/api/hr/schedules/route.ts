@@ -193,6 +193,13 @@ export async function POST(req: Request) {
 
     if (action === "SAVE_LOCATION") {
       const id = Number(body.id ?? body.locationId ?? 0);
+      const companyId =
+        body.companyId !== null &&
+        body.companyId !== undefined &&
+        String(body.companyId) !== "" &&
+        Number(body.companyId) > 0
+          ? Number(body.companyId)
+          : null;
       const name = String(body.name || "").trim();
       const address = String(body.address || "").trim();
       const latitude = Number(body.latitude);
@@ -270,7 +277,8 @@ export async function POST(req: Request) {
                close_time = $11,
                default_break_minutes = $12,
                work_days = $13,
-               is_active = $14
+               is_active = $14,
+               company_id = COALESCE($15, company_id)
            WHERE id = $1
            RETURNING id`,
           [
@@ -288,6 +296,7 @@ export async function POST(req: Request) {
             defaultBreakMinutes,
             workDays,
             isActive,
+            companyId,
           ]
         );
         if ((upd.rowCount ?? 0) === 0) {
@@ -302,10 +311,14 @@ export async function POST(req: Request) {
 
       const ins = await pool.query<{ id: number }>(
         `INSERT INTO hr_sa_work_locations (
-           name, address, latitude, longitude, radius_meters, allowed_ips, wifi_ssids, wifi_note, open_time, close_time, default_break_minutes, work_days, is_active
-         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+           company_id, name, address, latitude, longitude, radius_meters, allowed_ips, wifi_ssids, wifi_note, open_time, close_time, default_break_minutes, work_days, is_active
+         ) VALUES (
+           COALESCE($1, (SELECT id FROM hr_sa_companies WHERE code = 'ONEDATA' LIMIT 1)),
+           $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14
+         )
          RETURNING id`,
         [
+          companyId,
           name,
           address,
           latitude,

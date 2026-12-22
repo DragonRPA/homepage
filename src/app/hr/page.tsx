@@ -111,7 +111,7 @@ export default function HrStandalonePage() {
   const [yearMonth, setYearMonth] = useState<string>(() => getKstCurrentYm());
   const [selectedDate, setSelectedDate] = useState<string>(() => getKstTodayYmd());
 
-  const [desktopMenu, setDesktopMenu] = useState<HrDesktopMenuKey>("ATTENDANCE_LEDGER");
+  const [desktopMenu, setDesktopMenu] = useState<HrDesktopMenuKey>("NOTICE_BOARD_ROOM");
   const [mobileTab, setMobileTab] = useState<HrMobileTabKey>("PUNCH");
 
   const [errorMessage, setErrorMessage] = useState<string | null>(null);

@@ -355,23 +355,15 @@ export function DesktopNoticeBoardRoomView({
 
   return (
     <div className="flex flex-col gap-3 h-full">
-      {/* 서브탭 전환 */}
+      {/* 상단 탭 헤더 (사내공지·사내게시판 전용) */}
       <div className="hr-subbar p-1.5 flex items-center gap-1.5">
         <button
           type="button"
           onClick={() => setSubTab("BOARD")}
-          className={`hr-btn ${subTab === "BOARD" ? "hr-btn-primary" : ""}`}
+          className="hr-btn hr-btn-primary"
         >
           <Megaphone className="w-3.5 h-3.5" />
           <span>사내공지·사내게시판</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setSubTab("ROOMS")}
-          className={`hr-btn ${subTab === "ROOMS" ? "hr-btn-primary" : ""}`}
-        >
-          <DoorOpen className="w-3.5 h-3.5" />
-          <span>회의실 예약관리</span>
         </button>
       </div>
 

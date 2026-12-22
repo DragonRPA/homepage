@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0.0",
   "targetRoute": "https://www.dragonrpa.co.kr/erp",
-  "specFingerprint": "072784aca818ecbe",
+  "specFingerprint": "8d34ea611261796b",
   "summary": {
     "totalErpFiles": 366,
-    "totalLines": 206569,
-    "totalKB": 11051.8,
+    "totalLines": 206528,
+    "totalKB": 11050.6,
     "godFileCount": 1,
     "largeStaticDataCount": 3,
     "highCouplingHubCount": 34,
@@ -33,14 +33,14 @@
       "key": "L3_UI_TABS",
       "label": "메뉴 탭 화면 계층",
       "fileCount": 48,
-      "totalLines": 40504,
-      "totalKB": 1661.7
+      "totalLines": 40496,
+      "totalKB": 1661.4
     },
     {
       "key": "L4_UI_SUBMODULES",
       "label": "도메인 하위 패널·모달·타입 계층",
       "fileCount": 109,
-      "totalLines": 57664,
+      "totalLines": 57663,
       "totalKB": 2564.6
     },
     {
@@ -68,8 +68,8 @@
       "key": "L8_DOMAIN_LIBS",
       "label": "공통 도메인·보안·연동 라이브러리 계층",
       "fileCount": 60,
-      "totalLines": 22486,
-      "totalKB": 797.3
+      "totalLines": 22454,
+      "totalKB": 796.4
     },
     {
       "key": "L9_DB_RPA_SCRIPTS",
@@ -8087,9 +8087,9 @@
     },
     {
       "path": "src/app/hr/components/desktop/DesktopNoticeBoardRoomView.tsx",
-      "lines": 1177,
-      "sizeBytes": 43127,
-      "sizeKB": 42.1,
+      "lines": 1169,
+      "sizeBytes": 42851,
+      "sizeKB": 41.8,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
       "menuId": "HR_NOTICE_BOARD_ROOM",
@@ -8334,8 +8334,8 @@
     },
     {
       "path": "src/app/hr/components/mobile/MobileDocsAndOrgTab.tsx",
-      "lines": 1038,
-      "sizeBytes": 44877,
+      "lines": 1037,
+      "sizeBytes": 44832,
       "sizeKB": 43.8,
       "layer": "L4_UI_SUBMODULES",
       "layerLabel": "도메인 하위 패널·모달·타입 계층",
@@ -10787,9 +10787,9 @@
     },
     {
       "path": "src/lib/hrStandaloneSchema.ts",
-      "lines": 899,
-      "sizeBytes": 55280,
-      "sizeKB": 54,
+      "lines": 867,
+      "sizeBytes": 54370,
+      "sizeKB": 53.1,
       "layer": "L8_DOMAIN_LIBS",
       "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
       "menuId": "HR_SHARED",
@@ -10901,7 +10901,7 @@
     {
       "path": "src/lib/hrStandaloneTypes.ts",
       "lines": 653,
-      "sizeBytes": 16721,
+      "sizeBytes": 16699,
       "sizeKB": 16.3,
       "layer": "L8_DOMAIN_LIBS",
       "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",

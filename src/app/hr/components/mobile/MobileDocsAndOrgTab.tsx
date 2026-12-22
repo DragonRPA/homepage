@@ -41,7 +41,6 @@ const SUB_SEGMENTS: Array<{
   { key: "CONTRACT", label: "근로계약서" },
   { key: "PAYROLL", label: "급여명세서" },
   { key: "CERTIFICATE", label: "증명서발급" },
-  { key: "ROOM", label: "회의실예약" },
   { key: "DIRECTORY", label: "구성원조회" },
 ];
 

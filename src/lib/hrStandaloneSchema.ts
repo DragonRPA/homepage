@@ -839,48 +839,16 @@ export async function syncWorkLocationDepartments(
   runner: HrSqlRunner,
   opts?: { renameLinked?: boolean }
 ): Promise<void> {
+  // 0명 배속 사업장 자동 미러 부서(WORKPLACES / LOC-*) 생성을 중단하고,
+  // 기존 연동 부서가 있는 경우에만 명칭 동기화를 수행한다.
+  if (!opts?.renameLinked) return;
   const locRes = await runner.query(
     `SELECT id, name FROM hr_sa_work_locations ORDER BY id ASC`
   );
-  if (locRes.rows.length === 0) return;
-
-  let rootId: number;
-  const rootRes = await runner.query(
-    `SELECT id FROM hr_sa_departments WHERE code = $1 LIMIT 1`,
-    [HR_WORKPLACE_ROOT_CODE]
-  );
-  if (rootRes.rows[0]) {
-    rootId = Number(rootRes.rows[0].id);
-  } else {
-    const insRoot = await runner.query(
-      `INSERT INTO hr_sa_departments (name, code, parent_id, sort_order)
-       VALUES ('사업장', $1, NULL, 90) RETURNING id`,
-      [HR_WORKPLACE_ROOT_CODE]
-    );
-    rootId = Number(insRoot.rows[0].id);
-  }
-
   for (const loc of locRes.rows) {
-    const locId = Number(loc.id);
-    const locName = String(loc.name);
-    const linked = await runner.query(
-      `SELECT id FROM hr_sa_departments WHERE work_location_id = $1 LIMIT 1`,
-      [locId]
-    );
-    if (linked.rows[0]) {
-      if (opts?.renameLinked) {
-        await runner.query(
-          `UPDATE hr_sa_departments SET name = $2 WHERE id = $1`,
-          [Number(linked.rows[0].id), locName]
-        );
-      }
-      continue;
-    }
     await runner.query(
-      `INSERT INTO hr_sa_departments (name, code, parent_id, sort_order, work_location_id)
-       VALUES ($1, $2, $3, $4, $5)
-       ON CONFLICT (code) DO NOTHING`,
-      [locName, `LOC-${locId}`, rootId, 100 + locId, locId]
+      `UPDATE hr_sa_departments SET name = $2 WHERE work_location_id = $1`,
+      [Number(loc.id), String(loc.name)]
     );
   }
 }

@@ -1,5 +1,16 @@
 # Release Notes
 
+## [v0.6.3.Build.2] - 2026-12-22 15:01
+
+### 🗂️ `/hr` 좌측 메뉴 재배치(1~8), 회의실 예약 제거 및 0명 빈 조직 정리 배포
+- **PC 좌측 메뉴 순서 재배치 및 회의실 예약 기능 제거 (`hrStandaloneTypes.ts`, `src/app/hr/page.tsx`, `DesktopNoticeBoardRoomView.tsx`, `MobileDocsAndOrgTab.tsx`)**:
+  - 좌측 메뉴를 `1. 공지·게시판 → 2. 조직·구성원 → 3. 근무 일정·근무지 → 4. 근태 현황 → 5. 결재함 → 6. 계약·증명서 → 7. 급여 → 8. 권한관리` 순서로 개편하고 기본 진입 메뉴를 `공지·게시판`으로 설정
+  - PC 1번 메뉴의 `회의실 예약관리` 탭 및 모바일 `회의실예약` 탭 제거
+- **0명 배속 빈 조직 정리 및 자동 미러 부서 재생성 중단 (`hrStandaloneSchema.ts`)**:
+  - 운영 DB 0명 배속 조직 17개(`WORKPLACES`, `LOC-*`) 삭제 완료 (실제 배속 조직 21개만 유지) 및 `syncWorkLocationDepartments`의 0명 미러 부서 자동 생성 중단
+- **코드 명세 SSOT 동기화 (`docs/CODE_FILE_SPECIFICATION.md`, `docs/code_file_manifest.json`)**:
+  - 대상 366개 파일 1:1 정합성 검증 통과
+
 ## [v0.6.3.Build.1] - 2026-12-22 13:53
 
 ### 📍 `/hr` 부서별 주소지·GPS·지도·허용 IP 대역 등록 및 출퇴근 인증 연동 배포

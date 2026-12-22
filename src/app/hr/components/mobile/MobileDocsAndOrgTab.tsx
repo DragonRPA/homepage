@@ -177,7 +177,7 @@ export function MobileDocsAndOrgTab({
       });
       await onRefresh();
       setSignatureDataUrl("");
-      onNotify("근로계약서 전자서명 제출 완료");
+      onNotify("근로계약서 전자서명 체결 완료");
     } catch (err) {
       onError(err instanceof Error ? err.message : "요청 처리 실패");
     } finally {
@@ -396,9 +396,17 @@ export function MobileDocsAndOrgTab({
                         </span>
                         <span className="text-[11px] text-[var(--hr-ink-sub)] whitespace-nowrap">
                           {activeContract.signedAt
-                            ? activeContract.signedAt.slice(0, 16).replace("T", " ")
+                            ? activeContract.signedAt.slice(0, 19).replace("T", " ")
                             : "-"}
                         </span>
+                      </div>
+                      <div className="text-[11px] font-mono text-[var(--hr-muted)] flex flex-col gap-0.5">
+                        <span>서명자 IP: {activeContract.signerIp || "-"}</span>
+                        {activeContract.documentHash ? (
+                          <span className="truncate">
+                            문서해시(SHA-256): {activeContract.documentHash}
+                          </span>
+                        ) : null}
                       </div>
                       {activeContract.signatureDataUrl ? (
                         <div className="p-2 border border-[var(--hr-border)] rounded bg-[var(--hr-tint)] flex justify-center">

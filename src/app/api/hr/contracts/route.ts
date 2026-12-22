@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { ensureHrStandaloneSchema } from "@/lib/hrStandaloneSchema";
 import { getErpPool } from "@/lib/supabaseErp";
@@ -271,7 +272,11 @@ export async function POST(req: Request) {
         id: number;
         employee_id: number;
         status: string;
-      }>(`SELECT id, employee_id, status FROM hr_sa_contracts WHERE id = $1`, [id]);
+        rendered_body: string;
+      }>(
+        `SELECT id, employee_id, status, rendered_body FROM hr_sa_contracts WHERE id = $1`,
+        [id]
+      );
 
       const contract = checkRes.rows[0];
       if (!contract) {
@@ -295,17 +300,38 @@ export async function POST(req: Request) {
         );
       }
 
+      const signedAtIso = new Date().toISOString();
+      const signerUserAgent = String(req.headers.get("user-agent") || "").slice(0, 250);
+      const documentHash = crypto
+        .createHash("sha256")
+        .update(
+          [
+            id,
+            contract.employee_id,
+            contract.rendered_body,
+            signedAtIso,
+            clientIp,
+          ].join("|")
+        )
+        .digest("hex");
+
       await pool.query(
         `UPDATE hr_sa_contracts
          SET status = 'SIGNED',
-             signed_at = NOW(),
-             signature_data_url = $2,
-             signer_ip = $3
+             signed_at = $2::timestamptz,
+             signature_data_url = $3,
+             signer_ip = $4,
+             signer_user_agent = $5,
+             document_hash = $6
          WHERE id = $1`,
-        [id, signatureDataUrl, clientIp]
+        [id, signedAtIso, signatureDataUrl, clientIp, signerUserAgent, documentHash]
       );
 
-      return NextResponse.json({ success: true });
+      return NextResponse.json({
+        success: true,
+        signedAt: signedAtIso,
+        documentHash,
+      });
     }
 
     if (action === "ISSUE_CERTIFICATE") {

@@ -535,6 +535,8 @@ export interface HrContractDoc {
   signedAt: string | null;
   signatureDataUrl: string;
   signerIp: string;
+  signerUserAgent?: string;
+  documentHash?: string;
 }
 
 export interface HrCertificateIssue {

@@ -395,6 +395,9 @@ async function initSchemaAndSeedInternal(): Promise<void> {
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       );
 
+      ALTER TABLE hr_sa_contracts ADD COLUMN IF NOT EXISTS signer_user_agent VARCHAR(255) NOT NULL DEFAULT '';
+      ALTER TABLE hr_sa_contracts ADD COLUMN IF NOT EXISTS document_hash VARCHAR(64) NOT NULL DEFAULT '';
+
       CREATE TABLE IF NOT EXISTS hr_sa_certificates (
         id SERIAL PRIMARY KEY,
         issue_no VARCHAR(40) NOT NULL UNIQUE,

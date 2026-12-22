@@ -1017,6 +1017,8 @@ export async function GET(req: Request) {
       signedAt: toIsoOrNull(r.signed_at),
       signatureDataUrl: String(r.signature_data_url || ""),
       signerIp: String(r.signer_ip || ""),
+      signerUserAgent: String(r.signer_user_agent || ""),
+      documentHash: String(r.document_hash || ""),
     }));
 
     const certificates: HrCertificateIssue[] = certsRes.rows.map((r) => ({

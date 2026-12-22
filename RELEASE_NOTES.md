@@ -1,5 +1,14 @@
 # Release Notes
 
+## [v0.6.2.Build.2] - 2026-12-22 12:54
+
+### 📝 `/hr` 전자 근로계약서 타임스탬프·SHA-256 무결성 해시 부인방지 증적 저장
+- **전자 근로계약서 체결 시 부인방지 증적 자동 기록 (`hrStandaloneSchema.ts`, `/api/hr/contracts`)**:
+  - 체결 시점의 정확 타임스탬프(`signed_at`), 서명자 접속IP(`signer_ip`), 서명 단말 정보(`signer_user_agent`) 및 계약 본문·당사자·체결시각·IP 조합 **SHA-256 무결성 해시(`document_hash`)**를 영구 저장
+  - PC `계약·증명서` 상세·A4 인쇄 및 모바일 `근로계약서` 체결 화면에 서명 타임스탬프, 접속IP, SHA-256 해시 표출 (미도입 6자리 인증번호 전송 절차 제외)
+- **코드 명세 SSOT 동기화 (`docs/CODE_FILE_SPECIFICATION.md`, `docs/code_file_manifest.json`)**:
+  - 대상 366개 파일 1:1 정합성 검증 통과
+
 ## [v0.6.2.Build.1] - 2026-12-22 12:32
 
 ### 🔐 `/hr` 권한그룹·메뉴표시 통제, WebAuthn(지문·Face ID) 출퇴근 생체인증 및 PC 고정 레이아웃 배포

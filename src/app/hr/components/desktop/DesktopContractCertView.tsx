@@ -493,27 +493,32 @@ export function DesktopContractCertView({
 
                     {selectedContract.status === "SIGNED" ? (
                       <div className="hr-subbar p-3 flex flex-wrap items-center justify-between gap-3">
-                        <div className="flex flex-col gap-1 text-xs">
+                        <div className="flex flex-col gap-1 text-xs min-w-0">
                           <span className="font-bold text-[var(--hr-success)] whitespace-nowrap">
-                            전자서명 체결 완료
+                            전자서명 체결 완료 (부인방지 증적 저장됨)
                           </span>
                           <span className="font-mono text-[var(--hr-ink-sub)] whitespace-nowrap">
-                            서명일시:{" "}
+                            서명 타임스탬프:{" "}
                             {selectedContract.signedAt
                               ? selectedContract.signedAt
-                                  .slice(0, 16)
+                                  .slice(0, 19)
                                   .replace("T", " ")
                               : "-"}
                           </span>
                           <span className="font-mono text-[var(--hr-ink-sub)] whitespace-nowrap">
                             서명자 접속IP: {selectedContract.signerIp || "-"}
                           </span>
+                          {selectedContract.documentHash ? (
+                            <span className="font-mono text-[11px] text-[var(--hr-ink-muted)] truncate">
+                              무결성 해시(SHA-256): {selectedContract.documentHash}
+                            </span>
+                          ) : null}
                         </div>
                         {selectedContract.signatureDataUrl ? (
                           <img
                             src={selectedContract.signatureDataUrl}
                             alt="체결된 전자서명"
-                            className="h-16 w-44 object-contain border border-[var(--hr-border-strong)] rounded bg-[var(--hr-paper)] p-1"
+                            className="h-16 w-44 object-contain border border-[var(--hr-border-strong)] rounded bg-[var(--hr-paper)] p-1 shrink-0"
                           />
                         ) : null}
                       </div>

@@ -1,7 +1,7 @@
 /**
  * /hr 규정 엑셀 내보내기·양식 내려받기·업로드 파싱 유틸리티
  * - xlsx 라이브러리는 실행 시점에 동적 로드하여 초기 번들을 유지한다.
- * - 내보내기 시 행키(rowKey)를 포함하여 개정 엑셀 재업로드 시 신구조문 1:1 대조를 보장한다.
+ * - 내보내기 파일과 업로드 양식은 동일한 8개 열(장, 조, 조의, 명칭, 항, 내용, 시행일, 삭제여부)을 사용한다.
  */
 
 import { newClauseRowKey } from "./hrRegulationDomain";
@@ -102,7 +102,6 @@ export async function exportRegulationClausesToXlsx(params: {
     : params.clauses.filter((c) => !c.isDeleted);
 
   const rows = list.map((c) => ({
-    행키: c.rowKey,
     장: c.chapter,
     조: c.articleNo,
     조의: c.articleSub,
@@ -115,7 +114,6 @@ export async function exportRegulationClausesToXlsx(params: {
 
   const ws = XLSX.utils.json_to_sheet(rows);
   ws["!cols"] = [
-    { wch: 16 },
     { wch: 24 },
     { wch: 8 },
     { wch: 8 },

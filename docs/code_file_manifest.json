@@ -1,10 +1,10 @@
 {
   "schemaVersion": "1.0.0",
   "targetRoute": "https://www.dragonrpa.co.kr/erp",
-  "specFingerprint": "a3e0d231e016f8cd",
+  "specFingerprint": "2652b944de2fc3e5",
   "summary": {
     "totalErpFiles": 380,
-    "totalLines": 217156,
+    "totalLines": 217154,
     "totalKB": 11460.9,
     "godFileCount": 3,
     "largeStaticDataCount": 3,
@@ -68,7 +68,7 @@
       "key": "L8_DOMAIN_LIBS",
       "label": "공통 도메인·보안·연동 라이브러리 계층",
       "fileCount": 66,
-      "totalLines": 24720,
+      "totalLines": 24718,
       "totalKB": 887.3
     },
     {
@@ -11124,9 +11124,9 @@
     },
     {
       "path": "src/lib/hrRegulationExcel.ts",
-      "lines": 319,
-      "sizeBytes": 10194,
-      "sizeKB": 10,
+      "lines": 317,
+      "sizeBytes": 10178,
+      "sizeKB": 9.9,
       "layer": "L8_DOMAIN_LIBS",
       "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
       "menuId": "HR_REGULATION",

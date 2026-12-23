@@ -291,15 +291,34 @@ export async function POST(req: Request) {
       const devInfoRes = await pool.query<{
         registered_device_uid: string;
         registered_device_label: string;
+        work_location_id: number | null;
+        work_location_ids: string;
+        dept_work_location_id: number | null;
       }>(
-        `SELECT COALESCE(registered_device_uid, '') AS registered_device_uid,
-                COALESCE(registered_device_label, '') AS registered_device_label
-         FROM hr_sa_employees
-         WHERE id = $1
+        `SELECT COALESCE(e.registered_device_uid, '') AS registered_device_uid,
+                COALESCE(e.registered_device_label, '') AS registered_device_label,
+                e.work_location_id,
+                COALESCE(e.work_location_ids, '') AS work_location_ids,
+                d.work_location_id AS dept_work_location_id
+         FROM hr_sa_employees e
+         LEFT JOIN hr_sa_departments d ON d.id = e.department_id
+         WHERE e.id = $1
          LIMIT 1`,
         [meId]
       );
-      const registeredDeviceUid = String(devInfoRes.rows[0]?.registered_device_uid || "");
+      const devInfo = devInfoRes.rows[0];
+      const registeredDeviceUid = String(devInfo?.registered_device_uid || "");
+      const assignedLocIdSet = new Set<number>();
+      if (devInfo?.work_location_id) assignedLocIdSet.add(Number(devInfo.work_location_id));
+      for (const s of String(devInfo?.work_location_ids || "").split(",")) {
+        const n = Number(s.trim());
+        if (Number.isInteger(n) && n > 0) assignedLocIdSet.add(n);
+      }
+      if (assignedLocIdSet.size === 0 && devInfo?.dept_work_location_id) {
+        assignedLocIdSet.add(Number(devInfo.dept_work_location_id));
+      }
+      const assignedLocIds = Array.from(assignedLocIdSet);
+      const selectedWorkLocationId = Number(body.workLocationId || 0);
 
       // 1. 타인 계정에 등록된 단말기에서 대리 출퇴근 시도 적발 및 차단
       if (attemptedDeviceUid) {
@@ -499,11 +518,46 @@ export async function POST(req: Request) {
         }
       }
 
+      // 지정된 근무지가 있는 임직원은 본인에게 지정된 근무지 중에서만 출퇴근 가능
+      let targetLocations = locations;
+      if (assignedLocIds.length > 0) {
+        const assignedRealLocations = locations.filter((l) =>
+          assignedLocIds.includes(l.id)
+        );
+        if (assignedRealLocations.length > 0) {
+          if (selectedWorkLocationId > 0) {
+            if (!assignedLocIds.includes(selectedWorkLocationId)) {
+              return NextResponse.json(
+                {
+                  success: false,
+                  error:
+                    "본인에게 지정된 근무지가 아닙니다. 지정된 근무지 중에서 선택하십시오.",
+                },
+                { status: 403 }
+              );
+            }
+            targetLocations = assignedRealLocations.filter(
+              (l) => l.id === selectedWorkLocationId
+            );
+          } else if (assignedRealLocations.length === 1) {
+            targetLocations = assignedRealLocations;
+          } else {
+            return NextResponse.json(
+              {
+                success: false,
+                error: "출퇴근할 지정 근무지를 선택하십시오.",
+              },
+              { status: 400 }
+            );
+          }
+        }
+      }
+
       const evalResult = evaluateAttendanceVerification({
         lat,
         lng,
         clientIp: effectiveClientIp,
-        locations,
+        locations: targetLocations,
       });
 
       const todayYmd = getKstTodayYmd();

@@ -103,15 +103,49 @@ export function MobilePunchTab({
     [data.leavePromotions, data.user.id]
   );
 
+  const assignedLocations = useMemo(() => {
+    const ids = new Set<number>();
+    if (data.myCard.workLocationId) ids.add(data.myCard.workLocationId);
+    for (const lid of data.myCard.workLocationIds ?? []) {
+      if (lid > 0) ids.add(lid);
+    }
+    if (ids.size === 0) return [];
+    return data.locations.filter((l) => ids.has(l.id));
+  }, [data.myCard.workLocationId, data.myCard.workLocationIds, data.locations]);
+
+  const [selectedLocationId, setSelectedLocationId] = useState<number | null>(
+    () => assignedLocations[0]?.id ?? null
+  );
+
+  useEffect(() => {
+    if (assignedLocations.length === 0) {
+      setSelectedLocationId(null);
+    } else if (
+      !selectedLocationId ||
+      !assignedLocations.some((l) => l.id === selectedLocationId)
+    ) {
+      setSelectedLocationId(assignedLocations[0].id);
+    }
+  }, [assignedLocations, selectedLocationId]);
+
+  const targetLocationsForEval = useMemo(() => {
+    if (assignedLocations.length === 0) return data.locations;
+    if (selectedLocationId) {
+      const picked = assignedLocations.find((l) => l.id === selectedLocationId);
+      if (picked) return [picked];
+    }
+    return assignedLocations;
+  }, [assignedLocations, selectedLocationId, data.locations]);
+
   const evaluation = useMemo(
     () =>
       evaluateAttendanceVerification({
         lat: coords?.lat,
         lng: coords?.lng,
         clientIp: data.clientIp,
-        locations: data.locations,
+        locations: targetLocationsForEval,
       }),
-    [coords, data.clientIp, data.locations]
+    [coords, data.clientIp, targetLocationsForEval]
   );
 
   const today = data.todayAttendance;
@@ -179,6 +213,7 @@ export function MobilePunchTab({
             punchType,
             biometricToken,
             deviceUid,
+            workLocationId: selectedLocationId,
             lat: coords?.lat ?? null,
             lng: coords?.lng ?? null,
             latitude: coords?.lat ?? null,
@@ -257,6 +292,31 @@ export function MobilePunchTab({
       </section>
 
       <section className="py-3 border-b border-[var(--hr-line)] flex flex-col gap-3">
+        {assignedLocations.length === 1 ? (
+          <div className="flex items-center justify-between gap-2 text-xs">
+            <span className="text-[var(--hr-muted)] whitespace-nowrap shrink-0">
+              지정 근무지
+            </span>
+            <span className="font-bold text-[var(--hr-ink)] truncate">
+              {assignedLocations[0].name}
+            </span>
+          </div>
+        ) : assignedLocations.length > 1 ? (
+          <HrField label={`출퇴근 근무지 선택 (지정 ${assignedLocations.length}곳)`} required>
+            <select
+              value={selectedLocationId ?? ""}
+              onChange={(e) => setSelectedLocationId(Number(e.target.value) || null)}
+              className="hr-select w-full"
+            >
+              {assignedLocations.map((loc) => (
+                <option key={loc.id} value={loc.id}>
+                  {loc.name}
+                </option>
+              ))}
+            </select>
+          </HrField>
+        ) : null}
+
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0 text-xs whitespace-nowrap">
             <span
@@ -295,9 +355,11 @@ export function MobilePunchTab({
             </div>
             {(() => {
               const targetLoc =
-                data.locations.find(
+                targetLocationsForEval.find(
                   (l) => l.name === evaluation.matchedLocationName
-                ) ?? data.locations.find((l) => l.isActive) ?? data.locations[0];
+                ) ??
+                targetLocationsForEval.find((l) => l.isActive) ??
+                targetLocationsForEval[0];
               return (
                 <HrLocationMap
                   latitude={targetLoc ? targetLoc.latitude : coords.lat}

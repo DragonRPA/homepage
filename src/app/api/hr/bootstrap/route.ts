@@ -894,6 +894,19 @@ export async function GET(req: Request) {
           ? Number(r.company_id)
           : null;
       const { empType, effectiveLocId, loc, rule } = resolveEmpRule(r);
+      const rawMultiLocIds = String(r.work_location_ids || "")
+        .split(",")
+        .map((s) => Number(s.trim()))
+        .filter((n) => Number.isInteger(n) && n > 0);
+      const assignedLocIdSet = new Set<number>();
+      if (effectiveLocId) assignedLocIdSet.add(effectiveLocId);
+      for (const lid of rawMultiLocIds) assignedLocIdSet.add(lid);
+      const workLocationIds = Array.from(assignedLocIdSet).filter((lid) =>
+        locById.has(lid)
+      );
+      const workLocationNames = workLocationIds
+        .map((lid) => locById.get(lid)?.name || "")
+        .filter(Boolean);
       return {
         id,
         companyId,
@@ -926,6 +939,8 @@ export async function GET(req: Request) {
         wageType: String(r.wage_type || "MONTHLY").toUpperCase() as HrWageType,
         workLocationId: effectiveLocId,
         workLocationName: loc?.name || "",
+        workLocationIds,
+        workLocationNames,
         scheduleId: r.schedule_id !== null ? Number(r.schedule_id) : null,
         scheduleName: rule.ruleLabel,
         scheduledStart: rule.startTime,

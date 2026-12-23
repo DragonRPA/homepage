@@ -382,6 +382,8 @@ export interface HrEmployeePublic {
   wageType: HrWageType;
   workLocationId: number | null;
   workLocationName: string;
+  workLocationIds?: number[];
+  workLocationNames?: string[];
   scheduleId: number | null;
   scheduleName: string;
   scheduledStart: string;

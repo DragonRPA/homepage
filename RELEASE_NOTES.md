@@ -1,5 +1,14 @@
 # Release Notes
 
+## [v0.7.3.Build.2] - 2026-12-24 04:56
+
+### 📍 `/hr` 임직원 복수 근무지(N개) 지정 및 웹앱 지정 근무지 한정 출퇴근 구현
+- **직원정보 다중 근무지 지정 (`hrStandaloneSchema.ts`, `hrStandaloneTypes.ts`, `/api/hr/organization`, `/api/hr/bootstrap`, `DesktopOrgDirectoryView.tsx`)**:
+  - `hr_sa_employees.work_location_ids` 컬럼 추가 및 PC `조직·구성원` 인사카드에 `주 근무 사업장` + `순회 추가 근무지(복수 체크)` UI 구현 (일반 직원은 1개 유지, 순회 직원은 N개 지정 가능)
+- **웹앱 지정 근무지 선택 및 서버 검증 (`MobilePunchTab.tsx`, `/api/hr/attendance`)**:
+  - 1개 지정 직원은 고정 근무지로 표시, 2개 이상 지정된 순회 직원은 `출퇴근 근무지 선택` 드롭다운에서 본인에게 지정된 근무지 중에서만 선택해 출근·퇴근 가능
+  - 서버 API에서도 미지정 타 근무지 요청 시 `HTTP 403` 차단 및 선택된 지정 근무지 기준 GPS·IP 인증 적용
+
 ## [v0.7.3.Build.1] - 2026-12-24 03:03
 
 ### 🔍 `/hr` PC 근태 현황 `부정근태 자동검사` 6대 교차 대조 기능 추가

@@ -87,6 +87,8 @@ export function DesktopOrgDirectoryView({
   const [empType, setEmpType] = useState<HrEmploymentType>("REGULAR");
   const [empWageType, setEmpWageType] = useState<HrWageType>("MONTHLY");
   const [empWorkLocId, setEmpWorkLocId] = useState<string>("");
+  const [empExtraWorkLocIds, setEmpExtraWorkLocIds] = useState<number[]>([]);
+  const [extraLocPickerOpen, setExtraLocPickerOpen] = useState(false);
   const [empScheduleId, setEmpScheduleId] = useState<string>("");
   const [empHireDate, setEmpHireDate] = useState(() => getKstTodayYmd());
   const [empResignDate, setEmpResignDate] = useState("");
@@ -198,6 +200,8 @@ export function DesktopOrgDirectoryView({
       setEmpType("REGULAR");
       setEmpWageType("MONTHLY");
       setEmpWorkLocId("");
+      setEmpExtraWorkLocIds([]);
+      setExtraLocPickerOpen(false);
       setEmpScheduleId(
         data.schedules[0] ? String(data.schedules[0].id) : ""
       );
@@ -241,6 +245,12 @@ export function DesktopOrgDirectoryView({
     setEmpType(card.employmentType || "REGULAR");
     setEmpWageType(card.wageType || "MONTHLY");
     setEmpWorkLocId(card.workLocationId !== null ? String(card.workLocationId) : "");
+    const primaryId = card.workLocationId;
+    const extras = (card.workLocationIds ?? []).filter(
+      (lid) => lid !== primaryId
+    );
+    setEmpExtraWorkLocIds(extras);
+    setExtraLocPickerOpen(extras.length > 0);
     setEmpScheduleId(card.scheduleId !== null ? String(card.scheduleId) : "");
     setEmpHireDate(card.hireDate);
     setEmpResignDate(card.resignDate || "");
@@ -660,6 +670,12 @@ export function DesktopOrgDirectoryView({
             employmentType: empType,
             wageType: empWageType,
             workLocationId: empWorkLocId ? Number(empWorkLocId) : null,
+            workLocationIds: Array.from(
+              new Set([
+                ...(empWorkLocId ? [Number(empWorkLocId)] : []),
+                ...empExtraWorkLocIds,
+              ])
+            ),
             scheduleId: empScheduleId ? Number(empScheduleId) : null,
             hireDate: empHireDate,
             resignDate: empResignDate,
@@ -1414,13 +1430,103 @@ export function DesktopOrgDirectoryView({
                     </select>
                   </HrField>
                   <HrField label="주 근무 사업장">
-                    <select value={empWorkLocId} onChange={(e) => setEmpWorkLocId(e.target.value)} disabled={!isManagerOrAdmin} className="hr-select w-full">
+                    <select
+                      value={empWorkLocId}
+                      onChange={(e) => {
+                        const next = e.target.value;
+                        setEmpWorkLocId(next);
+                        if (next) {
+                          setEmpExtraWorkLocIds((prev) =>
+                            prev.filter((lid) => lid !== Number(next))
+                          );
+                        }
+                      }}
+                      disabled={!isManagerOrAdmin}
+                      className="hr-select w-full"
+                    >
                       <option value="">부서연동/미지정</option>
                       {data.locations.map((loc) => (
                         <option key={loc.id} value={String(loc.id)}>{loc.name}</option>
                       ))}
                     </select>
                   </HrField>
+                  <div className="sm:col-span-2 flex flex-col gap-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="hr-label">
+                        순회 추가 근무지 ({empExtraWorkLocIds.length}곳 추가 · 총{" "}
+                        {(empWorkLocId ? 1 : 0) + empExtraWorkLocIds.length}곳 지정)
+                      </span>
+                      {isManagerOrAdmin ? (
+                        <button
+                          type="button"
+                          onClick={() => setExtraLocPickerOpen((prev) => !prev)}
+                          className="hr-btn hr-btn-sm whitespace-nowrap"
+                        >
+                          {extraLocPickerOpen ? "접기" : "근무지 추가 선택"}
+                        </button>
+                      ) : null}
+                    </div>
+                    {empExtraWorkLocIds.length > 0 ? (
+                      <div className="flex flex-wrap gap-1">
+                        {empExtraWorkLocIds.map((lid) => {
+                          const locObj = data.locations.find((l) => l.id === lid);
+                          return (
+                            <span
+                              key={lid}
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-[var(--hr-border)] bg-[var(--hr-bg-sub)] text-[11px] whitespace-nowrap"
+                            >
+                              <span>{locObj?.name || `#${lid}`}</span>
+                              {isManagerOrAdmin ? (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setEmpExtraWorkLocIds((prev) =>
+                                      prev.filter((v) => v !== lid)
+                                    )
+                                  }
+                                  className="text-[var(--hr-danger)] font-bold"
+                                >
+                                  ×
+                                </button>
+                              ) : null}
+                            </span>
+                          );
+                        })}
+                      </div>
+                    ) : null}
+                    {extraLocPickerOpen && isManagerOrAdmin ? (
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 p-2 rounded border border-[var(--hr-border)] bg-[var(--hr-bg-sub)] max-h-36 overflow-auto">
+                        {data.locations
+                          .filter((l) => String(l.id) !== empWorkLocId)
+                          .map((loc) => {
+                            const checked = empExtraWorkLocIds.includes(loc.id);
+                            return (
+                              <label
+                                key={loc.id}
+                                className="flex items-center gap-1.5 text-[11px] whitespace-nowrap truncate"
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={checked}
+                                  onChange={(e) => {
+                                    if (e.target.checked) {
+                                      setEmpExtraWorkLocIds((prev) =>
+                                        prev.includes(loc.id) ? prev : [...prev, loc.id]
+                                      );
+                                    } else {
+                                      setEmpExtraWorkLocIds((prev) =>
+                                        prev.filter((v) => v !== loc.id)
+                                      );
+                                    }
+                                  }}
+                                />
+                                <span className="truncate">{loc.name}</span>
+                              </label>
+                            );
+                          })}
+                      </div>
+                    ) : null}
+                  </div>
                   <HrField label="시급 원">
                     <input type="number" min={0} step={100} value={empHourlyWage} onChange={(e) => setEmpHourlyWage(Number(e.target.value))} disabled={!isManagerOrAdmin} className="hr-input w-full font-mono" />
                   </HrField>

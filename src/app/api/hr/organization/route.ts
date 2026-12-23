@@ -671,6 +671,26 @@ export async function POST(req: Request) {
           ? Boolean(existingEmp.ot_approval_required)
           : true;
 
+      const parsedWorkLocationIds: number[] = Array.isArray(body.workLocationIds)
+        ? Array.from(
+            new Set(
+              body.workLocationIds
+                .map((v) => Number(v))
+                .filter((n) => Number.isInteger(n) && n > 0)
+            )
+          )
+        : workLocationId
+        ? [workLocationId]
+        : [];
+      const effectivePrimaryLocId = workLocationId ?? parsedWorkLocationIds[0] ?? null;
+      const mergedWorkLocationIds = Array.from(
+        new Set([
+          ...(effectivePrimaryLocId ? [effectivePrimaryLocId] : []),
+          ...parsedWorkLocationIds,
+        ])
+      );
+      const workLocationIdsCsv = mergedWorkLocationIds.join(",");
+
       if (id > 0) {
         if (rawPassword) {
           const passwordHash = hashPassword(rawPassword);
@@ -760,6 +780,22 @@ export async function POST(req: Request) {
               { status: 404 }
             );
           }
+          await pool.query(
+            `UPDATE hr_sa_employees SET work_location_id = $2, work_location_ids = $3 WHERE id = $1`,
+            [id, effectivePrimaryLocId, workLocationIdsCsv]
+          );
+          if (companyId) {
+            await pool.query(
+              `UPDATE hr_sa_employees SET company_id = $2 WHERE id = $1`,
+              [id, companyId]
+            );
+          }
+          if (permissionGroupId) {
+            await pool.query(
+              `UPDATE hr_sa_employees SET permission_group_id = $2 WHERE id = $1`,
+              [id, permissionGroupId]
+            );
+          }
           return NextResponse.json({ success: true, id: Number(upd.rows[0].id) });
         }
 
@@ -847,6 +883,10 @@ export async function POST(req: Request) {
             { status: 404 }
           );
         }
+        await pool.query(
+          `UPDATE hr_sa_employees SET work_location_id = $2, work_location_ids = $3 WHERE id = $1`,
+          [id, effectivePrimaryLocId, workLocationIdsCsv]
+        );
         if (companyId) {
           await pool.query(
             `UPDATE hr_sa_employees SET company_id = $2 WHERE id = $1`,
@@ -951,6 +991,10 @@ export async function POST(req: Request) {
       );
 
       const newEmpId = Number(ins.rows[0].id);
+      await pool.query(
+        `UPDATE hr_sa_employees SET work_location_id = $2, work_location_ids = $3 WHERE id = $1`,
+        [newEmpId, effectivePrimaryLocId, workLocationIdsCsv]
+      );
       if (companyId) {
         await pool.query(
           `UPDATE hr_sa_employees SET company_id = $2 WHERE id = $1`,

@@ -1,5 +1,15 @@
 # Release Notes
 
+## [v0.6.4.Build.2] - 2026-12-23 11:56
+
+### 👤 `/hr` 테스터 사원 5명(인사관리자 1·일반임직원 4) 등록 및 PC·웹앱 공통 로그인 화면 반영
+- **운영 DB 테스터 계정 5명 등록 완료**:
+  - 인사관리자 1명(`hrmanager` / 박인사 · `(주)원데이타` 경영지원팀), 일반임직원 4명(`tester01` 김테스트, `tester02` 이테스트, `tester03` 박테스트, `tester04` 최테스트)
+- **PC·모바일 웹앱 공통 로그인 화면 개편 (`src/app/hr/components/desktop/HrLoginScreen.tsx`)**:
+  - 총괄관리자(`hradmin`) + 인사관리자 1명 + 일반임직원 4명(총 6명) 테스트 계정 목록 표출 (PC 고밀도 테이블 / 모바일 1열 리스트 반응형 지원)
+- **코드 명세 SSOT 동기화 (`docs/CODE_FILE_SPECIFICATION.md`, `docs/code_file_manifest.json`)**:
+  - 대상 367개 파일 1:1 정합성 검증 통과
+
 ## [v0.6.4.Build.1] - 2026-12-23 11:30
 
 ### ✍️ `/hr` 계약 유형별 근로계약서 5종·비밀유지서약서(NDA), 모바일 지문·Face ID 체결 및 통장·신분증 업로드 구현

@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0.0",
   "targetRoute": "https://www.dragonrpa.co.kr/erp",
-  "specFingerprint": "f78dc98338fc364d",
+  "specFingerprint": "39259b9ed057ccfb",
   "summary": {
     "totalErpFiles": 367,
-    "totalLines": 208515,
-    "totalKB": 11144.5,
+    "totalLines": 208593,
+    "totalKB": 11147.8,
     "godFileCount": 3,
     "largeStaticDataCount": 3,
     "highCouplingHubCount": 34,
@@ -33,8 +33,8 @@
       "key": "L3_UI_TABS",
       "label": "메뉴 탭 화면 계층",
       "fileCount": 48,
-      "totalLines": 41100,
-      "totalKB": 1687.5
+      "totalLines": 41178,
+      "totalKB": 1690.8
     },
     {
       "key": "L4_UI_SUBMODULES",
@@ -8255,9 +8255,9 @@
     },
     {
       "path": "src/app/hr/components/desktop/HrLoginScreen.tsx",
-      "lines": 203,
-      "sizeBytes": 6936,
-      "sizeKB": 6.8,
+      "lines": 281,
+      "sizeBytes": 10315,
+      "sizeKB": 10.1,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
       "menuId": "HR_AUTH",

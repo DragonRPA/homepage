@@ -15,9 +15,11 @@ interface QuickAccountItem {
   loginId: string;
   employeeNo: string;
   name: string;
+  companyName: string;
   departmentName: string;
   positionName: string;
   roleCode: HrRoleCode;
+  roleBadgeLabel: string;
 }
 
 const TEST_ACCOUNTS: QuickAccountItem[] = [
@@ -25,41 +27,61 @@ const TEST_ACCOUNTS: QuickAccountItem[] = [
     loginId: "hradmin",
     employeeNo: "HR-2024-001",
     name: "이정용",
-    departmentName: "경영총괄본부",
-    positionName: "대표이사",
+    companyName: "(주)원데이타",
+    departmentName: "IT사업본부 SI팀",
+    positionName: "개발자",
     roleCode: "ADMIN",
+    roleBadgeLabel: HR_ROLE_LABELS.ADMIN,
   },
   {
     loginId: "hrmanager",
-    employeeNo: "HR-2024-002",
-    name: "박서연",
-    departmentName: "인사총무팀",
-    positionName: "인사팀장",
+    employeeNo: "TEST-HR-001",
+    name: "박인사",
+    companyName: "(주)원데이타",
+    departmentName: "경영지원팀",
+    positionName: "과장 · 인사관리자",
     roleCode: "MANAGER",
+    roleBadgeLabel: "인사관리자",
   },
   {
-    loginId: "emp01",
-    employeeNo: "HR-2025-003",
-    name: "김민준",
-    departmentName: "기술개발팀",
-    positionName: "선임연구원",
-    roleCode: "EMPLOYEE",
-  },
-  {
-    loginId: "emp02",
-    employeeNo: "HR-2025-004",
-    name: "정하윤",
-    departmentName: "현장운영팀",
-    positionName: "대리",
-    roleCode: "EMPLOYEE",
-  },
-  {
-    loginId: "emp03",
-    employeeNo: "HR-2026-005",
-    name: "최도현",
-    departmentName: "기업영업팀",
+    loginId: "tester01",
+    employeeNo: "TEST-EMP-001",
+    name: "김테스트",
+    companyName: "(주)원데이타",
+    departmentName: "경영지원팀",
     positionName: "사원",
     roleCode: "EMPLOYEE",
+    roleBadgeLabel: "일반임직원",
+  },
+  {
+    loginId: "tester02",
+    employeeNo: "TEST-EMP-002",
+    name: "이테스트",
+    companyName: "베이글리스트",
+    departmentName: "베이글본점",
+    positionName: "사원",
+    roleCode: "EMPLOYEE",
+    roleBadgeLabel: "일반임직원",
+  },
+  {
+    loginId: "tester03",
+    employeeNo: "TEST-EMP-003",
+    name: "박테스트",
+    companyName: "베이글리스트",
+    departmentName: "롯데평촌",
+    positionName: "파트너(파트타임)",
+    roleCode: "EMPLOYEE",
+    roleBadgeLabel: "일반임직원",
+  },
+  {
+    loginId: "tester04",
+    employeeNo: "TEST-EMP-004",
+    name: "최테스트",
+    companyName: "라크루뜨 서울",
+    departmentName: "라크루뜨 서울",
+    positionName: "사원",
+    roleCode: "EMPLOYEE",
+    roleBadgeLabel: "일반임직원",
   },
 ];
 
@@ -138,18 +160,74 @@ export function HrLoginScreen({ onLoginSuccess, onError }: HrLoginScreenProps) {
           </form>
 
           <div className="lg:col-span-7 flex flex-col gap-2.5">
-            <div className="text-xs font-bold text-[var(--hr-ink)] whitespace-nowrap">테스트 계정</div>
-            <div className="hr-grid-wrap">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold text-[var(--hr-ink)] whitespace-nowrap">
+                테스트 계정 ({TEST_ACCOUNTS.length}명)
+              </span>
+              <span className="text-[11px] font-mono text-[var(--hr-muted)] whitespace-nowrap">
+                공통 비밀번호: hr1234!
+              </span>
+            </div>
+
+            {/* 모바일 웹앱용 1열 리스트 */}
+            <div className="flex flex-col divide-y divide-[var(--hr-line)] border border-[var(--hr-line)] rounded sm:hidden">
+              {TEST_ACCOUNTS.map((acc) => {
+                const isBusy = submittingId === acc.loginId;
+                const roleTone =
+                  acc.roleCode === "ADMIN"
+                    ? "alert"
+                    : acc.roleCode === "MANAGER"
+                    ? "accent"
+                    : "neutral";
+                return (
+                  <div
+                    key={acc.loginId}
+                    className="p-2.5 flex items-center justify-between gap-2"
+                  >
+                    <div className="flex flex-col gap-0.5 min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-xs font-bold text-[var(--hr-ink)] whitespace-nowrap">
+                          {acc.name}
+                        </span>
+                        <span className="text-[11px] font-mono text-[var(--hr-muted)] whitespace-nowrap">
+                          {acc.loginId}
+                        </span>
+                        <HrBadge label={acc.roleBadgeLabel} tone={roleTone} />
+                      </div>
+                      <span className="text-[11px] text-[var(--hr-muted)] truncate">
+                        {acc.companyName} · {acc.departmentName} · {acc.positionName}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={submittingId !== null}
+                      onClick={() => {
+                        setLoginId(acc.loginId);
+                        setPassword("hr1234!");
+                        void executeLogin(acc.loginId, "hr1234!");
+                      }}
+                      className="hr-btn hr-btn-primary hr-btn-sm shrink-0"
+                    >
+                      <LogIn className="w-3 h-3" />
+                      <span>{isBusy ? "접속 중" : "접속"}</span>
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* PC용 고밀도 테이블 */}
+            <div className="hidden sm:block hr-grid-wrap">
               <table className="hr-grid">
                 <thead>
                   <tr>
                     <th>접속</th>
                     <th>아이디</th>
                     <th>성명</th>
+                    <th>소속</th>
                     <th>부서</th>
-                    <th>직책·직급</th>
-                    <th>권한</th>
-                    <th>사번</th>
+                    <th>직급·직책</th>
+                    <th>구분</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -179,13 +257,13 @@ export function HrLoginScreen({ onLoginSuccess, onError }: HrLoginScreenProps) {
                           </button>
                         </td>
                         <td className="font-mono">{acc.loginId}</td>
-                        <td>{acc.name}</td>
+                        <td className="font-bold">{acc.name}</td>
+                        <td>{acc.companyName}</td>
                         <td>{acc.departmentName}</td>
                         <td>{acc.positionName}</td>
                         <td>
-                          <HrBadge label={HR_ROLE_LABELS[acc.roleCode]} tone={roleTone} />
+                          <HrBadge label={acc.roleBadgeLabel} tone={roleTone} />
                         </td>
-                        <td className="font-mono">{acc.employeeNo}</td>
                       </tr>
                     );
                   })}

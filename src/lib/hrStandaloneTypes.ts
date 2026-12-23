@@ -105,7 +105,7 @@ export const HR_PERMISSION_MENU_ITEMS: Array<{
   surface: "PC" | "MOBILE";
   label: string;
 }> = [
-  { key: "NOTICE_BOARD_ROOM", surface: "PC", label: "공지·게시판" },
+  { key: "NOTICE_BOARD_ROOM", surface: "PC", label: "공지·게시판·사내규정" },
   { key: "ORG_DIRECTORY", surface: "PC", label: "조직·구성원" },
   { key: "SCHEDULE_LOCATION", surface: "PC", label: "근무 일정·근무지" },
   { key: "ATTENDANCE_LEDGER", surface: "PC", label: "근태 현황" },
@@ -243,7 +243,7 @@ export const HR_DESKTOP_MENUS: Array<{
   group: string;
   label: string;
 }> = [
-  { key: "NOTICE_BOARD_ROOM", group: "사내소통", label: "공지·게시판" },
+  { key: "NOTICE_BOARD_ROOM", group: "사내소통", label: "공지·게시판·사내규정" },
   { key: "ORG_DIRECTORY", group: "조직관리", label: "조직·구성원" },
   { key: "SCHEDULE_LOCATION", group: "근태관리", label: "근무 일정·근무지" },
   { key: "ATTENDANCE_LEDGER", group: "근태관리", label: "근태 현황" },

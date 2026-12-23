@@ -111,8 +111,15 @@ export function MobileRegulationSection({
     }
     setBusy(true);
     try {
+      const qs = new URLSearchParams({ q });
+      if (selected) {
+        qs.set(
+          "companyId",
+          selected.companyId !== null ? String(selected.companyId) : "COMMON"
+        );
+      }
       const res = await hrApiFetch<{ success: true; hits: HrRegulationSearchHit[] }>(
-        `/api/hr/regulations?q=${encodeURIComponent(q)}`
+        `/api/hr/regulations?${qs.toString()}`
       );
       setHits(res.hits);
       setKeywords(splitKeywords(q));
@@ -121,7 +128,7 @@ export function MobileRegulationSection({
     } finally {
       setBusy(false);
     }
-  }, [queryInput, onError]);
+  }, [queryInput, selected, onError]);
 
   const openHit = (h: HrRegulationSearchHit) => {
     setHits(null);

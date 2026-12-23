@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { CalendarPlus, CheckCircle2, DoorOpen, Edit3, Eye, Megaphone, PenSquare, Plus, Trash2, X } from "lucide-react";
+import { BookOpen, CalendarPlus, CheckCircle2, DoorOpen, Edit3, Eye, Megaphone, PenSquare, Plus, Trash2, X } from "lucide-react";
 import { hrApiFetch } from "@/lib/hrClientApi";
 import {
   HR_BOARD_CATEGORY_LABELS,
@@ -10,6 +10,7 @@ import {
   type HrMeetingRoom,
 } from "@/lib/hrStandaloneTypes";
 import { HrBadge, HrField } from "../shared/HrSharedUi";
+import { DesktopRegulationView } from "./DesktopRegulationView";
 import type { HrDesktopViewProps } from "./DesktopAttendanceLedgerView";
 
 const HOUR_SLOTS = [
@@ -34,7 +35,7 @@ export function DesktopNoticeBoardRoomView({
   const isManagerOrAdmin =
     data.user.roleCode === "ADMIN" || data.user.roleCode === "MANAGER";
 
-  const [subTab, setSubTab] = useState<"BOARD" | "ROOMS">("BOARD");
+  const [subTab, setSubTab] = useState<"BOARD" | "REGULATION" | "ROOMS">("BOARD");
   const [busy, setBusy] = useState(false);
 
   // 서브탭 1: 사내공지·사내게시판 상태
@@ -355,19 +356,35 @@ export function DesktopNoticeBoardRoomView({
 
   return (
     <div className="flex flex-col gap-3 h-full">
-      {/* 상단 탭 헤더 (사내공지·사내게시판 전용) */}
+      {/* 상단 탭 헤더 (사내공지·사내게시판 | 사내규정 조회·검색) */}
       <div className="hr-subbar p-1.5 flex items-center gap-1.5">
         <button
           type="button"
           onClick={() => setSubTab("BOARD")}
-          className="hr-btn hr-btn-primary"
+          className={`hr-btn ${subTab === "BOARD" ? "hr-btn-primary" : ""}`}
         >
           <Megaphone className="w-3.5 h-3.5" />
           <span>사내공지·사내게시판</span>
         </button>
+        <button
+          type="button"
+          onClick={() => setSubTab("REGULATION")}
+          className={`hr-btn ${subTab === "REGULATION" ? "hr-btn-primary" : ""}`}
+        >
+          <BookOpen className="w-3.5 h-3.5" />
+          <span>사내규정 조회·검색</span>
+        </button>
       </div>
 
-      {subTab === "BOARD" ? (
+      {subTab === "REGULATION" ? (
+        <DesktopRegulationView
+          data={data}
+          onRefresh={onRefresh}
+          onError={onError}
+          onNotify={onNotify}
+          mode="VIEW_ONLY"
+        />
+      ) : subTab === "BOARD" ? (
         <>
           {/* 1. 좌상단 필터 + 2. 우상단 게시글 작성 */}
           <div className="hr-panel p-3 flex flex-wrap items-end justify-between gap-3">

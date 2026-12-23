@@ -704,7 +704,7 @@ export async function GET(req: Request) {
           r.longitude !== null && r.longitude !== undefined
             ? Number(r.longitude)
             : null,
-        radiusMeters: Number(r.radius_meters || 200),
+        radiusMeters: Number(r.radius_meters || 30),
         allowedIps: String(r.allowed_ips || "")
           .split(",")
           .map((s) => s.trim())
@@ -761,7 +761,7 @@ export async function GET(req: Request) {
         address: String(r.address || ""),
         latitude: Number(r.latitude || 0),
         longitude: Number(r.longitude || 0),
-        radiusMeters: Number(r.radius_meters || 250),
+        radiusMeters: Number(r.radius_meters || 30),
         allowedIps: String(r.allowed_ips || "")
           .split(",")
           .map((s) => s.trim())

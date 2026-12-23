@@ -108,7 +108,7 @@ async function initSchemaAndSeedInternal(): Promise<void> {
         address VARCHAR(255) NOT NULL DEFAULT '',
         latitude DOUBLE PRECISION NOT NULL,
         longitude DOUBLE PRECISION NOT NULL,
-        radius_meters INTEGER NOT NULL DEFAULT 250,
+        radius_meters INTEGER NOT NULL DEFAULT 30,
         allowed_ips TEXT NOT NULL DEFAULT '',
         wifi_ssids TEXT NOT NULL DEFAULT '',
         wifi_note VARCHAR(255) NOT NULL DEFAULT '',
@@ -193,7 +193,7 @@ async function initSchemaAndSeedInternal(): Promise<void> {
       ALTER TABLE hr_sa_departments ADD COLUMN IF NOT EXISTS address VARCHAR(255) NOT NULL DEFAULT '';
       ALTER TABLE hr_sa_departments ADD COLUMN IF NOT EXISTS latitude DOUBLE PRECISION;
       ALTER TABLE hr_sa_departments ADD COLUMN IF NOT EXISTS longitude DOUBLE PRECISION;
-      ALTER TABLE hr_sa_departments ADD COLUMN IF NOT EXISTS radius_meters INTEGER NOT NULL DEFAULT 200;
+      ALTER TABLE hr_sa_departments ADD COLUMN IF NOT EXISTS radius_meters INTEGER NOT NULL DEFAULT 30;
       ALTER TABLE hr_sa_departments ADD COLUMN IF NOT EXISTS allowed_ips TEXT NOT NULL DEFAULT '';
       ALTER TABLE hr_sa_departments ADD COLUMN IF NOT EXISTS wifi_ssids TEXT NOT NULL DEFAULT '';
       ALTER TABLE hr_sa_work_locations ADD COLUMN IF NOT EXISTS company_id INTEGER REFERENCES hr_sa_companies(id) ON DELETE SET NULL;

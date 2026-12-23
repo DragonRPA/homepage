@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0.0",
   "targetRoute": "https://www.dragonrpa.co.kr/erp",
-  "specFingerprint": "64d5737eba1c52ea",
+  "specFingerprint": "23c2e6db61909741",
   "summary": {
     "totalErpFiles": 375,
-    "totalLines": 212142,
-    "totalKB": 11273.6,
+    "totalLines": 212327,
+    "totalKB": 11279.1,
     "godFileCount": 3,
     "largeStaticDataCount": 3,
     "highCouplingHubCount": 34,
@@ -33,15 +33,15 @@
       "key": "L3_UI_TABS",
       "label": "메뉴 탭 화면 계층",
       "fileCount": 49,
-      "totalLines": 42088,
-      "totalKB": 1723.7
+      "totalLines": 42186,
+      "totalKB": 1726.5
     },
     {
       "key": "L4_UI_SUBMODULES",
       "label": "도메인 하위 패널·모달·타입 계층",
       "fileCount": 111,
-      "totalLines": 58937,
-      "totalKB": 2610
+      "totalLines": 58917,
+      "totalKB": 2609.3
     },
     {
       "key": "L5_STATIC_DATA",
@@ -54,8 +54,8 @@
       "key": "L6_API_ROUTES",
       "label": "백엔드 API 라우트 및 집계 엔진 계층",
       "fileCount": 93,
-      "totalLines": 68155,
-      "totalKB": 5296.1
+      "totalLines": 68262,
+      "totalKB": 5299.5
     },
     {
       "key": "L7_LINKED_ROUTES",
@@ -2803,9 +2803,9 @@
     },
     {
       "path": "src/app/api/hr/attendance/route.ts",
-      "lines": 967,
-      "sizeBytes": 32397,
-      "sizeKB": 31.6,
+      "lines": 1048,
+      "sizeBytes": 35080,
+      "sizeKB": 34.3,
       "layer": "L6_API_ROUTES",
       "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
       "menuId": "HR_ATTENDANCE_LEDGER",
@@ -2953,7 +2953,7 @@
     {
       "path": "src/app/api/hr/bootstrap/route.ts",
       "lines": 1221,
-      "sizeBytes": 46961,
+      "sizeBytes": 46959,
       "sizeKB": 45.9,
       "layer": "L6_API_ROUTES",
       "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
@@ -3040,7 +3040,7 @@
     {
       "path": "src/app/api/hr/organization/route.ts",
       "lines": 993,
-      "sizeBytes": 33798,
+      "sizeBytes": 33797,
       "sizeKB": 33,
       "layer": "L6_API_ROUTES",
       "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
@@ -3139,9 +3139,9 @@
     },
     {
       "path": "src/app/api/hr/regulations/route.ts",
-      "lines": 594,
-      "sizeBytes": 24721,
-      "sizeKB": 24.1,
+      "lines": 620,
+      "sizeBytes": 25539,
+      "sizeKB": 24.9,
       "layer": "L6_API_ROUTES",
       "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
       "menuId": "HR_REGULATION",
@@ -3164,6 +3164,7 @@
         "hr_sa_companies",
         "hr_sa_employees",
         "hr_sa_permission_group_menus",
+        "hr_sa_permission_groups",
         "hr_sa_regulation_clauses",
         "hr_sa_regulation_versions",
         "hr_sa_regulations"
@@ -3234,7 +3235,7 @@
     {
       "path": "src/app/api/hr/schedules/route.ts",
       "lines": 485,
-      "sizeBytes": 16612,
+      "sizeBytes": 16611,
       "sizeKB": 16.2,
       "layer": "L6_API_ROUTES",
       "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
@@ -8027,9 +8028,9 @@
     },
     {
       "path": "src/app/hr/components/desktop/DesktopAttendanceLedgerView.tsx",
-      "lines": 950,
-      "sizeBytes": 36812,
-      "sizeKB": 35.9,
+      "lines": 1012,
+      "sizeBytes": 38650,
+      "sizeKB": 37.7,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
       "menuId": "HR_ATTENDANCE_LEDGER",
@@ -8130,9 +8131,9 @@
     },
     {
       "path": "src/app/hr/components/desktop/DesktopNoticeBoardRoomView.tsx",
-      "lines": 1169,
-      "sizeBytes": 42851,
-      "sizeKB": 41.8,
+      "lines": 1186,
+      "sizeBytes": 43514,
+      "sizeKB": 42.5,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
       "menuId": "HR_NOTICE_BOARD_ROOM",
@@ -8143,6 +8144,7 @@
       ],
       "internalImports": [
         "src/app/hr/components/desktop/DesktopAttendanceLedgerView.tsx",
+        "src/app/hr/components/desktop/DesktopRegulationView.tsx",
         "src/app/hr/components/shared/HrSharedUi.tsx",
         "src/lib/hrClientApi.ts",
         "src/lib/hrStandaloneTypes.ts"
@@ -8162,7 +8164,7 @@
     {
       "path": "src/app/hr/components/desktop/DesktopOrgDirectoryView.tsx",
       "lines": 1854,
-      "sizeBytes": 72476,
+      "sizeBytes": 72471,
       "sizeKB": 70.8,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
@@ -8289,14 +8291,15 @@
     },
     {
       "path": "src/app/hr/components/desktop/DesktopRegulationView.tsx",
-      "lines": 910,
-      "sizeBytes": 33676,
-      "sizeKB": 32.9,
+      "lines": 929,
+      "sizeBytes": 34008,
+      "sizeKB": 33.2,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
       "menuId": "HR_REGULATION",
       "counterpart": "src/app/hr/components/mobile/MobileRegulationSection.tsx",
       "exports": [
+        "DesktopRegulationViewProps",
         "DesktopRegulationView",
         "default (DesktopRegulationView)"
       ],
@@ -8311,9 +8314,10 @@
         "src/lib/hrRegulationTypes.ts"
       ],
       "importedBy": [
+        "src/app/hr/components/desktop/DesktopNoticeBoardRoomView.tsx",
         "src/app/hr/page.tsx"
       ],
-      "fanIn": 1,
+      "fanIn": 2,
       "apiEndpointsCalled": [
         "/api/hr/regulations"
       ],
@@ -8324,7 +8328,7 @@
     {
       "path": "src/app/hr/components/desktop/DesktopScheduleLocationView.tsx",
       "lines": 1511,
-      "sizeBytes": 60695,
+      "sizeBytes": 60691,
       "sizeKB": 59.3,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
@@ -8481,8 +8485,8 @@
     {
       "path": "src/app/hr/components/mobile/MobileLocationManageSection.tsx",
       "lines": 489,
-      "sizeBytes": 15721,
-      "sizeKB": 15.4,
+      "sizeBytes": 15717,
+      "sizeKB": 15.3,
       "layer": "L4_UI_SUBMODULES",
       "layerLabel": "도메인 하위 패널·모달·타입 계층",
       "menuId": "HR_MOBILE_PWA",
@@ -8511,9 +8515,9 @@
     },
     {
       "path": "src/app/hr/components/mobile/MobilePunchTab.tsx",
-      "lines": 427,
-      "sizeBytes": 14893,
-      "sizeKB": 14.5,
+      "lines": 407,
+      "sizeBytes": 14090,
+      "sizeKB": 13.8,
       "layer": "L4_UI_SUBMODULES",
       "layerLabel": "도메인 하위 패널·모달·타입 계층",
       "menuId": "HR_MOBILE_PWA",
@@ -8570,9 +8574,9 @@
     },
     {
       "path": "src/app/hr/components/mobile/MobileRegulationSection.tsx",
-      "lines": 268,
-      "sizeBytes": 9309,
-      "sizeKB": 9.1,
+      "lines": 275,
+      "sizeBytes": 9512,
+      "sizeKB": 9.3,
       "layer": "L4_UI_SUBMODULES",
       "layerLabel": "도메인 하위 패널·모달·타입 계층",
       "menuId": "HR_REGULATION",
@@ -8600,9 +8604,9 @@
     },
     {
       "path": "src/app/hr/components/mobile/MobileRequestTab.tsx",
-      "lines": 544,
-      "sizeBytes": 19138,
-      "sizeKB": 18.7,
+      "lines": 537,
+      "sizeBytes": 19042,
+      "sizeKB": 18.6,
       "layer": "L4_UI_SUBMODULES",
       "layerLabel": "도메인 하위 패널·모달·타입 계층",
       "menuId": "HR_MOBILE_PWA",
@@ -11113,7 +11117,7 @@
     {
       "path": "src/lib/hrStandaloneSchema.ts",
       "lines": 953,
-      "sizeBytes": 59013,
+      "sizeBytes": 59011,
       "sizeKB": 57.6,
       "layer": "L8_DOMAIN_LIBS",
       "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
@@ -11233,7 +11237,7 @@
     {
       "path": "src/lib/hrStandaloneTypes.ts",
       "lines": 701,
-      "sizeBytes": 17985,
+      "sizeBytes": 18013,
       "sizeKB": 17.6,
       "layer": "L8_DOMAIN_LIBS",
       "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",

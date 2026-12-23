@@ -41,6 +41,7 @@ export function DesktopAttendanceLedgerView({
   const isManagerOrAdmin =
     data.user.roleCode === "ADMIN" || data.user.roleCode === "MANAGER";
 
+  const [companyFilter, setCompanyFilter] = useState<string>("ALL");
   const [deptFilter, setDeptFilter] = useState<string>("ALL");
   const [verifyFilter, setVerifyFilter] = useState<"ALL" | HrVerifyStatus>("ALL");
   const [overtimeFilter, setOvertimeFilter] = useState<
@@ -70,9 +71,43 @@ export function DesktopAttendanceLedgerView({
 
   const todayYmd = useMemo(() => getKstTodayYmd(), []);
 
+  const empCompanyIdMap = useMemo(() => {
+    const map = new Map<number, number | null>();
+    for (const e of data.employeeCards) {
+      map.set(e.id, e.companyId ?? null);
+    }
+    for (const e of data.directory) {
+      if (!map.has(e.id)) {
+        map.set(e.id, e.companyId ?? null);
+      }
+    }
+    return map;
+  }, [data.employeeCards, data.directory]);
+
+  const companyNameById = useMemo(() => {
+    const map = new Map<number, string>();
+    for (const c of data.companies) {
+      map.set(c.id, c.name);
+    }
+    return map;
+  }, [data.companies]);
+
+  const filteredDepartments = useMemo(() => {
+    if (companyFilter === "ALL") return data.departments;
+    return data.departments.filter(
+      (d) => String(d.companyId ?? "") === companyFilter
+    );
+  }, [data.departments, companyFilter]);
+
   const filteredLogs = useMemo(() => {
     const kw = keyword.trim().toLowerCase();
     return data.attendanceLogs.filter((row) => {
+      if (companyFilter !== "ALL") {
+        const empCompanyId = empCompanyIdMap.get(row.employeeId);
+        if (String(empCompanyId ?? "") !== companyFilter) {
+          return false;
+        }
+      }
       if (deptFilter !== "ALL" && row.departmentName !== deptFilter) {
         return false;
       }
@@ -88,7 +123,15 @@ export function DesktopAttendanceLedgerView({
       }
       return true;
     });
-  }, [data.attendanceLogs, deptFilter, verifyFilter, overtimeFilter, keyword]);
+  }, [
+    data.attendanceLogs,
+    companyFilter,
+    empCompanyIdMap,
+    deptFilter,
+    verifyFilter,
+    overtimeFilter,
+    keyword,
+  ]);
 
   const auditCounts = useMemo(() => {
     const total = filteredLogs.length;
@@ -294,6 +337,7 @@ export function DesktopAttendanceLedgerView({
   const handleExportExcel = () => {
     const rows = filteredLogs.map((r) => ({
       근무일자: r.workDate,
+      회사: companyNameById.get(empCompanyIdMap.get(r.employeeId) ?? -1) || "-",
       사번: r.employeeNo,
       성명: r.employeeName,
       부서: r.departmentName,
@@ -364,6 +408,24 @@ export function DesktopAttendanceLedgerView({
             />
           </HrField>
 
+          <HrField label="회사">
+            <select
+              value={companyFilter}
+              onChange={(e) => {
+                setCompanyFilter(e.target.value);
+                setDeptFilter("ALL");
+              }}
+              className="hr-select w-44"
+            >
+              <option value="ALL">전체</option>
+              {data.companies.map((c) => (
+                <option key={c.id} value={String(c.id)}>
+                  [{c.companyType === "HQ" ? "본사" : "자회사"}] {c.name}
+                </option>
+              ))}
+            </select>
+          </HrField>
+
           <HrField label="부서">
             <select
               value={deptFilter}
@@ -371,7 +433,7 @@ export function DesktopAttendanceLedgerView({
               className="hr-select w-36"
             >
               <option value="ALL">전체</option>
-              {data.departments.map((d) => (
+              {filteredDepartments.map((d) => (
                 <option key={d.id} value={d.name}>
                   {d.name}
                 </option>

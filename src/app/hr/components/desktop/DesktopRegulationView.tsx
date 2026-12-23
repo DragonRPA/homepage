@@ -2,7 +2,6 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  BookOpen,
   Download,
   FileClock,
   Pencil,
@@ -66,11 +65,22 @@ function Marked({ text, keywords }: { text: string; keywords: string[] }) {
   );
 }
 
-export function DesktopRegulationView({ data, onError, onNotify }: HrDesktopViewProps) {
-  const [subTab, setSubTab] = useState<SubTab>("VIEW");
+export interface DesktopRegulationViewProps extends HrDesktopViewProps {
+  mode?: "VIEW_ONLY" | "ADMIN";
+}
+
+export function DesktopRegulationView({
+  data,
+  onError,
+  onNotify,
+  mode = "ADMIN",
+}: DesktopRegulationViewProps) {
+  const isViewOnly = mode === "VIEW_ONLY";
+  const [subTab, setSubTab] = useState<SubTab>(isViewOnly ? "VIEW" : "REVISE");
   const [busy, setBusy] = useState(false);
   const [list, setList] = useState<HrRegulationSummary[]>([]);
   const [canManage, setCanManage] = useState(false);
+  const [seeAll, setSeeAll] = useState(false);
   const [companyFilter, setCompanyFilter] = useState("ALL");
   const [regId, setRegId] = useState<number | null>(null);
   const [viewVersionId, setViewVersionId] = useState<number | null>(null);
@@ -99,9 +109,11 @@ export function DesktopRegulationView({ data, onError, onNotify }: HrDesktopView
           success: true;
           regulations: HrRegulationSummary[];
           canManage: boolean;
+          seeAll?: boolean;
         }>("/api/hr/regulations");
         setList(res.regulations);
         setCanManage(res.canManage);
+        setSeeAll(Boolean(res.seeAll));
         setRegId((prev) => {
           const want = selectId ?? prev;
           if (want && res.regulations.some((r) => r.id === want)) return want;
@@ -117,6 +129,12 @@ export function DesktopRegulationView({ data, onError, onNotify }: HrDesktopView
   useEffect(() => {
     void loadList();
   }, [loadList]);
+
+  useEffect(() => {
+    if (!isViewOnly && !canManage && subTab === "REVISE") {
+      setSubTab("HISTORY");
+    }
+  }, [isViewOnly, canManage, subTab]);
 
   const filteredList = useMemo(() => {
     if (companyFilter === "ALL") return list;
@@ -194,8 +212,18 @@ export function DesktopRegulationView({ data, onError, onNotify }: HrDesktopView
     }
     setBusy(true);
     try {
+      const qs = new URLSearchParams({ q });
+      if (showDeleted) qs.set("includeDeleted", "1");
+      if (companyFilter !== "ALL") {
+        qs.set("companyId", companyFilter);
+      } else if (selected) {
+        qs.set(
+          "companyId",
+          selected.companyId !== null ? String(selected.companyId) : "COMMON"
+        );
+      }
       const res = await hrApiFetch<{ success: true; hits: HrRegulationSearchHit[] }>(
-        `/api/hr/regulations?q=${encodeURIComponent(q)}${showDeleted ? "&includeDeleted=1" : ""}`
+        `/api/hr/regulations?${qs.toString()}`
       );
       setHits(res.hits);
       setHighlight(splitKeywords(q));
@@ -416,57 +444,59 @@ export function DesktopRegulationView({ data, onError, onNotify }: HrDesktopView
 
   return (
     <div className="flex flex-col gap-3 h-full">
-      <div className="hr-subbar p-1.5 flex items-center gap-1.5">
-        <button
-          type="button"
-          onClick={() => setSubTab("VIEW")}
-          className={`hr-btn ${subTab === "VIEW" ? "hr-btn-primary" : ""}`}
-        >
-          <BookOpen className="w-3.5 h-3.5" />
-          <span>규정 조회·검색</span>
-        </button>
-        {canManage ? (
+      {!isViewOnly ? (
+        <div className="hr-subbar p-1.5 flex items-center gap-1.5">
+          {canManage ? (
+            <button
+              type="button"
+              onClick={() => setSubTab("REVISE")}
+              className={`hr-btn ${subTab === "REVISE" ? "hr-btn-primary" : ""}`}
+            >
+              <Pencil className="w-3.5 h-3.5" />
+              <span>개정 편집</span>
+              {selected?.draftVersionId ? <HrBadge label="초안" tone="alert" /> : null}
+            </button>
+          ) : null}
           <button
             type="button"
-            onClick={() => setSubTab("REVISE")}
-            className={`hr-btn ${subTab === "REVISE" ? "hr-btn-primary" : ""}`}
+            onClick={() => setSubTab("HISTORY")}
+            className={`hr-btn ${subTab === "HISTORY" ? "hr-btn-primary" : ""}`}
           >
-            <Pencil className="w-3.5 h-3.5" />
-            <span>개정 편집</span>
-            {selected?.draftVersionId ? <HrBadge label="초안" tone="alert" /> : null}
+            <FileClock className="w-3.5 h-3.5" />
+            <span>개정 이력·대조표</span>
           </button>
-        ) : null}
-        <button
-          type="button"
-          onClick={() => setSubTab("HISTORY")}
-          className={`hr-btn ${subTab === "HISTORY" ? "hr-btn-primary" : ""}`}
-        >
-          <FileClock className="w-3.5 h-3.5" />
-          <span>개정 이력·대조표</span>
-        </button>
-      </div>
+        </div>
+      ) : null}
 
       <div className="hr-panel p-3 flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-wrap items-end gap-2.5">
-          <HrField label="소속 회사">
-            <select
-              value={companyFilter}
-              onChange={(e) => setCompanyFilter(e.target.value)}
-              className="hr-select w-44"
-            >
-              <option value="ALL">전체</option>
-              <option value="COMMON">공통</option>
-              {data.companies.map((c) => (
-                <option key={c.id} value={String(c.id)}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </HrField>
+          {seeAll ? (
+            <HrField label="소속 회사">
+              <select
+                value={companyFilter}
+                onChange={(e) => {
+                  setCompanyFilter(e.target.value);
+                  setHits(null);
+                }}
+                className="hr-select w-44"
+              >
+                <option value="ALL">전체</option>
+                <option value="COMMON">공통</option>
+                {data.companies.map((c) => (
+                  <option key={c.id} value={String(c.id)}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </HrField>
+          ) : null}
           <HrField label="규정">
             <select
               value={regId ?? ""}
-              onChange={(e) => setRegId(Number(e.target.value) || null)}
+              onChange={(e) => {
+                setRegId(Number(e.target.value) || null);
+                setHits(null);
+              }}
               className="hr-select w-64"
             >
               {filteredList.length === 0 ? <option value="">규정 없음</option> : null}
@@ -498,32 +528,34 @@ export function DesktopRegulationView({ data, onError, onNotify }: HrDesktopView
               </select>
             </HrField>
           ) : null}
-          <HrField label="키워드 검색">
-            <div className="flex items-center gap-1.5">
-              <input
-                type="text"
-                value={queryInput}
-                onChange={(e) => setQueryInput(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") void runSearch();
-                }}
-                className="hr-input w-56"
-              />
-              <button type="button" disabled={busy} onClick={() => void runSearch()} className="hr-btn hr-btn-primary">
-                <Search className="w-3.5 h-3.5" />
-                <span>검색</span>
-              </button>
-              {searchQuery ? (
-                <button type="button" onClick={clearSearch} className="hr-btn">
-                  <X className="w-3.5 h-3.5" />
-                  <span>검색 해제</span>
+          {isViewOnly ? (
+            <HrField label="키워드 검색">
+              <div className="flex items-center gap-1.5">
+                <input
+                  type="text"
+                  value={queryInput}
+                  onChange={(e) => setQueryInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") void runSearch();
+                  }}
+                  className="hr-input w-56"
+                />
+                <button type="button" disabled={busy} onClick={() => void runSearch()} className="hr-btn hr-btn-primary">
+                  <Search className="w-3.5 h-3.5" />
+                  <span>검색</span>
                 </button>
-              ) : null}
-            </div>
-          </HrField>
+                {searchQuery ? (
+                  <button type="button" onClick={clearSearch} className="hr-btn">
+                    <X className="w-3.5 h-3.5" />
+                    <span>검색 해제</span>
+                  </button>
+                ) : null}
+              </div>
+            </HrField>
+          ) : null}
         </div>
 
-        {canManage ? (
+        {!isViewOnly && canManage ? (
           <div className="flex flex-wrap items-center gap-2">
             <button type="button" onClick={() => setCreateOpen(true)} className="hr-btn">
               <Plus className="w-3.5 h-3.5" />
@@ -624,27 +656,14 @@ export function DesktopRegulationView({ data, onError, onNotify }: HrDesktopView
                 versions.map((v) => (
                   <tr key={v.id}>
                     <td className="whitespace-nowrap">
-                      <div className="flex gap-1">
-                        <button
-                          type="button"
-                          className="hr-btn hr-btn-sm"
-                          disabled={v.status === "DRAFT"}
-                          onClick={() => {
-                            setViewVersionId(v.id);
-                            setSubTab("VIEW");
-                          }}
-                        >
-                          조회
-                        </button>
-                        <button
-                          type="button"
-                          className="hr-btn hr-btn-sm"
-                          disabled={busy}
-                          onClick={() => void openVersionCompare(v)}
-                        >
-                          대조표
-                        </button>
-                      </div>
+                      <button
+                        type="button"
+                        className="hr-btn hr-btn-sm"
+                        disabled={busy}
+                        onClick={() => void openVersionCompare(v)}
+                      >
+                        대조표
+                      </button>
                     </td>
                     <td className="whitespace-nowrap font-bold">{v.versionNo}차</td>
                     <td className="whitespace-nowrap">

@@ -29,6 +29,42 @@ const VALID_PUNCH_TYPES = new Set<HrPunchType>([
   "CLOCK_OUT",
 ]);
 
+function parseHmToMinutes(hm: string): number | null {
+  const m = /^(\d{1,2}):(\d{2})/.exec(hm.trim());
+  if (!m) return null;
+  const hh = Number(m[1]);
+  const mm = Number(m[2]);
+  if (!Number.isInteger(hh) || !Number.isInteger(mm) || hh < 0 || hh > 23 || mm < 0 || mm > 59) {
+    return null;
+  }
+  return hh * 60 + mm;
+}
+
+function isEarlyLeaveClockOut(
+  nowIso: string,
+  workDateYmd: string,
+  scheduledStart: string,
+  scheduledEnd: string
+): boolean {
+  const startMin = parseHmToMinutes(scheduledStart);
+  const endMin = parseHmToMinutes(scheduledEnd);
+  if (startMin === null || endMin === null || !/^\d{4}-\d{2}-\d{2}$/.test(workDateYmd)) {
+    return false;
+  }
+  const endHh = String(Math.floor(endMin / 60)).padStart(2, "0");
+  const endMm = String(endMin % 60).padStart(2, "0");
+  let endMs = new Date(`${workDateYmd}T${endHh}:${endMm}:00+09:00`).getTime();
+  if (endMin <= startMin) {
+    // 야간 교대 등 익일 종료 스케줄 보정
+    endMs += 24 * 60 * 60 * 1000;
+  }
+  const nowMs = new Date(nowIso).getTime();
+  if (!Number.isFinite(nowMs) || !Number.isFinite(endMs)) {
+    return false;
+  }
+  return nowMs < endMs;
+}
+
 async function loadEmployeeWorkRule(
   pool: ReturnType<typeof getErpPool>,
   employeeId: number,
@@ -258,7 +294,7 @@ export async function POST(req: Request) {
           address: String(r.address || ""),
           latitude: Number(r.latitude || 0),
           longitude: Number(r.longitude || 0),
-          radiusMeters: Number(r.radius_meters || 250),
+          radiusMeters: Number(r.radius_meters || 30),
           allowedIps: String(r.allowed_ips || "")
             .split(",")
             .map((s) => s.trim())
@@ -285,7 +321,7 @@ export async function POST(req: Request) {
           address: String(d.address || ""),
           latitude: Number(d.latitude || 0),
           longitude: Number(d.longitude || 0),
-          radiusMeters: Number(d.radius_meters || 200),
+          radiusMeters: Number(d.radius_meters || 30),
           allowedIps: String(d.allowed_ips || "")
             .split(",")
             .map((s) => s.trim())
@@ -563,23 +599,63 @@ export async function POST(req: Request) {
       const overtimeStatus: HrOvertimeStatus =
         overtimeMinutes > 0 || nightMinutes > 0 || isHolidayWork ? "PENDING" : "NONE";
 
+      const effectiveScheduledStart = String(
+        existing.scheduled_start || me.rule.startTime || "09:00"
+      );
+      const effectiveScheduledEnd = String(
+        existing.scheduled_end || me.rule.endTime || "18:00"
+      );
+      const isEarlyLeave = isEarlyLeaveClockOut(
+        nowIso,
+        todayYmd,
+        effectiveScheduledStart,
+        effectiveScheduledEnd
+      );
+      const finalPunchType: HrPunchType = isEarlyLeave ? "EARLY_LEAVE" : "CLOCK_OUT";
+
+      const prevOutReason = String(existing.out_of_range_reason || "").trim();
+      let nextOutReason = prevOutReason;
+      if (outOfRangeReason) {
+        nextOutReason = prevOutReason
+          ? `${prevOutReason} / ${outOfRangeReason}`
+          : outOfRangeReason;
+      }
+
+      let nextVerifyStatus = String(
+        existing.verify_status || "VERIFIED"
+      ) as HrVerifyStatus;
+      let nextVerifyMethod = String(
+        existing.verify_method || "WIFI_IP"
+      ) as HrVerifyMethod;
+
+      if (evalResult.verifyStatus === "VERIFY_REQUIRED" && outOfRangeReason) {
+        nextVerifyStatus = "VERIFY_REQUIRED";
+        nextVerifyMethod = "OUT_OF_RANGE";
+      }
+
       await pool.query(
         `UPDATE hr_sa_attendance_logs
-         SET clock_out_at = $2::timestamptz,
-             last_punch_type = 'CLOCK_OUT',
-             scheduled_minutes = $3,
-             rule_source = $4,
-             work_minutes = $5,
-             overtime_minutes = $6,
-             night_minutes = $7,
-             is_holiday_work = $8,
-             overtime_status = $9,
+         SET early_leave_at = $2::timestamptz,
+             clock_out_at = $3::timestamptz,
+             last_punch_type = $4,
+             scheduled_minutes = $5,
+             rule_source = $6,
+             work_minutes = $7,
+             overtime_minutes = $8,
+             night_minutes = $9,
+             is_holiday_work = $10,
+             overtime_status = $11,
              approved_overtime_minutes = 0,
-             approved_night_minutes = 0
+             approved_night_minutes = 0,
+             out_of_range_reason = $12,
+             verify_status = $13,
+             verify_method = $14
          WHERE id = $1`,
         [
           Number(existing.id),
+          isEarlyLeave ? nowIso : null,
           nowIso,
+          finalPunchType,
           me.rule.dailyMinutes,
           me.rule.ruleSource,
           workMinutes,
@@ -587,12 +663,17 @@ export async function POST(req: Request) {
           nightMinutes,
           isHolidayWork,
           overtimeStatus,
+          nextOutReason,
+          nextVerifyStatus,
+          nextVerifyMethod,
         ]
       );
 
       return NextResponse.json({
         success: true,
-        punchType,
+        punchType: finalPunchType,
+        isEarlyLeave,
+        earlyLeaveAt: isEarlyLeave ? nowIso : null,
         workMinutes,
         overtimeMinutes,
         nightMinutes,

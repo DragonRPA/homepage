@@ -78,7 +78,7 @@ export function DesktopScheduleLocationView({
   const [locAddress, setLocAddress] = useState("");
   const [locLat, setLocLat] = useState<string>("37.3943");
   const [locLng, setLocLng] = useState<string>("126.9568");
-  const [locRadius, setLocRadius] = useState<number>(300);
+  const [locRadius, setLocRadius] = useState<number>(30);
   const [locIpsText, setLocIpsText] = useState<string>("127.0.0.1");
   const [locWifiSsidsText, setLocWifiSsidsText] = useState<string>("");
   const [locWifiNote, setLocWifiNote] = useState<string>("");
@@ -127,7 +127,7 @@ export function DesktopScheduleLocationView({
       setLocAddress("");
       setLocLat("37.3943");
       setLocLng("126.9568");
-      setLocRadius(250);
+      setLocRadius(30);
       setLocIpsText(toIpWildcardBand(data.clientIp) || "127.0.0.1");
       setLocWifiSsidsText("");
       setLocWifiNote("");
@@ -432,7 +432,7 @@ export function DesktopScheduleLocationView({
             address: locAddress.trim(),
             latitude: latNum,
             longitude: lngNum,
-            radiusMeters: Number(locRadius || 250),
+            radiusMeters: Number(locRadius || 30),
             allowedIps: locIpsText
               .split(",")
               .map((s) => s.trim())
@@ -1171,7 +1171,7 @@ export function DesktopScheduleLocationView({
                   <HrLocationMap
                     latitude={Number(locLat)}
                     longitude={Number(locLng)}
-                    radiusMeters={Number(locRadius || 250)}
+                    radiusMeters={Number(locRadius || 30)}
                     interactive={isManagerOrAdmin}
                     onSelectCoords={(lat, lng) => {
                       setLocLat(lat.toFixed(6));

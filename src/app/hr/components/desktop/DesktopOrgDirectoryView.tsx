@@ -124,7 +124,7 @@ export function DesktopOrgDirectoryView({
   const [deptAddress, setDeptAddress] = useState("");
   const [deptLat, setDeptLat] = useState<string>("");
   const [deptLng, setDeptLng] = useState<string>("");
-  const [deptRadius, setDeptRadius] = useState<number>(200);
+  const [deptRadius, setDeptRadius] = useState<number>(30);
   const [deptIpsText, setDeptIpsText] = useState("");
   const [deptWifiSsidsText, setDeptWifiSsidsText] = useState("");
   const [deptGpsBusy, setDeptGpsBusy] = useState(false);
@@ -444,7 +444,7 @@ export function DesktopOrgDirectoryView({
           ? String(dept.longitude)
           : ""
       );
-      setDeptRadius(dept.radiusMeters || 200);
+      setDeptRadius(dept.radiusMeters || 30);
       setDeptIpsText((dept.allowedIps || []).join(", "));
       setDeptWifiSsidsText((dept.wifiSsids || []).join(", "));
     } else {
@@ -466,7 +466,7 @@ export function DesktopOrgDirectoryView({
       setDeptAddress("");
       setDeptLat("");
       setDeptLng("");
-      setDeptRadius(200);
+      setDeptRadius(30);
       setDeptIpsText("");
       setDeptWifiSsidsText("");
     }
@@ -582,7 +582,7 @@ export function DesktopOrgDirectoryView({
           address: deptAddress.trim(),
           latitude: deptLat.trim() !== "" ? Number(deptLat) : null,
           longitude: deptLng.trim() !== "" ? Number(deptLng) : null,
-          radiusMeters: Number(deptRadius || 200),
+          radiusMeters: Number(deptRadius || 30),
           allowedIps: deptIpsText
             .split(",")
             .map((s) => s.trim())
@@ -1817,7 +1817,7 @@ export function DesktopOrgDirectoryView({
               <HrLocationMap
                 latitude={deptLat ? Number(deptLat) : 37.559128}
                 longitude={deptLng ? Number(deptLng) : 126.834953}
-                radiusMeters={Number(deptRadius || 200)}
+                radiusMeters={Number(deptRadius || 30)}
                 interactive={true}
                 onSelectCoords={(lat, lng) => {
                   setDeptLat(lat.toFixed(6));

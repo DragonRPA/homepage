@@ -45,7 +45,7 @@ export function MobileLocationManageSection({
   const [locAddress, setLocAddress] = useState("");
   const [locLat, setLocLat] = useState("37.3943");
   const [locLng, setLocLng] = useState("126.9568");
-  const [locRadius, setLocRadius] = useState<number>(250);
+  const [locRadius, setLocRadius] = useState<number>(30);
   const [locIpsText, setLocIpsText] = useState(clientIpBand || "127.0.0.1");
   const [locWifiSsidsText, setLocWifiSsidsText] = useState("");
   const [locWifiNote, setLocWifiNote] = useState("");
@@ -66,7 +66,7 @@ export function MobileLocationManageSection({
       setLocAddress("");
       setLocLat("37.3943");
       setLocLng("126.9568");
-      setLocRadius(250);
+      setLocRadius(30);
       setLocIpsText(clientIpBand || "127.0.0.1");
       setLocWifiSsidsText("");
       setLocWifiNote("");
@@ -192,7 +192,7 @@ export function MobileLocationManageSection({
             address: locAddress.trim(),
             latitude: latNum,
             longitude: lngNum,
-            radiusMeters: Number(locRadius || 250),
+            radiusMeters: Number(locRadius || 30),
             allowedIps: locIpsText
               .split(",")
               .map((s) => s.trim())
@@ -297,7 +297,7 @@ export function MobileLocationManageSection({
       <HrLocationMap
         latitude={Number(locLat)}
         longitude={Number(locLng)}
-        radiusMeters={Number(locRadius || 250)}
+        radiusMeters={Number(locRadius || 30)}
         interactive={true}
         onSelectCoords={(lat, lng) => {
           setLocLat(lat.toFixed(6));

@@ -272,8 +272,8 @@ export async function POST(req: Request) {
       const latitude = rawLat !== null && Number.isFinite(rawLat) ? rawLat : null;
       const longitude = rawLng !== null && Number.isFinite(rawLng) ? rawLng : null;
       const radiusMeters = Number.isFinite(Number(body.radiusMeters))
-        ? Math.max(30, Math.round(Number(body.radiusMeters)))
-        : 200;
+        ? Math.max(10, Math.round(Number(body.radiusMeters)))
+        : 30;
       const allowedIpsText = Array.isArray(body.allowedIps)
         ? body.allowedIps.map((s) => String(s).trim()).filter(Boolean).join(",")
         : typeof body.allowedIps === "string"

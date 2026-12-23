@@ -36,10 +36,10 @@ async function loadMe(uid: number): Promise<MeInfo | null> {
   const pool = getErpPool();
   const res = await pool.query(
     `SELECT e.id, e.name, e.role_code, e.company_id,
-            COALESCE(c.company_type, 'HQ') AS company_type,
+            COALESCE(pg.code, '') AS perm_group_code,
             COALESCE(pm.can_edit, FALSE) AS can_edit
      FROM hr_sa_employees e
-     LEFT JOIN hr_sa_companies c ON c.id = e.company_id
+     LEFT JOIN hr_sa_permission_groups pg ON pg.id = e.permission_group_id
      LEFT JOIN hr_sa_permission_group_menus pm
        ON pm.group_id = e.permission_group_id AND pm.menu_key = 'REGULATION'
      WHERE e.id = $1 AND e.employment_status <> 'RESIGNED'
@@ -49,12 +49,20 @@ async function loadMe(uid: number): Promise<MeInfo | null> {
   const r = res.rows[0];
   if (!r) return null;
   const role = String(r.role_code || "EMPLOYEE").toUpperCase();
-  const isHq = String(r.company_type || "HQ").toUpperCase() === "HQ";
+  const permGroupCode = String(r.perm_group_code || "").toUpperCase();
+  const isAllCompanyReader =
+    role === "ADMIN" ||
+    permGroupCode === "SYS_ADMIN" ||
+    permGroupCode === "HR_MANAGER";
   return {
     id: Number(r.id),
     name: String(r.name || ""),
-    canManage: role === "ADMIN" || (role === "MANAGER" && Boolean(r.can_edit)),
-    seeAll: role === "ADMIN" || (role === "MANAGER" && isHq),
+    canManage:
+      role === "ADMIN" ||
+      permGroupCode === "SYS_ADMIN" ||
+      permGroupCode === "HR_MANAGER" ||
+      (role === "MANAGER" && Boolean(r.can_edit)),
+    seeAll: isAllCompanyReader,
     companyId: r.company_id !== null ? Number(r.company_id) : null,
   };
 }
@@ -263,6 +271,19 @@ export async function GET(req: Request) {
       const params: unknown[] = [];
       const vis = visibilitySql(me, "r", params);
       const conds: string[] = [];
+
+      const rawCompanyId = String(url.searchParams.get("companyId") || "").trim();
+      const rawRegulationId = Number(url.searchParams.get("regulationId") || 0);
+      if (rawRegulationId > 0) {
+        params.push(rawRegulationId);
+        conds.push(`r.id = $${params.length}`);
+      } else if (rawCompanyId === "COMMON") {
+        conds.push(`r.company_id IS NULL`);
+      } else if (rawCompanyId && Number(rawCompanyId) > 0) {
+        params.push(Number(rawCompanyId));
+        conds.push(`(r.company_id = $${params.length} OR r.company_id IS NULL)`);
+      }
+
       for (const t of tokens) {
         params.push(`%${escapeLike(t)}%`);
         conds.push(`(k.content ILIKE $${params.length} OR k.article_title ILIKE $${params.length})`);
@@ -332,7 +353,12 @@ export async function GET(req: Request) {
       versionCount: Number(r.version_count || 0),
       updatedAt: toIso(r.updated_at) || "",
     }));
-    return NextResponse.json({ success: true, regulations, canManage: me.canManage });
+    return NextResponse.json({
+      success: true,
+      regulations,
+      canManage: me.canManage,
+      seeAll: me.seeAll,
+    });
   } catch (err) {
     console.error("[GET /api/hr/regulations]", err);
     return fail(err instanceof Error ? err.message : "규정 조회 중 오류가 발생했습니다.", 500);

@@ -1,5 +1,21 @@
 # Release Notes
 
+## [v0.7.0.Build.2] - 2026-12-23 17:45
+
+### 🛠️ `/hr` 규정 조회 권한·메뉴 분리, GPS 반경 30m 표준화, 근태 회사 필터 및 조퇴 자동 판정 반영
+- **사내규정 조회 권한 통제 및 메뉴 분리 (`/api/hr/regulations`, `DesktopNoticeBoardRoomView.tsx`, `DesktopRegulationView.tsx`, `MobileRegulationSection.tsx`, `hrStandaloneTypes.ts`)**:
+  - 전사 규정 조회 권한을 총괄관리자(`ADMIN`/`SYS_ADMIN`) 및 인사담당자(`HR_MANAGER`)로 엄격 제한 (일반 임직원·부서관리자는 본인 소속 회사 및 공통 규정만 조회·검색)
+  - PC 규정 조회·검색 탭을 `공지·게시판·사내규정` 메뉴로 이동하고, `규정관리` 메뉴에는 `개정 편집` 및 `개정 이력·대조표` 기능만 유지
+- **GPS 기본 허용반경 30m 변경 (`hrStandaloneSchema.ts`, `/api/hr/attendance`, `/api/hr/bootstrap`, `/api/hr/organization`, `/api/hr/schedules`, PC·모바일 근무지/부서 관리)**:
+  - 신규 근무지·부서 기본 허용반경 및 기 등록 운영 DB(`hr_sa_work_locations`, `hr_sa_departments`) 허용반경 전체 30m 일괄 반영
+- **PC 근태 현황 회사 필터 추가 (`DesktopAttendanceLedgerView.tsx`)**:
+  - `조회연월`과 `부서` 사이에 `회사` 필터 추가, 선택 회사 기준 부서 드롭다운·근태 목록·엑셀 내보내기 연동
+- **웹앱 출퇴근·근태신청 UI 정비 및 조퇴 자동 판정 (`MobilePunchTab.tsx`, `MobileRequestTab.tsx`, `/api/hr/attendance`)**:
+  - 모바일 출퇴근 `조퇴` 버튼 제거(`출근`·`퇴근` 2버튼) 및 개인 소정 퇴근시각(`scheduled_end`) 이전 퇴근 시 자동 조퇴 판정·조퇴 시각(`early_leave_at`) 기록·표시
+  - 모바일 `근태신청` 신청유형에서 `조퇴신청`, `외근`, `재택근무` 3개 항목 제거
+- **코드 명세 SSOT 동기화 (`docs/CODE_FILE_SPECIFICATION.md`, `docs/code_file_manifest.json`)**:
+  - 대상 375개 파일 1:1 정합성 검증 통과
+
 ## [v0.7.0.Build.1] - 2026-12-23 17:18
 
 ### 📜 `/hr` 전사 규정관리(취업규칙·경조기준) DB 적재, 신구조문 대조·개정 편집, PDF 내려받기 및 모바일 조회·검색 구현

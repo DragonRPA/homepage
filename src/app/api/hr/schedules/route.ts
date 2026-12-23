@@ -204,7 +204,7 @@ export async function POST(req: Request) {
       const address = String(body.address || "").trim();
       const latitude = Number(body.latitude);
       const longitude = Number(body.longitude);
-      const radiusMeters = Math.max(30, Math.round(Number(body.radiusMeters ?? 250)));
+      const radiusMeters = Math.max(10, Math.round(Number(body.radiusMeters ?? 30)));
       const isActive = body.isActive !== undefined ? Boolean(body.isActive) : true;
 
       let allowedIpsText = "";

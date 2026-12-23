@@ -66,8 +66,6 @@ export function MobilePunchTab({
   } | null>(null);
   const [locating, setLocating] = useState(false);
   const [outOfRangeReason, setOutOfRangeReason] = useState("");
-  const [earlyLeaveReason, setEarlyLeaveReason] = useState("");
-  const [showEarlyLeaveField, setShowEarlyLeaveField] = useState(false);
   const [submittingPunch, setSubmittingPunch] = useState<HrPunchType | null>(null);
   const [registeringBio, setRegisteringBio] = useState(false);
   const hasBiometric = Boolean(data.myCard.hasBiometricCredential);
@@ -150,19 +148,8 @@ export function MobilePunchTab({
     );
   };
 
-  const handlePunch = async (punchType: HrPunchType) => {
+  const handlePunch = async (punchType: "CLOCK_IN" | "CLOCK_OUT") => {
     if (submittingPunch) return;
-
-    if (punchType === "EARLY_LEAVE") {
-      if (!showEarlyLeaveField && !earlyLeaveReason.trim()) {
-        setShowEarlyLeaveField(true);
-        return;
-      }
-      if (!earlyLeaveReason.trim()) {
-        onError("조퇴 사유를 입력하십시오.");
-        return;
-      }
-    }
 
     if (needReason && !outOfRangeReason.trim()) {
       onError("범위 외 사유를 입력하십시오.");
@@ -175,32 +162,30 @@ export function MobilePunchTab({
       if (hasBiometric) {
         biometricToken = await verifyHrBiometricForPunch();
       }
-      await hrApiFetch("/api/hr/attendance", {
-        method: "POST",
-        body: JSON.stringify({
-          action: "PUNCH",
-          punchType,
-          biometricToken,
-          lat: coords?.lat ?? null,
-          lng: coords?.lng ?? null,
-          latitude: coords?.lat ?? null,
-          longitude: coords?.lng ?? null,
-          outOfRangeReason: outOfRangeReason.trim(),
-          earlyLeaveReason:
-            punchType === "EARLY_LEAVE" ? earlyLeaveReason.trim() : "",
-        }),
-      });
+      const res = await hrApiFetch<{ isEarlyLeave?: boolean }>(
+        "/api/hr/attendance",
+        {
+          method: "POST",
+          body: JSON.stringify({
+            action: "PUNCH",
+            punchType,
+            biometricToken,
+            lat: coords?.lat ?? null,
+            lng: coords?.lng ?? null,
+            latitude: coords?.lat ?? null,
+            longitude: coords?.lng ?? null,
+            outOfRangeReason: outOfRangeReason.trim(),
+          }),
+        }
+      );
       await onRefresh();
       onNotify(
         punchType === "CLOCK_IN"
           ? "출근 완료"
-          : punchType === "EARLY_LEAVE"
-          ? "조퇴 완료"
+          : res.isEarlyLeave
+          ? "조퇴 처리 완료"
           : "퇴근 완료"
       );
-      if (punchType === "EARLY_LEAVE") {
-        setShowEarlyLeaveField(false);
-      }
     } catch (err) {
       onError(err instanceof Error ? err.message : "요청 처리 실패");
     } finally {
@@ -314,17 +299,6 @@ export function MobilePunchTab({
           </HrField>
         ) : null}
 
-        {showEarlyLeaveField && hasClockIn && !hasClockOut ? (
-          <HrField label="조퇴 사유" required>
-            <input
-              type="text"
-              value={earlyLeaveReason}
-              onChange={(e) => setEarlyLeaveReason(e.target.value)}
-              className="hr-input w-full"
-            />
-          </HrField>
-        ) : null}
-
         <div className="flex items-center justify-between gap-2 text-xs">
           <span className="whitespace-nowrap">
             {hasBiometric ? (
@@ -347,7 +321,7 @@ export function MobilePunchTab({
           ) : null}
         </div>
 
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-2 gap-2">
           <button
             type="button"
             disabled={Boolean(submittingPunch) || hasClockIn}
@@ -355,14 +329,6 @@ export function MobilePunchTab({
             className="hr-btn hr-btn-primary h-11 whitespace-nowrap"
           >
             {submittingPunch === "CLOCK_IN" ? "처리중" : "출근"}
-          </button>
-          <button
-            type="button"
-            disabled={Boolean(submittingPunch) || !hasClockIn || hasClockOut}
-            onClick={() => handlePunch("EARLY_LEAVE")}
-            className="hr-btn h-11 whitespace-nowrap"
-          >
-            {submittingPunch === "EARLY_LEAVE" ? "처리중" : "조퇴"}
           </button>
           <button
             type="button"
@@ -393,11 +359,19 @@ export function MobilePunchTab({
 
         <div className="grid grid-cols-2 gap-x-4 gap-y-2">
           {[
-            ["출근", formatKstTimeHm(today?.clockInAt)],
-            ["조퇴", formatKstTimeHm(today?.earlyLeaveAt)],
-            ["퇴근", formatKstTimeHm(today?.clockOutAt)],
-            ["근무시간", today ? formatMinutesAsHoursText(today.workMinutes) : "-"],
-          ].map(([label, value]) => (
+            { label: "출근", value: formatKstTimeHm(today?.clockInAt), alert: false },
+            {
+              label: "조퇴",
+              value: formatKstTimeHm(today?.earlyLeaveAt),
+              alert: Boolean(today?.earlyLeaveAt),
+            },
+            { label: "퇴근", value: formatKstTimeHm(today?.clockOutAt), alert: false },
+            {
+              label: "근무시간",
+              value: today ? formatMinutesAsHoursText(today.workMinutes) : "-",
+              alert: false,
+            },
+          ].map(({ label, value, alert }) => (
             <div
               key={label}
               className="flex items-center justify-between gap-2 border-b border-[var(--hr-line)] pb-1 text-xs"
@@ -405,7 +379,13 @@ export function MobilePunchTab({
               <span className="text-[var(--hr-muted)] whitespace-nowrap shrink-0">
                 {label}
               </span>
-              <span className="text-[var(--hr-ink)] whitespace-nowrap">{value}</span>
+              <span
+                className={`whitespace-nowrap ${
+                  alert ? "font-bold text-[var(--hr-alert)]" : "text-[var(--hr-ink)]"
+                }`}
+              >
+                {value}
+              </span>
             </div>
           ))}
         </div>

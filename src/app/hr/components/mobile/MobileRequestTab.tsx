@@ -29,18 +29,11 @@ const REQUEST_TYPE_OPTIONS: HrRequestType[] = [
   "ANNUAL",
   "HALF_AM",
   "HALF_PM",
-  "EARLY_LEAVE_REQ",
-  "FIELD_WORK",
-  "REMOTE_WORK",
   "OVERTIME",
   "GENERAL_DOC",
 ];
 
-const TIME_REQUIRED_TYPES = new Set<HrRequestType>([
-  "EARLY_LEAVE_REQ",
-  "FIELD_WORK",
-  "OVERTIME",
-]);
+const TIME_REQUIRED_TYPES = new Set<HrRequestType>(["OVERTIME"]);
 
 function computeHoursFromHm(startHm: string, endHm: string): number {
   const [sh, sm] = startHm.split(":").map(Number);

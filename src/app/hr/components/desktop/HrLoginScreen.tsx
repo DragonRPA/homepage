@@ -44,6 +44,16 @@ const TEST_ACCOUNTS: QuickAccountItem[] = [
     roleBadgeLabel: "인사관리자",
   },
   {
+    loginId: "approver01",
+    employeeNo: "TEST-APR-001",
+    name: "정승인",
+    companyName: "(주)원데이타",
+    departmentName: "경영지원팀",
+    positionName: "팀장 · 결재승인자",
+    roleCode: "MANAGER",
+    roleBadgeLabel: "결재승인자",
+  },
+  {
     loginId: "tester01",
     employeeNo: "TEST-EMP-001",
     name: "김테스트",

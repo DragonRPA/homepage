@@ -151,6 +151,9 @@ export async function POST(req: Request) {
           ? deductDays * 8
           : 0;
 
+      const autoApproved = isManagerOrAdmin;
+      const initialStatus: HrApprovalStatus = autoApproved ? "APPROVED" : "PENDING";
+
       const insRes = await pool.query<{ id: number }>(
         `INSERT INTO hr_sa_requests (
            employee_id,
@@ -165,9 +168,14 @@ export async function POST(req: Request) {
            hours,
            reason,
            attachment_name,
-           status
+           status,
+           approver_id,
+           approver_name,
+           approver_comment,
+           decided_at
          ) VALUES (
-           $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, 'PENDING'
+           $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13,
+           $14, $15, $16, CASE WHEN $13 = 'APPROVED' THEN NOW() ELSE NULL END
          )
          RETURNING id`,
         [
@@ -183,6 +191,10 @@ export async function POST(req: Request) {
           hours,
           reason,
           attachmentName,
+          initialStatus,
+          autoApproved ? meId : null,
+          autoApproved ? me.name : "",
+          autoApproved ? "셀프결재" : "",
         ]
       );
 
@@ -190,6 +202,8 @@ export async function POST(req: Request) {
         success: true,
         id: Number(insRes.rows[0].id),
         deductDays,
+        autoApproved,
+        status: initialStatus,
       });
     }
 
@@ -223,14 +237,14 @@ export async function POST(req: Request) {
              approver_name = $4,
              approver_comment = $5,
              decided_at = NOW()
-         WHERE id = $1`,
+         WHERE id = $1 AND status = 'PENDING'`,
         [id, decision, meId, me.name, comment]
       );
 
       if ((updRes.rowCount ?? 0) === 0) {
         return NextResponse.json(
-          { success: false, error: "대상 결재 문서를 찾을 수 없습니다." },
-          { status: 404 }
+          { success: false, error: "대기 상태의 결재 문서를 찾을 수 없거나 이미 처리되었습니다." },
+          { status: 409 }
         );
       }
 

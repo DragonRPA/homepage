@@ -597,6 +597,124 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: true, versionId });
     }
 
+    if (action === "IMPORT_EXCEL") {
+      const mode = String(body.mode || "NEW").toUpperCase();
+      const clauses = sanitizeClauses(body.clauses);
+      if (typeof clauses === "string") return fail(clauses);
+      if (clauses.length === 0) return fail("업로드할 조문 데이터가 없습니다.");
+      const effectiveDate = String(body.effectiveDate || "").trim();
+      if (effectiveDate && !YMD.test(effectiveDate)) {
+        return fail("시행일 형식이 올바르지 않습니다.");
+      }
+      const revisionNote = String(body.revisionNote || "").trim().slice(0, 2000);
+      const publishNow = Boolean(body.publishNow);
+
+      if (mode === "NEW") {
+        const name = String(body.name || "").trim().slice(0, 160);
+        const category = String(body.category || "취업규칙").trim().slice(0, 40) || "취업규칙";
+        const companyId =
+          body.companyId !== null && body.companyId !== undefined && Number(body.companyId) > 0
+            ? Number(body.companyId)
+            : null;
+        if (!name) return fail("규정명을 입력하십시오.");
+        if (publishNow && !YMD.test(effectiveDate)) {
+          return fail("즉시 시행 시 시행일을 입력하십시오.");
+        }
+        const regCode = `REG-${Date.now().toString(36).toUpperCase()}`;
+        const normalizedClauses = clauses.map((c) => ({
+          ...c,
+          effectiveDate: c.effectiveDate || effectiveDate,
+        }));
+
+        client = await pool.connect();
+        await client.query("BEGIN");
+        const ins = await client.query(
+          `INSERT INTO hr_sa_regulations (company_id, reg_code, name, category)
+           VALUES ($1,$2,$3,$4) RETURNING id`,
+          [companyId, regCode, name, category]
+        );
+        const regId = Number(ins.rows[0].id);
+        const vStatus = publishNow ? "CURRENT" : "DRAFT";
+        const vIns = await client.query(
+          `INSERT INTO hr_sa_regulation_versions
+             (regulation_id, version_no, status, effective_date, revision_note, created_by, published_at)
+           VALUES ($1, 1, $2, $3, $4, $5, CASE WHEN $2 = 'CURRENT' THEN NOW() ELSE NULL END)
+           RETURNING id`,
+          [regId, vStatus, effectiveDate, revisionNote || "제정 (엑셀 업로드)", me.name]
+        );
+        const versionId = Number(vIns.rows[0].id);
+        await insertClauses(client, versionId, normalizedClauses);
+        await client.query("COMMIT");
+        return NextResponse.json({
+          success: true,
+          id: regId,
+          versionId,
+          status: vStatus,
+          clauseCount: normalizedClauses.length,
+        });
+      }
+
+      if (mode === "REVISE") {
+        const regulationId = Number(body.regulationId || 0);
+        if (!regulationId) return fail("개정 대상 규정 ID가 필요합니다.");
+
+        client = await pool.connect();
+        await client.query("BEGIN");
+        const regChk = await client.query(
+          `SELECT id FROM hr_sa_regulations WHERE id = $1 AND is_deleted = FALSE FOR UPDATE`,
+          [regulationId]
+        );
+        if (regChk.rows.length === 0) {
+          await client.query("ROLLBACK");
+          return fail("규정을 찾을 수 없습니다.", 404);
+        }
+
+        const existingDraft = await client.query(
+          `SELECT id FROM hr_sa_regulation_versions WHERE regulation_id = $1 AND status = 'DRAFT' LIMIT 1`,
+          [regulationId]
+        );
+        let versionId = existingDraft.rows[0] ? Number(existingDraft.rows[0].id) : 0;
+        if (!versionId) {
+          const maxRes = await client.query(
+            `SELECT COALESCE(MAX(version_no),0) AS mx FROM hr_sa_regulation_versions WHERE regulation_id = $1`,
+            [regulationId]
+          );
+          const nextNo = Number(maxRes.rows[0].mx) + 1;
+          const vIns = await client.query(
+            `INSERT INTO hr_sa_regulation_versions
+               (regulation_id, version_no, status, effective_date, revision_note, created_by)
+             VALUES ($1, $2, 'DRAFT', $3, $4, $5) RETURNING id`,
+            [regulationId, nextNo, effectiveDate, revisionNote || "엑셀 업로드 개정안", me.name]
+          );
+          versionId = Number(vIns.rows[0].id);
+        } else {
+          await client.query(
+            `UPDATE hr_sa_regulation_versions
+             SET effective_date = CASE WHEN $2 <> '' THEN $2 ELSE effective_date END,
+                 revision_note = CASE WHEN $3 <> '' THEN $3 ELSE revision_note END
+             WHERE id = $1`,
+            [versionId, effectiveDate, revisionNote]
+          );
+        }
+
+        await client.query(`DELETE FROM hr_sa_regulation_clauses WHERE version_id = $1`, [versionId]);
+        await insertClauses(client, versionId, clauses);
+        await client.query(`UPDATE hr_sa_regulations SET updated_at = NOW() WHERE id = $1`, [
+          regulationId,
+        ]);
+        await client.query("COMMIT");
+        return NextResponse.json({
+          success: true,
+          id: regulationId,
+          versionId,
+          status: "DRAFT",
+          clauseCount: clauses.length,
+        });
+      }
+
+      return fail("지원하지 않는 업로드 모드입니다.");
+    }
+
     if (action === "DISCARD_DRAFT") {
       const versionId = Number(body.versionId || 0);
       if (!versionId) return fail("차수 ID가 필요합니다.");

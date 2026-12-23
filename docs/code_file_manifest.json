@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0.0",
   "targetRoute": "https://www.dragonrpa.co.kr/erp",
-  "specFingerprint": "23c2e6db61909741",
+  "specFingerprint": "fc6f39a33e3e961b",
   "summary": {
-    "totalErpFiles": 375,
-    "totalLines": 212327,
-    "totalKB": 11279.1,
+    "totalErpFiles": 376,
+    "totalLines": 213223,
+    "totalKB": 11311.5,
     "godFileCount": 3,
     "largeStaticDataCount": 3,
     "highCouplingHubCount": 34,
@@ -33,15 +33,15 @@
       "key": "L3_UI_TABS",
       "label": "메뉴 탭 화면 계층",
       "fileCount": 49,
-      "totalLines": 42186,
-      "totalKB": 1726.5
+      "totalLines": 42562,
+      "totalKB": 1740.7
     },
     {
       "key": "L4_UI_SUBMODULES",
       "label": "도메인 하위 패널·모달·타입 계층",
       "fileCount": 111,
-      "totalLines": 58917,
-      "totalKB": 2609.3
+      "totalLines": 58979,
+      "totalKB": 2611.6
     },
     {
       "key": "L5_STATIC_DATA",
@@ -54,8 +54,8 @@
       "key": "L6_API_ROUTES",
       "label": "백엔드 API 라우트 및 집계 엔진 계층",
       "fileCount": 93,
-      "totalLines": 68262,
-      "totalKB": 5299.5
+      "totalLines": 68394,
+      "totalKB": 5305.1
     },
     {
       "key": "L7_LINKED_ROUTES",
@@ -67,16 +67,16 @@
     {
       "key": "L8_DOMAIN_LIBS",
       "label": "공통 도메인·보안·연동 라이브러리 계층",
-      "fileCount": 64,
-      "totalLines": 23962,
-      "totalKB": 862.9
+      "fileCount": 65,
+      "totalLines": 24281,
+      "totalKB": 872.9
     },
     {
       "key": "L9_DB_RPA_SCRIPTS",
       "label": "DB 스키마·마이그레이션·RPA·명세 스크립트 계층",
       "fileCount": 14,
-      "totalLines": 5898,
-      "totalKB": 264.3
+      "totalLines": 5905,
+      "totalKB": 264.7
     }
   ],
   "files": [
@@ -201,9 +201,9 @@
     },
     {
       "path": "scripts/descriptions/hrStandaloneDescriptions.cjs",
-      "lines": 423,
-      "sizeBytes": 23489,
-      "sizeKB": 22.9,
+      "lines": 430,
+      "sizeBytes": 23863,
+      "sizeKB": 23.3,
       "layer": "L9_DB_RPA_SCRIPTS",
       "layerLabel": "DB 스키마·마이그레이션·RPA·명세 스크립트 계층",
       "menuId": "SPEC_SSOT",
@@ -3139,9 +3139,9 @@
     },
     {
       "path": "src/app/api/hr/regulations/route.ts",
-      "lines": 620,
-      "sizeBytes": 25539,
-      "sizeKB": 24.9,
+      "lines": 738,
+      "sizeBytes": 30702,
+      "sizeKB": 30,
       "layer": "L6_API_ROUTES",
       "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
       "menuId": "HR_REGULATION",
@@ -3174,9 +3174,9 @@
     },
     {
       "path": "src/app/api/hr/requests/route.ts",
-      "lines": 296,
-      "sizeBytes": 8770,
-      "sizeKB": 8.6,
+      "lines": 310,
+      "sizeBytes": 9336,
+      "sizeKB": 9.1,
       "layer": "L6_API_ROUTES",
       "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
       "menuId": "HR_APPROVAL_INBOX",
@@ -7997,9 +7997,9 @@
     },
     {
       "path": "src/app/hr/components/desktop/DesktopApprovalInboxView.tsx",
-      "lines": 748,
-      "sizeBytes": 26873,
-      "sizeKB": 26.2,
+      "lines": 754,
+      "sizeBytes": 27177,
+      "sizeKB": 26.5,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
       "menuId": "HR_APPROVAL_INBOX",
@@ -8258,9 +8258,9 @@
     },
     {
       "path": "src/app/hr/components/desktop/DesktopRegulationRevisionEditor.tsx",
-      "lines": 664,
-      "sizeBytes": 23514,
-      "sizeKB": 23,
+      "lines": 720,
+      "sizeBytes": 25621,
+      "sizeKB": 25,
       "layer": "L4_UI_SUBMODULES",
       "layerLabel": "도메인 하위 패널·모달·타입 계층",
       "menuId": "HR_REGULATION",
@@ -8275,6 +8275,7 @@
         "src/app/hr/components/shared/HrSharedUi.tsx",
         "src/lib/hrClientApi.ts",
         "src/lib/hrRegulationDomain.ts",
+        "src/lib/hrRegulationExcel.ts",
         "src/lib/hrRegulationPdf.ts",
         "src/lib/hrRegulationTypes.ts"
       ],
@@ -8291,9 +8292,9 @@
     },
     {
       "path": "src/app/hr/components/desktop/DesktopRegulationView.tsx",
-      "lines": 929,
-      "sizeBytes": 34008,
-      "sizeKB": 33.2,
+      "lines": 1289,
+      "sizeBytes": 47996,
+      "sizeKB": 46.9,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
       "menuId": "HR_REGULATION",
@@ -8310,6 +8311,7 @@
         "src/app/hr/components/shared/HrSharedUi.tsx",
         "src/lib/hrClientApi.ts",
         "src/lib/hrRegulationDomain.ts",
+        "src/lib/hrRegulationExcel.ts",
         "src/lib/hrRegulationPdf.ts",
         "src/lib/hrRegulationTypes.ts"
       ],
@@ -8361,9 +8363,9 @@
     },
     {
       "path": "src/app/hr/components/desktop/HrLoginScreen.tsx",
-      "lines": 281,
-      "sizeBytes": 10315,
-      "sizeKB": 10.1,
+      "lines": 291,
+      "sizeBytes": 10604,
+      "sizeKB": 10.4,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
       "menuId": "HR_AUTH",
@@ -8604,9 +8606,9 @@
     },
     {
       "path": "src/app/hr/components/mobile/MobileRequestTab.tsx",
-      "lines": 537,
-      "sizeBytes": 19042,
-      "sizeKB": 18.6,
+      "lines": 543,
+      "sizeBytes": 19241,
+      "sizeKB": 18.8,
       "layer": "L4_UI_SUBMODULES",
       "layerLabel": "도메인 하위 패널·모달·타입 계층",
       "menuId": "HR_MOBILE_PWA",
@@ -10975,13 +10977,43 @@
         "src/app/hr/components/desktop/DesktopRegulationView.tsx",
         "src/app/hr/components/mobile/MobileRegulationSection.tsx",
         "src/app/hr/components/shared/HrRegulationCompareTable.tsx",
+        "src/lib/hrRegulationExcel.ts",
         "src/lib/hrRegulationPdf.ts"
       ],
-      "fanIn": 5,
+      "fanIn": 6,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [],
       "description": "조문 라벨, 조 단위 묶음, 신구 조문 대조(diff), 단어 단위 변경 표시, 조·항 추가·삭제·번호 이동 편집 함수 및 출력·PDF용 HTML 블록을 생성하는 순수 함수 모듈"
+    },
+    {
+      "path": "src/lib/hrRegulationExcel.ts",
+      "lines": 319,
+      "sizeBytes": 10194,
+      "sizeKB": 10,
+      "layer": "L8_DOMAIN_LIBS",
+      "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
+      "menuId": "HR_REGULATION",
+      "counterpart": "src/app/hr/components/desktop/DesktopRegulationView.tsx",
+      "exports": [
+        "exportRegulationClausesToXlsx",
+        "downloadRegulationTemplateXlsx",
+        "ParsedRegulationExcelResult",
+        "parseRegulationXlsxFile"
+      ],
+      "internalImports": [
+        "src/lib/hrRegulationDomain.ts",
+        "src/lib/hrRegulationTypes.ts"
+      ],
+      "importedBy": [
+        "src/app/hr/components/desktop/DesktopRegulationRevisionEditor.tsx",
+        "src/app/hr/components/desktop/DesktopRegulationView.tsx"
+      ],
+      "fanIn": 2,
+      "apiEndpointsCalled": [],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "규정 조문 엑셀 내보내기, 업로드 양식 내려받기 및 신규·개정 규정 엑셀 파싱(행키·조항 매칭)을 처리하는 클라이언트 유틸리티"
     },
     {
       "path": "src/lib/hrRegulationPdf.ts",
@@ -11040,9 +11072,10 @@
         "src/app/hr/components/desktop/DesktopRegulationView.tsx",
         "src/app/hr/components/mobile/MobileRegulationSection.tsx",
         "src/app/hr/components/shared/HrRegulationCompareTable.tsx",
-        "src/lib/hrRegulationDomain.ts"
+        "src/lib/hrRegulationDomain.ts",
+        "src/lib/hrRegulationExcel.ts"
       ],
-      "fanIn": 6,
+      "fanIn": 7,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [],

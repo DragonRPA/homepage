@@ -1,5 +1,19 @@
 # Release Notes
 
+## [v0.7.0.Build.3] - 2026-12-23 19:25
+
+### 📊 `/hr` 규정 엑셀 내보내기·업로드, 승인자 테스터 로그인 반영 및 근태 승인자 셀프결재 구현
+- **규정 엑셀 내보내기 및 신규·변경 규정 엑셀 업로드 (`src/lib/hrRegulationExcel.ts`, `/api/hr/regulations`, `DesktopRegulationView.tsx`, `DesktopRegulationRevisionEditor.tsx`)**:
+  - `공지·게시판·사내규정` 하단, `규정관리` 상단, `개정 편집` 상단에 `엑셀 내보내기` 추가 (`행키`, `장`, `조`, `조의`, `명칭`, `항`, `내용`, `시행일`, `삭제여부`)
+  - `규정관리`에 `엑셀 업로드` 모달(양식 내려받기, 현재 규정 개정안 업로드 / 신규 규정 등록, 즉시 시행 선택) 및 `개정 편집` 내 엑셀 즉시 반영 구현 (행키·조항 자동 매칭으로 신구조문 대조표 연동)
+- **승인자 테스터 등록 및 로그인 화면 반영 (`HrLoginScreen.tsx`)**:
+  - `approver01` (`정승인` · `(주)원데이타` 경영지원팀 팀장 · 결재승인자 · `STORE_MANAGER`) 운영 DB 등록 및 테스트 계정 목록 반영
+- **근태 승인자 셀프결재 및 결재함 보완 (`/api/hr/requests`, `DesktopApprovalInboxView.tsx`, `MobileRequestTab.tsx`)**:
+  - `ADMIN`·`MANAGER`의 근태·기안 신청 시 PC·웹앱 공통 즉시 셀프결재(`APPROVED`, 연차 차감 즉시 반영) 처리
+  - 일반구성원 결재함 불필요 입력창 숨김 및 `DECIDE` 시 `status = 'PENDING'` 조건으로 중복 결재 차단
+- **코드 명세 SSOT 동기화 (`docs/CODE_FILE_SPECIFICATION.md`, `docs/code_file_manifest.json`, `scripts/descriptions/hrStandaloneDescriptions.cjs`)**:
+  - 대상 376개 파일 1:1 정합성 검증 통과
+
 ## [v0.7.0.Build.2] - 2026-12-23 17:45
 
 ### 🛠️ `/hr` 규정 조회 권한·메뉴 분리, GPS 반경 30m 표준화, 근태 회사 필터 및 조퇴 자동 판정 반영

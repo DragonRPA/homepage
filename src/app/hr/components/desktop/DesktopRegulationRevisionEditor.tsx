@@ -1,8 +1,12 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { FilePlus2, FileText, Printer, Save, Send, Trash2 } from "lucide-react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { FilePlus2, FileSpreadsheet, FileText, Printer, Save, Send, Trash2, Upload } from "lucide-react";
 import { hrApiFetch } from "@/lib/hrClientApi";
+import {
+  exportRegulationClausesToXlsx,
+  parseRegulationXlsxFile,
+} from "@/lib/hrRegulationExcel";
 import {
   addArticleAfter,
   addParagraphAfter,
@@ -259,6 +263,7 @@ export function DesktopRegulationRevisionEditor({
   const [onlyChanged, setOnlyChanged] = useState(false);
   const [filterText, setFilterText] = useState("");
   const [loadedDraftId, setLoadedDraftId] = useState<number | null>(null);
+  const draftExcelInputRef = useRef<HTMLInputElement | null>(null);
 
   const draftId = regulation.draftVersionId;
   const currentId = regulation.currentVersionId;
@@ -444,6 +449,42 @@ export function DesktopRegulationRevisionEditor({
     }
   };
 
+  const exportDraftExcel = async () => {
+    setBusy(true);
+    try {
+      const title = `${regulation.companyName ? `${regulation.companyName}_` : ""}${regulation.name}_${regulation.draftVersionNo ?? ""}차_개정안`;
+      await exportRegulationClausesToXlsx({
+        fileName: title,
+        clauses: rows,
+        includeDeleted: true,
+      });
+      onNotify("개정안 엑셀 파일이 생성되었습니다.");
+    } catch (err) {
+      onError(err instanceof Error ? err.message : "엑셀 내보내기 실패");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleDraftExcelImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setBusy(true);
+    try {
+      const parsed = await parseRegulationXlsxFile(file, oldRows);
+      setRows(parsed.clauses);
+      setDirty(true);
+      onNotify(
+        `엑셀 ${parsed.summary.total}행을 개정안에 반영했습니다. 확인 후 초안 저장 또는 개정 시행하십시오.`
+      );
+    } catch (err) {
+      onError(err instanceof Error ? err.message : "엑셀 업로드 실패");
+    } finally {
+      setBusy(false);
+      e.target.value = "";
+    }
+  };
+
   const pdfComparison = async () => {
     const { title, header, blocks } = comparisonParts();
     if (blocks.length === 0) {
@@ -538,6 +579,21 @@ export function DesktopRegulationRevisionEditor({
           </label>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <input
+            ref={draftExcelInputRef}
+            type="file"
+            accept=".xlsx,.xls"
+            onChange={(e) => void handleDraftExcelImport(e)}
+            className="hidden"
+          />
+          <button type="button" disabled={busy || rows.length === 0} onClick={() => void exportDraftExcel()} className="hr-btn">
+            <FileSpreadsheet className="w-3.5 h-3.5" />
+            <span>엑셀 내보내기</span>
+          </button>
+          <button type="button" disabled={busy} onClick={() => draftExcelInputRef.current?.click()} className="hr-btn">
+            <Upload className="w-3.5 h-3.5" />
+            <span>엑셀 업로드</span>
+          </button>
           <button
             type="button"
             onClick={() => setMode(mode === "EDIT" ? "COMPARE" : "EDIT")}

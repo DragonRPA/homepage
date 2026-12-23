@@ -364,6 +364,13 @@ const HR_STANDALONE_DESCRIPTIONS = {
     description:
       "규정 전문과 신구 조문 대조표를 A4 쪽 단위로 나누어 PDF(jsPDF·html2canvas)로 내려받고 인쇄 창을 여는 클라이언트 모듈",
   },
+  "src/lib/hrRegulationExcel.ts": {
+    layer: "L8_DOMAIN_LIBS",
+    menuId: "HR_REGULATION",
+    counterpart: "src/app/hr/components/desktop/DesktopRegulationView.tsx",
+    description:
+      "규정 조문 엑셀 내보내기, 업로드 양식 내려받기 및 신규·개정 규정 엑셀 파싱(행키·조항 매칭)을 처리하는 클라이언트 유틸리티",
+  },
   "src/app/api/hr/regulations/route.ts": {
     layer: "L6_API_ROUTES",
     menuId: "HR_REGULATION",

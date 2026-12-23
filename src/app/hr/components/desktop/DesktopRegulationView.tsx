@@ -4,14 +4,22 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
   Download,
   FileClock,
+  FileSpreadsheet,
   Pencil,
   Plus,
   Printer,
   Search,
   Trash2,
+  Upload,
   X,
 } from "lucide-react";
 import { hrApiFetch } from "@/lib/hrClientApi";
+import {
+  downloadRegulationTemplateXlsx,
+  exportRegulationClausesToXlsx,
+  parseRegulationXlsxFile,
+  type ParsedRegulationExcelResult,
+} from "@/lib/hrRegulationExcel";
 import {
   buildRegulationBlocks,
   buildRegulationHeaderHtml,
@@ -98,6 +106,19 @@ export function DesktopRegulationView({
   const [newName, setNewName] = useState("");
   const [newCategory, setNewCategory] = useState("취업규칙");
   const [newCompanyId, setNewCompanyId] = useState("");
+
+  const [excelModalOpen, setExcelModalOpen] = useState(false);
+  const [excelMode, setExcelMode] = useState<"NEW" | "REVISE">("REVISE");
+  const [excelName, setExcelName] = useState("");
+  const [excelCategory, setExcelCategory] = useState("취업규칙");
+  const [excelCompanyId, setExcelCompanyId] = useState("");
+  const [excelEffDate, setExcelEffDate] = useState("");
+  const [excelNote, setExcelNote] = useState("");
+  const [excelPublishNow, setExcelPublishNow] = useState(false);
+  const [excelFileName, setExcelFileName] = useState("");
+  const [excelParsed, setExcelParsed] = useState<ParsedRegulationExcelResult | null>(null);
+  const [excelParsing, setExcelParsing] = useState(false);
+  const excelFileInputRef = useRef<HTMLInputElement | null>(null);
 
   const [compare, setCompare] = useState<CompareState | null>(null);
   const gridRef = useRef<HTMLDivElement | null>(null);
@@ -263,6 +284,132 @@ export function DesktopRegulationView({
       deleted: c.filter((r) => r.isDeleted).length,
     };
   }, [detail, groups]);
+
+  const exportExcel = async () => {
+    if (!detail) return;
+    setBusy(true);
+    try {
+      const title = `${detail.regulation.companyName ? `${detail.regulation.companyName}_` : ""}${detail.regulation.name}_${detail.version.versionNo}차`;
+      await exportRegulationClausesToXlsx({
+        fileName: title,
+        clauses: detail.clauses,
+        includeDeleted: true,
+      });
+      onNotify("규정 엑셀 파일이 생성되었습니다.");
+    } catch (err) {
+      onError(err instanceof Error ? err.message : "엑셀 내보내기 실패");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const openExcelUploadModal = () => {
+    setExcelMode(selected ? "REVISE" : "NEW");
+    setExcelName("");
+    setExcelCategory("취업규칙");
+    setExcelCompanyId("");
+    setExcelEffDate("");
+    setExcelNote("");
+    setExcelPublishNow(false);
+    setExcelFileName("");
+    setExcelParsed(null);
+    if (excelFileInputRef.current) excelFileInputRef.current.value = "";
+    setExcelModalOpen(true);
+  };
+
+  const handleExcelFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setExcelParsing(true);
+    try {
+      const existingClauses = excelMode === "REVISE" ? detail?.clauses ?? [] : [];
+      const parsed = await parseRegulationXlsxFile(file, existingClauses);
+      setExcelFileName(file.name);
+      setExcelParsed(parsed);
+      if (excelMode === "NEW" && !excelName.trim()) {
+        setExcelName(file.name.replace(/\.(xlsx|xls)$/i, ""));
+      }
+    } catch (err) {
+      setExcelFileName("");
+      setExcelParsed(null);
+      onError(err instanceof Error ? err.message : "엑셀 파일 파싱 실패");
+    } finally {
+      setExcelParsing(false);
+      e.target.value = "";
+    }
+  };
+
+  const submitExcelUpload = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!excelParsed || excelParsed.clauses.length === 0) {
+      onError("업로드할 엑셀 파일을 선택하십시오.");
+      return;
+    }
+    if (excelMode === "NEW" && !excelName.trim()) {
+      onError("규정명을 입력하십시오.");
+      return;
+    }
+    if (excelMode === "NEW" && excelPublishNow && !excelEffDate) {
+      onError("즉시 시행 시 시행일을 입력하십시오.");
+      return;
+    }
+    if (excelMode === "REVISE" && !selected) {
+      onError("개정 대상 규정을 선택하십시오.");
+      return;
+    }
+
+    setBusy(true);
+    try {
+      const res = await hrApiFetch<{
+        success: true;
+        id: number;
+        status: string;
+        clauseCount: number;
+      }>("/api/hr/regulations", {
+        method: "POST",
+        body: JSON.stringify({
+          action: "IMPORT_EXCEL",
+          mode: excelMode,
+          regulationId: excelMode === "REVISE" ? selected?.id : undefined,
+          name: excelMode === "NEW" ? excelName.trim() : undefined,
+          category: excelMode === "NEW" ? excelCategory.trim() : undefined,
+          companyId:
+            excelMode === "NEW" && excelCompanyId ? Number(excelCompanyId) : null,
+          effectiveDate: excelEffDate,
+          revisionNote: excelNote.trim(),
+          publishNow: excelMode === "NEW" ? excelPublishNow : false,
+          clauses: excelParsed.clauses.map((c) => ({
+            rowKey: c.rowKey,
+            chapter: c.chapter,
+            articleNo: c.articleNo,
+            articleSub: c.articleSub,
+            articleTitle: c.articleTitle,
+            paragraphNo: c.paragraphNo,
+            content: c.content,
+            effectiveDate: c.effectiveDate,
+            isDeleted: c.isDeleted,
+          })),
+        }),
+      });
+      setExcelModalOpen(false);
+      setCompanyFilter("ALL");
+      await loadList(res.id);
+      if (excelMode === "NEW" && res.status === "CURRENT") {
+        onNotify(`신규 규정 ${res.clauseCount}행이 등록·시행되었습니다.`);
+        setSubTab("HISTORY");
+      } else if (excelMode === "NEW") {
+        onNotify(`신규 규정 ${res.clauseCount}행이 초안으로 등록되었습니다.`);
+        setSubTab("REVISE");
+      } else {
+        onNotify(`개정안 ${res.clauseCount}행이 반영되었습니다. 신구조문 대조 후 시행하십시오.`);
+        setSubTab("REVISE");
+      }
+    } catch (err) {
+      onError(err instanceof Error ? err.message : "규정 엑셀 업로드 실패");
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const exportPdf = async () => {
     if (!detail) return;
@@ -557,6 +704,14 @@ export function DesktopRegulationView({
 
         {!isViewOnly && canManage ? (
           <div className="flex flex-wrap items-center gap-2">
+            <button type="button" disabled={!detail || busy} onClick={() => void exportExcel()} className="hr-btn">
+              <FileSpreadsheet className="w-3.5 h-3.5" />
+              <span>엑셀 내보내기</span>
+            </button>
+            <button type="button" disabled={busy} onClick={openExcelUploadModal} className="hr-btn">
+              <Upload className="w-3.5 h-3.5" />
+              <span>엑셀 업로드</span>
+            </button>
             <button type="button" onClick={() => setCreateOpen(true)} className="hr-btn">
               <Plus className="w-3.5 h-3.5" />
               <span>신규 규정 등록</span>
@@ -625,6 +780,7 @@ export function DesktopRegulationView({
         <div className="hr-panel p-6 text-xs text-[var(--hr-ink-muted)]">등록된 규정이 없습니다.</div>
       ) : subTab === "REVISE" && canManage ? (
         <DesktopRegulationRevisionEditor
+          key={`${selected.id}-${selected.updatedAt}`}
           regulation={selected}
           onListChanged={() => loadList(selected.id)}
           onError={onError}
@@ -814,6 +970,10 @@ export function DesktopRegulationView({
             </label>
           </div>
           <div className="flex items-center gap-2">
+            <button type="button" disabled={!detail || busy} onClick={() => void exportExcel()} className="hr-btn">
+              <FileSpreadsheet className="w-4 h-4" />
+              <span>엑셀 내보내기</span>
+            </button>
             <button type="button" disabled={!detail} onClick={printRegulation} className="hr-btn">
               <Printer className="w-4 h-4" />
               <span>출력</span>
@@ -828,6 +988,206 @@ export function DesktopRegulationView({
               <span>규정 PDF 내려받기</span>
             </button>
           </div>
+        </div>
+      ) : null}
+
+      {excelModalOpen ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-40 flex items-center justify-center p-4 hr-overlay"
+        >
+          <form
+            onSubmit={submitExcelUpload}
+            className="hr-panel w-full max-w-lg p-4 flex flex-col gap-3.5"
+          >
+            <div className="flex items-center justify-between pb-2.5 border-b border-[var(--hr-border)]">
+              <span className="text-sm font-bold whitespace-nowrap">규정 엑셀 업로드</span>
+              <button
+                type="button"
+                onClick={() => setExcelModalOpen(false)}
+                className="hr-btn hr-btn-sm"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                disabled={!selected}
+                onClick={() => {
+                  setExcelMode("REVISE");
+                  setExcelParsed(null);
+                  setExcelFileName("");
+                }}
+                className={`hr-btn ${excelMode === "REVISE" ? "hr-btn-primary" : ""}`}
+              >
+                현재 규정 개정안 업로드
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setExcelMode("NEW");
+                  setExcelParsed(null);
+                  setExcelFileName("");
+                }}
+                className={`hr-btn ${excelMode === "NEW" ? "hr-btn-primary" : ""}`}
+              >
+                신규 규정 엑셀 등록
+              </button>
+            </div>
+
+            {excelMode === "REVISE" && selected ? (
+              <div className="text-xs px-2.5 py-2 rounded border border-[var(--hr-border)] bg-[var(--hr-bg-sub)]">
+                대상 규정: <span className="font-bold">{selected.companyName ? `${selected.companyName} ` : "공통 "}{selected.name}</span>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <HrField label="규정명" required>
+                  <input
+                    type="text"
+                    value={excelName}
+                    onChange={(e) => setExcelName(e.target.value)}
+                    className="hr-input w-full"
+                  />
+                </HrField>
+                <HrField label="구분">
+                  <input
+                    type="text"
+                    value={excelCategory}
+                    onChange={(e) => setExcelCategory(e.target.value)}
+                    className="hr-input w-full"
+                  />
+                </HrField>
+                <HrField label="소속 회사">
+                  <select
+                    value={excelCompanyId}
+                    onChange={(e) => setExcelCompanyId(e.target.value)}
+                    className="hr-select w-full"
+                  >
+                    <option value="">공통</option>
+                    {data.companies.map((c) => (
+                      <option key={c.id} value={String(c.id)}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                </HrField>
+                <HrField label="시행일">
+                  <input
+                    type="date"
+                    value={excelEffDate}
+                    onChange={(e) => setExcelEffDate(e.target.value)}
+                    className="hr-input w-full"
+                  />
+                </HrField>
+              </div>
+            )}
+
+            {excelMode === "REVISE" ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <HrField label="시행일">
+                  <input
+                    type="date"
+                    value={excelEffDate}
+                    onChange={(e) => setExcelEffDate(e.target.value)}
+                    className="hr-input w-full"
+                  />
+                </HrField>
+                <HrField label="개정 사유">
+                  <input
+                    type="text"
+                    value={excelNote}
+                    onChange={(e) => setExcelNote(e.target.value)}
+                    className="hr-input w-full"
+                  />
+                </HrField>
+              </div>
+            ) : (
+              <div className="flex flex-col gap-2">
+                <HrField label="제정 사유">
+                  <input
+                    type="text"
+                    value={excelNote}
+                    onChange={(e) => setExcelNote(e.target.value)}
+                    className="hr-input w-full"
+                  />
+                </HrField>
+                <label className="flex items-center gap-1.5 text-xs whitespace-nowrap">
+                  <input
+                    type="checkbox"
+                    checked={excelPublishNow}
+                    onChange={(e) => setExcelPublishNow(e.target.checked)}
+                  />
+                  <span>업로드 후 즉시 시행</span>
+                </label>
+              </div>
+            )}
+
+            <div className="flex flex-col gap-2 pt-1">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold whitespace-nowrap">엑셀 파일 (.xlsx)</span>
+                <button
+                  type="button"
+                  onClick={() => void downloadRegulationTemplateXlsx()}
+                  className="hr-btn hr-btn-sm"
+                >
+                  <FileSpreadsheet className="w-3.5 h-3.5" />
+                  <span>양식 내려받기</span>
+                </button>
+              </div>
+              <input
+                ref={excelFileInputRef}
+                type="file"
+                accept=".xlsx,.xls"
+                onChange={(e) => void handleExcelFileSelect(e)}
+                className="hidden"
+              />
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={excelParsing}
+                  onClick={() => excelFileInputRef.current?.click()}
+                  className="hr-btn whitespace-nowrap"
+                >
+                  <Upload className="w-3.5 h-3.5" />
+                  <span>{excelParsing ? "읽는 중" : "파일 선택"}</span>
+                </button>
+                <span className="text-xs text-[var(--hr-ink-muted)] truncate">
+                  {excelFileName || "선택된 파일 없음"}
+                </span>
+              </div>
+              {excelParsed ? (
+                <div className="text-xs px-2.5 py-2 rounded border border-[var(--hr-border)] bg-[var(--hr-bg-sub)]">
+                  인식 조문 {excelParsed.summary.total}행
+                  {excelMode === "REVISE"
+                    ? ` · 현행 매칭 ${excelParsed.summary.matched}행 · 신규 행 ${excelParsed.summary.added}행`
+                    : ""}
+                  {excelParsed.summary.deleted > 0
+                    ? ` · 삭제 표시 ${excelParsed.summary.deleted}행`
+                    : ""}
+                </div>
+              ) : null}
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2 border-t border-[var(--hr-border)]">
+              <button
+                type="button"
+                onClick={() => setExcelModalOpen(false)}
+                className="hr-btn"
+              >
+                취소
+              </button>
+              <button
+                type="submit"
+                disabled={busy || !excelParsed}
+                className="hr-btn hr-btn-primary"
+              >
+                업로드 반영
+              </button>
+            </div>
+          </form>
         </div>
       ) : null}
 

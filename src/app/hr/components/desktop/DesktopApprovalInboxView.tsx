@@ -144,7 +144,7 @@ export function DesktopApprovalInboxView({
 
     setBusy(true);
     try {
-      await hrApiFetch("/api/hr/requests", {
+      const res = await hrApiFetch<{ autoApproved?: boolean }>("/api/hr/requests", {
         method: "POST",
         body: JSON.stringify({
           action: "CREATE",
@@ -162,7 +162,11 @@ export function DesktopApprovalInboxView({
         }),
       });
       setCreateOpen(false);
-      onNotify("결재 신청서가 상신되었습니다.");
+      onNotify(
+        res.autoApproved
+          ? "셀프결재로 승인 처리되었습니다."
+          : "결재 신청서가 상신되었습니다."
+      );
       await onRefresh();
     } catch (err) {
       onError(err instanceof Error ? err.message : "신청서 상신에 실패했습니다.");
@@ -510,17 +514,19 @@ export function DesktopApprovalInboxView({
                 ) : null}
               </div>
 
-              <div className="pt-2 border-t border-[var(--hr-border)]">
-                <HrField label="결재자 검토 의견">
-                  <input
-                    type="text"
-                    value={approverComment}
-                    onChange={(e) => setApproverComment(e.target.value)}
-                    disabled={!canDecideSelected}
-                    className="hr-input w-full"
-                  />
-                </HrField>
-              </div>
+              {canDecideSelected || selectedRequest.approverComment ? (
+                <div className="pt-2 border-t border-[var(--hr-border)]">
+                  <HrField label="결재자 검토 의견">
+                    <input
+                      type="text"
+                      value={approverComment}
+                      onChange={(e) => setApproverComment(e.target.value)}
+                      disabled={!canDecideSelected}
+                      className="hr-input w-full"
+                    />
+                  </HrField>
+                </div>
+              ) : null}
             </>
           )}
         </div>
@@ -734,7 +740,7 @@ export function DesktopApprovalInboxView({
                 disabled={busy}
                 className="hr-btn hr-btn-primary"
               >
-                신청서 상신
+                {isApprover ? "셀프결재 등록" : "신청서 상신"}
               </button>
             </div>
           </form>

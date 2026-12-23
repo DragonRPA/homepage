@@ -4,8 +4,8 @@
 > 본 문서는 전사 시스템 개발 표준 헌장 **1.5조** 및 **카테고리 XV(15.1~15.5조)**에 따라 TypeScript AST 분석 엔진(`scripts/generate_code_file_spec.cjs`)과 기능 설명 사전(`scripts/code_file_descriptions.cjs`)으로 생성되는 단일 진실의 원천(SSOT)이다.
 
 - **대상 서비스**: `https://www.dragonrpa.co.kr/erp` (드래곤알피에이 통합 ERP & 그룹웨어 웹앱)
-- **스키마 버전 / 무결성 지문**: `v1.0.0` / `23c2e6db61909741`
-- **총 구성 코드 파일**: **375개** (212,327줄, 11,279.1 KB)
+- **스키마 버전 / 무결성 지문**: `v1.0.0` / `fc6f39a33e3e961b`
+- **총 구성 코드 파일**: **376개** (213,223줄, 11,311.5 KB)
 - **기계 판독 매니페스트**: [code_file_manifest.json](file:///D:/01.AntiGravity/www.dragonrpa.co.kr/docs/code_file_manifest.json)
 - **비대상 경계**: 동일 저장소 내 공식 홈페이지·스토어·스케치 릴레이·배포 정리 파일(47개)은 부록 B에 분리 명시한다.
 
@@ -19,21 +19,21 @@
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: |
 | `L1_SHELL_SECURITY` | 진입 셸 및 보안 가드 계층 | src/app/erp/ · src/middleware.ts · ClientSecurityGuard | 18 | 5,379 | 172.5 | L287 |
 | `L2_UI_SHARED` | 공통 UI 컴포넌트 계층 | src/app/erp/components/* | 14 | 3,903 | 138.9 | L435 |
-| `L3_UI_TABS` | 메뉴 탭 화면 계층 | src/app/erp/components/*Tab.tsx | 49 | 42,186 | 1,726.5 | L551 |
-| `L4_UI_SUBMODULES` | 도메인 하위 패널·모달·타입 계층 | src/app/erp/components/<domain>/* | 111 | 58,917 | 2,609.3 | L947 |
+| `L3_UI_TABS` | 메뉴 탭 화면 계층 | src/app/erp/components/*Tab.tsx | 49 | 42,562 | 1,740.7 | L551 |
+| `L4_UI_SUBMODULES` | 도메인 하위 패널·모달·타입 계층 | src/app/erp/components/<domain>/* | 111 | 58,979 | 2,611.6 | L947 |
 | `L5_STATIC_DATA` | 회계기준 정적 데이터 계층 | src/app/erp/data/* | 6 | 2,170 | 140.1 | L1839 |
-| `L6_API_ROUTES` | 백엔드 API 라우트 및 집계 엔진 계층 | src/app/api/erp/** | 93 | 68,262 | 5,299.5 | L1891 |
+| `L6_API_ROUTES` | 백엔드 API 라우트 및 집계 엔진 계층 | src/app/api/erp/** | 93 | 68,394 | 5,305.1 | L1891 |
 | `L7_LINKED_ROUTES` | 외부 공유·주주명부 연계 라우트 계층 | src/app/share/** · src/app/shareholder-registry/** | 6 | 1,650 | 65 | L2639 |
-| `L8_DOMAIN_LIBS` | 공통 도메인·보안·연동 라이브러리 계층 | src/lib/* · src/types/* | 64 | 23,962 | 862.9 | L2691 |
-| `L9_DB_RPA_SCRIPTS` | DB 스키마·마이그레이션·RPA·명세 스크립트 계층 | schema.sql · scripts/*.cjs | 14 | 5,898 | 264.3 | L3207 |
-| **합계** | **전체 9개 계층** | **`/erp` 종단 의존성 범위 전수** | **375** | **212,327** | **11,279.1** | **L285** |
+| `L8_DOMAIN_LIBS` | 공통 도메인·보안·연동 라이브러리 계층 | src/lib/* · src/types/* | 65 | 24,281 | 872.9 | L2691 |
+| `L9_DB_RPA_SCRIPTS` | DB 스키마·마이그레이션·RPA·명세 스크립트 계층 | schema.sql · scripts/*.cjs | 14 | 5,905 | 264.7 | L3215 |
+| **합계** | **전체 9개 계층** | **`/erp` 종단 의존성 범위 전수** | **376** | **213,223** | **11,311.5** | **L285** |
 
 ### 1.2 전체 목차 및 시작 라인 색인
 
 - **제1장. 개요 및 계층별 요약**: L14
 - **제2장. 코드 최적화 레이더 (헌장 15.3조 정량 지표)**: L59
 - **제3장. 7개 그룹·34개 `ErpMenuKey` 메뉴 ↔ UI 탭 ↔ API ↔ 권한키 1:1 매핑 총괄표**: L242
-- **제4장. 계층별 전체 코드 파일 상세 기능 명세 (375개 전수)**: L285
+- **제4장. 계층별 전체 코드 파일 상세 기능 명세 (376개 전수)**: L285
   - **4.1 `L1_SHELL_SECURITY` (진입 셸 및 보안 가드 계층, 18개)**: L287
   - **4.2 `L2_UI_SHARED` (공통 UI 컴포넌트 계층, 14개)**: L435
   - **4.3 `L3_UI_TABS` (메뉴 탭 화면 계층, 49개)**: L551
@@ -41,10 +41,10 @@
   - **4.5 `L5_STATIC_DATA` (회계기준 정적 데이터 계층, 6개)**: L1839
   - **4.6 `L6_API_ROUTES` (백엔드 API 라우트 및 집계 엔진 계층, 93개)**: L1891
   - **4.7 `L7_LINKED_ROUTES` (외부 공유·주주명부 연계 라우트 계층, 6개)**: L2639
-  - **4.8 `L8_DOMAIN_LIBS` (공통 도메인·보안·연동 라이브러리 계층, 64개)**: L2691
-  - **4.9 `L9_DB_RPA_SCRIPTS` (DB 스키마·마이그레이션·RPA·명세 스크립트 계층, 14개)**: L3207
-- **부록 A. ERP 참조 정적 문서 목록 (39종)**: L3325
-- **부록 B. 동일 저장소 내 비ERP 제외 파일 경계 (47개)**: L3373
+  - **4.8 `L8_DOMAIN_LIBS` (공통 도메인·보안·연동 라이브러리 계층, 65개)**: L2691
+  - **4.9 `L9_DB_RPA_SCRIPTS` (DB 스키마·마이그레이션·RPA·명세 스크립트 계층, 14개)**: L3215
+- **부록 A. ERP 참조 정적 문서 목록 (39종)**: L3333
+- **부록 B. 동일 저장소 내 비ERP 제외 파일 경계 (47개)**: L3381
 
 ### 1.3 명세 동기화·검증·영향도 조회 명령
 
@@ -282,7 +282,7 @@
 
 ---
 
-## 제4장. 계층별 전체 코드 파일 상세 기능 명세 (375개 전수)
+## 제4장. 계층별 전체 코드 파일 상세 기능 명세 (376개 전수)
 
 ### 4.1 `L1_SHELL_SECURITY` — 진입 셸 및 보안 가드 계층 (18개)
 
@@ -817,7 +817,7 @@
 - **핵심 기능 명세**: 취업규칙(표준안) 탭. workRulesStandardData 참조, 필수·선택 기재사항 필터, 조문·키워드 검색, 장별 목차 탐색 및 인쇄 기능 제공.
 
 #### 4.3.34 `src/app/hr/components/desktop/DesktopApprovalInboxView.tsx`
-- **규모 / 계층 / 메뉴ID**: 748줄 (26.2 KB) / `L3_UI_TABS` / `HR_APPROVAL_INBOX` / 대칭·연관 쌍: `src/app/hr/components/mobile/MobileRequestTab.tsx`
+- **규모 / 계층 / 메뉴ID**: 754줄 (26.5 KB) / `L3_UI_TABS` / `HR_APPROVAL_INBOX` / 대칭·연관 쌍: `src/app/hr/components/mobile/MobileRequestTab.tsx`
 - **주요 Export 심볼**: `DesktopApprovalInboxView`, `default (DesktopApprovalInboxView)`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/hr/components/desktop/DesktopAttendanceLedgerView.tsx`, `src/app/hr/components/shared/HrSharedUi.tsx`, `src/lib/hrClientApi.ts`, `src/lib/hrStandaloneDomain.ts`, `src/lib/hrStandaloneTypes.ts` · 호출 API `/api/hr/requests`
 - **역방향 피참조 (`In`, `Fan-In: 1`)**: `src/app/hr/page.tsx`
@@ -881,9 +881,9 @@
 - **핵심 기능 명세**: PC 권한관리 독립 메뉴 뷰. 권한그룹 생성·수정·삭제, 그룹별 PC·모바일 메뉴 표시·편집 매트릭스 설정 및 임직원별 권한그룹 개별·일괄 지정을 제공한다.
 
 #### 4.3.42 `src/app/hr/components/desktop/DesktopRegulationView.tsx`
-- **규모 / 계층 / 메뉴ID**: 929줄 (33.2 KB) / `L3_UI_TABS` / `HR_REGULATION` / 대칭·연관 쌍: `src/app/hr/components/mobile/MobileRegulationSection.tsx`
+- **규모 / 계층 / 메뉴ID**: 1289줄 (46.9 KB) / `L3_UI_TABS` / `HR_REGULATION` / 대칭·연관 쌍: `src/app/hr/components/mobile/MobileRegulationSection.tsx`
 - **주요 Export 심볼**: `DesktopRegulationViewProps`, `DesktopRegulationView`, `default (DesktopRegulationView)`
-- **정방향 의존 (`Out`)**: 내부 import `src/app/hr/components/desktop/DesktopAttendanceLedgerView.tsx`, `src/app/hr/components/desktop/DesktopRegulationRevisionEditor.tsx`, `src/app/hr/components/shared/HrRegulationCompareTable.tsx`, `src/app/hr/components/shared/HrSharedUi.tsx`, `src/lib/hrClientApi.ts`, `src/lib/hrRegulationDomain.ts`, `src/lib/hrRegulationPdf.ts`, `src/lib/hrRegulationTypes.ts` · 호출 API `/api/hr/regulations`
+- **정방향 의존 (`Out`)**: 내부 import `src/app/hr/components/desktop/DesktopAttendanceLedgerView.tsx`, `src/app/hr/components/desktop/DesktopRegulationRevisionEditor.tsx`, `src/app/hr/components/shared/HrRegulationCompareTable.tsx`, `src/app/hr/components/shared/HrSharedUi.tsx`, `src/lib/hrClientApi.ts`, `src/lib/hrRegulationDomain.ts`, `src/lib/hrRegulationExcel.ts`, `src/lib/hrRegulationPdf.ts`, `src/lib/hrRegulationTypes.ts` · 호출 API `/api/hr/regulations`
 - **역방향 피참조 (`In`, `Fan-In: 2`)**: `src/app/hr/components/desktop/DesktopNoticeBoardRoomView.tsx`, `src/app/hr/page.tsx`
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: PC 규정관리 메뉴 뷰. 규정 조회·키워드 검색, 목차 이동, 규정 PDF 내려받기·출력, 개정 이력별 신구 조문 대조표 및 규정 등록·삭제를 제공한다.
@@ -897,7 +897,7 @@
 - **핵심 기능 명세**: PC 근무스케줄·근무지 설정 메뉴 뷰. 고정·시차·선택적근로 스케줄 생성 및 구성원 일괄 배정, 근무지 GPS 좌표·허용반경·사내 공인IP 허용 목록 관리를 제공한다.
 
 #### 4.3.44 `src/app/hr/components/desktop/HrLoginScreen.tsx`
-- **규모 / 계층 / 메뉴ID**: 281줄 (10.1 KB) / `L3_UI_TABS` / `HR_AUTH` / 대칭·연관 쌍: `src/app/api/hr/auth/login/route.ts`
+- **규모 / 계층 / 메뉴ID**: 291줄 (10.4 KB) / `L3_UI_TABS` / `HR_AUTH` / 대칭·연관 쌍: `src/app/api/hr/auth/login/route.ts`
 - **주요 Export 심볼**: `HrLoginScreenProps`, `HrLoginScreen`, `default (HrLoginScreen)`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/hr/components/shared/HrSharedUi.tsx`, `src/lib/hrClientApi.ts`, `src/lib/hrStandaloneTypes.ts` · 호출 API `/api/hr/auth/login`
 - **역방향 피참조 (`In`, `Fan-In: 1`)**: `src/app/hr/page.tsx`
@@ -1693,9 +1693,9 @@
 - **핵심 기능 명세**: 업무개선 보고서·번호항목맵·사진·첨부파일·임직원 옵션 인터페이스, 개선유형 상수, 날짜·용량 포맷터 및 결재선 연동 초기 보고서 생성기를 정의한다.
 
 #### 4.4.94 `src/app/hr/components/desktop/DesktopRegulationRevisionEditor.tsx`
-- **규모 / 계층 / 메뉴ID**: 664줄 (23 KB) / `L4_UI_SUBMODULES` / `HR_REGULATION` / 대칭·연관 쌍: `src/app/hr/components/shared/HrRegulationCompareTable.tsx`
+- **규모 / 계층 / 메뉴ID**: 720줄 (25 KB) / `L4_UI_SUBMODULES` / `HR_REGULATION` / 대칭·연관 쌍: `src/app/hr/components/shared/HrRegulationCompareTable.tsx`
 - **주요 Export 심볼**: `DesktopRegulationRevisionEditorProps`, `DesktopRegulationRevisionEditor`, `default (DesktopRegulationRevisionEditor)`
-- **정방향 의존 (`Out`)**: 내부 import `src/app/hr/components/shared/HrRegulationCompareTable.tsx`, `src/app/hr/components/shared/HrSharedUi.tsx`, `src/lib/hrClientApi.ts`, `src/lib/hrRegulationDomain.ts`, `src/lib/hrRegulationPdf.ts`, `src/lib/hrRegulationTypes.ts` · 호출 API `/api/hr/regulations`
+- **정방향 의존 (`Out`)**: 내부 import `src/app/hr/components/shared/HrRegulationCompareTable.tsx`, `src/app/hr/components/shared/HrSharedUi.tsx`, `src/lib/hrClientApi.ts`, `src/lib/hrRegulationDomain.ts`, `src/lib/hrRegulationExcel.ts`, `src/lib/hrRegulationPdf.ts`, `src/lib/hrRegulationTypes.ts` · 호출 API `/api/hr/regulations`
 - **역방향 피참조 (`In`, `Fan-In: 1`)**: `src/app/hr/components/desktop/DesktopRegulationView.tsx`
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: PC 규정 개정 편집 화면. 좌측 현행 조문과 우측 개정안을 나란히 배치하고 조·항 추가, 번호 변경, 삭제, 수정, 변경 행 배경색 표시, 초안 저장 및 개정 시행을 제공한다.
@@ -1757,7 +1757,7 @@
 - **핵심 기능 명세**: 모바일 규정 조회 섹션. 규정 선택, 장·조 접기·펼치기 조회 및 전 규정 키워드 검색 결과 표시를 제공한다.
 
 #### 4.4.102 `src/app/hr/components/mobile/MobileRequestTab.tsx`
-- **규모 / 계층 / 메뉴ID**: 537줄 (18.6 KB) / `L4_UI_SUBMODULES` / `HR_MOBILE_PWA` / 대칭·연관 쌍: `src/app/hr/components/desktop/DesktopApprovalInboxView.tsx`
+- **규모 / 계층 / 메뉴ID**: 543줄 (18.8 KB) / `L4_UI_SUBMODULES` / `HR_MOBILE_PWA` / 대칭·연관 쌍: `src/app/hr/components/desktop/DesktopApprovalInboxView.tsx`
 - **주요 Export 심볼**: `MobileRequestTabProps`, `MobileRequestTab`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/hr/components/shared/HrSharedUi.tsx`, `src/lib/hrClientApi.ts`, `src/lib/hrStandaloneDomain.ts`, `src/lib/hrStandaloneTypes.ts` · 호출 API `/api/hr/requests`
 - **역방향 피참조 (`In`, `Fan-In: 1`)**: `src/app/hr/components/mobile/HrMobileAppShell.tsx`
@@ -2573,7 +2573,7 @@
 - **핵심 기능 명세**: POST로 권한그룹 등록·수정·삭제, 그룹별 PC·모바일 메뉴 표시·편집 권한 매트릭스 저장 및 임직원별 권한그룹 일괄 지정을 처리하는 API 라우트
 
 #### 4.6.86 `src/app/api/hr/regulations/route.ts`
-- **규모 / 계층 / 메뉴ID**: 620줄 (24.9 KB) / `L6_API_ROUTES` / `HR_REGULATION` / 대칭·연관 쌍: `src/app/hr/components/desktop/DesktopRegulationView.tsx`
+- **규모 / 계층 / 메뉴ID**: 738줄 (30 KB) / `L6_API_ROUTES` / `HR_REGULATION` / 대칭·연관 쌍: `src/app/hr/components/desktop/DesktopRegulationView.tsx`
 - **주요 Export 심볼**: `dynamic`, `GET`, `POST`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/hrRegulationTypes.ts`, `src/lib/hrStandaloneSchema.ts`, `src/lib/hrStandaloneSession.ts`, `src/lib/supabaseErp.ts` · 호출 API 없음
 - **역방향 피참조 (`In`, `Fan-In: 0`)**: 없음
@@ -2581,7 +2581,7 @@
 - **핵심 기능 명세**: GET으로 규정 목록·차수별 조문·개정 이력·키워드 검색을 제공하고 POST로 규정 등록·수정·삭제, 개정 초안 생성·저장·시행·폐기를 처리하는 API 라우트
 
 #### 4.6.87 `src/app/api/hr/requests/route.ts`
-- **규모 / 계층 / 메뉴ID**: 296줄 (8.6 KB) / `L6_API_ROUTES` / `HR_APPROVAL_INBOX` / 대칭·연관 쌍: `src/app/hr/components/mobile/MobileRequestTab.tsx`
+- **규모 / 계층 / 메뉴ID**: 310줄 (9.1 KB) / `L6_API_ROUTES` / `HR_APPROVAL_INBOX` / 대칭·연관 쌍: `src/app/hr/components/mobile/MobileRequestTab.tsx`
 - **주요 Export 심볼**: `dynamic`, `POST`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/hrStandaloneDomain.ts`, `src/lib/hrStandaloneSchema.ts`, `src/lib/hrStandaloneSession.ts`, `src/lib/hrStandaloneTypes.ts`, `src/lib/supabaseErp.ts` · 호출 API 없음
 - **역방향 피참조 (`In`, `Fan-In: 0`)**: 없음
@@ -2688,7 +2688,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 주주명세서 발급 화면의 메타데이터를 정의하고 ShareholderRegistryClient 컴포넌트를 렌더링하는 Next.js 페이지 엔트리
 
-### 4.8 `L8_DOMAIN_LIBS` — 공통 도메인·보안·연동 라이브러리 계층 (64개)
+### 4.8 `L8_DOMAIN_LIBS` — 공통 도메인·보안·연동 라이브러리 계층 (65개)
 
 대상 범위: src/lib/* · src/types/*
 
@@ -2976,11 +2976,19 @@
 - **규모 / 계층 / 메뉴ID**: 593줄 (19.2 KB) / `L8_DOMAIN_LIBS` / `HR_REGULATION` / 대칭·연관 쌍: `src/app/hr/components/desktop/DesktopRegulationRevisionEditor.tsx`
 - **주요 Export 심볼**: `formatParagraphMark`, `formatArticleLabel`, `formatArticleHeading`, `regulationPartOf`, `newClauseRowKey`, `escapeHtml`, `HrArticleGroup`, `groupByArticle`, `diffClauses`, `HrDiffPart`, `wordDiff`, `splitKeywords` 외 16개
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/hrRegulationTypes.ts` · 호출 API 없음
-- **역방향 피참조 (`In`, `Fan-In: 5`)**: `src/app/hr/components/desktop/DesktopRegulationRevisionEditor.tsx`, `src/app/hr/components/desktop/DesktopRegulationView.tsx`, `src/app/hr/components/mobile/MobileRegulationSection.tsx`, `src/app/hr/components/shared/HrRegulationCompareTable.tsx`, `src/lib/hrRegulationPdf.ts`
+- **역방향 피참조 (`In`, `Fan-In: 6`)**: `src/app/hr/components/desktop/DesktopRegulationRevisionEditor.tsx`, `src/app/hr/components/desktop/DesktopRegulationView.tsx`, `src/app/hr/components/mobile/MobileRegulationSection.tsx`, `src/app/hr/components/shared/HrRegulationCompareTable.tsx`, `src/lib/hrRegulationExcel.ts`, `src/lib/hrRegulationPdf.ts`
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 조문 라벨, 조 단위 묶음, 신구 조문 대조(diff), 단어 단위 변경 표시, 조·항 추가·삭제·번호 이동 편집 함수 및 출력·PDF용 HTML 블록을 생성하는 순수 함수 모듈
 
-#### 4.8.37 `src/lib/hrRegulationPdf.ts`
+#### 4.8.37 `src/lib/hrRegulationExcel.ts`
+- **규모 / 계층 / 메뉴ID**: 319줄 (10 KB) / `L8_DOMAIN_LIBS` / `HR_REGULATION` / 대칭·연관 쌍: `src/app/hr/components/desktop/DesktopRegulationView.tsx`
+- **주요 Export 심볼**: `exportRegulationClausesToXlsx`, `downloadRegulationTemplateXlsx`, `ParsedRegulationExcelResult`, `parseRegulationXlsxFile`
+- **정방향 의존 (`Out`)**: 내부 import `src/lib/hrRegulationDomain.ts`, `src/lib/hrRegulationTypes.ts` · 호출 API 없음
+- **역방향 피참조 (`In`, `Fan-In: 2`)**: `src/app/hr/components/desktop/DesktopRegulationRevisionEditor.tsx`, `src/app/hr/components/desktop/DesktopRegulationView.tsx`
+- **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
+- **핵심 기능 명세**: 규정 조문 엑셀 내보내기, 업로드 양식 내려받기 및 신규·개정 규정 엑셀 파싱(행키·조항 매칭)을 처리하는 클라이언트 유틸리티
+
+#### 4.8.38 `src/lib/hrRegulationPdf.ts`
 - **규모 / 계층 / 메뉴ID**: 139줄 (4.4 KB) / `L8_DOMAIN_LIBS` / `HR_REGULATION` / 대칭·연관 쌍: `src/lib/hrRegulationDomain.ts`
 - **주요 Export 심볼**: `HrPdfOptions`, `downloadRegulationPdf`, `printRegulationHtml`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/hrRegulationDomain.ts` · 호출 API 없음
@@ -2988,15 +2996,15 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 규정 전문과 신구 조문 대조표를 A4 쪽 단위로 나누어 PDF(jsPDF·html2canvas)로 내려받고 인쇄 창을 여는 클라이언트 모듈
 
-#### 4.8.38 `src/lib/hrRegulationTypes.ts`
+#### 4.8.39 `src/lib/hrRegulationTypes.ts`
 - **규모 / 계층 / 메뉴ID**: 116줄 (2.7 KB) / `L8_DOMAIN_LIBS` / `HR_REGULATION` / 대칭·연관 쌍: `src/app/api/hr/regulations/route.ts`
 - **주요 Export 심볼**: `HrRegulationVersionStatus`, `HR_REGULATION_VERSION_STATUS_LABELS`, `HrRegulationSummary`, `HrRegulationClause`, `HrRegulationVersion`, `HrRegulationHead`, `HrRegulationDetail`, `HrRegulationSearchHit`, `HrClauseChangeStatus`, `HR_CLAUSE_CHANGE_LABELS`, `HrClauseDiffItem`, `HrClauseDiffResult`
 - **정방향 의존 (`Out`)**: 내부 import 없음 · 호출 API 없음
-- **역방향 피참조 (`In`, `Fan-In: 6`)**: `src/app/api/hr/regulations/route.ts`, `src/app/hr/components/desktop/DesktopRegulationRevisionEditor.tsx`, `src/app/hr/components/desktop/DesktopRegulationView.tsx`, `src/app/hr/components/mobile/MobileRegulationSection.tsx`, `src/app/hr/components/shared/HrRegulationCompareTable.tsx`, `src/lib/hrRegulationDomain.ts`
+- **역방향 피참조 (`In`, `Fan-In: 7`)**: `src/app/api/hr/regulations/route.ts`, `src/app/hr/components/desktop/DesktopRegulationRevisionEditor.tsx`, `src/app/hr/components/desktop/DesktopRegulationView.tsx`, `src/app/hr/components/mobile/MobileRegulationSection.tsx`, `src/app/hr/components/shared/HrRegulationCompareTable.tsx`, `src/lib/hrRegulationDomain.ts`, `src/lib/hrRegulationExcel.ts`
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 규정·차수·조문 행(규정명, 조, 항, 명칭, 내용, 시행일, 삭제여부) 타입과 신구 조문 대조 결과 타입 및 차수 상태 라벨을 정의하는 모듈
 
-#### 4.8.39 `src/lib/hrStandaloneDomain.ts`
+#### 4.8.40 `src/lib/hrStandaloneDomain.ts`
 - **규모 / 계층 / 메뉴ID**: 721줄 (22.8 KB) / `L8_DOMAIN_LIBS` / `HR_SHARED` / 대칭·연관 쌍: `src/lib/hrStandaloneTypes.ts`
 - **주요 Export 심볼**: `calculateHaversineMeters`, `normalizeClientIp`, `toIpWildcardBand`, `matchesAllowedIp`, `AttendanceVerifyEvaluation`, `evaluateAttendanceVerification`, `parseHmToMinutes`, `computeSpanNetMinutes`, `EffectiveWorkRuleInput`, `EffectiveWorkRule`, `resolveEffectiveWorkRule`, `calculateNightMinutes` 외 11개
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/hrStandaloneTypes.ts` · 호출 API 없음
@@ -3004,7 +3012,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 `HIGH_COUPLING_HUB`
 - **핵심 기능 명세**: Haversine GPS 거리 계산, 공인IP 패턴 매칭, 출퇴근 인증 판정, 근로시간·연차 차감일수 산출, 4대보험·원천세 급여 계산 및 계약서 변수 치환을 수행하는 순수 도메인 모듈
 
-#### 4.8.40 `src/lib/hrStandaloneSchema.ts`
+#### 4.8.41 `src/lib/hrStandaloneSchema.ts`
 - **규모 / 계층 / 메뉴ID**: 953줄 (57.6 KB) / `L8_DOMAIN_LIBS` / `HR_SHARED` / 대칭·연관 쌍: 없음
 - **주요 Export 심볼**: `HR_WORKPLACE_ROOT_CODE`, `syncWorkLocationDepartments`, `ensureHrStandaloneSchema`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/hrContractTemplates.ts`, `src/lib/hrStandaloneDomain.ts`, `src/lib/piiCrypto.ts`, `src/lib/supabaseErp.ts` · 호출 API 없음
@@ -3012,7 +3020,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB `hr_sa_attendance_logs`, `hr_sa_board_posts`, `hr_sa_board_reads`, `hr_sa_certificates`, `hr_sa_companies`, `hr_sa_contract_templates`, `hr_sa_contracts`, `hr_sa_departments`, `hr_sa_employee_documents`, `hr_sa_employees`, `hr_sa_employment_policies`, `hr_sa_meeting_rooms`, `hr_sa_payrolls`, `hr_sa_permission_group_menus`, `hr_sa_permission_groups`, `hr_sa_regulation_clauses`, `hr_sa_regulation_versions`, `hr_sa_regulations`, `hr_sa_requests`, `hr_sa_room_bookings`, `hr_sa_webauthn_challenges`, `hr_sa_webauthn_credentials`, `hr_sa_work_locations`, `hr_sa_work_schedules` · 시그널 `HIGH_COUPLING_HUB`
 - **핵심 기능 명세**: 기존 erp_* 테이블과 분리된 hr_sa_* 14개 PostgreSQL 테이블·인덱스 멱등 생성 및 부서·스케줄·근무지·테스트 계정·근태·공지·계약·급여 초기 시드를 초기화하는 서버 모듈
 
-#### 4.8.41 `src/lib/hrStandaloneSession.ts`
+#### 4.8.42 `src/lib/hrStandaloneSession.ts`
 - **규모 / 계층 / 메뉴ID**: 184줄 (5.6 KB) / `L8_DOMAIN_LIBS` / `HR_AUTH` / 대칭·연관 쌍: `src/lib/erpSessionToken.ts`
 - **주요 Export 심볼**: `HR_SESSION_COOKIE_NAME`, `HR_SESSION_TTL_SECONDS`, `HrSessionPayload`, `signHrSessionToken`, `verifyHrSessionToken`, `extractHrCookieValue`, `getHrSessionFromRequest`, `buildHrSessionSetCookieHeader`, `buildHrSessionClearCookieHeader`, `extractHrRequestClientIp`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/hrStandaloneTypes.ts` · 호출 API 없음
@@ -3020,7 +3028,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 `HIGH_COUPLING_HUB`
 - **핵심 기능 명세**: 독립 인사·근태 웹앱 전용 HMAC-SHA256 세션 토큰(dragonrpa_hr_session) 서명·검증, 쿠키 헤더 생성 및 클라이언트 공인IP 추출을 제공하는 보안 모듈
 
-#### 4.8.42 `src/lib/hrStandaloneTypes.ts`
+#### 4.8.43 `src/lib/hrStandaloneTypes.ts`
 - **규모 / 계층 / 메뉴ID**: 701줄 (17.6 KB) / `L8_DOMAIN_LIBS` / `HR_SHARED` / 대칭·연관 쌍: `src/lib/hrStandaloneDomain.ts`
 - **주요 Export 심볼**: `HrRoleCode`, `HrEmploymentStatus`, `HrEmploymentType`, `HrWageType`, `HrOvertimeStatus`, `HrRuleSource`, `HrScheduleType`, `HrPunchType`, `HrVerifyStatus`, `HrVerifyMethod`, `HrRequestCategory`, `HrRequestType` 외 55개
 - **정방향 의존 (`Out`)**: 내부 import 없음 · 호출 API 없음
@@ -3028,7 +3036,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 `HIGH_COUPLING_HUB`
 - **핵심 기능 명세**: 독립 인사·근태 웹앱 전 계층 공용 타입·상수·한글 레이블 매핑 및 부트스트랩 응답 인터페이스(HrBootstrapPayload)를 정의하는 SSOT 모듈
 
-#### 4.8.43 `src/lib/hrWebAuthnClient.ts`
+#### 4.8.44 `src/lib/hrWebAuthnClient.ts`
 - **규모 / 계층 / 메뉴ID**: 190줄 (5.9 KB) / `L8_DOMAIN_LIBS` / `HR_MOBILE_PWA` / 대칭·연관 쌍: `src/app/api/hr/webauthn/route.ts`
 - **주요 Export 심볼**: `isWebAuthnSupported`, `registerHrBiometricDevice`, `verifyHrBiometricForPunch`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/hrClientApi.ts` · 호출 API `/api/hr/webauthn`
@@ -3036,7 +3044,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 삼성 갤럭시 지문 및 애플 아이폰 Face ID·Touch ID 출퇴근·근로계약 본인확인을 위한 브라우저 WebAuthn(navigator.credentials) 등록·검증 클라이언트 모듈
 
-#### 4.8.44 `src/lib/ibkBankParser.ts`
+#### 4.8.45 `src/lib/ibkBankParser.ts`
 - **규모 / 계층 / 메뉴ID**: 447줄 (14.6 KB) / `L8_DOMAIN_LIBS` / `BANK_MATCHING` / 대칭·연관 쌍: 없음
 - **주요 Export 심볼**: `ParsedBankTransaction`, `BankImportMeta`, `parseXlsxBufferToRows`, `decodeTextBuffer`, `parseCsvOrTsvTextToRows`, `extractBankTransactionsFromRows`, `parseBankFileBuffer`
 - **정방향 의존 (`Out`)**: 내부 import 없음 · 호출 API 없음
@@ -3044,7 +3052,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: IBK기업은행 XLSX(ZIP)·CSV·TSV·HTML 표 파일을 디코딩·파싱하여 계좌 메타데이터와 중복 방지 txHash 포함 입출금 거래 내역을 추출
 
-#### 4.8.45 `src/lib/partnerStatusClient.ts`
+#### 4.8.46 `src/lib/partnerStatusClient.ts`
 - **규모 / 계층 / 메뉴ID**: 158줄 (5.1 KB) / `L8_DOMAIN_LIBS` / `SHARED` / 대칭·연관 쌍: `src/lib/partnerStatusService.ts`
 - **주요 Export 심볼**: `NtsBizState`, `PartnerStatusType`, `PartnerTradeCheckTarget`, `PartnerTradeBlockInfo`, `normalizeBizNoDigits`, `formatBizNoHyphen`, `isPartnerTradeBlocked`, `getPartnerTradeBlockInfo`, `findBlockedPartnerMatch`, `getNtsBizStateBadgeLabel`
 - **정방향 의존 (`Out`)**: 내부 import 없음 · 호출 API 없음
@@ -3052,7 +3060,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 `HIGH_COUPLING_HUB`
 - **핵심 기능 명세**: 사업자번호 정규화, 거래처·국세청 휴폐업 상태 기반 거래차단 판별, 배지 메타정보 생성 및 차단 거래처 매칭을 제공하는 클라이언트·서버 공용 모듈
 
-#### 4.8.46 `src/lib/partnerStatusService.ts`
+#### 4.8.47 `src/lib/partnerStatusService.ts`
 - **규모 / 계층 / 메뉴ID**: 304줄 (9.9 KB) / `L8_DOMAIN_LIBS` / `SHARED` / 대칭·연관 쌍: `src/lib/partnerStatusClient.ts`
 - **주요 Export 심볼**: `NtsBizStatusResult`, `PartnerTradeBlockedError`, `ensurePartnerStatusSchema`, `parseHomeTaxStatusPayload`, `queryNtsBizStatusSingle`, `queryNtsBizStatusBatch`, `assertPartnerTradable`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/erpSchemaCache.ts`, `src/lib/partnerStatusClient.ts` · 호출 API 없음
@@ -3060,7 +3068,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB `erp_partners` · 시그널 `HIGH_COUPLING_HUB`
 - **핵심 기능 명세**: erp_partners 국세청 상태 컬럼 보강, 홈택스 사업자 상태 단건·배치 조회 파싱 및 거래 생성 전 차단 거래처 검증 예외 발생을 수행하는 서버 모듈
 
-#### 4.8.47 `src/lib/piiCrypto.ts`
+#### 4.8.48 `src/lib/piiCrypto.ts`
 - **규모 / 계층 / 메뉴ID**: 185줄 (7 KB) / `L8_DOMAIN_LIBS` / `SHARED` / 대칭·연관 쌍: 없음
 - **주요 Export 심볼**: `isEncryptedPii`, `encryptPii`, `decryptPii`, `hmacPiiBlindIndex`, `maskResidentRegNo`, `maskBankAccount`, `maskPhone`, `hashPassword`, `verifyPassword`
 - **정방향 의존 (`Out`)**: 내부 import 없음 · 호출 API 없음
@@ -3068,7 +3076,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 `HIGH_COUPLING_HUB`
 - **핵심 기능 명세**: AES-256-GCM 개인정보 암복호화, HMAC-SHA256 블라인드 인덱스, 주민번호·계좌·전화 마스킹 및 scrypt 비밀번호 해시·검증을 제공
 
-#### 4.8.48 `src/lib/popbillService.ts`
+#### 4.8.49 `src/lib/popbillService.ts`
 - **규모 / 계층 / 메뉴ID**: 656줄 (24.6 KB) / `L8_DOMAIN_LIBS` / `TAX` / 대칭·연관 쌍: `src/types/popbill.d.ts`
 - **주요 Export 심볼**: `popbillTaxService`, `POPBILL_REGISTERED_CORP_NUM`, `POPBILL_INDIVIDUAL_CORP_NUM`, `resolvePopbillCorpNum`, `PopbillTaxItem`, `PopbillIssueParams`, `registIssuePopbill`, `getPopbillInfo`, `getPopbillPopUpURL`, `getPopbillPrintURL`, `getPopbillPortalURL`, `getPopbillLiveStatus` 외 5개
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/businessEntities.ts`, `src/lib/erpContractTemplate.ts` · 호출 API 없음
@@ -3076,7 +3084,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 팝빌 SDK 기반 전자세금계산서 정식발행·임시등록·국세청 즉시전송·이메일 재전송·인증서 검증·잔액 및 포털 URL 조회를 수행하는 서버 모듈
 
-#### 4.8.49 `src/lib/r2ErpVault.ts`
+#### 4.8.50 `src/lib/r2ErpVault.ts`
 - **규모 / 계층 / 메뉴ID**: 355줄 (11 KB) / `L8_DOMAIN_LIBS` / `SHARED` / 대칭·연관 쌍: 없음
 - **주요 Export 심볼**: `putErpPrivateObject`, `getErpPrivateObject`, `deleteErpPrivateObject`, `createErpPresignedUrl`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/piiCrypto.ts`, `src/lib/supabaseErp.ts` · 호출 API 없음
@@ -3084,7 +3092,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB `erp_system_secrets` · 시그널 `HIGH_COUPLING_HUB`
 - **핵심 기능 명세**: 환경변수 또는 erp_system_secrets 복호화 키로 S3 Signature V4 서명을 생성하여 Cloudflare R2 비공개 버킷 업로드·다운로드·삭제·Presigned URL을 제공
 
-#### 4.8.50 `src/lib/rentalFeeUtils.ts`
+#### 4.8.51 `src/lib/rentalFeeUtils.ts`
 - **규모 / 계층 / 메뉴ID**: 176줄 (6 KB) / `L8_DOMAIN_LIBS` / `RENTAL` / 대칭·연관 쌍: `src/lib/rentalSchemaInit.ts`
 - **주요 Export 심볼**: `RentalRateBasis`, `RENTAL_RATE_BASIS_OPTIONS`, `parseNumericInput`, `calculateAutoDailyRentalFee`, `isLegacyAutoDividedDailyFee`, `resolveDailyRentalFee`, `normalizeRentalRateBasis`, `inferRentalRateBasis`, `getRentalRateBasisLabel`, `getRentalRateBasisShortLabel`, `computeRentalSupplyByBasis`
 - **정방향 의존 (`Out`)**: 내부 import 없음 · 호출 API 없음
@@ -3092,7 +3100,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 `HIGH_COUPLING_HUB`
 - **핵심 기능 명세**: 월단가·직접입력 일단가·월단가 30분할 천원 반올림 일단가 산출, 레거시 일단가 판별, 과금 기준 추론 및 가동일수 기반 공급가액 계산을 수행
 
-#### 4.8.51 `src/lib/rentalMaintPartStockTx.ts`
+#### 4.8.52 `src/lib/rentalMaintPartStockTx.ts`
 - **규모 / 계층 / 메뉴ID**: 748줄 (26 KB) / `L8_DOMAIN_LIBS` / `RENTAL_MAINTENANCE` / 대칭·연관 쌍: `src/lib/rentalMaintenanceSchema.ts`
 - **주요 Export 심볼**: `ServiceVehicleLockRow`, `PartStockMovementInput`, `PartTransferInput`, `PartTransferResult`, `lockVehicleRowsOrdered`, `insertPartStockMovementTx`, `applyMaintenancePartsTx`, `reverseMaintenancePartsTx`, `executePartStockTransferTx`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/forkliftDomain.ts`, `src/lib/rentalMaintenanceDomain.ts`, `src/lib/rentalMaintenanceSchema.ts` · 호출 API 없음
@@ -3100,7 +3108,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB `erp_part_stock_movements`, `erp_rental_maintenance_parts`, `erp_service_vehicles`, `erp_trade_products`, `erp_vehicle_part_stocks` · 시그널 없음
 - **핵심 기능 명세**: 렌탈 정비·차량재고 이동 트랜잭션 전용 부품·차량 락 및 UNNEST 기반 일괄 차감·환입·이력 적재 서버 모듈
 
-#### 4.8.52 `src/lib/rentalMaintenanceDomain.ts`
+#### 4.8.53 `src/lib/rentalMaintenanceDomain.ts`
 - **규모 / 계층 / 메뉴ID**: 429줄 (13 KB) / `L8_DOMAIN_LIBS` / `RENTAL_MAINTENANCE` / 대칭·연관 쌍: `src/lib/rentalMaintenanceSchema.ts`
 - **주요 Export 심볼**: `MaintenanceType`, `MaintenanceResultStatus`, `PmChecklistStatus`, `PartStockSource`, `PartTransferType`, `PmDueStatus`, `WearSeverityStatus`, `PmChecklistItem`, `WearComponentDefinition`, `AssetWearConfigItem`, `AssetWearComputedItem`, `AssetWearSummary` 외 20개
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/forkliftDomain.ts` · 호출 API 없음
@@ -3108,7 +3116,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 `HIGH_COUPLING_HUB`
 - **핵심 기능 명세**: 렌탈 장비 정비 유형·점검표·소모품 마모 기준 상수를 정의하고 예방정비 일정(OVERDUE·DUE_SOON) 및 시간 기반 부품 마모도를 계산하는 모듈
 
-#### 4.8.53 `src/lib/rentalMaintenanceSchema.ts`
+#### 4.8.54 `src/lib/rentalMaintenanceSchema.ts`
 - **규모 / 계층 / 메뉴ID**: 217줄 (8.8 KB) / `L8_DOMAIN_LIBS` / `RENTAL_MAINTENANCE` / 대칭·연관 쌍: `src/lib/rentalMaintenanceDomain.ts`
 - **주요 Export 심볼**: `RentalMaintenanceValidationError`, `cleanNumericValue`, `ensureRentalMaintenanceSchema`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/forkliftSchemaInit.ts` · 호출 API 없음
@@ -3116,7 +3124,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB `erp_asset_hour_logs`, `erp_asset_wear_states`, `erp_employees`, `erp_part_stock_movements`, `erp_rental_assets`, `erp_rental_maintenance_parts`, `erp_rental_maintenances`, `erp_service_vehicles`, `erp_trade_products`, `erp_vehicle_part_stocks` · 시그널 `HIGH_COUPLING_HUB`
 - **핵심 기능 명세**: 정비차량·부품재고·정비이력·가동시간·마모상태 테이블 DDL 멱등 초기화(ensureRentalMaintenanceSchema)와 숫자 정제·검증 오류 클래스를 제공하는 스키마 기반 모듈
 
-#### 4.8.54 `src/lib/rentalMaintenanceTxService.ts`
+#### 4.8.55 `src/lib/rentalMaintenanceTxService.ts`
 - **규모 / 계층 / 메뉴ID**: 579줄 (22.7 KB) / `L8_DOMAIN_LIBS` / `RENTAL_MAINTENANCE` / 대칭·연관 쌍: `src/lib/rentalMaintPartStockTx.ts`
 - **주요 Export 심볼**: `CreateRentalMaintenanceParams`, `UpdateRentalMaintenanceParams`, `normalizeMaintenanceType`, `normalizeMaintenanceResult`, `normalizePartLinesInput`, `createRentalMaintenanceTx`, `updateRentalMaintenanceTx`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/forkliftDomain.ts`, `src/lib/rentalMaintPartStockTx.ts`, `src/lib/rentalMaintenanceDomain.ts`, `src/lib/rentalMaintenanceSchema.ts`, `src/lib/rentalOperatingHoursTxService.ts` · 호출 API 없음
@@ -3124,7 +3132,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB `erp_asset_hour_logs`, `erp_employees`, `erp_rental_assets`, `erp_rental_maintenance_parts`, `erp_rental_maintenances`, `erp_rental_products`, `erp_service_vehicles` · 시그널 없음
 - **핵심 기능 명세**: 렌탈 정비 등록·수정 오케스트레이션, 정비차량·장비 검증 및 rentalMaintPartStockTx 연계 정비이력·예방정비 알림 트랜잭션 서버 서비스 모듈
 
-#### 4.8.55 `src/lib/rentalOperatingHoursTxService.ts`
+#### 4.8.56 `src/lib/rentalOperatingHoursTxService.ts`
 - **규모 / 계층 / 메뉴ID**: 346줄 (10.9 KB) / `L8_DOMAIN_LIBS` / `RENTAL_MAINTENANCE` / 대칭·연관 쌍: `src/lib/rentalMaintenanceSchema.ts`
 - **주요 Export 심볼**: `syncWarrantyOperatingHoursTx`, `applyWearComponentResetsTx`, `recordAssetOperatingHoursTx`, `saveAssetWearConfigTx`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/forkliftDomain.ts`, `src/lib/rentalMaintenanceDomain.ts`, `src/lib/rentalMaintenanceSchema.ts` · 호출 API 없음
@@ -3132,7 +3140,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB `erp_asset_hour_logs`, `erp_asset_wear_states`, `erp_forklift_warranties`, `erp_rental_assets` · 시그널 없음
 - **핵심 기능 명세**: 장비 누적 가동시간 기록, 지게차 보증 가동시간 동기화 및 UNNEST 기반 소모품 마모 상태 일괄 리셋·기준 설정 트랜잭션 서버 서비스 모듈
 
-#### 4.8.56 `src/lib/rentalSchemaInit.ts`
+#### 4.8.57 `src/lib/rentalSchemaInit.ts`
 - **규모 / 계층 / 메뉴ID**: 33줄 (1 KB) / `L8_DOMAIN_LIBS` / `RENTAL` / 대칭·연관 쌍: `src/lib/rentalFeeUtils.ts`
 - **주요 Export 심볼**: `ensureRentalRateSchema`
 - **정방향 의존 (`Out`)**: 내부 import 없음 · 호출 API 없음
@@ -3140,7 +3148,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB `erp_rental_assets`, `erp_rental_contracts` · 시그널 없음
 - **핵심 기능 명세**: erp_rental_contracts.rate_basis 및 erp_rental_assets.current_daily_rate 컬럼을 멱등 추가하는 서버 전용 렌탈 스키마 초기화 모듈
 
-#### 4.8.57 `src/lib/scmClientApi.ts`
+#### 4.8.58 `src/lib/scmClientApi.ts`
 - **규모 / 계층 / 메뉴ID**: 161줄 (4.7 KB) / `L8_DOMAIN_LIBS` / `SCM_SHARED` / 대칭·연관 쌍: `src/app/api/scm/action/route.ts`
 - **주요 Export 심볼**: `ScmActionResult`, `fetchScmBootstrap`, `postScmAction`, `runScmStatementOcr`, `fmtKrw`, `fmtNum`, `calcLineAmounts`, `checkShipDayMatch`, `statusTone`, `exportScmExcelSheets`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/scmDemoTypes.ts` · 호출 API `/api/scm/action`, `/api/scm/bootstrap`, `/api/scm/ocr`
@@ -3148,7 +3156,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 `HIGH_COUPLING_HUB`
 - **핵심 기능 명세**: 식자재 구매관리 데모 클라이언트 API 호출 래퍼, 통화·수량 포맷팅, 배송가능요일 매칭 검증, 상태 배지 색상 매핑 및 멀티시트 엑셀(.xlsx) 다운로드 함수를 제공하는 유틸 모듈
 
-#### 4.8.58 `src/lib/scmDemoDomain.ts`
+#### 4.8.59 `src/lib/scmDemoDomain.ts`
 - **규모 / 계층 / 메뉴ID**: 1182줄 (47.6 KB) / `L8_DOMAIN_LIBS` / `SCM_SHARED` / 대칭·연관 쌍: `src/lib/scmDemoTypes.ts`
 - **주요 Export 심볼**: `ScmDomainError`, `ExecuteScmActionOutput`, `assertHqRole`, `maskMobileNumber`, `calcScmLineAmounts`, `parseKstTimestampMs`, `computePoDelayInfo`, `resolveScmActiveUser`, `buildScmBootstrapPayload`, `nextPoNo`, `nextGrNo`, `insertPoLog` 외 6개
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/scmDemoSeed.ts`, `src/lib/scmDemoTypes.ts` · 호출 API 없음
@@ -3156,7 +3164,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB `scm_demo_auth_logs`, `scm_demo_gr_drafts`, `scm_demo_grs`, `scm_demo_item_vendors`, `scm_demo_items`, `scm_demo_materials`, `scm_demo_noti_logs`, `scm_demo_orgs`, `scm_demo_period_locks`, `scm_demo_po_lines`, `scm_demo_po_logs`, `scm_demo_pos`, `scm_demo_price_hists`, `scm_demo_rank_logs`, `scm_demo_tax_invoices`, `scm_demo_users`, `scm_demo_vendors` · 시그널 없음
 - **핵심 기능 명세**: 연락처 마스킹, 24시간·납기 경과 지연 산출, 과세·면세 금액 계산, 역할·소속 조직별 조회 범위 격리, 입고·반품 누적 재계산, 단가 소급 시뮬레이션 및 마감월 잠금 방어를 수행하는 도메인 모듈
 
-#### 4.8.59 `src/lib/scmDemoSchema.ts`
+#### 4.8.60 `src/lib/scmDemoSchema.ts`
 - **규모 / 계층 / 메뉴ID**: 378줄 (12.7 KB) / `L8_DOMAIN_LIBS` / `SCM_SHARED` / 대칭·연관 쌍: `src/lib/scmDemoSeed.ts`
 - **주요 Export 심볼**: `ensureScmDemoReady`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/scmDemoSeed.ts`, `src/lib/supabaseErp.ts` · 호출 API 없음
@@ -3164,7 +3172,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB `scm_demo_auth_logs`, `scm_demo_gr_drafts`, `scm_demo_grs`, `scm_demo_item_vendors`, `scm_demo_items`, `scm_demo_materials`, `scm_demo_noti_logs`, `scm_demo_orgs`, `scm_demo_period_locks`, `scm_demo_po_lines`, `scm_demo_po_logs`, `scm_demo_pos`, `scm_demo_price_hists`, `scm_demo_rank_logs`, `scm_demo_tax_invoices`, `scm_demo_users`, `scm_demo_vendors` · 시그널 없음
 - **핵심 기능 명세**: 운영 erp_* 및 hr_sa_* 테이블과 분리된 scm_demo_* 17개 PostgreSQL 테이블·인덱스 멱등 생성 및 빈 스키마 시드 자동 적재를 수행하는 서버 모듈
 
-#### 4.8.60 `src/lib/scmDemoSeed.ts`
+#### 4.8.61 `src/lib/scmDemoSeed.ts`
 - **규모 / 계층 / 메뉴ID**: 1327줄 (60.1 KB) / `L8_DOMAIN_LIBS` / `SCM_SHARED` / 대칭·연관 쌍: `src/lib/scmDemoSchema.ts`
 - **주요 Export 심볼**: `getKstNowParts`, `shiftKstYmd`, `getPrevYearMonth`, `StatementSvgLine`, `buildKoreanStatementSvgDataUrl`, `seedScmDemoData`
 - **정방향 의존 (`Out`)**: 내부 import 없음 · 호출 API 없음
@@ -3172,7 +3180,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB `scm_demo_auth_logs`, `scm_demo_gr_drafts`, `scm_demo_grs`, `scm_demo_item_vendors`, `scm_demo_items`, `scm_demo_materials`, `scm_demo_noti_logs`, `scm_demo_orgs`, `scm_demo_period_locks`, `scm_demo_po_lines`, `scm_demo_po_logs`, `scm_demo_pos`, `scm_demo_price_hists`, `scm_demo_rank_logs`, `scm_demo_tax_invoices`, `scm_demo_users`, `scm_demo_vendors` · 시그널 없음
 - **핵심 기능 명세**: KST 기준일 상대 일자 기반으로 데모 조직 5곳, 공급업체 10곳, 페르소나 계정 10명, 원료·정규화 품목 26종, 복수 순위 단가, 상태별 발주 16건, SVG 거래명세서, 세금계산서 및 월마감 데이터를 적재·초기화하는 시드 모듈
 
-#### 4.8.61 `src/lib/scmDemoTypes.ts`
+#### 4.8.62 `src/lib/scmDemoTypes.ts`
 - **규모 / 계층 / 메뉴ID**: 460줄 (9.9 KB) / `L8_DOMAIN_LIBS` / `SCM_SHARED` / 대칭·연관 쌍: `src/lib/scmDemoDomain.ts`
 - **주요 Export 심볼**: `ScmRoleCode`, `ScmPoStatus`, `SCM_STATUS_LABELS`, `SCM_ROLE_LABELS`, `ScmOrgType`, `ScmTaxType`, `ScmVendorPortalType`, `ScmAckType`, `ScmGrType`, `ScmOrdererMenuKey`, `ScmHqMenuKey`, `ScmOrg` 외 20개
 - **정방향 의존 (`Out`)**: 내부 import 없음 · 호출 API 없음
@@ -3180,7 +3188,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 `HIGH_COUPLING_HUB`
 - **핵심 기능 명세**: 식자재 구매관리 데모 전 계층 공용 타입·10단계 진행상태 상수·역할 코드 및 부트스트랩 페이로드 인터페이스를 정의하는 SSOT 모듈
 
-#### 4.8.62 `src/lib/supabaseErp.ts`
+#### 4.8.63 `src/lib/supabaseErp.ts`
 - **규모 / 계층 / 메뉴ID**: 35줄 (1.1 KB) / `L8_DOMAIN_LIBS` / `SHARED` / 대칭·연관 쌍: 없음
 - **주요 Export 심볼**: `supabaseErp`, `getErpPool`
 - **정방향 의존 (`Out`)**: 내부 import 없음 · 호출 API 없음
@@ -3188,7 +3196,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 `HIGH_COUPLING_HUB`
 - **핵심 기능 명세**: Supabase 서비스 클라이언트(supabaseErp)와 전역 싱글턴 pg Pool 연결 풀(getErpPool)을 생성·관리하는 서버 전용 DB 접속 모듈
 
-#### 4.8.63 `src/lib/tradeInventoryDomain.ts`
+#### 4.8.64 `src/lib/tradeInventoryDomain.ts`
 - **규모 / 계층 / 메뉴ID**: 517줄 (16.1 KB) / `L8_DOMAIN_LIBS` / `TRADE` / 대칭·연관 쌍: 없음
 - **주요 Export 심볼**: `AgingTier`, `AGING_TIER_LABELS`, `TradeInboundProductInput`, `TradeInboundPurchaseEventInput`, `TradeYardReceiptEventInput`, `TradeInventoryLotRow`, `TradeProductInventorySummary`, `TradeInventoryFilterCriteria`, `getTodayKstDateString`, `normalizeDateStr`, `computeElapsedDays`, `resolveAgingTier` 외 6개
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/forkliftDomain.ts`, `src/lib/hangulSearch.ts` · 호출 API 없음
@@ -3196,7 +3204,7 @@
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 매입전표·주기장입고 기반 Reverse-FIFO 잔여 재고 로트 산출, 입고 경과일수·장기재고 구간 분류 및 다중 조건 재고 필터링을 수행하는 도메인 모듈
 
-#### 4.8.64 `src/types/popbill.d.ts`
+#### 4.8.65 `src/types/popbill.d.ts`
 - **규모 / 계층 / 메뉴ID**: 5줄 (0.1 KB) / `L8_DOMAIN_LIBS` / `TAX` / 대칭·연관 쌍: `src/lib/popbillService.ts`
 - **주요 Export 심볼**: `default (popbill)`
 - **정방향 의존 (`Out`)**: 내부 import 없음 · 호출 API 없음
@@ -3225,7 +3233,7 @@
 - **핵심 기능 명세**: 계층별 분할 사전(uiDescriptions.cjs, uiSubmoduleDescriptions.cjs, serverDescriptions.cjs)을 병합해 www.dragonrpa.co.kr/erp 구성 코드 파일 명세 사전(SSOT)을 내보내는 엔트리 모듈
 
 #### 4.9.3 `scripts/descriptions/hrStandaloneDescriptions.cjs`
-- **규모 / 계층 / 메뉴ID**: 423줄 (22.9 KB) / `L9_DB_RPA_SCRIPTS` / `SPEC_SSOT` / 대칭·연관 쌍: `scripts/code_file_descriptions.cjs`
+- **규모 / 계층 / 메뉴ID**: 430줄 (23.3 KB) / `L9_DB_RPA_SCRIPTS` / `SPEC_SSOT` / 대칭·연관 쌍: `scripts/code_file_descriptions.cjs`
 - **주요 Export 심볼**: `HR_STANDALONE_DESCRIPTIONS`
 - **정방향 의존 (`Out`)**: 내부 import 없음 · 호출 API 없음
 - **역방향 피참조 (`In`, `Fan-In: 1`)**: `scripts/code_file_descriptions.cjs`

@@ -154,7 +154,7 @@ const filteredRequests = useMemo(() => {
 
     setSubmitting(true);
     try {
-      await hrApiFetch("/api/hr/requests", {
+      const res = await hrApiFetch<{ autoApproved?: boolean }>("/api/hr/requests", {
         method: "POST",
         body: JSON.stringify({
           action: "CREATE",
@@ -172,7 +172,7 @@ const filteredRequests = useMemo(() => {
       });
       await onRefresh();
       setReason("");
-      onNotify("결재 상신 완료");
+      onNotify(res.autoApproved ? "셀프결재 완료" : "결재 상신 완료");
     } catch (err) {
       onError(err instanceof Error ? err.message : "요청 처리 실패");
     } finally {
@@ -368,7 +368,13 @@ const filteredRequests = useMemo(() => {
           disabled={submitting}
           className="hr-btn hr-btn-primary w-full"
         >
-          <span>{submitting ? "상신 처리중" : "결재 상신"}</span>
+          <span>
+            {submitting
+              ? "처리중"
+              : isManagerOrAdmin
+              ? "셀프결재 등록"
+              : "결재 상신"}
+          </span>
         </button>
       </form>
 

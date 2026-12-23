@@ -320,6 +320,40 @@ async function initSchemaAndSeedInternal(): Promise<void> {
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       );
 
+      CREATE TABLE IF NOT EXISTS hr_sa_leave_promotions (
+        id SERIAL PRIMARY KEY,
+        promo_year INTEGER NOT NULL,
+        quarter INTEGER NOT NULL,
+        employee_id INTEGER NOT NULL REFERENCES hr_sa_employees(id) ON DELETE CASCADE,
+        granted_days NUMERIC(4,1) NOT NULL DEFAULT 0,
+        used_days NUMERIC(4,1) NOT NULL DEFAULT 0,
+        remaining_days NUMERIC(4,1) NOT NULL DEFAULT 0,
+        plan_required BOOLEAN NOT NULL DEFAULT FALSE,
+        notice_title VARCHAR(200) NOT NULL DEFAULT '',
+        notice_body TEXT NOT NULL DEFAULT '',
+        due_date VARCHAR(10) NOT NULL DEFAULT '',
+        status VARCHAR(20) NOT NULL DEFAULT 'SENT',
+        acknowledged_at TIMESTAMPTZ,
+        plan_items_json TEXT NOT NULL DEFAULT '[]',
+        planned_days NUMERIC(4,1) NOT NULL DEFAULT 0,
+        plan_note TEXT NOT NULL DEFAULT '',
+        plan_submitted_at TIMESTAMPTZ,
+        review_status VARCHAR(20) NOT NULL DEFAULT 'PENDING',
+        review_comment TEXT NOT NULL DEFAULT '',
+        reviewed_by_name VARCHAR(80) NOT NULL DEFAULT '',
+        reviewed_at TIMESTAMPTZ,
+        sent_by_name VARCHAR(80) NOT NULL DEFAULT '',
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        UNIQUE(promo_year, quarter, employee_id)
+      );
+
+      ALTER TABLE hr_sa_leave_promotions
+        ADD COLUMN IF NOT EXISTS review_status VARCHAR(20) NOT NULL DEFAULT 'PENDING',
+        ADD COLUMN IF NOT EXISTS review_comment TEXT NOT NULL DEFAULT '',
+        ADD COLUMN IF NOT EXISTS reviewed_by_name VARCHAR(80) NOT NULL DEFAULT '',
+        ADD COLUMN IF NOT EXISTS reviewed_at TIMESTAMPTZ;
+
       CREATE TABLE IF NOT EXISTS hr_sa_device_change_logs (
         id SERIAL PRIMARY KEY,
         employee_id INTEGER NOT NULL REFERENCES hr_sa_employees(id) ON DELETE CASCADE,

@@ -385,6 +385,20 @@ const HR_STANDALONE_DESCRIPTIONS = {
     description:
       "모바일 로그인 화면의 근태·단말기 이용 고지 문구 조회(GET) 및 인사담당자·관리자 편집 저장(POST)을 처리하는 API 라우트",
   },
+  "src/app/api/hr/leave-promotions/route.ts": {
+    layer: "L6_API_ROUTES",
+    menuId: "HR_APPROVAL",
+    counterpart: "src/app/hr/components/desktop/DesktopLeavePromotionPanel.tsx",
+    description:
+      "1~3분기말 연차사용 촉진 안내 일괄 발송, 임직원 열람 확인 및 3분기말 잔여연차 사용계획서 제출을 처리하는 API 라우트",
+  },
+  "src/app/hr/components/desktop/DesktopLeavePromotionPanel.tsx": {
+    layer: "L3_UI_TABS",
+    menuId: "HR_APPROVAL",
+    counterpart: "src/app/hr/components/mobile/MobileRequestTab.tsx",
+    description:
+      "PC 결재함 내 연차사용 촉진 서브탭 패널. 1~3분기말 촉진 안내 일괄 발송, 열람·제출 현황 조회, 3분기말 잔여연차 사용계획서 입력·검토 및 엑셀 내보내기를 제공한다.",
+  },
   "src/app/hr/components/desktop/DesktopRegulationView.tsx": {
     layer: "L3_UI_TABS",
     menuId: "HR_REGULATION",

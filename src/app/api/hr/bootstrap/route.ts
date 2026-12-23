@@ -37,6 +37,10 @@ import {
   type HrEmploymentPolicy,
   type HrEmploymentStatus,
   type HrEmploymentType,
+  type HrLeavePlanEntry,
+  type HrLeavePlanReviewStatus,
+  type HrLeavePromotionRecord,
+  type HrLeavePromotionStatus,
   type HrMeetingRoom,
   type HrMenuPermissionGrant,
   type HrOvertimeStatus,
@@ -529,6 +533,38 @@ export async function GET(req: Request) {
            LIMIT 200`
         )
       : { rows: [] as Record<string, unknown>[] };
+
+    const leavePromoRes = isManagerOrAdmin
+      ? await pool.query(
+          `SELECT p.*,
+                  e.employee_no,
+                  e.name AS employee_name,
+                  e.company_id,
+                  COALESCE(c.name, '') AS company_name,
+                  COALESCE(d.name, '미배정') AS department_name,
+                  e.position_name
+           FROM hr_sa_leave_promotions p
+           JOIN hr_sa_employees e ON e.id = p.employee_id
+           LEFT JOIN hr_sa_companies c ON c.id = e.company_id
+           LEFT JOIN hr_sa_departments d ON d.id = e.department_id
+           ORDER BY p.promo_year DESC, p.quarter DESC, e.id ASC`
+        )
+      : await pool.query(
+          `SELECT p.*,
+                  e.employee_no,
+                  e.name AS employee_name,
+                  e.company_id,
+                  COALESCE(c.name, '') AS company_name,
+                  COALESCE(d.name, '미배정') AS department_name,
+                  e.position_name
+           FROM hr_sa_leave_promotions p
+           JOIN hr_sa_employees e ON e.id = p.employee_id
+           LEFT JOIN hr_sa_companies c ON c.id = e.company_id
+           LEFT JOIN hr_sa_departments d ON d.id = e.department_id
+           WHERE p.employee_id = $1
+           ORDER BY p.promo_year DESC, p.quarter DESC`,
+          [meId]
+        );
 
     const usedLeaveMap = new Map<number, number>();
     for (const r of leaveUsageRes.rows) {
@@ -1224,6 +1260,53 @@ export async function GET(req: Request) {
       createdAt: toIsoStringRequired(r.created_at),
     }));
 
+    const leavePromotions: HrLeavePromotionRecord[] = leavePromoRes.rows.map((r) => {
+      let planItems: HrLeavePlanEntry[] = [];
+      try {
+        const parsed = JSON.parse(String(r.plan_items_json || "[]"));
+        if (Array.isArray(parsed)) planItems = parsed as HrLeavePlanEntry[];
+      } catch {
+        planItems = [];
+      }
+      const q = Number(r.quarter || 1);
+      return {
+        id: Number(r.id),
+        promoYear: Number(r.promo_year),
+        quarter: (q === 2 ? 2 : q === 3 ? 3 : 1) as 1 | 2 | 3,
+        employeeId: Number(r.employee_id),
+        employeeNo: String(r.employee_no || ""),
+        employeeName: String(r.employee_name || ""),
+        companyId:
+          r.company_id !== null && r.company_id !== undefined
+            ? Number(r.company_id)
+            : null,
+        companyName: String(r.company_name || ""),
+        departmentName: String(r.department_name || "미배정"),
+        positionName: String(r.position_name || ""),
+        grantedDays: Number(r.granted_days || 0),
+        usedDays: Number(r.used_days || 0),
+        remainingDays: Number(r.remaining_days || 0),
+        planRequired: Boolean(r.plan_required),
+        noticeTitle: String(r.notice_title || ""),
+        noticeBody: String(r.notice_body || ""),
+        dueDate: String(r.due_date || ""),
+        status: String(r.status || "SENT").toUpperCase() as HrLeavePromotionStatus,
+        acknowledgedAt: toIsoOrNull(r.acknowledged_at),
+        planItems,
+        plannedDays: Number(r.planned_days || 0),
+        planNote: String(r.plan_note || ""),
+        planSubmittedAt: toIsoOrNull(r.plan_submitted_at),
+        reviewStatus: String(
+          r.review_status || "PENDING"
+        ).toUpperCase() as HrLeavePlanReviewStatus,
+        reviewComment: String(r.review_comment || ""),
+        reviewedByName: String(r.reviewed_by_name || ""),
+        reviewedAt: toIsoOrNull(r.reviewed_at),
+        sentByName: String(r.sent_by_name || ""),
+        createdAt: toIsoStringRequired(r.created_at),
+      };
+    });
+
     const payload: HrBootstrapPayload = {
       success: true,
       yearMonth,
@@ -1244,6 +1327,7 @@ export async function GET(req: Request) {
       employeeCards,
       attendanceLogs,
       punchAttemptLogs,
+      leavePromotions,
       requests,
       posts,
       contractTemplates,

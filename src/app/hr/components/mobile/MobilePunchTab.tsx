@@ -119,6 +119,17 @@ export function MobilePunchTab({
     [data.posts]
   );
 
+  const pendingPlanPromo = useMemo(
+    () =>
+      (data.leavePromotions ?? []).find(
+        (p) =>
+          p.employeeId === data.user.id &&
+          p.planRequired &&
+          (p.status !== "PLAN_SUBMITTED" || p.reviewStatus === "REVISION_REQUIRED")
+      ) ?? null,
+    [data.leavePromotions, data.user.id]
+  );
+
   const evaluation = useMemo(
     () =>
       evaluateAttendanceVerification({
@@ -230,6 +241,21 @@ export function MobilePunchTab({
             미열람 공지 {unreadNotices.length}건
           </span>
           <span className="truncate">{unreadNotices[0]?.title}</span>
+        </button>
+      ) : null}
+
+      {pendingPlanPromo ? (
+        <button
+          type="button"
+          onClick={() => onNavigateTab?.("REQUEST")}
+          className="w-full h-11 flex items-center justify-between gap-2 text-left text-xs text-[var(--hr-accent)] border-b border-[var(--hr-line)]"
+        >
+          <span className="font-bold whitespace-nowrap shrink-0">
+            {pendingPlanPromo.quarter}분기말 연차사용계획서 미제출
+          </span>
+          <span className="truncate font-mono">
+            잔여 {pendingPlanPromo.remainingDays}일 · 입력하기
+          </span>
         </button>
       ) : null}
 

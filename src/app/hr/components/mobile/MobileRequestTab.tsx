@@ -5,10 +5,14 @@ import { X } from "lucide-react";
 import type {
   HrApprovalStatus,
   HrBootstrapPayload,
+  HrLeavePlanEntry,
+  HrLeavePromotionRecord,
   HrRequestType,
 } from "@/lib/hrStandaloneTypes";
 import {
   HR_APPROVAL_STATUS_LABELS,
+  HR_LEAVE_PLAN_REVIEW_LABELS,
+  HR_LEAVE_PROMOTION_STATUS_LABELS,
   HR_REQUEST_TYPE_LABELS,
 } from "@/lib/hrStandaloneTypes";
 import {
@@ -72,6 +76,134 @@ export function MobileRequestTab({
   const [statusFilter, setStatusFilter] = useState<"ALL" | HrApprovalStatus>("ALL");
   const [busyId, setBusyId] = useState<number | null>(null);
   const [commentById, setCommentById] = useState<Record<number, string>>({});
+
+  // 분기말 연차사용 촉진 및 3분기말 사용계획서 입력 상태
+  const myPromotions = useMemo(
+    () => (data.leavePromotions ?? []).filter((p) => p.employeeId === data.user.id),
+    [data.leavePromotions, data.user.id]
+  );
+  const [editingPromoId, setEditingPromoId] = useState<number | null>(null);
+  const [planItems, setPlanItems] = useState<HrLeavePlanEntry[]>([]);
+  const [planNote, setPlanNote] = useState("");
+  const [newPlanStartDate, setNewPlanStartDate] = useState(todayYmd);
+  const [newPlanEndDate, setNewPlanEndDate] = useState(todayYmd);
+  const [newPlanType, setNewPlanType] = useState<HrLeavePlanEntry["type"]>("ANNUAL");
+  const [excludeWeekend, setExcludeWeekend] = useState(true);
+  const [promoBusy, setPromoBusy] = useState(false);
+
+  const openMobilePlanEditor = (promo: HrLeavePromotionRecord) => {
+    setEditingPromoId(promo.id);
+    setPlanItems(promo.planItems.map((i) => ({ ...i })));
+    setPlanNote(promo.planNote || "");
+    const defaultStart =
+      todayYmd > `${promo.promoYear}-10-01` ? todayYmd : `${promo.promoYear}-10-01`;
+    setNewPlanStartDate(defaultStart);
+    setNewPlanEndDate(defaultStart);
+    setNewPlanType("ANNUAL");
+    setExcludeWeekend(true);
+  };
+
+  const handleAddMobilePlanRange = (promo: HrLeavePromotionRecord) => {
+    if (!newPlanStartDate) {
+      onError("사용 예정일을 선택하십시오.");
+      return;
+    }
+    const endYmd =
+      newPlanType === "ANNUAL" && newPlanEndDate >= newPlanStartDate
+        ? newPlanEndDate
+        : newPlanStartDate;
+
+    const toAdd: HrLeavePlanEntry[] = [];
+    const cur = new Date(`${newPlanStartDate}T00:00:00Z`);
+    const end = new Date(`${endYmd}T00:00:00Z`);
+    const existingDates = new Set(planItems.map((i) => `${i.date}:${i.type}`));
+
+    let guard = 0;
+    while (cur <= end && guard < 62) {
+      guard += 1;
+      const dow = cur.getUTCDay();
+      const ymd = cur.toISOString().slice(0, 10);
+      cur.setUTCDate(cur.getUTCDate() + 1);
+      if (newPlanType === "ANNUAL" && excludeWeekend && (dow === 0 || dow === 6)) {
+        continue;
+      }
+      if (existingDates.has(`${ymd}:${newPlanType}`)) {
+        continue;
+      }
+      const days = newPlanType === "ANNUAL" ? 1 : 0.5;
+      toAdd.push({ date: ymd, type: newPlanType, days });
+    }
+
+    if (toAdd.length === 0) {
+      onError("추가할 유효한 평일 일정이 없거나 이미 등록된 날짜입니다.");
+      return;
+    }
+
+    const nextItems = [...planItems, ...toAdd].sort((a, b) =>
+      a.date.localeCompare(b.date)
+    );
+    const nextTotal =
+      Math.round(nextItems.reduce((s, i) => s + i.days, 0) * 10) / 10;
+    if (nextTotal > promo.remainingDays + 0.01) {
+      onError(
+        `계획 합계(${nextTotal}일)가 잔여 연차(${promo.remainingDays}일)를 초과합니다.`
+      );
+      return;
+    }
+    setPlanItems(nextItems);
+  };
+
+  const handlePromoAcknowledge = async (promoId: number) => {
+    if (promoBusy) return;
+    setPromoBusy(true);
+    try {
+      await hrApiFetch("/api/hr/leave-promotions", {
+        method: "POST",
+        body: JSON.stringify({ action: "ACKNOWLEDGE", id: promoId }),
+      });
+      await onRefresh();
+      onNotify("연차촉진 안내 열람 확인 완료");
+    } catch (err) {
+      onError(err instanceof Error ? err.message : "열람 확인 실패");
+    } finally {
+      setPromoBusy(false);
+    }
+  };
+
+  const handlePromoSubmitPlan = async (promo: HrLeavePromotionRecord) => {
+    if (promoBusy) return;
+    if (planItems.length === 0) {
+      onError("사용 예정일을 1건 이상 추가하십시오.");
+      return;
+    }
+    const totalDays =
+      Math.round(planItems.reduce((s, i) => s + i.days, 0) * 10) / 10;
+    if (totalDays > promo.remainingDays + 0.01) {
+      onError(
+        `계획 합계(${totalDays}일)가 잔여 연차(${promo.remainingDays}일)를 초과했습니다.`
+      );
+      return;
+    }
+    setPromoBusy(true);
+    try {
+      await hrApiFetch("/api/hr/leave-promotions", {
+        method: "POST",
+        body: JSON.stringify({
+          action: "SUBMIT_PLAN",
+          id: promo.id,
+          planItems,
+          planNote: planNote.trim(),
+        }),
+      });
+      setEditingPromoId(null);
+      await onRefresh();
+      onNotify("잔여연차 사용계획서 제출 완료");
+    } catch (err) {
+      onError(err instanceof Error ? err.message : "사용계획서 제출 실패");
+    } finally {
+      setPromoBusy(false);
+    }
+  };
 
   const needsTime = TIME_REQUIRED_TYPES.has(requestType);
 
@@ -263,6 +395,265 @@ const filteredRequests = useMemo(() => {
           
         </div>
       </section>
+
+      {myPromotions.length > 0 ? (
+        <section className="py-3 border-b border-[var(--hr-line)] flex flex-col gap-2.5">
+          <span className="text-xs font-bold text-[var(--hr-ink)] whitespace-nowrap">
+            연차사용 촉진 안내 ({myPromotions.length}건)
+          </span>
+          {myPromotions.map((promo) => {
+            const isEditing = editingPromoId === promo.id;
+            const totalPlanned =
+              Math.round(planItems.reduce((s, i) => s + i.days, 0) * 10) / 10;
+            const isDone = promo.planRequired
+              ? promo.status === "PLAN_SUBMITTED"
+              : promo.status === "ACKNOWLEDGED" || promo.status === "PLAN_SUBMITTED";
+            return (
+              <div
+                key={promo.id}
+                className={`border rounded p-2.5 flex flex-col gap-2 text-xs ${
+                  isDone ? "border-[var(--hr-line)]" : "border-[var(--hr-alert)]"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-bold text-[var(--hr-ink)] truncate">
+                    {promo.promoYear}년 {promo.quarter}분기말 ·{" "}
+                    {promo.planRequired ? "사용계획서" : "촉진안내"}
+                  </span>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <HrBadge
+                      label={HR_LEAVE_PROMOTION_STATUS_LABELS[promo.status]}
+                      tone={isDone ? "accent" : "alert"}
+                    />
+                    {promo.planRequired && promo.reviewStatus !== "PENDING" ? (
+                      <HrBadge
+                        label={HR_LEAVE_PLAN_REVIEW_LABELS[promo.reviewStatus]}
+                        tone={promo.reviewStatus === "APPROVED" ? "accent" : "alert"}
+                      />
+                    ) : null}
+                  </div>
+                </div>
+                {promo.planRequired && promo.reviewComment ? (
+                  <div className="text-[11px] text-[var(--hr-alert)]">
+                    인사팀 검토 의견: {promo.reviewComment}
+                  </div>
+                ) : null}
+                <div className="text-[11px] text-[var(--hr-muted)] whitespace-pre-line leading-relaxed">
+                  {promo.noticeBody}
+                </div>
+                <div className="flex items-center justify-between gap-2 text-[11px] font-mono">
+                  <span>
+                    잔여 {promo.remainingDays}일 (사용 {promo.usedDays}/{promo.grantedDays}일)
+                  </span>
+                  <span>기한 {promo.dueDate || "-"}</span>
+                </div>
+
+                {!promo.planRequired && promo.status === "SENT" ? (
+                  <button
+                    type="button"
+                    disabled={promoBusy}
+                    onClick={() => void handlePromoAcknowledge(promo.id)}
+                    className="hr-btn hr-btn-primary h-9 text-xs w-full"
+                  >
+                    열람 확인
+                  </button>
+                ) : null}
+
+                {promo.planRequired ? (
+                  isEditing ? (
+                    <div className="flex flex-col gap-2 pt-2 border-t border-[var(--hr-line)]">
+                      <div className="flex items-center justify-between text-[11px] font-mono">
+                        <span>
+                          잔여 {promo.remainingDays}일 · 계획{" "}
+                          <strong className="text-[var(--hr-accent)]">{totalPlanned}일</strong>
+                        </span>
+                        <span
+                          className={
+                            Math.round((promo.remainingDays - totalPlanned) * 10) / 10 === 0
+                              ? "text-[var(--hr-accent)] font-bold"
+                              : "text-[var(--hr-muted)]"
+                          }
+                        >
+                          미배정{" "}
+                          {Math.max(
+                            0,
+                            Math.round((promo.remainingDays - totalPlanned) * 10) / 10
+                          )}
+                          일
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-1">
+                        {(
+                          [
+                            { key: "ANNUAL", label: "연차 1일" },
+                            { key: "HALF_AM", label: "오전 0.5일" },
+                            { key: "HALF_PM", label: "오후 0.5일" },
+                          ] as const
+                        ).map((opt) => (
+                          <button
+                            key={opt.key}
+                            type="button"
+                            onClick={() => {
+                              setNewPlanType(opt.key);
+                              if (opt.key !== "ANNUAL") {
+                                setNewPlanEndDate(newPlanStartDate);
+                              }
+                            }}
+                            className={`hr-btn h-8 text-[11px] ${
+                              newPlanType === opt.key ? "hr-btn-primary" : ""
+                            }`}
+                          >
+                            {opt.label}
+                          </button>
+                        ))}
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-1.5">
+                        <HrField label={newPlanType === "ANNUAL" ? "시작일" : "예정일"}>
+                          <input
+                            type="date"
+                            value={newPlanStartDate}
+                            onChange={(e) => {
+                              setNewPlanStartDate(e.target.value);
+                              if (newPlanEndDate < e.target.value || newPlanType !== "ANNUAL") {
+                                setNewPlanEndDate(e.target.value);
+                              }
+                            }}
+                            className="hr-input w-full text-xs"
+                          />
+                        </HrField>
+                        {newPlanType === "ANNUAL" ? (
+                          <HrField label="종료일 (연속 추가)">
+                            <input
+                              type="date"
+                              value={newPlanEndDate}
+                              min={newPlanStartDate}
+                              onChange={(e) => setNewPlanEndDate(e.target.value)}
+                              className="hr-input w-full text-xs"
+                            />
+                          </HrField>
+                        ) : (
+                          <div className="flex items-end pb-2 text-[11px] text-[var(--hr-muted)]">
+                            단일일 0.5일 추가
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="flex items-center justify-between gap-2">
+                        {newPlanType === "ANNUAL" ? (
+                          <label className="flex items-center gap-1.5 text-[11px] text-[var(--hr-muted)] whitespace-nowrap">
+                            <input
+                              type="checkbox"
+                              checked={excludeWeekend}
+                              onChange={(e) => setExcludeWeekend(e.target.checked)}
+                            />
+                            <span>주말(토·일) 제외</span>
+                          </label>
+                        ) : (
+                          <span />
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => handleAddMobilePlanRange(promo)}
+                          className="hr-btn h-9 px-3 text-xs whitespace-nowrap"
+                        >
+                          일정 추가
+                        </button>
+                      </div>
+
+                      {planItems.length > 0 ? (
+                        <div className="flex flex-col divide-y divide-[var(--hr-line)] border border-[var(--hr-line)] rounded">
+                          <div className="px-2 py-1 flex items-center justify-between text-[11px] text-[var(--hr-muted)]">
+                            <span>등록 일정 ({planItems.length}건)</span>
+                            <button
+                              type="button"
+                              onClick={() => setPlanItems([])}
+                              className="text-[var(--hr-alert)]"
+                            >
+                              전체 비우기
+                            </button>
+                          </div>
+                          {planItems.map((it, idx) => (
+                            <div
+                              key={`${it.date}-${it.type}-${idx}`}
+                              className="px-2 py-1.5 flex items-center justify-between text-[11px]"
+                            >
+                              <span className="font-mono">
+                                {it.date} ·{" "}
+                                {it.type === "ANNUAL"
+                                  ? "연차(1일)"
+                                  : it.type === "HALF_AM"
+                                  ? "오전반차(0.5일)"
+                                  : "오후반차(0.5일)"}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setPlanItems((prev) => prev.filter((_, i) => i !== idx))
+                                }
+                                className="text-[var(--hr-alert)] px-1"
+                              >
+                                <X className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      ) : null}
+
+                      <input
+                        type="text"
+                        value={planNote}
+                        onChange={(e) => setPlanNote(e.target.value)}
+                        placeholder="비고"
+                        className="hr-input w-full text-xs"
+                      />
+
+                      <div className="grid grid-cols-2 gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setEditingPromoId(null)}
+                          className="hr-btn h-9 text-xs"
+                        >
+                          취소
+                        </button>
+                        <button
+                          type="button"
+                          disabled={promoBusy || planItems.length === 0}
+                          onClick={() => void handlePromoSubmitPlan(promo)}
+                          className="hr-btn hr-btn-primary h-9 text-xs"
+                        >
+                          계획서 제출
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex flex-col gap-1.5">
+                      {promo.planItems.length > 0 ? (
+                        <div className="text-[11px] font-mono text-[var(--hr-muted)]">
+                          제출 계획({promo.plannedDays}일):{" "}
+                          {promo.planItems.map((i) => i.date).join(", ")}
+                        </div>
+                      ) : null}
+                      <button
+                        type="button"
+                        onClick={() => openMobilePlanEditor(promo)}
+                        className={`hr-btn h-9 text-xs w-full ${
+                          promo.status === "PLAN_SUBMITTED" ? "" : "hr-btn-primary"
+                        }`}
+                      >
+                        {promo.status === "PLAN_SUBMITTED"
+                          ? "사용계획서 수정"
+                          : "잔여연차 사용계획서 입력"}
+                      </button>
+                    </div>
+                  )
+                ) : null}
+              </div>
+            );
+          })}
+        </section>
+      ) : null}
 
       <form onSubmit={handleSubmitCreate} className="py-3 border-b border-[var(--hr-line)] flex flex-col gap-2.5">
         <div className="flex items-center justify-between gap-2 pb-2 border-b border-[var(--hr-border)]">

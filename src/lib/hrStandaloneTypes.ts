@@ -505,6 +505,66 @@ export interface HrAttendanceRecord {
   deviceMatchStatus?: HrDeviceMatchStatus;
 }
 
+export type HrLeavePromotionStatus = "SENT" | "ACKNOWLEDGED" | "PLAN_SUBMITTED";
+
+export const HR_LEAVE_PROMOTION_STATUS_LABELS: Record<
+  HrLeavePromotionStatus,
+  string
+> = {
+  SENT: "발송완료",
+  ACKNOWLEDGED: "열람확인",
+  PLAN_SUBMITTED: "계획서제출",
+};
+
+export type HrLeavePlanReviewStatus = "PENDING" | "APPROVED" | "REVISION_REQUIRED";
+
+export const HR_LEAVE_PLAN_REVIEW_LABELS: Record<
+  HrLeavePlanReviewStatus,
+  string
+> = {
+  PENDING: "검토대기",
+  APPROVED: "검토완료",
+  REVISION_REQUIRED: "보완요청",
+};
+
+export interface HrLeavePlanEntry {
+  date: string;
+  type: "ANNUAL" | "HALF_AM" | "HALF_PM";
+  days: number;
+}
+
+export interface HrLeavePromotionRecord {
+  id: number;
+  promoYear: number;
+  quarter: 1 | 2 | 3;
+  employeeId: number;
+  employeeNo: string;
+  employeeName: string;
+  companyId: number | null;
+  companyName: string;
+  departmentName: string;
+  positionName: string;
+  grantedDays: number;
+  usedDays: number;
+  remainingDays: number;
+  planRequired: boolean;
+  noticeTitle: string;
+  noticeBody: string;
+  dueDate: string;
+  status: HrLeavePromotionStatus;
+  acknowledgedAt: string | null;
+  planItems: HrLeavePlanEntry[];
+  plannedDays: number;
+  planNote: string;
+  planSubmittedAt: string | null;
+  reviewStatus: HrLeavePlanReviewStatus;
+  reviewComment: string;
+  reviewedByName: string;
+  reviewedAt: string | null;
+  sentByName: string;
+  createdAt: string;
+}
+
 export interface HrApprovalRequest {
   id: number;
   employeeId: number;
@@ -727,6 +787,7 @@ export interface HrBootstrapPayload {
   employeeCards: HrEmployeeCard[];
   attendanceLogs: HrAttendanceRecord[];
   punchAttemptLogs?: HrPunchAttemptLog[];
+  leavePromotions?: HrLeavePromotionRecord[];
   requests: HrApprovalRequest[];
   posts: HrBoardPost[];
   contractTemplates: HrContractTemplate[];

@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0.0",
   "targetRoute": "https://www.dragonrpa.co.kr/erp",
-  "specFingerprint": "2b11d33fe93d4fa1",
+  "specFingerprint": "8c9d844022783538",
   "summary": {
-    "totalErpFiles": 377,
-    "totalLines": 214249,
-    "totalKB": 11352,
+    "totalErpFiles": 379,
+    "totalLines": 216580,
+    "totalKB": 11440.3,
     "godFileCount": 3,
     "largeStaticDataCount": 3,
     "highCouplingHubCount": 34,
@@ -32,16 +32,16 @@
     {
       "key": "L3_UI_TABS",
       "label": "메뉴 탭 화면 계층",
-      "fileCount": 49,
-      "totalLines": 42977,
-      "totalKB": 1758.5
+      "fileCount": 50,
+      "totalLines": 44089,
+      "totalKB": 1800.7
     },
     {
       "key": "L4_UI_SUBMODULES",
       "label": "도메인 하위 패널·모달·타입 계층",
       "fileCount": 111,
-      "totalLines": 59011,
-      "totalKB": 2612.9
+      "totalLines": 59428,
+      "totalKB": 2630.3
     },
     {
       "key": "L5_STATIC_DATA",
@@ -53,9 +53,9 @@
     {
       "key": "L6_API_ROUTES",
       "label": "백엔드 API 라우트 및 집계 엔진 계층",
-      "fileCount": 94,
-      "totalLines": 68827,
-      "totalKB": 5321.1
+      "fileCount": 95,
+      "totalLines": 69520,
+      "totalKB": 5346
     },
     {
       "key": "L7_LINKED_ROUTES",
@@ -68,15 +68,15 @@
       "key": "L8_DOMAIN_LIBS",
       "label": "공통 도메인·보안·연동 라이브러리 계층",
       "fileCount": 65,
-      "totalLines": 24420,
-      "totalKB": 877.9
+      "totalLines": 24515,
+      "totalKB": 881
     },
     {
       "key": "L9_DB_RPA_SCRIPTS",
       "label": "DB 스키마·마이그레이션·RPA·명세 스크립트 계층",
       "fileCount": 14,
-      "totalLines": 5912,
-      "totalKB": 265
+      "totalLines": 5926,
+      "totalKB": 265.8
     }
   ],
   "files": [
@@ -201,9 +201,9 @@
     },
     {
       "path": "scripts/descriptions/hrStandaloneDescriptions.cjs",
-      "lines": 437,
-      "sizeBytes": 24221,
-      "sizeKB": 23.7,
+      "lines": 451,
+      "sizeBytes": 25040,
+      "sizeKB": 24.5,
       "layer": "L9_DB_RPA_SCRIPTS",
       "layerLabel": "DB 스키마·마이그레이션·RPA·명세 스크립트 계층",
       "menuId": "SPEC_SSOT",
@@ -2953,9 +2953,9 @@
     },
     {
       "path": "src/app/api/hr/bootstrap/route.ts",
-      "lines": 1270,
-      "sizeBytes": 49195,
-      "sizeKB": 48,
+      "lines": 1354,
+      "sizeBytes": 52693,
+      "sizeKB": 51.5,
       "layer": "L6_API_ROUTES",
       "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
       "menuId": "HR_SHELL",
@@ -2986,6 +2986,7 @@
         "hr_sa_employee_documents",
         "hr_sa_employees",
         "hr_sa_employment_policies",
+        "hr_sa_leave_promotions",
         "hr_sa_meeting_rooms",
         "hr_sa_payrolls",
         "hr_sa_permission_group_menus",
@@ -3038,6 +3039,41 @@
       ],
       "optimizationSignals": [],
       "description": "POST로 근로계약서 양식 저장, 다수 구성원 일괄 계약서 생성·발송, 캔버스 전자서명 체결 기록 및 재직·경력증명서 발급번호 채번 저장을 처리하는 API 라우트"
+    },
+    {
+      "path": "src/app/api/hr/leave-promotions/route.ts",
+      "lines": 584,
+      "sizeBytes": 21006,
+      "sizeKB": 20.5,
+      "layer": "L6_API_ROUTES",
+      "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
+      "menuId": "HR_APPROVAL",
+      "counterpart": "src/app/hr/components/desktop/DesktopLeavePromotionPanel.tsx",
+      "exports": [
+        "dynamic",
+        "GET",
+        "POST"
+      ],
+      "internalImports": [
+        "src/lib/hrStandaloneSchema.ts",
+        "src/lib/hrStandaloneSession.ts",
+        "src/lib/hrStandaloneTypes.ts",
+        "src/lib/supabaseErp.ts"
+      ],
+      "importedBy": [],
+      "fanIn": 0,
+      "apiEndpointsCalled": [],
+      "dbTables": [
+        "hr_sa_board_posts",
+        "hr_sa_companies",
+        "hr_sa_departments",
+        "hr_sa_employees",
+        "hr_sa_leave_promotions",
+        "hr_sa_requests",
+        "hr_sa_settings"
+      ],
+      "optimizationSignals": [],
+      "description": "1~3분기말 연차사용 촉진 안내 일괄 발송, 임직원 열람 확인 및 3분기말 잔여연차 사용계획서 제출을 처리하는 API 라우트"
     },
     {
       "path": "src/app/api/hr/organization/route.ts",
@@ -3269,17 +3305,15 @@
     },
     {
       "path": "src/app/api/hr/settings/route.ts",
-      "lines": 141,
-      "sizeBytes": 5025,
-      "sizeKB": 4.9,
+      "lines": 166,
+      "sizeBytes": 6007,
+      "sizeKB": 5.9,
       "layer": "L6_API_ROUTES",
       "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
       "menuId": "HR_ATTENDANCE",
       "counterpart": "src/app/hr/components/desktop/HrLoginScreen.tsx",
       "exports": [
         "dynamic",
-        "DEFAULT_MOBILE_FRAUD_NOTICE_TITLE",
-        "DEFAULT_MOBILE_FRAUD_NOTICE_BODY",
         "GET",
         "POST"
       ],
@@ -8032,9 +8066,9 @@
     },
     {
       "path": "src/app/hr/components/desktop/DesktopApprovalInboxView.tsx",
-      "lines": 754,
-      "sizeBytes": 27177,
-      "sizeKB": 26.5,
+      "lines": 797,
+      "sizeBytes": 28634,
+      "sizeKB": 28,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
       "menuId": "HR_APPROVAL_INBOX",
@@ -8045,6 +8079,7 @@
       ],
       "internalImports": [
         "src/app/hr/components/desktop/DesktopAttendanceLedgerView.tsx",
+        "src/app/hr/components/desktop/DesktopLeavePromotionPanel.tsx",
         "src/app/hr/components/shared/HrSharedUi.tsx",
         "src/lib/hrClientApi.ts",
         "src/lib/hrStandaloneDomain.ts",
@@ -8084,6 +8119,7 @@
       "importedBy": [
         "src/app/hr/components/desktop/DesktopApprovalInboxView.tsx",
         "src/app/hr/components/desktop/DesktopContractCertView.tsx",
+        "src/app/hr/components/desktop/DesktopLeavePromotionPanel.tsx",
         "src/app/hr/components/desktop/DesktopNoticeBoardRoomView.tsx",
         "src/app/hr/components/desktop/DesktopOrgDirectoryView.tsx",
         "src/app/hr/components/desktop/DesktopPayrollSlipView.tsx",
@@ -8092,7 +8128,7 @@
         "src/app/hr/components/desktop/DesktopScheduleLocationView.tsx",
         "src/app/hr/page.tsx"
       ],
-      "fanIn": 9,
+      "fanIn": 10,
       "apiEndpointsCalled": [
         "/api/hr/attendance",
         "/api/hr/settings"
@@ -8164,6 +8200,37 @@
         "GOD_FILE"
       ],
       "description": "PC 전자계약·증명서 메뉴 뷰. 근로계약서 양식 관리, 대상 구성원 일괄 계약 발송, 캔버스 전자서명 체결 확인 및 재직·경력증명서 발급·A4 인쇄를 제공한다."
+    },
+    {
+      "path": "src/app/hr/components/desktop/DesktopLeavePromotionPanel.tsx",
+      "lines": 1069,
+      "sizeBytes": 41690,
+      "sizeKB": 40.7,
+      "layer": "L3_UI_TABS",
+      "layerLabel": "메뉴 탭 화면 계층",
+      "menuId": "HR_APPROVAL",
+      "counterpart": "src/app/hr/components/mobile/MobileRequestTab.tsx",
+      "exports": [
+        "DesktopLeavePromotionPanel",
+        "default (DesktopLeavePromotionPanel)"
+      ],
+      "internalImports": [
+        "src/app/hr/components/desktop/DesktopAttendanceLedgerView.tsx",
+        "src/app/hr/components/shared/HrSharedUi.tsx",
+        "src/lib/hrClientApi.ts",
+        "src/lib/hrStandaloneTypes.ts"
+      ],
+      "importedBy": [
+        "src/app/hr/components/desktop/DesktopApprovalInboxView.tsx"
+      ],
+      "fanIn": 1,
+      "apiEndpointsCalled": [
+        "/api/hr/leave-promotions",
+        "/api/hr/settings"
+      ],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "PC 결재함 내 연차사용 촉진 서브탭 패널. 1~3분기말 촉진 안내 일괄 발송, 열람·제출 현황 조회, 3분기말 잔여연차 사용계획서 입력·검토 및 엑셀 내보내기를 제공한다."
     },
     {
       "path": "src/app/hr/components/desktop/DesktopNoticeBoardRoomView.tsx",
@@ -8554,9 +8621,9 @@
     },
     {
       "path": "src/app/hr/components/mobile/MobilePunchTab.tsx",
-      "lines": 439,
-      "sizeBytes": 15464,
-      "sizeKB": 15.1,
+      "lines": 465,
+      "sizeBytes": 16401,
+      "sizeKB": 16,
       "layer": "L4_UI_SUBMODULES",
       "layerLabel": "도메인 하위 패널·모달·타입 계층",
       "menuId": "HR_MOBILE_PWA",
@@ -8643,9 +8710,9 @@
     },
     {
       "path": "src/app/hr/components/mobile/MobileRequestTab.tsx",
-      "lines": 543,
-      "sizeBytes": 19241,
-      "sizeKB": 18.8,
+      "lines": 934,
+      "sizeBytes": 36125,
+      "sizeKB": 35.3,
       "layer": "L4_UI_SUBMODULES",
       "layerLabel": "도메인 하위 패널·모달·타입 계층",
       "menuId": "HR_MOBILE_PWA",
@@ -8665,6 +8732,7 @@
       ],
       "fanIn": 1,
       "apiEndpointsCalled": [
+        "/api/hr/leave-promotions",
         "/api/hr/requests"
       ],
       "dbTables": [],
@@ -8750,6 +8818,7 @@
         "src/app/hr/components/desktop/DesktopAttendanceLedgerView.tsx",
         "src/app/hr/components/desktop/DesktopCompanyManagePanel.tsx",
         "src/app/hr/components/desktop/DesktopContractCertView.tsx",
+        "src/app/hr/components/desktop/DesktopLeavePromotionPanel.tsx",
         "src/app/hr/components/desktop/DesktopNoticeBoardRoomView.tsx",
         "src/app/hr/components/desktop/DesktopOrgDirectoryView.tsx",
         "src/app/hr/components/desktop/DesktopPayrollSlipView.tsx",
@@ -8767,7 +8836,7 @@
         "src/app/hr/components/mobile/MobileRequestTab.tsx",
         "src/app/hr/page.tsx"
       ],
-      "fanIn": 20,
+      "fanIn": 21,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [
@@ -10886,6 +10955,7 @@
         "src/app/hr/components/desktop/DesktopAttendanceLedgerView.tsx",
         "src/app/hr/components/desktop/DesktopCompanyManagePanel.tsx",
         "src/app/hr/components/desktop/DesktopContractCertView.tsx",
+        "src/app/hr/components/desktop/DesktopLeavePromotionPanel.tsx",
         "src/app/hr/components/desktop/DesktopNoticeBoardRoomView.tsx",
         "src/app/hr/components/desktop/DesktopOrgDirectoryView.tsx",
         "src/app/hr/components/desktop/DesktopPayrollSlipView.tsx",
@@ -10903,7 +10973,7 @@
         "src/app/hr/page.tsx",
         "src/lib/hrWebAuthnClient.ts"
       ],
-      "fanIn": 20,
+      "fanIn": 21,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [
@@ -11186,9 +11256,9 @@
     },
     {
       "path": "src/lib/hrStandaloneSchema.ts",
-      "lines": 1003,
-      "sizeBytes": 61533,
-      "sizeKB": 60.1,
+      "lines": 1037,
+      "sizeBytes": 63227,
+      "sizeKB": 61.7,
       "layer": "L8_DOMAIN_LIBS",
       "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
       "menuId": "HR_SHARED",
@@ -11212,6 +11282,7 @@
         "src/app/api/hr/board/route.ts",
         "src/app/api/hr/bootstrap/route.ts",
         "src/app/api/hr/contracts/route.ts",
+        "src/app/api/hr/leave-promotions/route.ts",
         "src/app/api/hr/organization/route.ts",
         "src/app/api/hr/payroll/route.ts",
         "src/app/api/hr/permissions/route.ts",
@@ -11222,7 +11293,7 @@
         "src/app/api/hr/settings/route.ts",
         "src/app/api/hr/webauthn/route.ts"
       ],
-      "fanIn": 16,
+      "fanIn": 17,
       "apiEndpointsCalled": [],
       "dbTables": [
         "hr_sa_attendance_logs",
@@ -11237,6 +11308,7 @@
         "hr_sa_employee_documents",
         "hr_sa_employees",
         "hr_sa_employment_policies",
+        "hr_sa_leave_promotions",
         "hr_sa_meeting_rooms",
         "hr_sa_payrolls",
         "hr_sa_permission_group_menus",
@@ -11290,6 +11362,7 @@
         "src/app/api/hr/board/route.ts",
         "src/app/api/hr/bootstrap/route.ts",
         "src/app/api/hr/contracts/route.ts",
+        "src/app/api/hr/leave-promotions/route.ts",
         "src/app/api/hr/organization/route.ts",
         "src/app/api/hr/payroll/route.ts",
         "src/app/api/hr/permissions/route.ts",
@@ -11301,7 +11374,7 @@
         "src/app/api/hr/webauthn/route.ts",
         "src/middleware.ts"
       ],
-      "fanIn": 17,
+      "fanIn": 18,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [
@@ -11311,9 +11384,9 @@
     },
     {
       "path": "src/lib/hrStandaloneTypes.ts",
-      "lines": 741,
-      "sizeBytes": 19041,
-      "sizeKB": 18.6,
+      "lines": 802,
+      "sizeBytes": 20517,
+      "sizeKB": 20,
       "layer": "L8_DOMAIN_LIBS",
       "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
       "menuId": "HR_SHARED",
@@ -11374,6 +11447,12 @@
         "HrWorkSchedule",
         "HrWorkLocation",
         "HrAttendanceRecord",
+        "HrLeavePromotionStatus",
+        "HR_LEAVE_PROMOTION_STATUS_LABELS",
+        "HrLeavePlanReviewStatus",
+        "HR_LEAVE_PLAN_REVIEW_LABELS",
+        "HrLeavePlanEntry",
+        "HrLeavePromotionRecord",
         "HrApprovalRequest",
         "HrBoardReaderItem",
         "HrBoardPost",
@@ -11398,6 +11477,7 @@
         "src/app/api/hr/board/route.ts",
         "src/app/api/hr/bootstrap/route.ts",
         "src/app/api/hr/contracts/route.ts",
+        "src/app/api/hr/leave-promotions/route.ts",
         "src/app/api/hr/organization/route.ts",
         "src/app/api/hr/payroll/route.ts",
         "src/app/api/hr/permissions/route.ts",
@@ -11410,6 +11490,7 @@
         "src/app/hr/components/desktop/DesktopAttendanceLedgerView.tsx",
         "src/app/hr/components/desktop/DesktopCompanyManagePanel.tsx",
         "src/app/hr/components/desktop/DesktopContractCertView.tsx",
+        "src/app/hr/components/desktop/DesktopLeavePromotionPanel.tsx",
         "src/app/hr/components/desktop/DesktopNoticeBoardRoomView.tsx",
         "src/app/hr/components/desktop/DesktopOrgDirectoryView.tsx",
         "src/app/hr/components/desktop/DesktopPayrollSlipView.tsx",
@@ -11427,7 +11508,7 @@
         "src/lib/hrStandaloneDomain.ts",
         "src/lib/hrStandaloneSession.ts"
       ],
-      "fanIn": 34,
+      "fanIn": 36,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [
@@ -12391,6 +12472,7 @@
         "src/app/api/hr/board/route.ts",
         "src/app/api/hr/bootstrap/route.ts",
         "src/app/api/hr/contracts/route.ts",
+        "src/app/api/hr/leave-promotions/route.ts",
         "src/app/api/hr/organization/route.ts",
         "src/app/api/hr/payroll/route.ts",
         "src/app/api/hr/permissions/route.ts",
@@ -12413,7 +12495,7 @@
         "src/lib/r2ErpVault.ts",
         "src/lib/scmDemoSchema.ts"
       ],
-      "fanIn": 85,
+      "fanIn": 86,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [

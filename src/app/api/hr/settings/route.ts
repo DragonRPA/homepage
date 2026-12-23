@@ -16,6 +16,8 @@ const DEFAULT_MOBILE_FRAUD_NOTICE_BODY = [
 
 const KEY_TITLE = "mobile_fraud_notice_title";
 const KEY_BODY = "mobile_fraud_notice_body";
+const KEY_PROMO_Q1 = "leave_promo_q1_enabled";
+const KEY_PROMO_Q2 = "leave_promo_q2_enabled";
 
 export async function GET() {
   try {
@@ -29,8 +31,8 @@ export async function GET() {
     }>(
       `SELECT setting_key, setting_value, updated_by, updated_at
        FROM hr_sa_settings
-       WHERE setting_key IN ($1, $2)`,
-      [KEY_TITLE, KEY_BODY]
+       WHERE setting_key IN ($1, $2, $3, $4)`,
+      [KEY_TITLE, KEY_BODY, KEY_PROMO_Q1, KEY_PROMO_Q2]
     );
 
     const map = new Map<string, { value: string; updatedBy: string; updatedAt: string | null }>();
@@ -44,6 +46,8 @@ export async function GET() {
 
     const titleEntry = map.get(KEY_TITLE);
     const bodyEntry = map.get(KEY_BODY);
+    const q1Entry = map.get(KEY_PROMO_Q1);
+    const q2Entry = map.get(KEY_PROMO_Q2);
 
     return NextResponse.json({
       success: true,
@@ -53,6 +57,9 @@ export async function GET() {
       mobileFraudNoticeBody: bodyEntry
         ? bodyEntry.value
         : DEFAULT_MOBILE_FRAUD_NOTICE_BODY,
+      leavePromoQ1Enabled: q1Entry ? q1Entry.value !== "false" : true,
+      leavePromoQ2Enabled: q2Entry ? q2Entry.value !== "false" : true,
+      leavePromoQ3Required: true,
       updatedBy: bodyEntry?.updatedBy || titleEntry?.updatedBy || "",
       updatedAt: bodyEntry?.updatedAt || titleEntry?.updatedAt || null,
       defaults: {
@@ -108,23 +115,41 @@ export async function POST(req: Request) {
     }
 
     const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
-    const title = String(body.mobileFraudNoticeTitle ?? "").trim().slice(0, 120);
-    const content = String(body.mobileFraudNoticeBody ?? "").trim().slice(0, 3000);
+    const updates: Array<[string, string]> = [];
 
-    await pool.query(
-      `INSERT INTO hr_sa_settings (setting_key, setting_value, updated_by, updated_at)
-       VALUES ($1, $2, $3, NOW()), ($4, $5, $3, NOW())
-       ON CONFLICT (setting_key) DO UPDATE SET
-         setting_value = EXCLUDED.setting_value,
-         updated_by = EXCLUDED.updated_by,
-         updated_at = NOW()`,
-      [KEY_TITLE, title, me.name, KEY_BODY, content]
-    );
+    if ("mobileFraudNoticeTitle" in body || "mobileFraudNoticeBody" in body) {
+      const title = String(body.mobileFraudNoticeTitle ?? "").trim().slice(0, 120);
+      const content = String(body.mobileFraudNoticeBody ?? "").trim().slice(0, 3000);
+      updates.push([KEY_TITLE, title], [KEY_BODY, content]);
+    }
+    if (typeof body.leavePromoQ1Enabled === "boolean") {
+      updates.push([KEY_PROMO_Q1, body.leavePromoQ1Enabled ? "true" : "false"]);
+    }
+    if (typeof body.leavePromoQ2Enabled === "boolean") {
+      updates.push([KEY_PROMO_Q2, body.leavePromoQ2Enabled ? "true" : "false"]);
+    }
+
+    if (updates.length === 0) {
+      return NextResponse.json(
+        { success: false, error: "저장할 설정 항목이 없습니다." },
+        { status: 400 }
+      );
+    }
+
+    for (const [k, v] of updates) {
+      await pool.query(
+        `INSERT INTO hr_sa_settings (setting_key, setting_value, updated_by, updated_at)
+         VALUES ($1, $2, $3, NOW())
+         ON CONFLICT (setting_key) DO UPDATE SET
+           setting_value = EXCLUDED.setting_value,
+           updated_by = EXCLUDED.updated_by,
+           updated_at = NOW()`,
+        [k, v, me.name]
+      );
+    }
 
     return NextResponse.json({
       success: true,
-      mobileFraudNoticeTitle: title,
-      mobileFraudNoticeBody: content,
       updatedBy: me.name,
     });
   } catch (err) {

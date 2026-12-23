@@ -1189,6 +1189,342 @@ export async function POST(req: Request) {
       });
     }
 
+    if (action === "AUDIT_FRAUD") {
+      if (!isManagerOrAdmin) {
+        return NextResponse.json(
+          { success: false, error: "부정근태 자동검사는 인사담당자 또는 관리자 권한이 필요합니다." },
+          { status: 403 }
+        );
+      }
+
+      const rawYm = String(body.yearMonth || "").trim();
+      const ym = /^\d{4}-\d{2}$/.test(rawYm)
+        ? rawYm
+        : getKstTodayYmd().slice(0, 7);
+      const companyId =
+        body.companyId !== null &&
+        body.companyId !== undefined &&
+        String(body.companyId) !== "" &&
+        String(body.companyId) !== "ALL" &&
+        Number(body.companyId) > 0
+          ? Number(body.companyId)
+          : null;
+
+      const [logsRes, attemptRes, changeRes] = await Promise.all([
+        pool.query<{
+          id: number;
+          employee_id: number;
+          employee_no: string;
+          employee_name: string;
+          department_name: string;
+          work_date: string;
+          clock_in_at: Date | string | null;
+          clock_out_at: Date | string | null;
+          work_minutes: number;
+          client_ip: string;
+          location_name: string;
+          distance_meters: number | null;
+          verify_status: string;
+          verify_method: string;
+          device_uid: string;
+          device_label: string;
+          device_match_status: string;
+          registered_device_uid: string;
+        }>(
+          `SELECT a.id, a.employee_id, e.employee_no, e.name AS employee_name,
+                  COALESCE(d.name, '미배정') AS department_name,
+                  a.work_date, a.clock_in_at, a.clock_out_at, a.work_minutes,
+                  a.client_ip, a.location_name, a.distance_meters,
+                  a.verify_status, a.verify_method,
+                  COALESCE(a.device_uid, '') AS device_uid,
+                  COALESCE(a.device_label, '') AS device_label,
+                  COALESCE(a.device_match_status, 'UNREGISTERED') AS device_match_status,
+                  COALESCE(e.registered_device_uid, '') AS registered_device_uid
+           FROM hr_sa_attendance_logs a
+           JOIN hr_sa_employees e ON e.id = a.employee_id
+           LEFT JOIN hr_sa_departments d ON d.id = e.department_id
+           WHERE a.work_date LIKE $1
+             AND ($2::int IS NULL OR e.company_id = $2::int)
+           ORDER BY a.work_date DESC, a.id DESC`,
+          [`${ym}%`, companyId]
+        ),
+        pool.query<{
+          id: number;
+          employee_id: number;
+          employee_no: string;
+          employee_name: string;
+          department_name: string;
+          punch_type: string;
+          block_reason: string;
+          registered_device_uid: string;
+          attempted_device_uid: string;
+          attempted_device_label: string;
+          device_owner_name: string;
+          client_ip: string;
+          detail_message: string;
+          created_at: Date | string;
+        }>(
+          `SELECT l.id, l.employee_id, e.employee_no, e.name AS employee_name,
+                  COALESCE(d.name, '미배정') AS department_name,
+                  l.punch_type, l.block_reason, l.registered_device_uid,
+                  l.attempted_device_uid, l.attempted_device_label,
+                  l.device_owner_name, l.client_ip, l.detail_message, l.created_at
+           FROM hr_sa_punch_attempt_logs l
+           JOIN hr_sa_employees e ON e.id = l.employee_id
+           LEFT JOIN hr_sa_departments d ON d.id = e.department_id
+           WHERE to_char(l.created_at AT TIME ZONE 'Asia/Seoul', 'YYYY-MM') = $1
+             AND ($2::int IS NULL OR e.company_id = $2::int)
+           ORDER BY l.created_at DESC`,
+          [ym, companyId]
+        ),
+        pool.query<{
+          employee_id: number;
+          employee_no: string;
+          employee_name: string;
+          department_name: string;
+          change_count: string;
+          latest_at: Date | string;
+          devices: string;
+        }>(
+          `SELECT c.employee_id, e.employee_no, e.name AS employee_name,
+                  COALESCE(d.name, '미배정') AS department_name,
+                  COUNT(*)::text AS change_count,
+                  MAX(c.created_at) AS latest_at,
+                  STRING_AGG(DISTINCT c.new_device_uid, ', ') AS devices
+           FROM hr_sa_device_change_logs c
+           JOIN hr_sa_employees e ON e.id = c.employee_id
+           LEFT JOIN hr_sa_departments d ON d.id = e.department_id
+           WHERE c.action_type = 'CHANGE'
+             AND to_char(c.created_at AT TIME ZONE 'Asia/Seoul', 'YYYY-MM') = $1
+             AND ($2::int IS NULL OR e.company_id = $2::int)
+           GROUP BY c.employee_id, e.employee_no, e.name, d.name
+           HAVING COUNT(*) >= 2
+           ORDER BY COUNT(*) DESC`,
+          [ym, companyId]
+        ),
+      ]);
+
+      interface FraudFinding {
+        id: string;
+        severity: "HIGH" | "MEDIUM";
+        ruleCode: string;
+        ruleLabel: string;
+        employeeNo: string;
+        employeeName: string;
+        departmentName: string;
+        occurredAt: string;
+        evidence: string;
+      }
+
+      const findings: FraudFinding[] = [];
+
+      // 1. 동일 단말기 복수 계정 출퇴근 교차 대조 (대리 출퇴근 핵심)
+      const byDevice = new Map<
+        string,
+        {
+          empMap: Map<number, { no: string; name: string; dept: string }>;
+          dates: Set<string>;
+          label: string;
+        }
+      >();
+      for (const r of logsRes.rows) {
+        if (!r.device_uid) continue;
+        const entry = byDevice.get(r.device_uid) ?? {
+          empMap: new Map(),
+          dates: new Set(),
+          label: r.device_label || "",
+        };
+        entry.empMap.set(Number(r.employee_id), {
+          no: r.employee_no,
+          name: r.employee_name,
+          dept: r.department_name,
+        });
+        entry.dates.add(r.work_date);
+        byDevice.set(r.device_uid, entry);
+      }
+      for (const [devUid, info] of byDevice.entries()) {
+        if (info.empMap.size >= 2) {
+          const members = Array.from(info.empMap.values());
+          const names = members.map((m) => `${m.name}(${m.no})`).join(", ");
+          findings.push({
+            id: `SHARED_LOG-${devUid}`,
+            severity: "HIGH",
+            ruleCode: "SHARED_DEVICE_LOG",
+            ruleLabel: "동일 단말기 복수 계정 사용",
+            employeeNo: members[0].no,
+            employeeName: `${members[0].name} 외 ${members.length - 1}명`,
+            departmentName: members[0].dept,
+            occurredAt: Array.from(info.dates).sort().slice(-1)[0] || ym,
+            evidence: `단말ID ${devUid}(${info.label || "단말"})에서 ${members.length}명 출퇴근 기록: ${names}`,
+          });
+        }
+      }
+
+      // 2. 차단된 부정 출퇴근 시도 이력 (타인기기 공유 / 단말불일치 / 생체실패)
+      for (const a of attemptRes.rows) {
+        const kst = new Date(new Date(a.created_at).getTime() + 9 * 60 * 60 * 1000)
+          .toISOString()
+          .slice(0, 16)
+          .replace("T", " ");
+        const label =
+          a.block_reason === "SHARED_DEVICE"
+            ? "타인 단말기 대리시도 차단"
+            : a.block_reason === "BIOMETRIC_FAILED"
+            ? "생체인증 미통과 차단"
+            : "등록 단말기 불일치 차단";
+        findings.push({
+          id: `BLOCKED-${a.id}`,
+          severity: "HIGH",
+          ruleCode: "BLOCKED_ATTEMPT",
+          ruleLabel: label,
+          employeeNo: a.employee_no,
+          employeeName: a.employee_name,
+          departmentName: a.department_name,
+          occurredAt: kst,
+          evidence: `${a.detail_message}${a.device_owner_name ? ` [단말소유자: ${a.device_owner_name}]` : ""} · IP ${a.client_ip || "-"}`,
+        });
+      }
+
+      // 3. 월 2회 이상 빈번한 기기변경 (기기 돌려쓰기 우회 의심)
+      for (const c of changeRes.rows) {
+        const kst = new Date(new Date(c.latest_at).getTime() + 9 * 60 * 60 * 1000)
+          .toISOString()
+          .slice(0, 16)
+          .replace("T", " ");
+        findings.push({
+          id: `DEV_CHG-${c.employee_id}`,
+          severity: "HIGH",
+          ruleCode: "FREQUENT_DEVICE_CHANGE",
+          ruleLabel: "빈번한 기기변경 의심",
+          employeeNo: c.employee_no,
+          employeeName: c.employee_name,
+          departmentName: c.department_name,
+          occurredAt: kst,
+          evidence: `${ym} 중 기기변경 ${c.change_count}회 반복 (변경 단말: ${c.devices || "-"})`,
+        });
+      }
+
+      // 4. 등록 단말기 불일치 또는 미등록 단말 출퇴근
+      const unregByEmp = new Map<
+        number,
+        { no: string; name: string; dept: string; count: number; latestDate: string; mismatch: boolean }
+      >();
+      for (const r of logsRes.rows) {
+        const isMismatch =
+          r.device_match_status === "DEVICE_MISMATCH" ||
+          r.device_match_status === "SHARED_DEVICE" ||
+          Boolean(r.registered_device_uid && r.device_uid && r.registered_device_uid !== r.device_uid);
+        const isUnreg = r.device_match_status === "UNREGISTERED" || !r.device_uid;
+        if (!isMismatch && !isUnreg) continue;
+        const empId = Number(r.employee_id);
+        const cur = unregByEmp.get(empId) ?? {
+          no: r.employee_no,
+          name: r.employee_name,
+          dept: r.department_name,
+          count: 0,
+          latestDate: r.work_date,
+          mismatch: false,
+        };
+        cur.count += 1;
+        if (isMismatch) cur.mismatch = true;
+        if (r.work_date > cur.latestDate) cur.latestDate = r.work_date;
+        unregByEmp.set(empId, cur);
+      }
+      for (const [empId, info] of unregByEmp.entries()) {
+        findings.push({
+          id: `DEV_STAT-${empId}`,
+          severity: info.mismatch ? "HIGH" : "MEDIUM",
+          ruleCode: "UNREGISTERED_OR_MISMATCH",
+          ruleLabel: info.mismatch ? "등록 단말기 불일치 기록" : "단말기 미등록 출퇴근",
+          employeeNo: info.no,
+          employeeName: info.name,
+          departmentName: info.dept,
+          occurredAt: info.latestDate,
+          evidence: `${ym} 중 ${info.mismatch ? "불일치" : "미등록 단말"} 출퇴근 ${info.count}건 (기기등록 필요)`,
+        });
+      }
+
+      // 5. 허용범위 외(GPS 이탈) 2회 이상 반복
+      const outByEmp = new Map<
+        number,
+        { no: string; name: string; dept: string; count: number; latestDate: string; maxDist: number }
+      >();
+      for (const r of logsRes.rows) {
+        if (r.verify_status !== "VERIFY_REQUIRED" && r.verify_method !== "OUT_OF_RANGE") {
+          continue;
+        }
+        const empId = Number(r.employee_id);
+        const cur = outByEmp.get(empId) ?? {
+          no: r.employee_no,
+          name: r.employee_name,
+          dept: r.department_name,
+          count: 0,
+          latestDate: r.work_date,
+          maxDist: 0,
+        };
+        cur.count += 1;
+        if (r.distance_meters !== null && r.distance_meters > cur.maxDist) {
+          cur.maxDist = r.distance_meters;
+        }
+        if (r.work_date > cur.latestDate) cur.latestDate = r.work_date;
+        outByEmp.set(empId, cur);
+      }
+      for (const [empId, info] of outByEmp.entries()) {
+        if (info.count >= 2) {
+          findings.push({
+            id: `OOR-${empId}`,
+            severity: "MEDIUM",
+            ruleCode: "REPEATED_OUT_OF_RANGE",
+            ruleLabel: "허용범위 외 반복 등록",
+            employeeNo: info.no,
+            employeeName: info.name,
+            departmentName: info.dept,
+            occurredAt: info.latestDate,
+            evidence: `${ym} 중 확인필요(범위 외) ${info.count}건${info.maxDist > 0 ? ` · 최대 이탈거리 ${info.maxDist}m` : ""}`,
+          });
+        }
+      }
+
+      // 6. 초단기 출퇴근 (출근 후 10분 이내 즉시 퇴근)
+      for (const r of logsRes.rows) {
+        if (!r.clock_in_at || !r.clock_out_at) continue;
+        const diffMin = Math.round(
+          (new Date(r.clock_out_at).getTime() - new Date(r.clock_in_at).getTime()) / 60000
+        );
+        if (diffMin >= 0 && diffMin <= 10) {
+          findings.push({
+            id: `SHORT-${r.id}`,
+            severity: "MEDIUM",
+            ruleCode: "ABNORMAL_SHORT_SHIFT",
+            ruleLabel: "초단기 출퇴근 (10분 이내)",
+            employeeNo: r.employee_no,
+            employeeName: r.employee_name,
+            departmentName: r.department_name,
+            occurredAt: r.work_date,
+            evidence: `출근 후 ${diffMin}분 만에 퇴근 기록 · IP ${r.client_ip || "-"} · 단말 ${r.device_uid || "미식별"}`,
+          });
+        }
+      }
+
+      findings.sort((a, b) => {
+        if (a.severity !== b.severity) return a.severity === "HIGH" ? -1 : 1;
+        return b.occurredAt.localeCompare(a.occurredAt);
+      });
+
+      const highCount = findings.filter((f) => f.severity === "HIGH").length;
+      const mediumCount = findings.filter((f) => f.severity === "MEDIUM").length;
+
+      return NextResponse.json({
+        success: true,
+        yearMonth: ym,
+        scannedLogs: logsRes.rows.length,
+        scannedAttempts: attemptRes.rows.length,
+        highCount,
+        mediumCount,
+        findings,
+      });
+    }
+
     return NextResponse.json(
       { success: false, error: "지원하지 않는 요청 구분입니다." },
       { status: 400 }

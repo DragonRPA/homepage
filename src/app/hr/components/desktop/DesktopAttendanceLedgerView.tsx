@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { CheckCircle2, Clock, Download, Edit3, PlusSquare, ShieldAlert, X, XCircle } from "lucide-react";
+import { CheckCircle2, Clock, Download, Edit3, PlusSquare, SearchCheck, ShieldAlert, X, XCircle } from "lucide-react";
 import { exportHrRowsToXlsx, hrApiFetch } from "@/lib/hrClientApi";
 import {
   formatKstTimeHm,
@@ -59,6 +59,28 @@ export function DesktopAttendanceLedgerView({
     body: "",
   });
   const [noticeLoading, setNoticeLoading] = useState(false);
+
+  // 부정근태 자동검사 모달 상태
+  const [auditModalOpen, setAuditModalOpen] = useState(false);
+  const [auditRunning, setAuditRunning] = useState(false);
+  const [auditResult, setAuditResult] = useState<{
+    yearMonth: string;
+    scannedLogs: number;
+    scannedAttempts: number;
+    highCount: number;
+    mediumCount: number;
+    findings: Array<{
+      id: string;
+      severity: "HIGH" | "MEDIUM";
+      ruleCode: string;
+      ruleLabel: string;
+      employeeNo: string;
+      employeeName: string;
+      departmentName: string;
+      occurredAt: string;
+      evidence: string;
+    }>;
+  } | null>(null);
   const [overtimeFilter, setOvertimeFilter] = useState<
     "ALL" | "PENDING" | "APPROVED" | "REJECTED"
   >("ALL");
@@ -176,6 +198,64 @@ export function DesktopAttendanceLedgerView({
     );
     return selectedIds.filter((id) => pendingSet.has(id));
   }, [filteredLogs, selectedIds]);
+
+  const handleRunFraudAudit = async () => {
+    if (!isManagerOrAdmin) {
+      onError("인사담당자 또는 관리자 권한이 필요합니다.");
+      return;
+    }
+    setAuditModalOpen(true);
+    setAuditRunning(true);
+    try {
+      const res = await hrApiFetch<{
+        success: true;
+        yearMonth: string;
+        scannedLogs: number;
+        scannedAttempts: number;
+        highCount: number;
+        mediumCount: number;
+        findings: Array<{
+          id: string;
+          severity: "HIGH" | "MEDIUM";
+          ruleCode: string;
+          ruleLabel: string;
+          employeeNo: string;
+          employeeName: string;
+          departmentName: string;
+          occurredAt: string;
+          evidence: string;
+        }>;
+      }>("/api/hr/attendance", {
+        method: "POST",
+        body: JSON.stringify({
+          action: "AUDIT_FRAUD",
+          yearMonth: data.yearMonth,
+          companyId: companyFilter !== "ALL" ? Number(companyFilter) : null,
+        }),
+      });
+      setAuditResult(res);
+    } catch (err) {
+      onError(err instanceof Error ? err.message : "부정근태 자동검사에 실패했습니다.");
+      setAuditModalOpen(false);
+    } finally {
+      setAuditRunning(false);
+    }
+  };
+
+  const handleExportAuditExcel = () => {
+    if (!auditResult) return;
+    const rows = auditResult.findings.map((f) => ({
+      위험도: f.severity === "HIGH" ? "위험" : "주의",
+      적발유형: f.ruleLabel,
+      사번: f.employeeNo,
+      성명: f.employeeName,
+      부서: f.departmentName,
+      발생일시: f.occurredAt,
+      비교근거: f.evidence,
+    }));
+    exportHrRowsToXlsx(`부정근태_자동검사_${auditResult.yearMonth}`, "자동검사결과", rows);
+    onNotify("자동검사 결과 엑셀 파일이 생성되었습니다.");
+  };
 
   const openNoticeModal = async () => {
     if (!isManagerOrAdmin) {
@@ -576,6 +656,18 @@ export function DesktopAttendanceLedgerView({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {isManagerOrAdmin ? (
+            <button
+              type="button"
+              disabled={auditRunning}
+              onClick={() => void handleRunFraudAudit()}
+              className="hr-btn hr-btn-primary whitespace-nowrap"
+            >
+              <SearchCheck className="w-3.5 h-3.5" />
+              <span>{auditRunning ? "검사 중" : "부정근태 자동검사"}</span>
+            </button>
+          ) : null}
+
           {isManagerOrAdmin ? (
             <button
               type="button"
@@ -1026,6 +1118,112 @@ export function DesktopAttendanceLedgerView({
                 승인 확정
               </button>
             </div>
+          </div>
+        </div>
+      ) : null}
+
+      {/* 부정근태 자동검사 결과 모달 */}
+      {auditModalOpen ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-40 flex items-center justify-center p-4 hr-overlay"
+        >
+          <div className="hr-panel w-full max-w-6xl p-4 flex flex-col gap-3">
+            <div className="flex items-center justify-between pb-2.5 border-b border-[var(--hr-border)]">
+              <span className="text-sm font-bold whitespace-nowrap">
+                부정근태 자동검사 결과 ({auditResult?.yearMonth || data.yearMonth})
+              </span>
+              <div className="flex items-center gap-2">
+                {auditResult && auditResult.findings.length > 0 ? (
+                  <button
+                    type="button"
+                    onClick={handleExportAuditExcel}
+                    className="hr-btn hr-btn-sm whitespace-nowrap"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>결과 엑셀</span>
+                  </button>
+                ) : null}
+                <button
+                  type="button"
+                  onClick={() => setAuditModalOpen(false)}
+                  className="hr-btn hr-btn-sm"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+
+            {auditRunning || !auditResult ? (
+              <div className="py-10 text-center text-xs text-[var(--hr-ink-muted)]">
+                단말기 ID · 차단 이력 · 기기변경 · 위치이탈 · 시각패턴 교차 검사 중
+              </div>
+            ) : (
+              <>
+                <div className="hr-subbar px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span className="whitespace-nowrap">
+                    검사 대상: 근태 {auditResult.scannedLogs}건 · 차단 시도{" "}
+                    {auditResult.scannedAttempts}건
+                  </span>
+                  <div className="flex items-center gap-2 whitespace-nowrap">
+                    <HrBadge
+                      label={`위험 ${auditResult.highCount}건`}
+                      tone={auditResult.highCount > 0 ? "alert" : "neutral"}
+                    />
+                    <HrBadge
+                      label={`주의 ${auditResult.mediumCount}건`}
+                      tone={auditResult.mediumCount > 0 ? "accent" : "neutral"}
+                    />
+                  </div>
+                </div>
+
+                <div className="hr-grid-wrap max-h-[60vh] overflow-auto">
+                  <table className="hr-grid">
+                    <thead>
+                      <tr>
+                        <th className="whitespace-nowrap">위험도</th>
+                        <th className="whitespace-nowrap">적발 유형</th>
+                        <th className="whitespace-nowrap">대상 임직원</th>
+                        <th className="whitespace-nowrap">부서</th>
+                        <th className="whitespace-nowrap">발생일시</th>
+                        <th className="whitespace-nowrap">비교 근거 (단말ID · IP · 관련자)</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {auditResult.findings.length === 0 ? (
+                        <tr>
+                          <td
+                            colSpan={6}
+                            className="text-center text-[var(--hr-ink-muted)] py-6"
+                          >
+                            이상 징후가 발견되지 않았습니다.
+                          </td>
+                        </tr>
+                      ) : (
+                        auditResult.findings.map((f) => (
+                          <tr key={f.id}>
+                            <td className="whitespace-nowrap">
+                              <HrBadge
+                                label={f.severity === "HIGH" ? "위험" : "주의"}
+                                tone={f.severity === "HIGH" ? "alert" : "accent"}
+                              />
+                            </td>
+                            <td className="whitespace-nowrap font-bold">{f.ruleLabel}</td>
+                            <td className="whitespace-nowrap font-bold">
+                              {f.employeeName} ({f.employeeNo})
+                            </td>
+                            <td className="whitespace-nowrap">{f.departmentName}</td>
+                            <td className="whitespace-nowrap font-mono">{f.occurredAt}</td>
+                            <td className="!whitespace-pre-wrap text-xs">{f.evidence}</td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            )}
           </div>
         </div>
       ) : null}

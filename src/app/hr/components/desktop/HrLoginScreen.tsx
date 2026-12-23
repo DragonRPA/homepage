@@ -95,9 +95,47 @@ const TEST_ACCOUNTS: QuickAccountItem[] = [
   },
 ];
 
+const HR_SAVED_LOGIN_KEY = "hr_sa_saved_login_v1";
+
+function loadSavedLogin(): { id: string; pw: string } | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(HR_SAVED_LOGIN_KEY);
+    if (!raw) return null;
+    const decoded = decodeURIComponent(escape(window.atob(raw)));
+    const parsed = JSON.parse(decoded) as { id?: unknown; pw?: unknown };
+    if (typeof parsed.id === "string" && typeof parsed.pw === "string" && parsed.id) {
+      return { id: parsed.id, pw: parsed.pw };
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+function persistSavedLogin(id: string, pw: string): void {
+  if (typeof window === "undefined") return;
+  try {
+    const encoded = window.btoa(unescape(encodeURIComponent(JSON.stringify({ id, pw }))));
+    window.localStorage.setItem(HR_SAVED_LOGIN_KEY, encoded);
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+function clearSavedLogin(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem(HR_SAVED_LOGIN_KEY);
+  } catch {
+    // ignore
+  }
+}
+
 export function HrLoginScreen({ onLoginSuccess, onError }: HrLoginScreenProps) {
   const [loginId, setLoginId] = useState("hradmin");
   const [password, setPassword] = useState("hr1234!");
+  const [rememberCreds, setRememberCreds] = useState(false);
   const [submittingId, setSubmittingId] = useState<string | null>(null);
   const [guideOpen, setGuideOpen] = useState(true);
   const [noticeTitle, setNoticeTitle] = useState("근태 기록 및 단말기 이용 안내");
@@ -109,6 +147,15 @@ export function HrLoginScreen({ onLoginSuccess, onError }: HrLoginScreenProps) {
       "· 위치·IP 확인: 정확한 근태 관리를 위해 출퇴근 시 GPS 위치와 접속 IP가 함께 기록됩니다.",
     ].join("\n")
   );
+
+  useEffect(() => {
+    const saved = loadSavedLogin();
+    if (saved) {
+      setLoginId(saved.id);
+      setPassword(saved.pw);
+      setRememberCreds(true);
+    }
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -146,6 +193,11 @@ export function HrLoginScreen({ onLoginSuccess, onError }: HrLoginScreenProps) {
           password: targetPassword,
         }),
       });
+      if (rememberCreds) {
+        persistSavedLogin(trimmedId, targetPassword);
+      } else {
+        clearSavedLogin();
+      }
       await onLoginSuccess();
     } catch (err) {
       onError(err instanceof Error ? err.message : "로그인 요청 처리에 실패했습니다.");
@@ -189,6 +241,20 @@ export function HrLoginScreen({ onLoginSuccess, onError }: HrLoginScreenProps) {
                   className="hr-input w-full"
                 />
               </HrField>
+              <label className="flex items-center gap-2 text-xs text-[var(--hr-ink)] select-none cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={rememberCreds}
+                  onChange={(e) => {
+                    const checked = e.target.checked;
+                    setRememberCreds(checked);
+                    if (!checked) {
+                      clearSavedLogin();
+                    }
+                  }}
+                />
+                <span className="whitespace-nowrap">아이디·비밀번호 저장</span>
+              </label>
             </div>
             <button
               type="submit"

@@ -103,7 +103,7 @@ export function MobileDocsAndOrgTab({
   const [bioRegistering, setBioRegistering] = useState(false);
   const webAuthnSupported = isWebAuthnSupported();
 
-  // 1-2. 입사서류(통장사본·신분증사본) 상태
+  // 1-2. 입사서류(통장사본·주민등록등본) 상태
   const myDocs = useMemo(
     () => (data.employeeDocuments || []).filter((d) => d.employeeId === data.user.id),
     [data.employeeDocuments, data.user.id]
@@ -428,7 +428,7 @@ export function MobileDocsAndOrgTab({
               onClick={() => setSegment("DOCS")}
               className="text-[11px] font-bold text-[var(--hr-accent)] whitespace-nowrap"
             >
-              통장·신분증 제출 {missingDocCount > 0 ? `(${missingDocCount})` : ""}
+              통장·주민등록등본 제출 {missingDocCount > 0 ? `(${missingDocCount})` : ""}
             </button>
           </div>
 
@@ -600,7 +600,7 @@ export function MobileDocsAndOrgTab({
         <section className="py-3 border-b border-[var(--hr-line)] flex flex-col gap-4">
           <div className="flex items-center justify-between gap-2 pb-2 border-b border-[var(--hr-border)]">
             <span className="text-xs font-bold text-[var(--hr-ink)] whitespace-nowrap">
-              입사서류 제출 (통장사본·신분증사본)
+              입사서류 제출 (통장사본·주민등록등본)
             </span>
             <span className="text-[11px] font-mono text-[var(--hr-muted)] whitespace-nowrap">
               {myDocs.length}/2건
@@ -697,11 +697,11 @@ export function MobileDocsAndOrgTab({
             </label>
           </div>
 
-          {/* 2. 신분증사본 */}
+          {/* 2. 주민등록등본 */}
           <div className="p-3 rounded border border-[var(--hr-border)] flex flex-col gap-2.5">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-bold text-[var(--hr-ink)] whitespace-nowrap">
-                신분증사본
+                주민등록등본
               </span>
               <HrBadge
                 label={
@@ -736,7 +736,7 @@ export function MobileDocsAndOrgTab({
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={myIdCardDoc.fileDataUrl}
-                    alt="신분증사본"
+                    alt="주민등록등본"
                     className="max-h-40 rounded border border-[var(--hr-border)] object-contain bg-[var(--hr-bg-sub)]"
                   />
                 ) : null}
@@ -749,8 +749,8 @@ export function MobileDocsAndOrgTab({
                 {uploadingDocType === "ID_CARD"
                   ? "업로드중"
                   : myIdCardDoc
-                  ? "신분증사본 다시 올리기"
-                  : "신분증사본 촬영·업로드"}
+                  ? "주민등록등본 다시 올리기"
+                  : "주민등록등본 촬영·업로드"}
               </span>
               <input
                 type="file"

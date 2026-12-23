@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0.0",
   "targetRoute": "https://www.dragonrpa.co.kr/erp",
-  "specFingerprint": "4d96fbb35ccd5788",
+  "specFingerprint": "a3e0d231e016f8cd",
   "summary": {
     "totalErpFiles": 380,
     "totalLines": 217156,
-    "totalKB": 11460.8,
+    "totalKB": 11460.9,
     "godFileCount": 3,
     "largeStaticDataCount": 3,
     "highCouplingHubCount": 34,
@@ -41,7 +41,7 @@
       "label": "도메인 하위 패널·모달·타입 계층",
       "fileCount": 111,
       "totalLines": 59428,
-      "totalKB": 2630.3
+      "totalKB": 2630.4
     },
     {
       "key": "L5_STATIC_DATA",
@@ -8171,7 +8171,7 @@
     {
       "path": "src/app/hr/components/desktop/DesktopContractCertView.tsx",
       "lines": 1672,
-      "sizeBytes": 68099,
+      "sizeBytes": 68120,
       "sizeKB": 66.5,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
@@ -8469,7 +8469,7 @@
     {
       "path": "src/app/hr/components/desktop/HrLoginScreen.tsx",
       "lines": 380,
-      "sizeBytes": 15700,
+      "sizeBytes": 15708,
       "sizeKB": 15.3,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
@@ -8559,7 +8559,7 @@
     {
       "path": "src/app/hr/components/mobile/MobileDocsAndOrgTab.tsx",
       "lines": 1379,
-      "sizeBytes": 58575,
+      "sizeBytes": 58605,
       "sizeKB": 57.2,
       "layer": "L4_UI_SUBMODULES",
       "layerLabel": "도메인 하위 패널·모달·타입 계층",
@@ -10966,7 +10966,7 @@
     {
       "path": "src/lib/hrClientApi.ts",
       "lines": 146,
-      "sizeBytes": 4514,
+      "sizeBytes": 4517,
       "sizeKB": 4.4,
       "layer": "L8_DOMAIN_LIBS",
       "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
@@ -11414,7 +11414,7 @@
     {
       "path": "src/lib/hrStandaloneTypes.ts",
       "lines": 802,
-      "sizeBytes": 20517,
+      "sizeBytes": 20520,
       "sizeKB": 20,
       "layer": "L8_DOMAIN_LIBS",
       "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",

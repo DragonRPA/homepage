@@ -1,5 +1,11 @@
 # Release Notes
 
+## [v0.7.2.Build.3] - 2026-12-23 21:37
+
+### 📄 `/hr` 신규입사자 제출서류 명칭 변경 (`신분증사본` → `주민등록등본`, `통장사본` 유지)
+- **전 계층 UI·라벨 일괄 변경 (`hrStandaloneTypes.ts`, `DesktopContractCertView.tsx`, `MobileDocsAndOrgTab.tsx`, `HrLoginScreen.tsx`, `hrClientApi.ts`)**:
+  - PC `계약·증명서` → `입사서류(통장·주민등록등본)` 및 모바일 `내 문서` → `통장·주민등록등본 제출`·로그인 안내 문구의 `신분증사본` 명칭을 `주민등록등본`으로 통일 (`통장사본` 유지)
+
 ## [v0.7.2.Build.2] - 2026-12-23 21:35
 
 ### 📊 `/hr` 회계연도 기준 전 임직원 연차 일괄 업데이트(엑셀 양식 다운로드·업로드) 기능 추가

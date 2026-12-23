@@ -65,7 +65,7 @@ export function DesktopContractCertView({
   const [issueAlsoNda, setIssueAlsoNda] = useState<boolean>(true);
   const [issueEmpIds, setIssueEmpIds] = useState<number[]>([]);
 
-  // 서브탭 2: 입사서류(통장사본·신분증사본) 상태
+  // 서브탭 2: 입사서류(통장사본·주민등록등본) 상태
   const [docTypeFilter, setDocTypeFilter] = useState<"ALL" | HrEmployeeDocType>("ALL");
   const [docStatusFilter, setDocStatusFilter] = useState<"ALL" | HrEmployeeDocReviewStatus>("ALL");
   const [docKeyword, setDocKeyword] = useState("");
@@ -485,7 +485,7 @@ export function DesktopContractCertView({
           }`}
         >
           <FileCheck2 className="w-3.5 h-3.5" />
-          <span>입사서류(통장·신분증)</span>
+          <span>입사서류(통장·주민등록등본)</span>
         </button>
         <button
           type="button"
@@ -766,7 +766,7 @@ export function DesktopContractCertView({
         </>
       ) : subTab === "ONBOARDING_DOCS" ? (
         <>
-          {/* 서브탭 2: 입사서류(통장사본·신분증사본) 관리 */}
+          {/* 서브탭 2: 입사서류(통장사본·주민등록등본) 관리 */}
           <div className="hr-no-print hr-panel p-3 flex flex-wrap items-end justify-between gap-3">
             <div className="flex flex-wrap items-end gap-2.5">
               <HrField label="서류 구분">
@@ -779,7 +779,7 @@ export function DesktopContractCertView({
                 >
                   <option value="ALL">전체</option>
                   <option value="BANKBOOK">통장사본</option>
-                  <option value="ID_CARD">신분증사본</option>
+                  <option value="ID_CARD">주민등록등본</option>
                 </select>
               </HrField>
 
@@ -836,7 +836,7 @@ export function DesktopContractCertView({
                   className="hr-select w-32"
                 >
                   <option value="BANKBOOK">통장사본</option>
-                  <option value="ID_CARD">신분증사본</option>
+                  <option value="ID_CARD">주민등록등본</option>
                 </select>
               </HrField>
 

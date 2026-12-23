@@ -623,7 +623,7 @@ export type HrEmployeeDocReviewStatus = "SUBMITTED" | "APPROVED" | "REJECTED";
 
 export const HR_EMPLOYEE_DOC_TYPE_LABELS: Record<HrEmployeeDocType, string> = {
   BANKBOOK: "통장사본",
-  ID_CARD: "신분증사본",
+  ID_CARD: "주민등록등본",
 };
 
 export const HR_EMPLOYEE_DOC_REVIEW_LABELS: Record<

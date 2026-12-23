@@ -295,7 +295,7 @@ export function HrLoginScreen({ onLoginSuccess, onError }: HrLoginScreenProps) {
                         <strong className="text-[var(--hr-ink)]">4. 내 기록 · 소통</strong> : 일별 출퇴근·근무시간 조회, 사내공지 열람 확인 및 게시판 확인
                       </li>
                       <li>
-                        <strong className="text-[var(--hr-ink)]">5. 내 문서</strong> : 근로계약서·비밀유지서약서 생체 전자서명, 통장·신분증 사본 제출, 급여명세서·증명서 및 사내규정 조회·검색
+                        <strong className="text-[var(--hr-ink)]">5. 내 문서</strong> : 근로계약서·비밀유지서약서 생체 전자서명, 통장사본·주민등록등본 제출, 급여명세서·증명서 및 사내규정 조회·검색
                       </li>
                     </ul>
                   </div>

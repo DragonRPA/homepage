@@ -66,7 +66,7 @@ export function formatKrCurrency(amount: number | null | undefined): string {
 }
 
 /**
- * 입사서류(통장사본·신분증사본) 이미지/PDF 파일을 Data URL로 변환한다.
+ * 입사서류(통장사본·주민등록등본) 이미지/PDF 파일을 Data URL로 변환한다.
  * - 스마트폰 고해상도 사진은 최대 1280px JPEG(0.82)로 자동 압축해 전송한다.
  */
 export async function readHrDocumentFileAsDataUrl(file: File): Promise<{

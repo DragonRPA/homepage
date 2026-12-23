@@ -36,7 +36,7 @@ async function runPurge() {
   }
 
   try {
-    console.log("[Vercel Auto-Purge] 1. CDN 및 Data Cache 퍼지 실행 중...");
+    console.log("[Vercel Auto-Purge] CDN 및 Data Cache 퍼지 실행 중...");
     execSync("vercel cache purge --yes", {
       cwd: process.cwd(),
       stdio: "inherit",
@@ -45,17 +45,8 @@ async function runPurge() {
   } catch (e) {
     console.warn("[Vercel Auto-Purge] 캐시 퍼지 경고:", e.message);
   }
-
-  try {
-    console.log("[Vercel Auto-Purge] 2. 이전(비활성) 배포본 안전 정리(--safe) 실행 중...");
-    execSync("vercel remove homepage --safe --yes", {
-      cwd: process.cwd(),
-      stdio: "inherit",
-      shell: true,
-    });
-  } catch (e) {
-    // 정리할 이전 배포가 없을 때 정상 종료
-  }
+  // 주의: vercel remove homepage --safe --yes 는 빌드·앨리어스 전환 중인 신규 배포본을
+  // 삭제하여 404 DEPLOYMENT_NOT_FOUND 장애를 유발할 수 있으므로 자동 실행에서 영구 제외함.
 }
 
 runPurge();

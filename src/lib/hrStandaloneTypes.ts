@@ -71,6 +71,7 @@ export type HrDesktopMenuKey =
   | "CONTRACT_CERT"
   | "PAYROLL_SLIP"
   | "NOTICE_BOARD_ROOM"
+  | "REGULATION"
   | "PERMISSION_ADMIN";
 
 export type HrPermissionMenuKey =
@@ -111,6 +112,7 @@ export const HR_PERMISSION_MENU_ITEMS: Array<{
   { key: "APPROVAL_INBOX", surface: "PC", label: "결재함" },
   { key: "CONTRACT_CERT", surface: "PC", label: "계약·증명서" },
   { key: "PAYROLL_SLIP", surface: "PC", label: "급여" },
+  { key: "REGULATION", surface: "PC", label: "규정관리" },
   { key: "PERMISSION_ADMIN", surface: "PC", label: "권한관리" },
   { key: "MOBILE_PUNCH", surface: "MOBILE", label: "모바일 출퇴근" },
   { key: "MOBILE_REQUEST", surface: "MOBILE", label: "모바일 근태신청" },
@@ -248,6 +250,7 @@ export const HR_DESKTOP_MENUS: Array<{
   { key: "APPROVAL_INBOX", group: "전자결재", label: "결재함" },
   { key: "CONTRACT_CERT", group: "계약·증명", label: "계약·증명서" },
   { key: "PAYROLL_SLIP", group: "급여관리", label: "급여" },
+  { key: "REGULATION", group: "규정", label: "규정관리" },
   { key: "PERMISSION_ADMIN", group: "시스템", label: "권한관리" },
 ];
 

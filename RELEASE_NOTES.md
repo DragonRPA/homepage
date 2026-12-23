@@ -1,5 +1,19 @@
 # Release Notes
 
+## [v0.7.0.Build.1] - 2026-12-23 17:18
+
+### 📜 `/hr` 전사 규정관리(취업규칙·경조기준) DB 적재, 신구조문 대조·개정 편집, PDF 내려받기 및 모바일 조회·검색 구현
+- **규정·차수·조문 DB 스키마 및 원본 4종 적재 (`src/lib/hrStandaloneSchema.ts`, `/api/hr/regulations`)**:
+  - `hr_sa_regulations`, `hr_sa_regulation_versions`, `hr_sa_regulation_clauses` 테이블 구축 및 운영 DB 4종 규정 적재 (`베이글리스트 취업규칙` 96조 224행, `라크루뜨 취업규칙` 91조 205행, `(주)원데이타 취업규칙` 91조 205행, `공통 경조·출산 지원 기준` 5조 21행)
+- **PC 규정관리 메뉴 및 좌우 분할 개정 편집 (`DesktopRegulationView.tsx`, `DesktopRegulationRevisionEditor.tsx`, `HrRegulationCompareTable.tsx`)**:
+  - 좌측 메뉴 `규정관리` 추가 및 권한그룹별 표시·편집 권한 연동
+  - 규정명·조·항·명칭·내용·시행일·삭제여부 테이블 조회, 목차 이동, 키워드 검색 하이라이트, 규정 PDF 내려받기(`jspdf`·`html2canvas`) 및 출력 지원
+  - 개정 시 좌측 현행 조문 / 우측 개정안 분할 편집 (조·조의·항 추가, 번호 이동·정렬, 삭제·복원, 신설/개정/삭제 배경색 및 단어 단위 변경 강조, 신구조문 대조표 출력·PDF, 초안 저장·개정 시행)
+- **모바일 규정 조회·검색 (`MobileRegulationSection.tsx`, `MobileDocsAndOrgTab.tsx`)**:
+  - `내 문서` → `규정` 탭에서 규정 선택, 장·조 접기/펼치기 조회 및 전 규정 키워드 검색 제공
+- **코드 명세 SSOT 동기화 (`docs/CODE_FILE_SPECIFICATION.md`, `docs/code_file_manifest.json`)**:
+  - 대상 375개 파일 1:1 정합성 검증 통과
+
 ## [v0.6.4.Build.2] - 2026-12-23 11:56
 
 ### 👤 `/hr` 테스터 사원 5명(인사관리자 1·일반임직원 4) 등록 및 PC·웹앱 공통 로그인 화면 반영

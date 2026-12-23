@@ -343,6 +343,62 @@ const HR_STANDALONE_DESCRIPTIONS = {
     description:
       "삼성 갤럭시 지문 및 애플 아이폰 Face ID·Touch ID 출퇴근·근로계약 본인확인을 위한 브라우저 WebAuthn(navigator.credentials) 등록·검증 클라이언트 모듈",
   },
+  "src/lib/hrRegulationTypes.ts": {
+    layer: "L8_DOMAIN_LIBS",
+    menuId: "HR_REGULATION",
+    counterpart: "src/app/api/hr/regulations/route.ts",
+    description:
+      "규정·차수·조문 행(규정명, 조, 항, 명칭, 내용, 시행일, 삭제여부) 타입과 신구 조문 대조 결과 타입 및 차수 상태 라벨을 정의하는 모듈",
+  },
+  "src/lib/hrRegulationDomain.ts": {
+    layer: "L8_DOMAIN_LIBS",
+    menuId: "HR_REGULATION",
+    counterpart: "src/app/hr/components/desktop/DesktopRegulationRevisionEditor.tsx",
+    description:
+      "조문 라벨, 조 단위 묶음, 신구 조문 대조(diff), 단어 단위 변경 표시, 조·항 추가·삭제·번호 이동 편집 함수 및 출력·PDF용 HTML 블록을 생성하는 순수 함수 모듈",
+  },
+  "src/lib/hrRegulationPdf.ts": {
+    layer: "L8_DOMAIN_LIBS",
+    menuId: "HR_REGULATION",
+    counterpart: "src/lib/hrRegulationDomain.ts",
+    description:
+      "규정 전문과 신구 조문 대조표를 A4 쪽 단위로 나누어 PDF(jsPDF·html2canvas)로 내려받고 인쇄 창을 여는 클라이언트 모듈",
+  },
+  "src/app/api/hr/regulations/route.ts": {
+    layer: "L6_API_ROUTES",
+    menuId: "HR_REGULATION",
+    counterpart: "src/app/hr/components/desktop/DesktopRegulationView.tsx",
+    description:
+      "GET으로 규정 목록·차수별 조문·개정 이력·키워드 검색을 제공하고 POST로 규정 등록·수정·삭제, 개정 초안 생성·저장·시행·폐기를 처리하는 API 라우트",
+  },
+  "src/app/hr/components/desktop/DesktopRegulationView.tsx": {
+    layer: "L3_UI_TABS",
+    menuId: "HR_REGULATION",
+    counterpart: "src/app/hr/components/mobile/MobileRegulationSection.tsx",
+    description:
+      "PC 규정관리 메뉴 뷰. 규정 조회·키워드 검색, 목차 이동, 규정 PDF 내려받기·출력, 개정 이력별 신구 조문 대조표 및 규정 등록·삭제를 제공한다.",
+  },
+  "src/app/hr/components/desktop/DesktopRegulationRevisionEditor.tsx": {
+    layer: "L4_UI_SUBMODULES",
+    menuId: "HR_REGULATION",
+    counterpart: "src/app/hr/components/shared/HrRegulationCompareTable.tsx",
+    description:
+      "PC 규정 개정 편집 화면. 좌측 현행 조문과 우측 개정안을 나란히 배치하고 조·항 추가, 번호 변경, 삭제, 수정, 변경 행 배경색 표시, 초안 저장 및 개정 시행을 제공한다.",
+  },
+  "src/app/hr/components/shared/HrRegulationCompareTable.tsx": {
+    layer: "L2_UI_SHARED",
+    menuId: "HR_REGULATION",
+    counterpart: "src/app/hr/components/desktop/DesktopRegulationRevisionEditor.tsx",
+    description:
+      "신설·개정·삭제 변경 구분을 배경색과 단어 단위 표시로 나타내는 신구 조문 대조 표 컴포넌트",
+  },
+  "src/app/hr/components/mobile/MobileRegulationSection.tsx": {
+    layer: "L4_UI_SUBMODULES",
+    menuId: "HR_REGULATION",
+    counterpart: "src/app/hr/components/desktop/DesktopRegulationView.tsx",
+    description:
+      "모바일 규정 조회 섹션. 규정 선택, 장·조 접기·펼치기 조회 및 전 규정 키워드 검색 결과 표시를 제공한다.",
+  },
   "src/lib/hrContractTemplates.ts": {
     layer: "L8_DOMAIN_LIBS",
     menuId: "HR_CONTRACTS_CERTS",

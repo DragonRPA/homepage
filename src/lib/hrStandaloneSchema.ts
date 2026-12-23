@@ -260,6 +260,7 @@ async function initSchemaAndSeedInternal(): Promise<void> {
       SELECT g.id, m.menu_key, m.can_view, m.can_edit
       FROM hr_sa_permission_groups g
       JOIN (VALUES
+        ('SYS_ADMIN','REGULATION',TRUE,TRUE),('HR_MANAGER','REGULATION',TRUE,TRUE),('STORE_MANAGER','REGULATION',TRUE,FALSE),('GENERAL_EMP','REGULATION',TRUE,FALSE),
         ('SYS_ADMIN','ATTENDANCE_LEDGER',TRUE,TRUE),('SYS_ADMIN','SCHEDULE_LOCATION',TRUE,TRUE),('SYS_ADMIN','APPROVAL_INBOX',TRUE,TRUE),('SYS_ADMIN','ORG_DIRECTORY',TRUE,TRUE),('SYS_ADMIN','CONTRACT_CERT',TRUE,TRUE),('SYS_ADMIN','PAYROLL_SLIP',TRUE,TRUE),('SYS_ADMIN','NOTICE_BOARD_ROOM',TRUE,TRUE),('SYS_ADMIN','PERMISSION_ADMIN',TRUE,TRUE),
         ('SYS_ADMIN','MOBILE_PUNCH',TRUE,TRUE),('SYS_ADMIN','MOBILE_REQUEST',TRUE,TRUE),('SYS_ADMIN','MOBILE_RECORDS',TRUE,TRUE),('SYS_ADMIN','MOBILE_BOARD',TRUE,TRUE),('SYS_ADMIN','MOBILE_DOCS',TRUE,TRUE),('SYS_ADMIN','MOBILE_LOCATION',TRUE,TRUE),
         ('HR_MANAGER','ATTENDANCE_LEDGER',TRUE,TRUE),('HR_MANAGER','SCHEDULE_LOCATION',TRUE,TRUE),('HR_MANAGER','APPROVAL_INBOX',TRUE,TRUE),('HR_MANAGER','ORG_DIRECTORY',TRUE,TRUE),('HR_MANAGER','CONTRACT_CERT',TRUE,TRUE),('HR_MANAGER','PAYROLL_SLIP',TRUE,TRUE),('HR_MANAGER','NOTICE_BOARD_ROOM',TRUE,TRUE),('HR_MANAGER','PERMISSION_ADMIN',FALSE,FALSE),
@@ -431,6 +432,48 @@ async function initSchemaAndSeedInternal(): Promise<void> {
         UNIQUE(employee_id, doc_type)
       );
       CREATE INDEX IF NOT EXISTS idx_hr_sa_emp_docs_emp ON hr_sa_employee_documents(employee_id);
+
+      CREATE TABLE IF NOT EXISTS hr_sa_regulations (
+        id SERIAL PRIMARY KEY,
+        company_id INTEGER REFERENCES hr_sa_companies(id) ON DELETE SET NULL,
+        reg_code VARCHAR(60) NOT NULL UNIQUE,
+        name VARCHAR(160) NOT NULL,
+        category VARCHAR(40) NOT NULL DEFAULT '취업규칙',
+        is_deleted BOOLEAN NOT NULL DEFAULT FALSE,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+
+      CREATE TABLE IF NOT EXISTS hr_sa_regulation_versions (
+        id SERIAL PRIMARY KEY,
+        regulation_id INTEGER NOT NULL REFERENCES hr_sa_regulations(id) ON DELETE CASCADE,
+        version_no INTEGER NOT NULL,
+        status VARCHAR(12) NOT NULL DEFAULT 'DRAFT',
+        effective_date VARCHAR(10) NOT NULL DEFAULT '',
+        revision_note TEXT NOT NULL DEFAULT '',
+        created_by VARCHAR(80) NOT NULL DEFAULT '',
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        published_at TIMESTAMPTZ,
+        UNIQUE(regulation_id, version_no)
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS uq_hr_sa_reg_version_current ON hr_sa_regulation_versions(regulation_id) WHERE status = 'CURRENT';
+      CREATE UNIQUE INDEX IF NOT EXISTS uq_hr_sa_reg_version_draft ON hr_sa_regulation_versions(regulation_id) WHERE status = 'DRAFT';
+
+      CREATE TABLE IF NOT EXISTS hr_sa_regulation_clauses (
+        id SERIAL PRIMARY KEY,
+        version_id INTEGER NOT NULL REFERENCES hr_sa_regulation_versions(id) ON DELETE CASCADE,
+        row_key VARCHAR(40) NOT NULL,
+        sort_order INTEGER NOT NULL DEFAULT 0,
+        chapter VARCHAR(160) NOT NULL DEFAULT '',
+        article_no INTEGER NOT NULL DEFAULT 0,
+        article_sub INTEGER NOT NULL DEFAULT 0,
+        article_title VARCHAR(200) NOT NULL DEFAULT '',
+        paragraph_no INTEGER NOT NULL DEFAULT 0,
+        content TEXT NOT NULL DEFAULT '',
+        effective_date VARCHAR(10) NOT NULL DEFAULT '',
+        is_deleted BOOLEAN NOT NULL DEFAULT FALSE
+      );
+      CREATE INDEX IF NOT EXISTS idx_hr_sa_reg_clauses_ver ON hr_sa_regulation_clauses(version_id, sort_order);
 
       CREATE TABLE IF NOT EXISTS hr_sa_certificates (
         id SERIAL PRIMARY KEY,

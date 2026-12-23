@@ -27,6 +27,7 @@ import {
 } from "@/lib/hrWebAuthnClient";
 import { HrBadge, HrField, HrSignatureCanvas } from "../shared/HrSharedUi";
 import { MobileLocationManageSection } from "./MobileLocationManageSection";
+import { MobileRegulationSection } from "./MobileRegulationSection";
 
 export interface MobileDocsAndOrgTabProps {
   data: HrBootstrapPayload;
@@ -39,6 +40,7 @@ export interface MobileDocsAndOrgTabProps {
 type DocsSubSegment =
   | "CONTRACT"
   | "DOCS"
+  | "REGULATION"
   | "PAYROLL"
   | "CERTIFICATE"
   | "ROOM"
@@ -53,6 +55,7 @@ const SUB_SEGMENTS: Array<{
   { key: "LOCATION", label: "근무지설정", adminOnly: true },
   { key: "CONTRACT", label: "계약·서약" },
   { key: "DOCS", label: "서류제출" },
+  { key: "REGULATION", label: "규정" },
   { key: "PAYROLL", label: "급여명세서" },
   { key: "CERTIFICATE", label: "증명서발급" },
   { key: "DIRECTORY", label: "구성원조회" },
@@ -590,6 +593,8 @@ export function MobileDocsAndOrgTab({
           )}
         </section>
       ) : null}
+
+      {segment === "REGULATION" ? <MobileRegulationSection onError={onError} /> : null}
 
       {segment === "DOCS" ? (
         <section className="py-3 border-b border-[var(--hr-line)] flex flex-col gap-4">

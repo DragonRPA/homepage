@@ -86,6 +86,14 @@ const DesktopNoticeBoardRoomView = dynamic(
   { ssr: false, loading: ViewLoadingFallback }
 );
 
+const DesktopRegulationView = dynamic(
+  () =>
+    import("./components/desktop/DesktopRegulationView").then(
+      (m) => m.DesktopRegulationView
+    ),
+  { ssr: false, loading: ViewLoadingFallback }
+);
+
 const DesktopPermissionAdminView = dynamic(
   () =>
     import("./components/desktop/DesktopPermissionAdminView").then(
@@ -295,6 +303,8 @@ export default function HrStandalonePage() {
         return <DesktopPayrollSlipView {...commonProps} />;
       case "NOTICE_BOARD_ROOM":
         return <DesktopNoticeBoardRoomView {...commonProps} />;
+      case "REGULATION":
+        return <DesktopRegulationView {...commonProps} />;
       case "PERMISSION_ADMIN":
         return <DesktopPermissionAdminView {...commonProps} />;
       default:

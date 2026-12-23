@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0.0",
   "targetRoute": "https://www.dragonrpa.co.kr/erp",
-  "specFingerprint": "39259b9ed057ccfb",
+  "specFingerprint": "64d5737eba1c52ea",
   "summary": {
-    "totalErpFiles": 367,
-    "totalLines": 208593,
-    "totalKB": 11147.8,
+    "totalErpFiles": 375,
+    "totalLines": 212142,
+    "totalKB": 11273.6,
     "godFileCount": 3,
     "largeStaticDataCount": 3,
     "highCouplingHubCount": 34,
@@ -19,29 +19,29 @@
       "key": "L1_SHELL_SECURITY",
       "label": "진입 셸 및 보안 가드 계층",
       "fileCount": 18,
-      "totalLines": 5369,
-      "totalKB": 172.3
+      "totalLines": 5379,
+      "totalKB": 172.5
     },
     {
       "key": "L2_UI_SHARED",
       "label": "공통 UI 컴포넌트 계층",
-      "fileCount": 13,
-      "totalLines": 3755,
-      "totalKB": 134.5
+      "fileCount": 14,
+      "totalLines": 3903,
+      "totalKB": 138.9
     },
     {
       "key": "L3_UI_TABS",
       "label": "메뉴 탭 화면 계층",
-      "fileCount": 48,
-      "totalLines": 41178,
-      "totalKB": 1690.8
+      "fileCount": 49,
+      "totalLines": 42088,
+      "totalKB": 1723.7
     },
     {
       "key": "L4_UI_SUBMODULES",
       "label": "도메인 하위 패널·모달·타입 계층",
-      "fileCount": 109,
-      "totalLines": 58000,
-      "totalKB": 2577.8
+      "fileCount": 111,
+      "totalLines": 58937,
+      "totalKB": 2610
     },
     {
       "key": "L5_STATIC_DATA",
@@ -53,9 +53,9 @@
     {
       "key": "L6_API_ROUTES",
       "label": "백엔드 API 라우트 및 집계 엔진 계층",
-      "fileCount": 92,
-      "totalLines": 67561,
-      "totalKB": 5272
+      "fileCount": 93,
+      "totalLines": 68155,
+      "totalKB": 5296.1
     },
     {
       "key": "L7_LINKED_ROUTES",
@@ -67,16 +67,16 @@
     {
       "key": "L8_DOMAIN_LIBS",
       "label": "공통 도메인·보안·연동 라이브러리 계층",
-      "fileCount": 61,
-      "totalLines": 23068,
-      "totalKB": 834.2
+      "fileCount": 64,
+      "totalLines": 23962,
+      "totalKB": 862.9
     },
     {
       "key": "L9_DB_RPA_SCRIPTS",
       "label": "DB 스키마·마이그레이션·RPA·명세 스크립트 계층",
       "fileCount": 14,
-      "totalLines": 5842,
-      "totalKB": 261.2
+      "totalLines": 5898,
+      "totalKB": 264.3
     }
   ],
   "files": [
@@ -201,9 +201,9 @@
     },
     {
       "path": "scripts/descriptions/hrStandaloneDescriptions.cjs",
-      "lines": 367,
-      "sizeBytes": 20336,
-      "sizeKB": 19.9,
+      "lines": 423,
+      "sizeBytes": 23489,
+      "sizeKB": 22.9,
       "layer": "L9_DB_RPA_SCRIPTS",
       "layerLabel": "DB 스키마·마이그레이션·RPA·명세 스크립트 계층",
       "menuId": "SPEC_SSOT",
@@ -3136,6 +3136,40 @@
       ],
       "optimizationSignals": [],
       "description": "POST로 권한그룹 등록·수정·삭제, 그룹별 PC·모바일 메뉴 표시·편집 권한 매트릭스 저장 및 임직원별 권한그룹 일괄 지정을 처리하는 API 라우트"
+    },
+    {
+      "path": "src/app/api/hr/regulations/route.ts",
+      "lines": 594,
+      "sizeBytes": 24721,
+      "sizeKB": 24.1,
+      "layer": "L6_API_ROUTES",
+      "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
+      "menuId": "HR_REGULATION",
+      "counterpart": "src/app/hr/components/desktop/DesktopRegulationView.tsx",
+      "exports": [
+        "dynamic",
+        "GET",
+        "POST"
+      ],
+      "internalImports": [
+        "src/lib/hrRegulationTypes.ts",
+        "src/lib/hrStandaloneSchema.ts",
+        "src/lib/hrStandaloneSession.ts",
+        "src/lib/supabaseErp.ts"
+      ],
+      "importedBy": [],
+      "fanIn": 0,
+      "apiEndpointsCalled": [],
+      "dbTables": [
+        "hr_sa_companies",
+        "hr_sa_employees",
+        "hr_sa_permission_group_menus",
+        "hr_sa_regulation_clauses",
+        "hr_sa_regulation_versions",
+        "hr_sa_regulations"
+      ],
+      "optimizationSignals": [],
+      "description": "GET으로 규정 목록·차수별 조문·개정 이력·키워드 검색을 제공하고 POST로 규정 등록·수정·삭제, 개정 초안 생성·저장·시행·폐기를 처리하는 API 라우트"
     },
     {
       "path": "src/app/api/hr/requests/route.ts",
@@ -8018,10 +8052,11 @@
         "src/app/hr/components/desktop/DesktopOrgDirectoryView.tsx",
         "src/app/hr/components/desktop/DesktopPayrollSlipView.tsx",
         "src/app/hr/components/desktop/DesktopPermissionAdminView.tsx",
+        "src/app/hr/components/desktop/DesktopRegulationView.tsx",
         "src/app/hr/components/desktop/DesktopScheduleLocationView.tsx",
         "src/app/hr/page.tsx"
       ],
-      "fanIn": 8,
+      "fanIn": 9,
       "apiEndpointsCalled": [
         "/api/hr/attendance"
       ],
@@ -8220,6 +8255,73 @@
       "description": "PC 권한관리 독립 메뉴 뷰. 권한그룹 생성·수정·삭제, 그룹별 PC·모바일 메뉴 표시·편집 매트릭스 설정 및 임직원별 권한그룹 개별·일괄 지정을 제공한다."
     },
     {
+      "path": "src/app/hr/components/desktop/DesktopRegulationRevisionEditor.tsx",
+      "lines": 664,
+      "sizeBytes": 23514,
+      "sizeKB": 23,
+      "layer": "L4_UI_SUBMODULES",
+      "layerLabel": "도메인 하위 패널·모달·타입 계층",
+      "menuId": "HR_REGULATION",
+      "counterpart": "src/app/hr/components/shared/HrRegulationCompareTable.tsx",
+      "exports": [
+        "DesktopRegulationRevisionEditorProps",
+        "DesktopRegulationRevisionEditor",
+        "default (DesktopRegulationRevisionEditor)"
+      ],
+      "internalImports": [
+        "src/app/hr/components/shared/HrRegulationCompareTable.tsx",
+        "src/app/hr/components/shared/HrSharedUi.tsx",
+        "src/lib/hrClientApi.ts",
+        "src/lib/hrRegulationDomain.ts",
+        "src/lib/hrRegulationPdf.ts",
+        "src/lib/hrRegulationTypes.ts"
+      ],
+      "importedBy": [
+        "src/app/hr/components/desktop/DesktopRegulationView.tsx"
+      ],
+      "fanIn": 1,
+      "apiEndpointsCalled": [
+        "/api/hr/regulations"
+      ],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "PC 규정 개정 편집 화면. 좌측 현행 조문과 우측 개정안을 나란히 배치하고 조·항 추가, 번호 변경, 삭제, 수정, 변경 행 배경색 표시, 초안 저장 및 개정 시행을 제공한다."
+    },
+    {
+      "path": "src/app/hr/components/desktop/DesktopRegulationView.tsx",
+      "lines": 910,
+      "sizeBytes": 33676,
+      "sizeKB": 32.9,
+      "layer": "L3_UI_TABS",
+      "layerLabel": "메뉴 탭 화면 계층",
+      "menuId": "HR_REGULATION",
+      "counterpart": "src/app/hr/components/mobile/MobileRegulationSection.tsx",
+      "exports": [
+        "DesktopRegulationView",
+        "default (DesktopRegulationView)"
+      ],
+      "internalImports": [
+        "src/app/hr/components/desktop/DesktopAttendanceLedgerView.tsx",
+        "src/app/hr/components/desktop/DesktopRegulationRevisionEditor.tsx",
+        "src/app/hr/components/shared/HrRegulationCompareTable.tsx",
+        "src/app/hr/components/shared/HrSharedUi.tsx",
+        "src/lib/hrClientApi.ts",
+        "src/lib/hrRegulationDomain.ts",
+        "src/lib/hrRegulationPdf.ts",
+        "src/lib/hrRegulationTypes.ts"
+      ],
+      "importedBy": [
+        "src/app/hr/page.tsx"
+      ],
+      "fanIn": 1,
+      "apiEndpointsCalled": [
+        "/api/hr/regulations"
+      ],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "PC 규정관리 메뉴 뷰. 규정 조회·키워드 검색, 목차 이동, 규정 PDF 내려받기·출력, 개정 이력별 신구 조문 대조표 및 규정 등록·삭제를 제공한다."
+    },
+    {
       "path": "src/app/hr/components/desktop/DesktopScheduleLocationView.tsx",
       "lines": 1511,
       "sizeBytes": 60695,
@@ -8344,9 +8446,9 @@
     },
     {
       "path": "src/app/hr/components/mobile/MobileDocsAndOrgTab.tsx",
-      "lines": 1374,
-      "sizeBytes": 58358,
-      "sizeKB": 57,
+      "lines": 1379,
+      "sizeBytes": 58575,
+      "sizeKB": 57.2,
       "layer": "L4_UI_SUBMODULES",
       "layerLabel": "도메인 하위 패널·모달·타입 계층",
       "menuId": "HR_MOBILE_PWA",
@@ -8357,6 +8459,7 @@
       ],
       "internalImports": [
         "src/app/hr/components/mobile/MobileLocationManageSection.tsx",
+        "src/app/hr/components/mobile/MobileRegulationSection.tsx",
         "src/app/hr/components/shared/HrSharedUi.tsx",
         "src/lib/hrClientApi.ts",
         "src/lib/hrStandaloneDomain.ts",
@@ -8466,6 +8569,36 @@
       "description": "모바일 근태기록 탭. 조회연월 선택, 주 52시간 누적 근로 게이지, 월간 근태 달력 및 일자별 출근·조퇴·퇴근 시각·근로시간·인증상태 원장 조회를 제공한다."
     },
     {
+      "path": "src/app/hr/components/mobile/MobileRegulationSection.tsx",
+      "lines": 268,
+      "sizeBytes": 9309,
+      "sizeKB": 9.1,
+      "layer": "L4_UI_SUBMODULES",
+      "layerLabel": "도메인 하위 패널·모달·타입 계층",
+      "menuId": "HR_REGULATION",
+      "counterpart": "src/app/hr/components/desktop/DesktopRegulationView.tsx",
+      "exports": [
+        "MobileRegulationSection",
+        "default (MobileRegulationSection)"
+      ],
+      "internalImports": [
+        "src/app/hr/components/shared/HrSharedUi.tsx",
+        "src/lib/hrClientApi.ts",
+        "src/lib/hrRegulationDomain.ts",
+        "src/lib/hrRegulationTypes.ts"
+      ],
+      "importedBy": [
+        "src/app/hr/components/mobile/MobileDocsAndOrgTab.tsx"
+      ],
+      "fanIn": 1,
+      "apiEndpointsCalled": [
+        "/api/hr/regulations"
+      ],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "모바일 규정 조회 섹션. 규정 선택, 장·조 접기·펼치기 조회 및 전 규정 키워드 검색 결과 표시를 제공한다."
+    },
+    {
       "path": "src/app/hr/components/mobile/MobileRequestTab.tsx",
       "lines": 544,
       "sizeBytes": 19138,
@@ -8523,6 +8656,36 @@
       "description": "독립 인사·근태 공용 Leaflet 지도 컴포넌트. 사업장 GPS 중심점 마커와 허용반경 원 표시, 지도 클릭·마커 드래그 좌표 지정 및 모바일 현재 위치 대조 마커 표기를 제공한다."
     },
     {
+      "path": "src/app/hr/components/shared/HrRegulationCompareTable.tsx",
+      "lines": 148,
+      "sizeBytes": 4507,
+      "sizeKB": 4.4,
+      "layer": "L2_UI_SHARED",
+      "layerLabel": "공통 UI 컴포넌트 계층",
+      "menuId": "HR_REGULATION",
+      "counterpart": "src/app/hr/components/desktop/DesktopRegulationRevisionEditor.tsx",
+      "exports": [
+        "HR_DIFF_ROW_TINT",
+        "HR_DIFF_BADGE_TINT",
+        "HrDiffParts",
+        "clauseHeadText",
+        "HrRegulationCompareTable"
+      ],
+      "internalImports": [
+        "src/lib/hrRegulationDomain.ts",
+        "src/lib/hrRegulationTypes.ts"
+      ],
+      "importedBy": [
+        "src/app/hr/components/desktop/DesktopRegulationRevisionEditor.tsx",
+        "src/app/hr/components/desktop/DesktopRegulationView.tsx"
+      ],
+      "fanIn": 2,
+      "apiEndpointsCalled": [],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "신설·개정·삭제 변경 구분을 배경색과 단어 단위 표시로 나타내는 신구 조문 대조 표 컴포넌트"
+    },
+    {
       "path": "src/app/hr/components/shared/HrSharedUi.tsx",
       "lines": 221,
       "sizeBytes": 5902,
@@ -8548,6 +8711,8 @@
         "src/app/hr/components/desktop/DesktopOrgDirectoryView.tsx",
         "src/app/hr/components/desktop/DesktopPayrollSlipView.tsx",
         "src/app/hr/components/desktop/DesktopPermissionAdminView.tsx",
+        "src/app/hr/components/desktop/DesktopRegulationRevisionEditor.tsx",
+        "src/app/hr/components/desktop/DesktopRegulationView.tsx",
         "src/app/hr/components/desktop/DesktopScheduleLocationView.tsx",
         "src/app/hr/components/desktop/HrLoginScreen.tsx",
         "src/app/hr/components/mobile/MobileBoardTab.tsx",
@@ -8555,10 +8720,11 @@
         "src/app/hr/components/mobile/MobileLocationManageSection.tsx",
         "src/app/hr/components/mobile/MobilePunchTab.tsx",
         "src/app/hr/components/mobile/MobileRecordsTab.tsx",
+        "src/app/hr/components/mobile/MobileRegulationSection.tsx",
         "src/app/hr/components/mobile/MobileRequestTab.tsx",
         "src/app/hr/page.tsx"
       ],
-      "fanIn": 17,
+      "fanIn": 20,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [
@@ -8612,9 +8778,9 @@
     },
     {
       "path": "src/app/hr/page.tsx",
-      "lines": 451,
-      "sizeBytes": 15693,
-      "sizeKB": 15.3,
+      "lines": 461,
+      "sizeBytes": 15982,
+      "sizeKB": 15.6,
       "layer": "L1_SHELL_SECURITY",
       "layerLabel": "진입 셸 및 보안 가드 계층",
       "menuId": "HR_SHELL",
@@ -8630,6 +8796,7 @@
         "src/app/hr/components/desktop/DesktopOrgDirectoryView.tsx",
         "src/app/hr/components/desktop/DesktopPayrollSlipView.tsx",
         "src/app/hr/components/desktop/DesktopPermissionAdminView.tsx",
+        "src/app/hr/components/desktop/DesktopRegulationView.tsx",
         "src/app/hr/components/desktop/DesktopScheduleLocationView.tsx",
         "src/app/hr/components/desktop/HrLoginScreen.tsx",
         "src/app/hr/components/mobile/HrMobileAppShell.tsx",
@@ -10680,17 +10847,20 @@
         "src/app/hr/components/desktop/DesktopOrgDirectoryView.tsx",
         "src/app/hr/components/desktop/DesktopPayrollSlipView.tsx",
         "src/app/hr/components/desktop/DesktopPermissionAdminView.tsx",
+        "src/app/hr/components/desktop/DesktopRegulationRevisionEditor.tsx",
+        "src/app/hr/components/desktop/DesktopRegulationView.tsx",
         "src/app/hr/components/desktop/DesktopScheduleLocationView.tsx",
         "src/app/hr/components/desktop/HrLoginScreen.tsx",
         "src/app/hr/components/mobile/MobileBoardTab.tsx",
         "src/app/hr/components/mobile/MobileDocsAndOrgTab.tsx",
         "src/app/hr/components/mobile/MobileLocationManageSection.tsx",
         "src/app/hr/components/mobile/MobilePunchTab.tsx",
+        "src/app/hr/components/mobile/MobileRegulationSection.tsx",
         "src/app/hr/components/mobile/MobileRequestTab.tsx",
         "src/app/hr/page.tsx",
         "src/lib/hrWebAuthnClient.ts"
       ],
-      "fanIn": 17,
+      "fanIn": 20,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [
@@ -10753,6 +10923,126 @@
       ],
       "optimizationSignals": [],
       "description": "본사·자회사별 임직원 엑셀 일괄 업로드 트랜잭션 서비스. 사원코드 기준 UPSERT, 회사별 부서 자동 생성, 근무지 매칭 및 주민번호·계좌번호 마스킹 저장을 수행한다."
+    },
+    {
+      "path": "src/lib/hrRegulationDomain.ts",
+      "lines": 593,
+      "sizeBytes": 19661,
+      "sizeKB": 19.2,
+      "layer": "L8_DOMAIN_LIBS",
+      "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
+      "menuId": "HR_REGULATION",
+      "counterpart": "src/app/hr/components/desktop/DesktopRegulationRevisionEditor.tsx",
+      "exports": [
+        "formatParagraphMark",
+        "formatArticleLabel",
+        "formatArticleHeading",
+        "regulationPartOf",
+        "newClauseRowKey",
+        "escapeHtml",
+        "HrArticleGroup",
+        "groupByArticle",
+        "diffClauses",
+        "HrDiffPart",
+        "wordDiff",
+        "splitKeywords",
+        "splitByKeywords",
+        "patchClauseRow",
+        "patchArticleOfRow",
+        "toggleDeleteArticle",
+        "toggleDeleteParagraph",
+        "addParagraphAfter",
+        "addArticleAfter",
+        "addSubArticleAfter",
+        "shiftFollowingArticles",
+        "renumberParagraphsOfArticle",
+        "HR_REGULATION_PRINT_CSS",
+        "buildRegulationHeaderHtml",
+        "buildRegulationBlocks",
+        "buildComparisonHeaderHtml",
+        "buildComparisonBlocks",
+        "buildPrintDocument"
+      ],
+      "internalImports": [
+        "src/lib/hrRegulationTypes.ts"
+      ],
+      "importedBy": [
+        "src/app/hr/components/desktop/DesktopRegulationRevisionEditor.tsx",
+        "src/app/hr/components/desktop/DesktopRegulationView.tsx",
+        "src/app/hr/components/mobile/MobileRegulationSection.tsx",
+        "src/app/hr/components/shared/HrRegulationCompareTable.tsx",
+        "src/lib/hrRegulationPdf.ts"
+      ],
+      "fanIn": 5,
+      "apiEndpointsCalled": [],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "조문 라벨, 조 단위 묶음, 신구 조문 대조(diff), 단어 단위 변경 표시, 조·항 추가·삭제·번호 이동 편집 함수 및 출력·PDF용 HTML 블록을 생성하는 순수 함수 모듈"
+    },
+    {
+      "path": "src/lib/hrRegulationPdf.ts",
+      "lines": 139,
+      "sizeBytes": 4502,
+      "sizeKB": 4.4,
+      "layer": "L8_DOMAIN_LIBS",
+      "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
+      "menuId": "HR_REGULATION",
+      "counterpart": "src/lib/hrRegulationDomain.ts",
+      "exports": [
+        "HrPdfOptions",
+        "downloadRegulationPdf",
+        "printRegulationHtml"
+      ],
+      "internalImports": [
+        "src/lib/hrRegulationDomain.ts"
+      ],
+      "importedBy": [
+        "src/app/hr/components/desktop/DesktopRegulationRevisionEditor.tsx",
+        "src/app/hr/components/desktop/DesktopRegulationView.tsx"
+      ],
+      "fanIn": 2,
+      "apiEndpointsCalled": [],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "규정 전문과 신구 조문 대조표를 A4 쪽 단위로 나누어 PDF(jsPDF·html2canvas)로 내려받고 인쇄 창을 여는 클라이언트 모듈"
+    },
+    {
+      "path": "src/lib/hrRegulationTypes.ts",
+      "lines": 116,
+      "sizeBytes": 2736,
+      "sizeKB": 2.7,
+      "layer": "L8_DOMAIN_LIBS",
+      "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
+      "menuId": "HR_REGULATION",
+      "counterpart": "src/app/api/hr/regulations/route.ts",
+      "exports": [
+        "HrRegulationVersionStatus",
+        "HR_REGULATION_VERSION_STATUS_LABELS",
+        "HrRegulationSummary",
+        "HrRegulationClause",
+        "HrRegulationVersion",
+        "HrRegulationHead",
+        "HrRegulationDetail",
+        "HrRegulationSearchHit",
+        "HrClauseChangeStatus",
+        "HR_CLAUSE_CHANGE_LABELS",
+        "HrClauseDiffItem",
+        "HrClauseDiffResult"
+      ],
+      "internalImports": [],
+      "importedBy": [
+        "src/app/api/hr/regulations/route.ts",
+        "src/app/hr/components/desktop/DesktopRegulationRevisionEditor.tsx",
+        "src/app/hr/components/desktop/DesktopRegulationView.tsx",
+        "src/app/hr/components/mobile/MobileRegulationSection.tsx",
+        "src/app/hr/components/shared/HrRegulationCompareTable.tsx",
+        "src/lib/hrRegulationDomain.ts"
+      ],
+      "fanIn": 6,
+      "apiEndpointsCalled": [],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "규정·차수·조문 행(규정명, 조, 항, 명칭, 내용, 시행일, 삭제여부) 타입과 신구 조문 대조 결과 타입 및 차수 상태 라벨을 정의하는 모듈"
     },
     {
       "path": "src/lib/hrStandaloneDomain.ts",
@@ -10822,9 +11112,9 @@
     },
     {
       "path": "src/lib/hrStandaloneSchema.ts",
-      "lines": 910,
-      "sizeBytes": 56692,
-      "sizeKB": 55.4,
+      "lines": 953,
+      "sizeBytes": 59013,
+      "sizeKB": 57.6,
       "layer": "L8_DOMAIN_LIBS",
       "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
       "menuId": "HR_SHARED",
@@ -10851,12 +11141,13 @@
         "src/app/api/hr/organization/route.ts",
         "src/app/api/hr/payroll/route.ts",
         "src/app/api/hr/permissions/route.ts",
+        "src/app/api/hr/regulations/route.ts",
         "src/app/api/hr/requests/route.ts",
         "src/app/api/hr/rooms/route.ts",
         "src/app/api/hr/schedules/route.ts",
         "src/app/api/hr/webauthn/route.ts"
       ],
-      "fanIn": 14,
+      "fanIn": 15,
       "apiEndpointsCalled": [],
       "dbTables": [
         "hr_sa_attendance_logs",
@@ -10874,6 +11165,9 @@
         "hr_sa_payrolls",
         "hr_sa_permission_group_menus",
         "hr_sa_permission_groups",
+        "hr_sa_regulation_clauses",
+        "hr_sa_regulation_versions",
+        "hr_sa_regulations",
         "hr_sa_requests",
         "hr_sa_room_bookings",
         "hr_sa_webauthn_challenges",
@@ -10921,13 +11215,14 @@
         "src/app/api/hr/organization/route.ts",
         "src/app/api/hr/payroll/route.ts",
         "src/app/api/hr/permissions/route.ts",
+        "src/app/api/hr/regulations/route.ts",
         "src/app/api/hr/requests/route.ts",
         "src/app/api/hr/rooms/route.ts",
         "src/app/api/hr/schedules/route.ts",
         "src/app/api/hr/webauthn/route.ts",
         "src/middleware.ts"
       ],
-      "fanIn": 15,
+      "fanIn": 16,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [
@@ -10937,9 +11232,9 @@
     },
     {
       "path": "src/lib/hrStandaloneTypes.ts",
-      "lines": 698,
-      "sizeBytes": 17840,
-      "sizeKB": 17.4,
+      "lines": 701,
+      "sizeBytes": 17985,
+      "sizeKB": 17.6,
       "layer": "L8_DOMAIN_LIBS",
       "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
       "menuId": "HR_SHARED",
@@ -12015,6 +12310,7 @@
         "src/app/api/hr/organization/route.ts",
         "src/app/api/hr/payroll/route.ts",
         "src/app/api/hr/permissions/route.ts",
+        "src/app/api/hr/regulations/route.ts",
         "src/app/api/hr/requests/route.ts",
         "src/app/api/hr/rooms/route.ts",
         "src/app/api/hr/schedules/route.ts",
@@ -12032,7 +12328,7 @@
         "src/lib/r2ErpVault.ts",
         "src/lib/scmDemoSchema.ts"
       ],
-      "fanIn": 83,
+      "fanIn": 84,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [
@@ -12387,8 +12683,8 @@
   "nonErpExcludedFiles": [
     {
       "path": "scripts/vercel-autopurge.cjs",
-      "lines": 62,
-      "sizeKB": 1.8,
+      "lines": 53,
+      "sizeKB": 1.7,
       "domain": "Vercel 배포 슬롯 정리 스크립트"
     },
     {

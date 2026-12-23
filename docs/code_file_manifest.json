@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0.0",
   "targetRoute": "https://www.dragonrpa.co.kr/erp",
-  "specFingerprint": "2652b944de2fc3e5",
+  "specFingerprint": "138b9e008e426962",
   "summary": {
     "totalErpFiles": 380,
-    "totalLines": 217154,
-    "totalKB": 11460.9,
+    "totalLines": 217208,
+    "totalKB": 11463,
     "godFileCount": 3,
     "largeStaticDataCount": 3,
     "highCouplingHubCount": 34,
@@ -40,8 +40,8 @@
       "key": "L4_UI_SUBMODULES",
       "label": "도메인 하위 패널·모달·타입 계층",
       "fileCount": 111,
-      "totalLines": 59428,
-      "totalKB": 2630.4
+      "totalLines": 59482,
+      "totalKB": 2632.6
     },
     {
       "key": "L5_STATIC_DATA",
@@ -8499,9 +8499,9 @@
     },
     {
       "path": "src/app/hr/components/mobile/HrMobileAppShell.tsx",
-      "lines": 277,
-      "sizeBytes": 8631,
-      "sizeKB": 8.4,
+      "lines": 366,
+      "sizeBytes": 12134,
+      "sizeKB": 11.8,
       "layer": "L4_UI_SUBMODULES",
       "layerLabel": "도메인 하위 패널·모달·타입 계층",
       "menuId": "HR_MOBILE_PWA",
@@ -8516,7 +8516,8 @@
         "src/app/hr/components/mobile/MobilePunchTab.tsx",
         "src/app/hr/components/mobile/MobileRecordsTab.tsx",
         "src/app/hr/components/mobile/MobileRequestTab.tsx",
-        "src/lib/hrStandaloneTypes.ts"
+        "src/lib/hrStandaloneTypes.ts",
+        "src/lib/hrWebAuthnClient.ts"
       ],
       "importedBy": [
         "src/app/hr/page.tsx"
@@ -8623,9 +8624,9 @@
     },
     {
       "path": "src/app/hr/components/mobile/MobilePunchTab.tsx",
-      "lines": 465,
-      "sizeBytes": 16401,
-      "sizeKB": 16,
+      "lines": 430,
+      "sizeBytes": 15134,
+      "sizeKB": 14.8,
       "layer": "L4_UI_SUBMODULES",
       "layerLabel": "도메인 하위 패널·모달·타입 계층",
       "menuId": "HR_MOBILE_PWA",
@@ -11565,10 +11566,11 @@
         "src/lib/hrClientApi.ts"
       ],
       "importedBy": [
+        "src/app/hr/components/mobile/HrMobileAppShell.tsx",
         "src/app/hr/components/mobile/MobileDocsAndOrgTab.tsx",
         "src/app/hr/components/mobile/MobilePunchTab.tsx"
       ],
-      "fanIn": 2,
+      "fanIn": 3,
       "apiEndpointsCalled": [
         "/api/hr/webauthn"
       ],

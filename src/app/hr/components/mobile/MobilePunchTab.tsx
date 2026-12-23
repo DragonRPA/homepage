@@ -17,7 +17,6 @@ import {
 import { hrApiFetch } from "@/lib/hrClientApi";
 import {
   getOrCreateHrDeviceUid,
-  registerHrBiometricDevice,
   verifyHrBiometricForPunch,
 } from "@/lib/hrWebAuthnClient";
 import { HrField } from "../shared/HrSharedUi";
@@ -68,44 +67,18 @@ export function MobilePunchTab({
   const [locating, setLocating] = useState(false);
   const [outOfRangeReason, setOutOfRangeReason] = useState("");
   const [submittingPunch, setSubmittingPunch] = useState<HrPunchType | null>(null);
-  const [registeringBio, setRegisteringBio] = useState(false);
   const [currentDeviceUid, setCurrentDeviceUid] = useState("");
   const hasBiometric = Boolean(data.myCard.hasBiometricCredential);
   const registeredDeviceUid = data.myCard.registeredDeviceUid || "";
   const isDeviceMismatch = Boolean(
-    registeredDeviceUid && currentDeviceUid && registeredDeviceUid !== currentDeviceUid
+    (hasBiometric || registeredDeviceUid) &&
+      currentDeviceUid &&
+      registeredDeviceUid !== currentDeviceUid
   );
 
   useEffect(() => {
     setCurrentDeviceUid(getOrCreateHrDeviceUid());
   }, []);
-
-  const handleRegisterBiometric = async (mode: "REGISTER" | "CHANGE") => {
-    if (registeringBio) return;
-    if (
-      mode === "CHANGE" &&
-      !window.confirm(
-        "현재 단말기로 기기를 변경합니다. 기존 단말기 인증은 폐기되며 지문 또는 Face ID 확인이 필요합니다."
-      )
-    ) {
-      return;
-    }
-    setRegisteringBio(true);
-    try {
-      const res = await registerHrBiometricDevice(mode);
-      setCurrentDeviceUid(res.deviceUid);
-      await onRefresh();
-      onNotify(
-        mode === "CHANGE"
-          ? `기기 변경 완료 (${res.deviceLabel} · ${res.deviceUid})`
-          : `기기 등록 완료 (${res.deviceLabel} · ${res.deviceUid})`
-      );
-    } catch (err) {
-      onError(err instanceof Error ? err.message : "기기 등록 실패");
-    } finally {
-      setRegisteringBio(false);
-    }
-  };
 
   useEffect(() => {
     const tick = () => setClock(formatKstClock(new Date()));
@@ -354,7 +327,7 @@ export function MobilePunchTab({
           <div className="flex flex-col min-w-0">
             {isDeviceMismatch ? (
               <span className="font-bold text-[var(--hr-alert)] whitespace-nowrap">
-                단말기 불일치 · 기기 변경 필요
+                단말기 불일치 · 상단 기기변경등록 필요
               </span>
             ) : hasBiometric ? (
               <span className="font-bold text-[var(--hr-accent)] truncate">
@@ -362,21 +335,13 @@ export function MobilePunchTab({
               </span>
             ) : (
               <span className="text-[var(--hr-muted)] whitespace-nowrap">
-                본인 단말기 미등록
+                본인 단말기 미등록 · 상단 기기 등록 필요
               </span>
             )}
             <span className="text-[11px] font-mono text-[var(--hr-muted)] truncate">
               단말ID: {currentDeviceUid || "-"}
             </span>
           </div>
-          <button
-            type="button"
-            disabled={registeringBio}
-            onClick={() => void handleRegisterBiometric(hasBiometric ? "CHANGE" : "REGISTER")}
-            className="hr-btn h-9 px-3 text-xs whitespace-nowrap shrink-0"
-          >
-            {registeringBio ? "인증중" : hasBiometric ? "기기 변경" : "기기 등록"}
-          </button>
         </div>
 
         <div className="grid grid-cols-2 gap-2">

@@ -11,7 +11,10 @@ import {
 } from "@simplewebauthn/server";
 import { ensureHrStandaloneSchema } from "@/lib/hrStandaloneSchema";
 import { getErpPool } from "@/lib/supabaseErp";
-import { getHrSessionFromRequest } from "@/lib/hrStandaloneSession";
+import {
+  extractHrRequestClientIp,
+  getHrSessionFromRequest,
+} from "@/lib/hrStandaloneSession";
 import type { HrRoleCode } from "@/lib/hrStandaloneTypes";
 
 export const dynamic = "force-dynamic";
@@ -66,8 +69,12 @@ export async function POST(req: Request) {
       login_id: string;
       name: string;
       role_code: string;
+      registered_device_uid: string;
+      registered_device_label: string;
     }>(
-      `SELECT id, employee_no, login_id, name, role_code
+      `SELECT id, employee_no, login_id, name, role_code,
+              COALESCE(registered_device_uid, '') AS registered_device_uid,
+              COALESCE(registered_device_label, '') AS registered_device_label
        FROM hr_sa_employees
        WHERE id = $1 AND employment_status <> 'RESIGNED'
        LIMIT 1`,
@@ -85,12 +92,38 @@ export async function POST(req: Request) {
     const action = String(body.action || "").toUpperCase();
     const { rpID, expectedOrigin } = resolveRpAndOrigin(req);
 
-    // 1. 생체인증 등록 옵션 발급
+    // 1. 생체인증 등록 옵션 발급 (최초 등록 및 기기 변경 모두 지문·Face ID 필수)
     if (action === "REGISTER_OPTIONS") {
-      const existing = await pool.query<{ credential_id: string; transports: string }>(
-        `SELECT credential_id, transports FROM hr_sa_webauthn_credentials WHERE employee_id = $1`,
-        [me.id]
-      );
+      const regMode = String(body.mode || "REGISTER").toUpperCase();
+      const deviceUid = String(body.deviceUid || "").trim().slice(0, 80);
+      if (deviceUid) {
+        const ownerRes = await pool.query<{ id: number; name: string }>(
+          `SELECT id, name
+           FROM hr_sa_employees
+           WHERE registered_device_uid = $1
+             AND id <> $2
+             AND employment_status <> 'RESIGNED'
+           LIMIT 1`,
+          [deviceUid, me.id]
+        );
+        if (ownerRes.rows.length > 0) {
+          return NextResponse.json(
+            {
+              success: false,
+              error: `이미 다른 임직원(${ownerRes.rows[0].name})에게 등록된 단말기입니다. 본인 단말기에서 진행하십시오.`,
+            },
+            { status: 409 }
+          );
+        }
+      }
+
+      const existing =
+        regMode === "CHANGE"
+          ? { rows: [] as Array<{ credential_id: string; transports: string }> }
+          : await pool.query<{ credential_id: string; transports: string }>(
+              `SELECT credential_id, transports FROM hr_sa_webauthn_credentials WHERE employee_id = $1`,
+              [me.id]
+            );
       const options = await generateRegistrationOptions({
         rpName: "인사·근태 시스템",
         rpID,
@@ -170,6 +203,33 @@ export async function POST(req: Request) {
         ? response.response.transports.join(",")
         : "internal";
       const deviceLabel = parseDeviceLabel(req.headers.get("user-agent") || "");
+      const deviceUid =
+        String(body.deviceUid || "").trim().slice(0, 80) ||
+        `CRED-${credential.id.slice(0, 12).toUpperCase()}`;
+      const clientIp = extractHrRequestClientIp(req);
+
+      const ownerCheck = await pool.query<{ id: number; name: string }>(
+        `SELECT id, name
+         FROM hr_sa_employees
+         WHERE registered_device_uid = $1
+           AND id <> $2
+           AND employment_status <> 'RESIGNED'
+         LIMIT 1`,
+        [deviceUid, me.id]
+      );
+      if (ownerCheck.rows.length > 0) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: `이미 다른 임직원(${ownerCheck.rows[0].name})에게 등록된 단말기입니다.`,
+          },
+          { status: 409 }
+        );
+      }
+
+      const prevUid = String(me.registered_device_uid || "");
+      const prevLabel = String(me.registered_device_label || "");
+      const actionType = prevUid ? "CHANGE" : "REGISTER";
 
       const client = await pool.connect();
       try {
@@ -183,6 +243,20 @@ export async function POST(req: Request) {
           `INSERT INTO hr_sa_webauthn_credentials (employee_id, credential_id, public_key, counter, transports, device_label, last_used_at)
            VALUES ($1, $2, $3, $4, $5, $6, NOW())`,
           [me.id, credential.id, pubKeyB64, credential.counter, transports, deviceLabel]
+        );
+        await client.query(
+          `UPDATE hr_sa_employees
+           SET registered_device_uid = $2,
+               registered_device_label = $3,
+               device_registered_at = NOW()
+           WHERE id = $1`,
+          [me.id, deviceUid, deviceLabel]
+        );
+        await client.query(
+          `INSERT INTO hr_sa_device_change_logs
+             (employee_id, action_type, prev_device_uid, prev_device_label, new_device_uid, new_device_label, credential_id, client_ip)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+          [me.id, actionType, prevUid, prevLabel, deviceUid, deviceLabel, credential.id, clientIp]
         );
         await client.query(
           `DELETE FROM hr_sa_webauthn_challenges WHERE id = $1`,
@@ -199,6 +273,8 @@ export async function POST(req: Request) {
       return NextResponse.json({
         success: true,
         deviceLabel,
+        deviceUid,
+        actionType,
       });
     }
 

@@ -1,5 +1,19 @@
 # Release Notes
 
+## [v0.7.1.Build.1] - 2026-12-23 20:14
+
+### 🔐 `/hr` 1인 1단말기 생체 바인딩, 불일치 출퇴근 차단·적발 이력 및 모바일 로그인 사용안내·부정방지 고지
+- **1인 1단말기 등록·변경 (지문·Face ID 필수) (`hrStandaloneSchema.ts`, `hrWebAuthnClient.ts`, `/api/hr/webauthn`, `MobilePunchTab.tsx`)**:
+  - `hr_sa_employees`에 등록 단말기 ID(`registered_device_uid`), 기기명, 등록 시각 저장 및 `hr_sa_device_change_logs` 기기 변경 이력 기록
+  - 타인 등록 단말기 중복 등록 차단(`HTTP 409`) 및 기기 변경 시 기존 인증 키 즉시 폐기
+- **단말기 불일치·타인기기 출퇴근 차단 및 시도 이력 적발 (`/api/hr/attendance`, `/api/hr/bootstrap`, `DesktopAttendanceLedgerView.tsx`)**:
+  - `타인 기기 공유(SHARED_DEVICE)`, `단말기 불일치(DEVICE_MISMATCH)`, `생체인증 미통과(BIOMETRIC_FAILED)` 시 출퇴근 처리 즉시 차단(`HTTP 403`) 및 `hr_sa_punch_attempt_logs` 영구 저장
+  - PC `근태 현황`에 `단말기` 컬럼·필터·엑셀 내보내기 및 `차단 시도이력 N건` 적발 모달(시도 시각, 대상 계정, 차단 사유, 단말기 실소유자, 단말기 ID, 접속 IP) 추가
+- **모바일 로그인 화면 사용안내 및 부정방지 고지 (`HrLoginScreen.tsx`)**:
+  - 신규입사자 5단계 웹앱 이용 안내 및 단말기 불일치 차단·감사 기록·징계 대상 고지 추가
+- **검증 및 코드 명세 SSOT 동기화**:
+  - PostgreSQL `PREPARE` 전체 쿼리 205개 0건 오류 통과, `spec:verify` 376개 파일 일치 및 프로덕션 빌드 통과
+
 ## [v0.7.0.Build.4] - 2026-12-23 19:48
 
 ### 🔧 `/hr` PostgreSQL 파라미터 타입 추론 충돌(`inconsistent types deduced`) 일괄 수정 및 전체 SQL 검증

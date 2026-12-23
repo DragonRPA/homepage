@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { CheckCircle2, Clock, Download, Edit3, PlusSquare, X, XCircle } from "lucide-react";
+import { CheckCircle2, Clock, Download, Edit3, PlusSquare, ShieldAlert, X, XCircle } from "lucide-react";
 import { exportHrRowsToXlsx, hrApiFetch } from "@/lib/hrClientApi";
 import {
   formatKstTimeHm,
@@ -9,12 +9,15 @@ import {
   getKstTodayYmd,
 } from "@/lib/hrStandaloneDomain";
 import {
+  HR_DEVICE_MATCH_STATUS_LABELS,
   HR_OVERTIME_STATUS_LABELS,
+  HR_PUNCH_TYPE_LABELS,
   HR_RULE_SOURCE_LABELS,
   HR_VERIFY_METHOD_LABELS,
   HR_VERIFY_STATUS_LABELS,
   type HrAttendanceRecord,
   type HrBootstrapPayload,
+  type HrDeviceMatchStatus,
   type HrVerifyStatus,
 } from "@/lib/hrStandaloneTypes";
 import { HrBadge, HrField } from "../shared/HrSharedUi";
@@ -44,6 +47,8 @@ export function DesktopAttendanceLedgerView({
   const [companyFilter, setCompanyFilter] = useState<string>("ALL");
   const [deptFilter, setDeptFilter] = useState<string>("ALL");
   const [verifyFilter, setVerifyFilter] = useState<"ALL" | HrVerifyStatus>("ALL");
+  const [deviceFilter, setDeviceFilter] = useState<"ALL" | HrDeviceMatchStatus>("ALL");
+  const [attemptModalOpen, setAttemptModalOpen] = useState(false);
   const [overtimeFilter, setOvertimeFilter] = useState<
     "ALL" | "PENDING" | "APPROVED" | "REJECTED"
   >("ALL");
@@ -114,6 +119,10 @@ export function DesktopAttendanceLedgerView({
       if (verifyFilter !== "ALL" && row.verifyStatus !== verifyFilter) {
         return false;
       }
+      if (deviceFilter !== "ALL") {
+        const st = row.deviceMatchStatus || "UNREGISTERED";
+        if (st !== deviceFilter) return false;
+      }
       if (overtimeFilter !== "ALL" && row.overtimeStatus !== overtimeFilter) {
         return false;
       }
@@ -129,9 +138,12 @@ export function DesktopAttendanceLedgerView({
     empCompanyIdMap,
     deptFilter,
     verifyFilter,
+    deviceFilter,
     overtimeFilter,
     keyword,
   ]);
+
+  const punchAttemptLogs = data.punchAttemptLogs ?? [];
 
   const auditCounts = useMemo(() => {
     const total = filteredLogs.length;
@@ -357,6 +369,9 @@ export function DesktopAttendanceLedgerView({
       근무지: r.locationName || "-",
       거리m: r.distanceMeters !== null ? r.distanceMeters : "-",
       접속IP: r.clientIp || "-",
+      단말기상태: HR_DEVICE_MATCH_STATUS_LABELS[r.deviceMatchStatus || "UNREGISTERED"],
+      단말기ID: r.deviceUid || "-",
+      단말기명: r.deviceLabel || "-",
       인증상태: HR_VERIFY_STATUS_LABELS[r.verifyStatus],
       인증방식: HR_VERIFY_METHOD_LABELS[r.verifyMethod],
       사유비고:
@@ -455,6 +470,22 @@ export function DesktopAttendanceLedgerView({
             </select>
           </HrField>
 
+          <HrField label="단말기">
+            <select
+              value={deviceFilter}
+              onChange={(e) =>
+                setDeviceFilter(e.target.value as "ALL" | HrDeviceMatchStatus)
+              }
+              className="hr-select w-32"
+            >
+              <option value="ALL">전체</option>
+              <option value="MATCHED">단말일치</option>
+              <option value="UNREGISTERED">미등록</option>
+              <option value="DEVICE_MISMATCH">단말불일치</option>
+              <option value="SHARED_DEVICE">타인기기</option>
+            </select>
+          </HrField>
+
           <HrField label="초과승인 상태">
             <select
               value={overtimeFilter}
@@ -483,6 +514,19 @@ export function DesktopAttendanceLedgerView({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {isManagerOrAdmin ? (
+            <button
+              type="button"
+              onClick={() => setAttemptModalOpen(true)}
+              className={`hr-btn whitespace-nowrap ${
+                punchAttemptLogs.length > 0 ? "hr-btn-danger" : ""
+              }`}
+            >
+              <ShieldAlert className="w-3.5 h-3.5" />
+              <span>차단 시도이력 {punchAttemptLogs.length}건</span>
+            </button>
+          ) : null}
+
           {isManagerOrAdmin ? (
             <button
               type="button"
@@ -533,6 +577,7 @@ export function DesktopAttendanceLedgerView({
               <th className="whitespace-nowrap">초과승인</th>
               <th className="whitespace-nowrap">근무지·거리</th>
               <th className="whitespace-nowrap">접속IP</th>
+              <th className="whitespace-nowrap">단말기</th>
               <th className="whitespace-nowrap">인증상태</th>
               <th className="whitespace-nowrap">사유·비고</th>
             </tr>
@@ -541,7 +586,7 @@ export function DesktopAttendanceLedgerView({
             {filteredLogs.length === 0 ? (
               <tr>
                 <td
-                  colSpan={18}
+                  colSpan={19}
                   className="text-center text-[var(--hr-ink-muted)] whitespace-nowrap"
                 >
                   내용 없음
@@ -719,6 +764,33 @@ export function DesktopAttendanceLedgerView({
                       {row.clientIp || "-"}
                     </td>
                     <td className="whitespace-nowrap">
+                      <div className="flex items-center gap-1.5 whitespace-nowrap">
+                        <HrBadge
+                          label={
+                            HR_DEVICE_MATCH_STATUS_LABELS[
+                              row.deviceMatchStatus || "UNREGISTERED"
+                            ]
+                          }
+                          tone={
+                            row.deviceMatchStatus === "MATCHED"
+                              ? "accent"
+                              : row.deviceMatchStatus === "DEVICE_MISMATCH" ||
+                                row.deviceMatchStatus === "SHARED_DEVICE"
+                              ? "alert"
+                              : "neutral"
+                          }
+                        />
+                        {row.deviceUid ? (
+                          <span
+                            className="text-[11px] font-mono text-[var(--hr-ink-muted)]"
+                            title={`${row.deviceLabel || ""} (${row.deviceUid})`}
+                          >
+                            {row.deviceUid}
+                          </span>
+                        ) : null}
+                      </div>
+                    </td>
+                    <td className="whitespace-nowrap">
                       <HrBadge
                         label={`${HR_VERIFY_STATUS_LABELS[row.verifyStatus]} · ${
                           HR_VERIFY_METHOD_LABELS[row.verifyMethod]
@@ -880,6 +952,104 @@ export function DesktopAttendanceLedgerView({
               >
                 승인 확정
               </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {/* 차단된 단말기 불일치·타인기기 시도 이력 모달 */}
+      {attemptModalOpen ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-40 flex items-center justify-center p-4 hr-overlay"
+        >
+          <div className="hr-panel w-full max-w-6xl p-4 flex flex-col gap-3">
+            <div className="flex items-center justify-between pb-2.5 border-b border-[var(--hr-border)]">
+              <span className="text-sm font-bold whitespace-nowrap">
+                단말기 불일치·부정 출퇴근 차단 이력 ({punchAttemptLogs.length}건)
+              </span>
+              <button
+                type="button"
+                onClick={() => setAttemptModalOpen(false)}
+                className="hr-btn hr-btn-sm"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+            <div className="hr-grid-wrap max-h-[65vh] overflow-auto">
+              <table className="hr-grid">
+                <thead>
+                  <tr>
+                    <th className="whitespace-nowrap">시도 시각</th>
+                    <th className="whitespace-nowrap">대상 계정</th>
+                    <th className="whitespace-nowrap">부서</th>
+                    <th className="whitespace-nowrap">구분</th>
+                    <th className="whitespace-nowrap">차단 사유</th>
+                    <th className="whitespace-nowrap">단말기 소유자</th>
+                    <th className="whitespace-nowrap">시도 단말기</th>
+                    <th className="whitespace-nowrap">등록 단말기</th>
+                    <th className="whitespace-nowrap">접속IP</th>
+                    <th className="whitespace-nowrap">상세 내역</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {punchAttemptLogs.length === 0 ? (
+                    <tr>
+                      <td
+                        colSpan={10}
+                        className="text-center text-[var(--hr-ink-muted)] whitespace-nowrap"
+                      >
+                        차단된 시도 이력이 없습니다.
+                      </td>
+                    </tr>
+                  ) : (
+                    punchAttemptLogs.map((log) => {
+                      const kst = new Date(
+                        new Date(log.createdAt).getTime() + 9 * 60 * 60 * 1000
+                      )
+                        .toISOString()
+                        .slice(0, 16)
+                        .replace("T", " ");
+                      const reasonLabel =
+                        log.blockReason === "SHARED_DEVICE"
+                          ? "타인기기 공유"
+                          : log.blockReason === "BIOMETRIC_FAILED"
+                          ? "생체인증 실패"
+                          : "단말기 불일치";
+                      return (
+                        <tr key={log.id}>
+                          <td className="whitespace-nowrap font-mono">{kst}</td>
+                          <td className="whitespace-nowrap font-bold">
+                            {log.employeeName} ({log.employeeNo})
+                          </td>
+                          <td className="whitespace-nowrap">{log.departmentName}</td>
+                          <td className="whitespace-nowrap">
+                            {HR_PUNCH_TYPE_LABELS[log.punchType] || log.punchType}
+                          </td>
+                          <td className="whitespace-nowrap">
+                            <HrBadge label={reasonLabel} tone="alert" />
+                          </td>
+                          <td className="whitespace-nowrap font-bold text-[var(--hr-danger)]">
+                            {log.deviceOwnerName || "-"}
+                          </td>
+                          <td className="whitespace-nowrap font-mono">
+                            {log.attemptedDeviceUid || "-"}{" "}
+                            {log.attemptedDeviceLabel ? `(${log.attemptedDeviceLabel})` : ""}
+                          </td>
+                          <td className="whitespace-nowrap font-mono">
+                            {log.registeredDeviceUid || "-"}
+                          </td>
+                          <td className="whitespace-nowrap font-mono">
+                            {log.clientIp || "-"}
+                          </td>
+                          <td className="whitespace-nowrap">{log.detailMessage}</td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
             </div>
           </div>
         </div>

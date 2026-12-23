@@ -308,6 +308,41 @@ async function initSchemaAndSeedInternal(): Promise<void> {
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       );
 
+      ALTER TABLE hr_sa_employees
+        ADD COLUMN IF NOT EXISTS registered_device_uid VARCHAR(80) NOT NULL DEFAULT '',
+        ADD COLUMN IF NOT EXISTS registered_device_label VARCHAR(120) NOT NULL DEFAULT '',
+        ADD COLUMN IF NOT EXISTS device_registered_at TIMESTAMPTZ;
+
+      CREATE TABLE IF NOT EXISTS hr_sa_device_change_logs (
+        id SERIAL PRIMARY KEY,
+        employee_id INTEGER NOT NULL REFERENCES hr_sa_employees(id) ON DELETE CASCADE,
+        action_type VARCHAR(20) NOT NULL DEFAULT 'REGISTER',
+        prev_device_uid VARCHAR(80) NOT NULL DEFAULT '',
+        prev_device_label VARCHAR(120) NOT NULL DEFAULT '',
+        new_device_uid VARCHAR(80) NOT NULL DEFAULT '',
+        new_device_label VARCHAR(120) NOT NULL DEFAULT '',
+        credential_id TEXT NOT NULL DEFAULT '',
+        client_ip VARCHAR(80) NOT NULL DEFAULT '',
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+
+      CREATE TABLE IF NOT EXISTS hr_sa_punch_attempt_logs (
+        id SERIAL PRIMARY KEY,
+        employee_id INTEGER NOT NULL REFERENCES hr_sa_employees(id) ON DELETE CASCADE,
+        punch_type VARCHAR(20) NOT NULL DEFAULT 'CLOCK_IN',
+        block_reason VARCHAR(40) NOT NULL DEFAULT 'DEVICE_MISMATCH',
+        registered_device_uid VARCHAR(80) NOT NULL DEFAULT '',
+        attempted_device_uid VARCHAR(80) NOT NULL DEFAULT '',
+        attempted_device_label VARCHAR(120) NOT NULL DEFAULT '',
+        device_owner_employee_id INTEGER,
+        device_owner_name VARCHAR(80) NOT NULL DEFAULT '',
+        client_ip VARCHAR(80) NOT NULL DEFAULT '',
+        lat DOUBLE PRECISION,
+        lng DOUBLE PRECISION,
+        detail_message TEXT NOT NULL DEFAULT '',
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+
       CREATE TABLE IF NOT EXISTS hr_sa_attendance_logs (
         id SERIAL PRIMARY KEY,
         employee_id INTEGER NOT NULL REFERENCES hr_sa_employees(id) ON DELETE CASCADE,
@@ -333,9 +368,17 @@ async function initSchemaAndSeedInternal(): Promise<void> {
         verified_by_name VARCHAR(80) NOT NULL DEFAULT '',
         verified_at TIMESTAMPTZ,
         note TEXT NOT NULL DEFAULT '',
+        device_uid VARCHAR(80) NOT NULL DEFAULT '',
+        device_label VARCHAR(120) NOT NULL DEFAULT '',
+        device_match_status VARCHAR(30) NOT NULL DEFAULT 'UNREGISTERED',
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
         UNIQUE(employee_id, work_date)
       );
+
+      ALTER TABLE hr_sa_attendance_logs
+        ADD COLUMN IF NOT EXISTS device_uid VARCHAR(80) NOT NULL DEFAULT '',
+        ADD COLUMN IF NOT EXISTS device_label VARCHAR(120) NOT NULL DEFAULT '',
+        ADD COLUMN IF NOT EXISTS device_match_status VARCHAR(30) NOT NULL DEFAULT 'UNREGISTERED';
 
       CREATE TABLE IF NOT EXISTS hr_sa_requests (
         id SERIAL PRIMARY KEY,

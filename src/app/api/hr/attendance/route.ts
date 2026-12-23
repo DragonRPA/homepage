@@ -13,6 +13,7 @@ import {
   resolveEffectiveWorkRule,
 } from "@/lib/hrStandaloneDomain";
 import type {
+  HrDeviceMatchStatus,
   HrOvertimeStatus,
   HrPunchType,
   HrRoleCode,
@@ -28,6 +29,17 @@ const VALID_PUNCH_TYPES = new Set<HrPunchType>([
   "EARLY_LEAVE",
   "CLOCK_OUT",
 ]);
+
+function parseDeviceLabel(ua: string): string {
+  const s = ua || "";
+  if (/iPhone/i.test(s)) return "Apple iPhone";
+  if (/iPad/i.test(s)) return "Apple iPad";
+  if (/SM-|Samsung|Galaxy/i.test(s)) return "Samsung Galaxy";
+  if (/Android/i.test(s)) return "Android 단말";
+  if (/Windows/i.test(s)) return "Windows PC";
+  if (/Macintosh|Mac OS/i.test(s)) return "Mac PC";
+  return "미확인 단말";
+}
 
 function parseHmToMinutes(hm: string): number | null {
   const m = /^(\d{1,2}):(\d{2})/.exec(hm.trim());
@@ -234,20 +246,138 @@ export async function POST(req: Request) {
       const earlyLeaveReason = String(body.earlyLeaveReason || "").trim();
       const punchNote = String(body.note || "").trim();
       const biometricToken = String(body.biometricToken || "").trim();
+      const attemptedDeviceUid = String(body.deviceUid || "").trim().slice(0, 80);
+      const attemptedDeviceLabel = parseDeviceLabel(req.headers.get("user-agent") || "");
 
-      // 등록된 생체인증 기기가 있는 임직원은 1회용 생체인증 토큰 검증 필수
+      const logBlockedAttempt = async (params: {
+        blockReason: "DEVICE_MISMATCH" | "SHARED_DEVICE" | "BIOMETRIC_FAILED";
+        registeredDeviceUid: string;
+        ownerId: number | null;
+        ownerName: string;
+        detailMessage: string;
+      }) => {
+        await pool.query(
+          `INSERT INTO hr_sa_punch_attempt_logs (
+             employee_id,
+             punch_type,
+             block_reason,
+             registered_device_uid,
+             attempted_device_uid,
+             attempted_device_label,
+             device_owner_employee_id,
+             device_owner_name,
+             client_ip,
+             lat,
+             lng,
+             detail_message
+           ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
+          [
+            meId,
+            punchType,
+            params.blockReason,
+            params.registeredDeviceUid,
+            attemptedDeviceUid,
+            attemptedDeviceLabel,
+            params.ownerId,
+            params.ownerName,
+            clientIp,
+            lat,
+            lng,
+            params.detailMessage,
+          ]
+        );
+      };
+
+      const devInfoRes = await pool.query<{
+        registered_device_uid: string;
+        registered_device_label: string;
+      }>(
+        `SELECT COALESCE(registered_device_uid, '') AS registered_device_uid,
+                COALESCE(registered_device_label, '') AS registered_device_label
+         FROM hr_sa_employees
+         WHERE id = $1
+         LIMIT 1`,
+        [meId]
+      );
+      const registeredDeviceUid = String(devInfoRes.rows[0]?.registered_device_uid || "");
+
+      // 1. 타인 계정에 등록된 단말기에서 대리 출퇴근 시도 적발 및 차단
+      if (attemptedDeviceUid) {
+        const otherOwnerRes = await pool.query<{ id: number; name: string }>(
+          `SELECT id, name
+           FROM hr_sa_employees
+           WHERE registered_device_uid = $1
+             AND id <> $2
+             AND employment_status <> 'RESIGNED'
+           LIMIT 1`,
+          [attemptedDeviceUid, meId]
+        );
+        if (otherOwnerRes.rows.length > 0) {
+          const owner = otherOwnerRes.rows[0];
+          const detail = `타인(${owner.name}) 등록 단말기(${attemptedDeviceUid})로 ${me.name} 계정 출퇴근 시도 차단`;
+          await logBlockedAttempt({
+            blockReason: "SHARED_DEVICE",
+            registeredDeviceUid,
+            ownerId: Number(owner.id),
+            ownerName: owner.name,
+            detailMessage: detail,
+          });
+          return NextResponse.json(
+            {
+              success: false,
+              blocked: true,
+              blockReason: "SHARED_DEVICE",
+              error: `타인(${owner.name})에게 등록된 단말기에서는 출퇴근 처리할 수 없습니다. 시도 이력이 기록되었습니다.`,
+            },
+            { status: 403 }
+          );
+        }
+      }
+
+      // 2. 본인 계정에 등록된 단말기와 불일치 시 출퇴근 차단 및 시도 이력 기록
+      if (registeredDeviceUid && attemptedDeviceUid !== registeredDeviceUid) {
+        const detail = `등록 단말기(${registeredDeviceUid}) 불일치 — 시도 단말기(${attemptedDeviceUid || "미식별"} / ${attemptedDeviceLabel})`;
+        await logBlockedAttempt({
+          blockReason: "DEVICE_MISMATCH",
+          registeredDeviceUid,
+          ownerId: null,
+          ownerName: "",
+          detailMessage: detail,
+        });
+        return NextResponse.json(
+          {
+            success: false,
+            blocked: true,
+            blockReason: "DEVICE_MISMATCH",
+            error:
+              "등록된 본인 단말기와 일치하지 않아 출퇴근 처리가 차단되었습니다. 본인 기기에서 기기 변경 후 재시도하십시오. (시도 이력 기록됨)",
+          },
+          { status: 403 }
+        );
+      }
+
+      // 3. 등록된 생체인증 기기가 있는 임직원은 1회용 생체인증 토큰 검증 필수
       const bioCredRes = await pool.query<{ id: number }>(
         `SELECT id FROM hr_sa_webauthn_credentials WHERE employee_id = $1 LIMIT 1`,
         [meId]
       );
       if (bioCredRes.rows.length > 0) {
         if (!biometricToken) {
+          await logBlockedAttempt({
+            blockReason: "BIOMETRIC_FAILED",
+            registeredDeviceUid,
+            ownerId: null,
+            ownerName: "",
+            detailMessage: "생체인증(지문·Face ID) 미통과 출퇴근 시도 차단",
+          });
           return NextResponse.json(
             {
               success: false,
+              blocked: true,
+              blockReason: "BIOMETRIC_FAILED",
               error: "생체인증(지문·Face ID) 확인 후 출퇴근을 진행하십시오.",
             },
-            { status: 400 }
+            { status: 403 }
           );
         }
         const bioConsume = await pool.query<{ id: number }>(
@@ -263,15 +393,29 @@ export async function POST(req: Request) {
           [meId, biometricToken]
         );
         if ((bioConsume.rowCount ?? 0) === 0) {
+          await logBlockedAttempt({
+            blockReason: "BIOMETRIC_FAILED",
+            registeredDeviceUid,
+            ownerId: null,
+            ownerName: "",
+            detailMessage: "생체인증 토큰 만료·불일치 출퇴근 시도 차단",
+          });
           return NextResponse.json(
             {
               success: false,
+              blocked: true,
+              blockReason: "BIOMETRIC_FAILED",
               error: "생체인증 확인이 만료되었거나 유효하지 않습니다. 다시 인증해 주세요.",
             },
-            { status: 400 }
+            { status: 403 }
           );
         }
       }
+
+      const deviceMatchStatus: HrDeviceMatchStatus =
+        registeredDeviceUid && attemptedDeviceUid === registeredDeviceUid
+          ? "MATCHED"
+          : "UNREGISTERED";
 
       const [locRes, deptLocRes] = await Promise.all([
         pool.query(`SELECT * FROM hr_sa_work_locations ORDER BY id ASC`),
@@ -419,9 +563,12 @@ export async function POST(req: Request) {
              verify_status,
              verify_method,
              out_of_range_reason,
-             note
+             note,
+             device_uid,
+             device_label,
+             device_match_status
            ) VALUES (
-             $1, $2, $3, $4, $5, $6, $7, NOW(), 'CLOCK_IN', 0, 0, 0, $8, $9, 0, 0, $10, $11, $12, $13, $14, $15, $16, $17, $18
+             $1, $2, $3, $4, $5, $6, $7, NOW(), 'CLOCK_IN', 0, 0, 0, $8, $9, 0, 0, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21
            )
            ON CONFLICT (employee_id, work_date) DO UPDATE SET
              schedule_name = EXCLUDED.schedule_name,
@@ -443,7 +590,10 @@ export async function POST(req: Request) {
              verify_status = EXCLUDED.verify_status,
              verify_method = EXCLUDED.verify_method,
              out_of_range_reason = EXCLUDED.out_of_range_reason,
-             note = CASE WHEN EXCLUDED.note <> '' THEN EXCLUDED.note ELSE hr_sa_attendance_logs.note END`,
+             note = CASE WHEN EXCLUDED.note <> '' THEN EXCLUDED.note ELSE hr_sa_attendance_logs.note END,
+             device_uid = EXCLUDED.device_uid,
+             device_label = EXCLUDED.device_label,
+             device_match_status = EXCLUDED.device_match_status`,
           [
             meId,
             todayYmd,
@@ -463,6 +613,9 @@ export async function POST(req: Request) {
             evalResult.verifyMethod,
             outOfRangeReason,
             punchNote,
+            attemptedDeviceUid,
+            attemptedDeviceLabel,
+            deviceMatchStatus,
           ]
         );
 
@@ -649,7 +802,10 @@ export async function POST(req: Request) {
              approved_night_minutes = 0,
              out_of_range_reason = $12,
              verify_status = $13,
-             verify_method = $14
+             verify_method = $14,
+             device_uid = COALESCE(NULLIF($15::text, ''), device_uid),
+             device_label = COALESCE(NULLIF($16::text, ''), device_label),
+             device_match_status = $17
          WHERE id = $1`,
         [
           Number(existing.id),
@@ -666,6 +822,9 @@ export async function POST(req: Request) {
           nextOutReason,
           nextVerifyStatus,
           nextVerifyMethod,
+          attemptedDeviceUid,
+          attemptedDeviceLabel,
+          deviceMatchStatus,
         ]
       );
 

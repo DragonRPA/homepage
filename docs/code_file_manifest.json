@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0.0",
   "targetRoute": "https://www.dragonrpa.co.kr/erp",
-  "specFingerprint": "39f34cbe3dca327d",
+  "specFingerprint": "cf066e9811797e52",
   "summary": {
     "totalErpFiles": 376,
-    "totalLines": 213231,
-    "totalKB": 11311.6,
+    "totalLines": 213917,
+    "totalKB": 11340.9,
     "godFileCount": 3,
     "largeStaticDataCount": 3,
     "highCouplingHubCount": 34,
@@ -33,15 +33,15 @@
       "key": "L3_UI_TABS",
       "label": "메뉴 탭 화면 계층",
       "fileCount": 49,
-      "totalLines": 42562,
-      "totalKB": 1740.7
+      "totalLines": 42800,
+      "totalKB": 1752.9
     },
     {
       "key": "L4_UI_SUBMODULES",
       "label": "도메인 하위 패널·모달·타입 계층",
       "fileCount": 111,
-      "totalLines": 58979,
-      "totalKB": 2611.6
+      "totalLines": 59011,
+      "totalKB": 2612.9
     },
     {
       "key": "L5_STATIC_DATA",
@@ -54,8 +54,8 @@
       "key": "L6_API_ROUTES",
       "label": "백엔드 API 라우트 및 집계 엔진 계층",
       "fileCount": 93,
-      "totalLines": 68402,
-      "totalKB": 5305.2
+      "totalLines": 68686,
+      "totalKB": 5316.2
     },
     {
       "key": "L7_LINKED_ROUTES",
@@ -68,8 +68,8 @@
       "key": "L8_DOMAIN_LIBS",
       "label": "공통 도메인·보안·연동 라이브러리 계층",
       "fileCount": 65,
-      "totalLines": 24281,
-      "totalKB": 872.9
+      "totalLines": 24413,
+      "totalKB": 877.6
     },
     {
       "key": "L9_DB_RPA_SCRIPTS",
@@ -2803,9 +2803,9 @@
     },
     {
       "path": "src/app/api/hr/attendance/route.ts",
-      "lines": 1048,
-      "sizeBytes": 35076,
-      "sizeKB": 34.3,
+      "lines": 1207,
+      "sizeBytes": 41089,
+      "sizeKB": 40.1,
       "layer": "L6_API_ROUTES",
       "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
       "menuId": "HR_ATTENDANCE_LEDGER",
@@ -2829,6 +2829,7 @@
         "hr_sa_departments",
         "hr_sa_employees",
         "hr_sa_employment_policies",
+        "hr_sa_punch_attempt_logs",
         "hr_sa_webauthn_challenges",
         "hr_sa_webauthn_credentials",
         "hr_sa_work_locations",
@@ -2952,9 +2953,9 @@
     },
     {
       "path": "src/app/api/hr/bootstrap/route.ts",
-      "lines": 1221,
-      "sizeBytes": 46959,
-      "sizeKB": 45.9,
+      "lines": 1270,
+      "sizeBytes": 49195,
+      "sizeKB": 48,
       "layer": "L6_API_ROUTES",
       "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
       "menuId": "HR_SHELL",
@@ -2989,6 +2990,7 @@
         "hr_sa_payrolls",
         "hr_sa_permission_group_menus",
         "hr_sa_permission_groups",
+        "hr_sa_punch_attempt_logs",
         "hr_sa_requests",
         "hr_sa_room_bookings",
         "hr_sa_webauthn_credentials",
@@ -3267,9 +3269,9 @@
     },
     {
       "path": "src/app/api/hr/webauthn/route.ts",
-      "lines": 372,
-      "sizeBytes": 12777,
-      "sizeKB": 12.5,
+      "lines": 448,
+      "sizeBytes": 15722,
+      "sizeKB": 15.4,
       "layer": "L6_API_ROUTES",
       "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
       "menuId": "HR_ATTENDANCE_LEDGER",
@@ -3288,6 +3290,7 @@
       "fanIn": 0,
       "apiEndpointsCalled": [],
       "dbTables": [
+        "hr_sa_device_change_logs",
         "hr_sa_employees",
         "hr_sa_webauthn_challenges",
         "hr_sa_webauthn_credentials"
@@ -8028,9 +8031,9 @@
     },
     {
       "path": "src/app/hr/components/desktop/DesktopAttendanceLedgerView.tsx",
-      "lines": 1012,
-      "sizeBytes": 38650,
-      "sizeKB": 37.7,
+      "lines": 1182,
+      "sizeBytes": 46433,
+      "sizeKB": 45.3,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
       "menuId": "HR_ATTENDANCE_LEDGER",
@@ -8363,9 +8366,9 @@
     },
     {
       "path": "src/app/hr/components/desktop/HrLoginScreen.tsx",
-      "lines": 291,
-      "sizeBytes": 10604,
-      "sizeKB": 10.4,
+      "lines": 359,
+      "sizeBytes": 15351,
+      "sizeKB": 15,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
       "menuId": "HR_AUTH",
@@ -8517,9 +8520,9 @@
     },
     {
       "path": "src/app/hr/components/mobile/MobilePunchTab.tsx",
-      "lines": 407,
-      "sizeBytes": 14090,
-      "sizeKB": 13.8,
+      "lines": 439,
+      "sizeBytes": 15464,
+      "sizeKB": 15.1,
       "layer": "L4_UI_SUBMODULES",
       "layerLabel": "도메인 하위 패널·모달·타입 계층",
       "menuId": "HR_MOBILE_PWA",
@@ -11149,9 +11152,9 @@
     },
     {
       "path": "src/lib/hrStandaloneSchema.ts",
-      "lines": 953,
-      "sizeBytes": 59011,
-      "sizeKB": 57.6,
+      "lines": 996,
+      "sizeBytes": 61267,
+      "sizeKB": 59.8,
       "layer": "L8_DOMAIN_LIBS",
       "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
       "menuId": "HR_SHARED",
@@ -11195,6 +11198,7 @@
         "hr_sa_contract_templates",
         "hr_sa_contracts",
         "hr_sa_departments",
+        "hr_sa_device_change_logs",
         "hr_sa_employee_documents",
         "hr_sa_employees",
         "hr_sa_employment_policies",
@@ -11202,6 +11206,7 @@
         "hr_sa_payrolls",
         "hr_sa_permission_group_menus",
         "hr_sa_permission_groups",
+        "hr_sa_punch_attempt_logs",
         "hr_sa_regulation_clauses",
         "hr_sa_regulation_versions",
         "hr_sa_regulations",
@@ -11269,9 +11274,9 @@
     },
     {
       "path": "src/lib/hrStandaloneTypes.ts",
-      "lines": 701,
-      "sizeBytes": 18013,
-      "sizeKB": 17.6,
+      "lines": 741,
+      "sizeBytes": 19041,
+      "sizeKB": 18.6,
       "layer": "L8_DOMAIN_LIBS",
       "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
       "menuId": "HR_SHARED",
@@ -11308,6 +11313,9 @@
         "HR_RULE_SOURCE_LABELS",
         "HR_SCHEDULE_TYPE_LABELS",
         "HR_PUNCH_TYPE_LABELS",
+        "HrDeviceMatchStatus",
+        "HR_DEVICE_MATCH_STATUS_LABELS",
+        "HrPunchAttemptLog",
         "HR_VERIFY_STATUS_LABELS",
         "HR_VERIFY_METHOD_LABELS",
         "HR_REQUEST_TYPE_LABELS",
@@ -11391,14 +11399,15 @@
     },
     {
       "path": "src/lib/hrWebAuthnClient.ts",
-      "lines": 190,
-      "sizeBytes": 6050,
-      "sizeKB": 5.9,
+      "lines": 239,
+      "sizeBytes": 7637,
+      "sizeKB": 7.5,
       "layer": "L8_DOMAIN_LIBS",
       "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
       "menuId": "HR_MOBILE_PWA",
       "counterpart": "src/app/api/hr/webauthn/route.ts",
       "exports": [
+        "getOrCreateHrDeviceUid",
         "isWebAuthnSupported",
         "registerHrBiometricDevice",
         "verifyHrBiometricForPunch"

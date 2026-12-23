@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { LogIn } from "lucide-react";
+import { ChevronDown, ChevronUp, LogIn, ShieldAlert } from "lucide-react";
 import { hrApiFetch } from "@/lib/hrClientApi";
 import { HR_ROLE_LABELS, type HrRoleCode } from "@/lib/hrStandaloneTypes";
 import { HrBadge, HrField } from "../shared/HrSharedUi";
@@ -99,6 +99,7 @@ export function HrLoginScreen({ onLoginSuccess, onError }: HrLoginScreenProps) {
   const [loginId, setLoginId] = useState("hradmin");
   const [password, setPassword] = useState("hr1234!");
   const [submittingId, setSubmittingId] = useState<string | null>(null);
+  const [guideOpen, setGuideOpen] = useState(true);
 
   const executeLogin = async (targetId: string, targetPassword: string) => {
     const trimmedId = targetId.trim();
@@ -224,6 +225,73 @@ export function HrLoginScreen({ onLoginSuccess, onError }: HrLoginScreenProps) {
                   </div>
                 );
               })}
+            </div>
+
+            {/* 모바일 웹앱 전용 사용안내 및 부정방지 고지 */}
+            <div className="sm:hidden mt-2 pt-3 border-t border-[var(--hr-line)] flex flex-col gap-2.5">
+              <button
+                type="button"
+                onClick={() => setGuideOpen((prev) => !prev)}
+                className="w-full flex items-center justify-between gap-2 text-left"
+              >
+                <span className="text-xs font-bold text-[var(--hr-ink)] whitespace-nowrap">
+                  웹앱 사용안내 · 부정방지 고지
+                </span>
+                {guideOpen ? (
+                  <ChevronUp className="w-4 h-4 text-[var(--hr-muted)] shrink-0" />
+                ) : (
+                  <ChevronDown className="w-4 h-4 text-[var(--hr-muted)] shrink-0" />
+                )}
+              </button>
+
+              {guideOpen ? (
+                <div className="flex flex-col gap-3 text-xs leading-relaxed">
+                  <div className="flex flex-col gap-1.5 border border-[var(--hr-line)] rounded p-2.5">
+                    <span className="font-bold text-[var(--hr-ink)] whitespace-nowrap">
+                      신규입사자 이용 순서 및 지원 기능
+                    </span>
+                    <ul className="flex flex-col gap-1 text-[11px] text-[var(--hr-muted)]">
+                      <li>
+                        <strong className="text-[var(--hr-ink)]">1. 기기 등록</strong> : 로그인 후{" "}
+                        <span className="text-[var(--hr-ink)]">출퇴근</span> 탭에서 지문 또는 Face ID로 본인 단말기 등록 (1인 1단말기)
+                      </li>
+                      <li>
+                        <strong className="text-[var(--hr-ink)]">2. 출퇴근</strong> : 근무지 GPS 반경(30m) 또는 사내 Wi-Fi에서 출근·퇴근 처리 (소정 퇴근시각 이전 퇴근 시 조퇴 자동 기록)
+                      </li>
+                      <li>
+                        <strong className="text-[var(--hr-ink)]">3. 근태신청</strong> : 연차·오전반차·오후반차·초과근무·일반기안 신청 및 잔여 연차 확인
+                      </li>
+                      <li>
+                        <strong className="text-[var(--hr-ink)]">4. 내 기록 · 소통</strong> : 일별 출퇴근·근무시간 조회, 사내공지 열람 확인 및 게시판 확인
+                      </li>
+                      <li>
+                        <strong className="text-[var(--hr-ink)]">5. 내 문서</strong> : 근로계약서·비밀유지서약서 생체 전자서명, 통장·신분증 사본 제출, 급여명세서·증명서 및 사내규정 조회·검색
+                      </li>
+                    </ul>
+                  </div>
+
+                  <div className="flex flex-col gap-1.5 border border-[var(--hr-alert)] rounded p-2.5">
+                    <div className="flex items-center gap-1.5 text-[var(--hr-alert)] font-bold whitespace-nowrap">
+                      <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
+                      <span>부정 출퇴근 방지 및 감사 기록 고지</span>
+                    </div>
+                    <ul className="flex flex-col gap-1 text-[11px] text-[var(--hr-muted)]">
+                      <li>
+                        <strong className="text-[var(--hr-ink)]">· 본인 단말기 외 출퇴근 차단</strong> : 계정에 등록된 단말기와 불일치하거나 타인 등록 단말기로 출퇴근 시도 시 즉시 차단됩니다.
+                      </li>
+                      <li>
+                        <strong className="text-[var(--hr-ink)]">· 부정 시도 이력 영구 기록</strong> : 차단 시 시도 시각, 계정, 단말기 ID, 단말기 소유자, 접속 IP, GPS 좌표가 감사 이력에 자동 저장되어 인사팀에 적발됩니다.
+                      </li>
+                      <li>
+                        <strong className="text-[var(--hr-ink)]">· 기기 교체 절차</strong> : 스마트폰 교체 시 본인 지문·Face ID 재인증으로 기기 변경을 진행해야 하며, 변경 이력이 기록됩니다.
+                      </li>
+                      <li>
+                        <strong className="text-[var(--hr-ink)]">· 대리 출퇴근·허위 등록 금지</strong> : 타인 계정 대리 로그인, 위치 조작 등 부정 행위는 사내 취업규칙에 따른 징계 대상입니다.
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              ) : null}
             </div>
 
             {/* PC용 고밀도 테이블 */}

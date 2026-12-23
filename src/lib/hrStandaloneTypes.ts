@@ -176,6 +176,39 @@ export const HR_PUNCH_TYPE_LABELS: Record<HrPunchType, string> = {
   CLOCK_OUT: "퇴근",
 };
 
+export type HrDeviceMatchStatus =
+  | "MATCHED"
+  | "UNREGISTERED"
+  | "DEVICE_MISMATCH"
+  | "SHARED_DEVICE";
+
+export const HR_DEVICE_MATCH_STATUS_LABELS: Record<HrDeviceMatchStatus, string> = {
+  MATCHED: "단말일치",
+  UNREGISTERED: "미등록",
+  DEVICE_MISMATCH: "단말불일치",
+  SHARED_DEVICE: "타인기기",
+};
+
+export interface HrPunchAttemptLog {
+  id: number;
+  employeeId: number;
+  employeeNo: string;
+  employeeName: string;
+  departmentName: string;
+  punchType: HrPunchType;
+  blockReason: string;
+  registeredDeviceUid: string;
+  attemptedDeviceUid: string;
+  attemptedDeviceLabel: string;
+  deviceOwnerEmployeeId: number | null;
+  deviceOwnerName: string;
+  clientIp: string;
+  lat: number | null;
+  lng: number | null;
+  detailMessage: string;
+  createdAt: string;
+}
+
 export const HR_VERIFY_STATUS_LABELS: Record<HrVerifyStatus, string> = {
   VERIFIED: "정상인증",
   VERIFY_REQUIRED: "확인필요",
@@ -341,6 +374,9 @@ export interface HrEmployeePublic {
   permissionGroupName: string;
   hasBiometricCredential?: boolean;
   biometricDeviceLabel?: string;
+  registeredDeviceUid?: string;
+  registeredDeviceLabel?: string;
+  deviceRegisteredAt?: string | null;
   employmentStatus: HrEmploymentStatus;
   employmentType: HrEmploymentType;
   wageType: HrWageType;
@@ -464,6 +500,9 @@ export interface HrAttendanceRecord {
   verifiedByName: string;
   verifiedAt: string | null;
   note: string;
+  deviceUid?: string;
+  deviceLabel?: string;
+  deviceMatchStatus?: HrDeviceMatchStatus;
 }
 
 export interface HrApprovalRequest {
@@ -687,6 +726,7 @@ export interface HrBootstrapPayload {
   directory: HrEmployeePublic[];
   employeeCards: HrEmployeeCard[];
   attendanceLogs: HrAttendanceRecord[];
+  punchAttemptLogs?: HrPunchAttemptLog[];
   requests: HrApprovalRequest[];
   posts: HrBoardPost[];
   contractTemplates: HrContractTemplate[];

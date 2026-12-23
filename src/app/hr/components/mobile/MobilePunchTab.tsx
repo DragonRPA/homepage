@@ -16,6 +16,7 @@ import {
 } from "@/lib/hrStandaloneDomain";
 import { hrApiFetch } from "@/lib/hrClientApi";
 import {
+  getOrCreateHrDeviceUid,
   registerHrBiometricDevice,
   verifyHrBiometricForPunch,
 } from "@/lib/hrWebAuthnClient";
@@ -68,17 +69,39 @@ export function MobilePunchTab({
   const [outOfRangeReason, setOutOfRangeReason] = useState("");
   const [submittingPunch, setSubmittingPunch] = useState<HrPunchType | null>(null);
   const [registeringBio, setRegisteringBio] = useState(false);
+  const [currentDeviceUid, setCurrentDeviceUid] = useState("");
   const hasBiometric = Boolean(data.myCard.hasBiometricCredential);
+  const registeredDeviceUid = data.myCard.registeredDeviceUid || "";
+  const isDeviceMismatch = Boolean(
+    registeredDeviceUid && currentDeviceUid && registeredDeviceUid !== currentDeviceUid
+  );
 
-  const handleRegisterBiometric = async () => {
+  useEffect(() => {
+    setCurrentDeviceUid(getOrCreateHrDeviceUid());
+  }, []);
+
+  const handleRegisterBiometric = async (mode: "REGISTER" | "CHANGE") => {
     if (registeringBio) return;
+    if (
+      mode === "CHANGE" &&
+      !window.confirm(
+        "현재 단말기로 기기를 변경합니다. 기존 단말기 인증은 폐기되며 지문 또는 Face ID 확인이 필요합니다."
+      )
+    ) {
+      return;
+    }
     setRegisteringBio(true);
     try {
-      const res = await registerHrBiometricDevice();
+      const res = await registerHrBiometricDevice(mode);
+      setCurrentDeviceUid(res.deviceUid);
       await onRefresh();
-      onNotify(`생체인증 등록 완료 (${res.deviceLabel})`);
+      onNotify(
+        mode === "CHANGE"
+          ? `기기 변경 완료 (${res.deviceLabel} · ${res.deviceUid})`
+          : `기기 등록 완료 (${res.deviceLabel} · ${res.deviceUid})`
+      );
     } catch (err) {
-      onError(err instanceof Error ? err.message : "생체인증 등록 실패");
+      onError(err instanceof Error ? err.message : "기기 등록 실패");
     } finally {
       setRegisteringBio(false);
     }
@@ -158,8 +181,9 @@ export function MobilePunchTab({
 
     setSubmittingPunch(punchType);
     try {
+      const deviceUid = currentDeviceUid || getOrCreateHrDeviceUid();
       let biometricToken = "";
-      if (hasBiometric) {
+      if (hasBiometric && !isDeviceMismatch) {
         biometricToken = await verifyHrBiometricForPunch();
       }
       const res = await hrApiFetch<{ isEarlyLeave?: boolean }>(
@@ -170,6 +194,7 @@ export function MobilePunchTab({
             action: "PUNCH",
             punchType,
             biometricToken,
+            deviceUid,
             lat: coords?.lat ?? null,
             lng: coords?.lng ?? null,
             latitude: coords?.lat ?? null,
@@ -300,25 +325,32 @@ export function MobilePunchTab({
         ) : null}
 
         <div className="flex items-center justify-between gap-2 text-xs">
-          <span className="whitespace-nowrap">
-            {hasBiometric ? (
-              <span className="font-bold text-[var(--hr-accent)]">
-                생체인증 등록됨 · {data.myCard.biometricDeviceLabel || "본인 단말"}
+          <div className="flex flex-col min-w-0">
+            {isDeviceMismatch ? (
+              <span className="font-bold text-[var(--hr-alert)] whitespace-nowrap">
+                단말기 불일치 · 기기 변경 필요
+              </span>
+            ) : hasBiometric ? (
+              <span className="font-bold text-[var(--hr-accent)] truncate">
+                등록 단말 · {data.myCard.biometricDeviceLabel || data.myCard.registeredDeviceLabel || "본인 단말"}
               </span>
             ) : (
-              <span className="text-[var(--hr-muted)]">생체인증 미등록</span>
+              <span className="text-[var(--hr-muted)] whitespace-nowrap">
+                본인 단말기 미등록
+              </span>
             )}
-          </span>
-          {!hasBiometric ? (
-            <button
-              type="button"
-              disabled={registeringBio}
-              onClick={() => void handleRegisterBiometric()}
-              className="hr-btn h-9 px-3 text-xs whitespace-nowrap shrink-0"
-            >
-              {registeringBio ? "등록중" : "지문·Face ID 등록"}
-            </button>
-          ) : null}
+            <span className="text-[11px] font-mono text-[var(--hr-muted)] truncate">
+              단말ID: {currentDeviceUid || "-"}
+            </span>
+          </div>
+          <button
+            type="button"
+            disabled={registeringBio}
+            onClick={() => void handleRegisterBiometric(hasBiometric ? "CHANGE" : "REGISTER")}
+            className="hr-btn h-9 px-3 text-xs whitespace-nowrap shrink-0"
+          >
+            {registeringBio ? "인증중" : hasBiometric ? "기기 변경" : "기기 등록"}
+          </button>
         </div>
 
         <div className="grid grid-cols-2 gap-2">

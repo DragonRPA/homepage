@@ -31,6 +31,39 @@ function bufferToBase64Url(buf: ArrayBuffer | Uint8Array): string {
     .replace(/=+$/g, "");
 }
 
+const HR_DEVICE_UID_STORAGE_KEY = "hr_sa_device_uid_v1";
+
+/**
+ * 단말기 영구 식별 ID(DEV-XXXX-XXXX-XXXX)를 조회하거나 최초 생성하여 반환한다.
+ * - 브라우저/OS 보안 정책상 하드웨어 MAC 주소 접근이 차단되므로,
+ *   WebAuthn 하드웨어 보안칩 키(Secure Enclave/Knox)와 함께 단말 식별자로 사용한다.
+ */
+export function getOrCreateHrDeviceUid(): string {
+  if (typeof window === "undefined") return "";
+  try {
+    const existing = window.localStorage.getItem(HR_DEVICE_UID_STORAGE_KEY);
+    if (existing && /^DEV-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(existing)) {
+      return existing;
+    }
+    const bytes = new Uint8Array(6);
+    if (window.crypto && typeof window.crypto.getRandomValues === "function") {
+      window.crypto.getRandomValues(bytes);
+    } else {
+      for (let i = 0; i < bytes.length; i += 1) {
+        bytes[i] = Math.floor(Math.random() * 256);
+      }
+    }
+    const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0"))
+      .join("")
+      .toUpperCase();
+    const uid = `DEV-${hex.slice(0, 4)}-${hex.slice(4, 8)}-${hex.slice(8, 12)}`;
+    window.localStorage.setItem(HR_DEVICE_UID_STORAGE_KEY, uid);
+    return uid;
+  } catch {
+    return "";
+  }
+}
+
 export function isWebAuthnSupported(): boolean {
   return (
     typeof window !== "undefined" &&
@@ -40,10 +73,14 @@ export function isWebAuthnSupported(): boolean {
   );
 }
 
-export async function registerHrBiometricDevice(): Promise<{ deviceLabel: string }> {
+export async function registerHrBiometricDevice(
+  mode: "REGISTER" | "CHANGE" = "REGISTER"
+): Promise<{ deviceLabel: string; deviceUid: string; actionType: string }> {
   if (!isWebAuthnSupported()) {
     throw new Error("현재 기기 또는 브라우저에서 생체인증을 지원하지 않습니다.");
   }
+
+  const deviceUid = getOrCreateHrDeviceUid();
 
   const optRes = await hrApiFetch<{
     success: true;
@@ -59,7 +96,7 @@ export async function registerHrBiometricDevice(): Promise<{ deviceLabel: string
     };
   }>("/api/hr/webauthn", {
     method: "POST",
-    body: JSON.stringify({ action: "REGISTER_OPTIONS" }),
+    body: JSON.stringify({ action: "REGISTER_OPTIONS", mode, deviceUid }),
   });
 
   const opt = optRes.options;
@@ -111,14 +148,26 @@ export async function registerHrBiometricDevice(): Promise<{ deviceLabel: string
     },
   };
 
-  const verRes = await hrApiFetch<{ success: true; deviceLabel: string }>(
-    "/api/hr/webauthn",
-    {
-      method: "POST",
-      body: JSON.stringify({ action: "REGISTER_VERIFY", response: payload }),
-    }
-  );
-  return { deviceLabel: verRes.deviceLabel };
+  const verRes = await hrApiFetch<{
+    success: true;
+    deviceLabel: string;
+    deviceUid: string;
+    actionType: string;
+  }>("/api/hr/webauthn", {
+    method: "POST",
+    body: JSON.stringify({
+      action: "REGISTER_VERIFY",
+      mode,
+      deviceUid,
+      response: payload,
+    }),
+  });
+
+  return {
+    deviceLabel: verRes.deviceLabel,
+    deviceUid: verRes.deviceUid || deviceUid,
+    actionType: verRes.actionType || mode,
+  };
 }
 
 export async function verifyHrBiometricForPunch(): Promise<string> {

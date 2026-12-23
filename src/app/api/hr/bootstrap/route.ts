@@ -28,6 +28,7 @@ import {
   type HrContractStatus,
   type HrContractTemplate,
   type HrDepartment,
+  type HrDeviceMatchStatus,
   type HrEmployeeCard,
   type HrEmployeeDocReviewStatus,
   type HrEmployeeDocType,
@@ -43,6 +44,7 @@ import {
   type HrPayrollStatus,
   type HrPermissionGroup,
   type HrPermissionMenuKey,
+  type HrPunchAttemptLog,
   type HrPunchType,
   type HrRequestCategory,
   type HrRequestType,
@@ -137,6 +139,11 @@ function mapAttendanceRow(row: Record<string, unknown>): HrAttendanceRecord {
     verifiedByName: String(row.verified_by_name || ""),
     verifiedAt: toIsoOrNull(row.verified_at),
     note: String(row.note || ""),
+    deviceUid: String(row.device_uid || ""),
+    deviceLabel: String(row.device_label || ""),
+    deviceMatchStatus: String(
+      row.device_match_status || "UNREGISTERED"
+    ).toUpperCase() as HrDeviceMatchStatus,
   };
 }
 
@@ -508,6 +515,21 @@ export async function GET(req: Request) {
       ),
     ]);
 
+    const punchAttemptRes = isManagerOrAdmin
+      ? await pool.query(
+          `SELECT
+             l.*,
+             e.employee_no,
+             e.name AS employee_name,
+             COALESCE(d.name, '미배정') AS department_name
+           FROM hr_sa_punch_attempt_logs l
+           JOIN hr_sa_employees e ON e.id = l.employee_id
+           LEFT JOIN hr_sa_departments d ON d.id = e.department_id
+           ORDER BY l.created_at DESC, l.id DESC
+           LIMIT 200`
+        )
+      : { rows: [] as Record<string, unknown>[] };
+
     const usedLeaveMap = new Map<number, number>();
     for (const r of leaveUsageRes.rows) {
       usedLeaveMap.set(Number(r.employee_id), Number(r.used_days || 0));
@@ -858,6 +880,9 @@ export async function GET(req: Request) {
             : "",
         hasBiometricCredential: bioDeviceByEmpId.has(id),
         biometricDeviceLabel: bioDeviceByEmpId.get(id) || "",
+        registeredDeviceUid: String(r.registered_device_uid || ""),
+        registeredDeviceLabel: String(r.registered_device_label || ""),
+        deviceRegisteredAt: toIsoOrNull(r.device_registered_at),
         employmentStatus: String(
           r.employment_status || "ACTIVE"
         ) as HrEmploymentStatus,
@@ -1176,6 +1201,29 @@ export async function GET(req: Request) {
       createdAt: toIsoStringRequired(r.created_at),
     }));
 
+    const punchAttemptLogs: HrPunchAttemptLog[] = punchAttemptRes.rows.map((r) => ({
+      id: Number(r.id),
+      employeeId: Number(r.employee_id),
+      employeeNo: String(r.employee_no || ""),
+      employeeName: String(r.employee_name || ""),
+      departmentName: String(r.department_name || "미배정"),
+      punchType: String(r.punch_type || "CLOCK_IN").toUpperCase() as HrPunchType,
+      blockReason: String(r.block_reason || "DEVICE_MISMATCH"),
+      registeredDeviceUid: String(r.registered_device_uid || ""),
+      attemptedDeviceUid: String(r.attempted_device_uid || ""),
+      attemptedDeviceLabel: String(r.attempted_device_label || ""),
+      deviceOwnerEmployeeId:
+        r.device_owner_employee_id !== null && r.device_owner_employee_id !== undefined
+          ? Number(r.device_owner_employee_id)
+          : null,
+      deviceOwnerName: String(r.device_owner_name || ""),
+      clientIp: String(r.client_ip || ""),
+      lat: r.lat !== null && r.lat !== undefined ? Number(r.lat) : null,
+      lng: r.lng !== null && r.lng !== undefined ? Number(r.lng) : null,
+      detailMessage: String(r.detail_message || ""),
+      createdAt: toIsoStringRequired(r.created_at),
+    }));
+
     const payload: HrBootstrapPayload = {
       success: true,
       yearMonth,
@@ -1195,6 +1243,7 @@ export async function GET(req: Request) {
       directory,
       employeeCards,
       attendanceLogs,
+      punchAttemptLogs,
       requests,
       posts,
       contractTemplates,

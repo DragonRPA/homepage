@@ -341,7 +341,14 @@ const HR_STANDALONE_DESCRIPTIONS = {
     menuId: "HR_MOBILE_PWA",
     counterpart: "src/app/api/hr/webauthn/route.ts",
     description:
-      "삼성 갤럭시 지문 및 애플 아이폰 Face ID·Touch ID 출퇴근 인증을 위한 브라우저 WebAuthn(navigator.credentials) 등록·검증 클라이언트 모듈",
+      "삼성 갤럭시 지문 및 애플 아이폰 Face ID·Touch ID 출퇴근·근로계약 본인확인을 위한 브라우저 WebAuthn(navigator.credentials) 등록·검증 클라이언트 모듈",
+  },
+  "src/lib/hrContractTemplates.ts": {
+    layer: "L8_DOMAIN_LIBS",
+    menuId: "HR_CONTRACTS_CERTS",
+    counterpart: "src/app/api/hr/contracts/route.ts",
+    description:
+      "본사 정규직, 매장 정규직(수습), 변경계약서, 파트타임, 일용근로계약서 5종 및 비밀유지서약서(NDA) 1종 표준 양식 본문과 치환 변수를 정의하는 SSOT 모듈",
   },
 
   // =========================================================================

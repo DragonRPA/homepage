@@ -1,18 +1,30 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { Phone } from "lucide-react";
+import { Fingerprint, Phone, Upload } from "lucide-react";
 import type {
   HrBootstrapPayload,
   HrCertificateType,
+  HrEmployeeDocType,
 } from "@/lib/hrStandaloneTypes";
 import {
   HR_CERTIFICATE_TYPE_LABELS,
   HR_CONTRACT_STATUS_LABELS,
+  HR_EMPLOYEE_DOC_REVIEW_LABELS,
+  HR_EMPLOYEE_DOC_TYPE_LABELS,
   HR_PAYROLL_STATUS_LABELS,
 } from "@/lib/hrStandaloneTypes";
 import { getKstTodayYmd } from "@/lib/hrStandaloneDomain";
-import { formatKrCurrency, hrApiFetch } from "@/lib/hrClientApi";
+import {
+  formatKrCurrency,
+  hrApiFetch,
+  readHrDocumentFileAsDataUrl,
+} from "@/lib/hrClientApi";
+import {
+  isWebAuthnSupported,
+  registerHrBiometricDevice,
+  verifyHrBiometricForPunch,
+} from "@/lib/hrWebAuthnClient";
 import { HrBadge, HrField, HrSignatureCanvas } from "../shared/HrSharedUi";
 import { MobileLocationManageSection } from "./MobileLocationManageSection";
 
@@ -26,6 +38,7 @@ export interface MobileDocsAndOrgTabProps {
 
 type DocsSubSegment =
   | "CONTRACT"
+  | "DOCS"
   | "PAYROLL"
   | "CERTIFICATE"
   | "ROOM"
@@ -38,7 +51,8 @@ const SUB_SEGMENTS: Array<{
   adminOnly?: boolean;
 }> = [
   { key: "LOCATION", label: "근무지설정", adminOnly: true },
-  { key: "CONTRACT", label: "근로계약서" },
+  { key: "CONTRACT", label: "계약·서약" },
+  { key: "DOCS", label: "서류제출" },
   { key: "PAYROLL", label: "급여명세서" },
   { key: "CERTIFICATE", label: "증명서발급" },
   { key: "DIRECTORY", label: "구성원조회" },
@@ -83,6 +97,35 @@ export function MobileDocsAndOrgTab({
   );
   const [signatureDataUrl, setSignatureDataUrl] = useState("");
   const [signingContract, setSigningContract] = useState(false);
+  const [bioRegistering, setBioRegistering] = useState(false);
+  const webAuthnSupported = isWebAuthnSupported();
+
+  // 1-2. 입사서류(통장사본·신분증사본) 상태
+  const myDocs = useMemo(
+    () => (data.employeeDocuments || []).filter((d) => d.employeeId === data.user.id),
+    [data.employeeDocuments, data.user.id]
+  );
+  const myBankbookDoc = useMemo(
+    () => myDocs.find((d) => d.docType === "BANKBOOK") ?? null,
+    [myDocs]
+  );
+  const myIdCardDoc = useMemo(
+    () => myDocs.find((d) => d.docType === "ID_CARD") ?? null,
+    [myDocs]
+  );
+  const missingDocCount = useMemo(() => {
+    let cnt = 0;
+    if (!myBankbookDoc || myBankbookDoc.reviewStatus === "REJECTED") cnt += 1;
+    if (!myIdCardDoc || myIdCardDoc.reviewStatus === "REJECTED") cnt += 1;
+    return cnt;
+  }, [myBankbookDoc, myIdCardDoc]);
+  const [bankNameInput, setBankNameInput] = useState(data.myCard.bankName || "");
+  const [bankAccountInput, setBankAccountInput] = useState(
+    data.myCard.bankAccountMasked || ""
+  );
+  const [uploadingDocType, setUploadingDocType] = useState<HrEmployeeDocType | null>(
+    null
+  );
 
   const activeContract = useMemo(() => {
     if (selectedContractId !== null) {
@@ -157,6 +200,20 @@ export function MobileDocsAndOrgTab({
     );
   }, [data.directory, searchQuery]);
 
+  const handleRegisterBiometric = async () => {
+    if (bioRegistering) return;
+    setBioRegistering(true);
+    try {
+      const res = await registerHrBiometricDevice();
+      await onRefresh();
+      onNotify(`생체인증 등록 완료 (${res.deviceLabel})`);
+    } catch (err) {
+      onError(err instanceof Error ? err.message : "생체인증 등록 실패");
+    } finally {
+      setBioRegistering(false);
+    }
+  };
+
   const handleSignContract = async (contractId: number) => {
     if (signingContract) return;
     if (!signatureDataUrl) {
@@ -165,6 +222,19 @@ export function MobileDocsAndOrgTab({
     }
     setSigningContract(true);
     try {
+      let biometricToken = "";
+      let requireBiometric = false;
+
+      if (webAuthnSupported) {
+        if (!data.myCard.hasBiometricCredential) {
+          onError("먼저 지문·Face ID 생체인증을 등록하십시오.");
+          setSigningContract(false);
+          return;
+        }
+        biometricToken = await verifyHrBiometricForPunch();
+        requireBiometric = true;
+      }
+
       await hrApiFetch("/api/hr/contracts", {
         method: "POST",
         body: JSON.stringify({
@@ -172,15 +242,51 @@ export function MobileDocsAndOrgTab({
           contractId,
           id: contractId,
           signatureDataUrl,
+          biometricToken,
+          requireBiometric,
         }),
       });
       await onRefresh();
       setSignatureDataUrl("");
-      onNotify("근로계약서 전자서명 체결 완료");
+      onNotify(
+        requireBiometric
+          ? "지문·Face ID 본인확인 및 전자서명 체결 완료"
+          : "전자서명 체결 완료"
+      );
     } catch (err) {
       onError(err instanceof Error ? err.message : "요청 처리 실패");
     } finally {
       setSigningContract(false);
+    }
+  };
+
+  const handleUploadEmployeeDoc = async (
+    docType: HrEmployeeDocType,
+    file: File | null
+  ) => {
+    if (!file || uploadingDocType) return;
+    setUploadingDocType(docType);
+    try {
+      const parsed = await readHrDocumentFileAsDataUrl(file);
+      await hrApiFetch("/api/hr/contracts", {
+        method: "POST",
+        body: JSON.stringify({
+          action: "UPLOAD_EMPLOYEE_DOC",
+          docType,
+          fileName: parsed.fileName,
+          mimeType: parsed.mimeType,
+          fileDataUrl: parsed.fileDataUrl,
+          bankName: docType === "BANKBOOK" ? bankNameInput.trim() : "",
+          accountNumberMasked:
+            docType === "BANKBOOK" ? bankAccountInput.trim() : "",
+        }),
+      });
+      await onRefresh();
+      onNotify(`${HR_EMPLOYEE_DOC_TYPE_LABELS[docType]} 업로드 완료`);
+    } catch (err) {
+      onError(err instanceof Error ? err.message : "서류 업로드 실패");
+    } finally {
+      setUploadingDocType(null);
     }
   };
 
@@ -283,8 +389,12 @@ export function MobileDocsAndOrgTab({
       <section className="py-2 border-b border-[var(--hr-line)] hr-no-print">
         <div className="flex items-center gap-1.5 overflow-x-auto">
           {visibleSegments.map((seg) => {
-            const hasBadge =
-              seg.key === "CONTRACT" && pendingContractCount > 0;
+            const badgeNum =
+              seg.key === "CONTRACT"
+                ? pendingContractCount
+                : seg.key === "DOCS"
+                ? missingDocCount
+                : 0;
             return (
               <button
                 key={seg.key}
@@ -293,9 +403,9 @@ export function MobileDocsAndOrgTab({
                 className={`h-11 px-3 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 text-xs border-b ${ segment === seg.key ? "border-[var(--hr-accent)] text-[var(--hr-accent)] font-bold" : "border-transparent text-[var(--hr-muted)]" }`}
               >
                 <span>{seg.label}</span>
-                {hasBadge ? (
+                {badgeNum > 0 ? (
                   <span className="text-[11px] font-bold text-[var(--hr-alert)] whitespace-nowrap shrink-0">
-                    {pendingContractCount}
+                    {badgeNum}
                   </span>
                 ) : null}
               </button>
@@ -308,13 +418,20 @@ export function MobileDocsAndOrgTab({
         <section className="py-3 border-b border-[var(--hr-line)] flex flex-col gap-3">
           <div className="flex items-center justify-between gap-2 pb-2 border-b border-[var(--hr-border)]">
             <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--hr-ink)] whitespace-nowrap">
-              <span>내 근로계약서 · {myContracts.length}건</span>
+              <span>근로계약서·비밀유지서약서 · {myContracts.length}건</span>
             </span>
+            <button
+              type="button"
+              onClick={() => setSegment("DOCS")}
+              className="text-[11px] font-bold text-[var(--hr-accent)] whitespace-nowrap"
+            >
+              통장·신분증 제출 {missingDocCount > 0 ? `(${missingDocCount})` : ""}
+            </button>
           </div>
 
           {myContracts.length === 0 ? (
             <div className="py-6 text-center text-xs text-[var(--hr-ink-muted)]">
-              발송된 근로계약서가 없습니다.
+              발송된 근로계약서 또는 서약서가 없습니다.
             </div>
           ) : (
             <>
@@ -341,10 +458,10 @@ export function MobileDocsAndOrgTab({
                     >
                       <div className="flex flex-col gap-0.5 min-w-0">
                         <span className="text-xs font-bold text-[var(--hr-ink)] truncate">
-                          {doc.title}
+                          [{doc.contractKind}] {doc.title}
                         </span>
                         <span className="text-[11px] text-[var(--hr-ink-sub)] whitespace-nowrap">
-                          계약기간: {doc.contractStartDate} ~ {doc.contractEndDate}
+                          기간: {doc.contractStartDate} ~ {doc.contractEndDate}
                         </span>
                       </div>
                       <HrBadge
@@ -362,9 +479,13 @@ export function MobileDocsAndOrgTab({
                     <span className="font-bold text-[var(--hr-ink)] truncate">
                       {activeContract.title}
                     </span>
-                    <span className="font-bold text-[var(--hr-primary)] whitespace-nowrap shrink-0">
-                      기본급 {formatKrCurrency(activeContract.salaryAmount)}
-                    </span>
+                    {activeContract.salaryAmount > 0 ? (
+                      <span className="font-bold text-[var(--hr-primary)] whitespace-nowrap shrink-0">
+                        기본급 {formatKrCurrency(activeContract.salaryAmount)}
+                      </span>
+                    ) : (
+                      <HrBadge label={activeContract.contractKind} tone="neutral" />
+                    )}
                   </div>
 
                   <div className="hr-subbar p-3 text-xs leading-relaxed whitespace-pre-wrap text-[var(--hr-ink)] max-h-64 overflow-y-auto">
@@ -373,15 +494,54 @@ export function MobileDocsAndOrgTab({
 
                   {activeContract.status === "SENT" ? (
                     <div className="pt-2 border-t border-[var(--hr-border)] flex flex-col gap-2.5">
+                      {/* 지문·Face ID 생체 본인확인 상태 */}
+                      {webAuthnSupported ? (
+                        <div className="p-2.5 rounded border border-[var(--hr-border)] bg-[var(--hr-bg-sub)] flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <Fingerprint className="w-4 h-4 text-[var(--hr-accent)] shrink-0" />
+                            <div className="flex flex-col min-w-0">
+                              <span className="text-xs font-bold text-[var(--hr-ink)] whitespace-nowrap">
+                                {data.myCard.hasBiometricCredential
+                                  ? "생체인증(지문·Face ID) 등록됨"
+                                  : "생체인증(지문·Face ID) 미등록"}
+                              </span>
+                              <span className="text-[11px] text-[var(--hr-muted)] truncate">
+                                {data.myCard.hasBiometricCredential
+                                  ? data.myCard.biometricDeviceLabel || "본인 단말"
+                                  : "체결 전 지문 또는 Face ID 등록 필요"}
+                              </span>
+                            </div>
+                          </div>
+                          {!data.myCard.hasBiometricCredential ? (
+                            <button
+                              type="button"
+                              disabled={bioRegistering}
+                              onClick={handleRegisterBiometric}
+                              className="hr-btn hr-btn-sm hr-btn-primary shrink-0"
+                            >
+                              {bioRegistering ? "등록중" : "지문·Face ID 등록"}
+                            </button>
+                          ) : null}
+                        </div>
+                      ) : null}
+
                       <HrSignatureCanvas onChange={setSignatureDataUrl} />
                       <button
                         type="button"
-                        disabled={signingContract}
+                        disabled={
+                          signingContract ||
+                          (webAuthnSupported && !data.myCard.hasBiometricCredential)
+                        }
                         onClick={() => handleSignContract(activeContract.id)}
                         className="hr-btn hr-btn-primary w-full"
                       >
+                        <Fingerprint className="w-4 h-4" />
                         <span>
-                          {signingContract ? "서명 제출중" : "전자서명 제출"}
+                          {signingContract
+                            ? "본인확인 및 서명 처리중"
+                            : webAuthnSupported
+                            ? "지문·Face ID 본인확인 후 서명 체결"
+                            : "전자서명 제출"}
                         </span>
                       </button>
                     </div>
@@ -400,6 +560,11 @@ export function MobileDocsAndOrgTab({
                         </span>
                       </div>
                       <div className="text-[11px] font-mono text-[var(--hr-muted)] flex flex-col gap-0.5">
+                        {activeContract.biometricVerified ? (
+                          <span className="text-[var(--hr-accent)] font-bold">
+                            본인확인: 지문·Face ID ({activeContract.biometricDeviceLabel || "등록 단말"})
+                          </span>
+                        ) : null}
                         <span>서명자 IP: {activeContract.signerIp || "-"}</span>
                         {activeContract.documentHash ? (
                           <span className="truncate">
@@ -423,6 +588,178 @@ export function MobileDocsAndOrgTab({
               ) : null}
             </>
           )}
+        </section>
+      ) : null}
+
+      {segment === "DOCS" ? (
+        <section className="py-3 border-b border-[var(--hr-line)] flex flex-col gap-4">
+          <div className="flex items-center justify-between gap-2 pb-2 border-b border-[var(--hr-border)]">
+            <span className="text-xs font-bold text-[var(--hr-ink)] whitespace-nowrap">
+              입사서류 제출 (통장사본·신분증사본)
+            </span>
+            <span className="text-[11px] font-mono text-[var(--hr-muted)] whitespace-nowrap">
+              {myDocs.length}/2건
+            </span>
+          </div>
+
+          {/* 1. 통장사본 */}
+          <div className="p-3 rounded border border-[var(--hr-border)] flex flex-col gap-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold text-[var(--hr-ink)] whitespace-nowrap">
+                통장사본
+              </span>
+              <HrBadge
+                label={
+                  myBankbookDoc
+                    ? HR_EMPLOYEE_DOC_REVIEW_LABELS[myBankbookDoc.reviewStatus]
+                    : "미제출"
+                }
+                tone={
+                  myBankbookDoc?.reviewStatus === "APPROVED"
+                    ? "success"
+                    : myBankbookDoc?.reviewStatus === "REJECTED"
+                    ? "alert"
+                    : myBankbookDoc
+                    ? "accent"
+                    : "neutral"
+                }
+              />
+            </div>
+
+            {myBankbookDoc?.reviewNote ? (
+              <div className="text-[11px] text-[var(--hr-alert)]">
+                검수 메모: {myBankbookDoc.reviewNote}
+              </div>
+            ) : null}
+
+            <div className="grid grid-cols-2 gap-2">
+              <HrField label="급여은행">
+                <input
+                  type="text"
+                  value={bankNameInput}
+                  onChange={(e) => setBankNameInput(e.target.value)}
+                  placeholder="예: 기업은행"
+                  className="hr-input w-full"
+                />
+              </HrField>
+              <HrField label="계좌번호">
+                <input
+                  type="text"
+                  value={bankAccountInput}
+                  onChange={(e) => setBankAccountInput(e.target.value)}
+                  placeholder="예: 010-1234-5678"
+                  className="hr-input w-full"
+                />
+              </HrField>
+            </div>
+
+            {myBankbookDoc ? (
+              <div className="flex flex-col gap-1.5">
+                <span className="text-[11px] text-[var(--hr-muted)] truncate">
+                  {myBankbookDoc.fileName} · {myBankbookDoc.uploadedAt.slice(0, 16).replace("T", " ")}
+                </span>
+                {myBankbookDoc.mimeType.startsWith("image/") ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={myBankbookDoc.fileDataUrl}
+                    alt="통장사본"
+                    className="max-h-40 rounded border border-[var(--hr-border)] object-contain bg-[var(--hr-bg-sub)]"
+                  />
+                ) : null}
+              </div>
+            ) : null}
+
+            <label className="hr-btn hr-btn-primary w-full cursor-pointer">
+              <Upload className="w-3.5 h-3.5" />
+              <span>
+                {uploadingDocType === "BANKBOOK"
+                  ? "업로드중"
+                  : myBankbookDoc
+                  ? "통장사본 다시 올리기"
+                  : "통장사본 촬영·업로드"}
+              </span>
+              <input
+                type="file"
+                accept="image/*,application/pdf"
+                disabled={uploadingDocType !== null}
+                onChange={(e) => {
+                  const f = e.target.files?.[0] ?? null;
+                  e.target.value = "";
+                  void handleUploadEmployeeDoc("BANKBOOK", f);
+                }}
+                className="hidden"
+              />
+            </label>
+          </div>
+
+          {/* 2. 신분증사본 */}
+          <div className="p-3 rounded border border-[var(--hr-border)] flex flex-col gap-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold text-[var(--hr-ink)] whitespace-nowrap">
+                신분증사본
+              </span>
+              <HrBadge
+                label={
+                  myIdCardDoc
+                    ? HR_EMPLOYEE_DOC_REVIEW_LABELS[myIdCardDoc.reviewStatus]
+                    : "미제출"
+                }
+                tone={
+                  myIdCardDoc?.reviewStatus === "APPROVED"
+                    ? "success"
+                    : myIdCardDoc?.reviewStatus === "REJECTED"
+                    ? "alert"
+                    : myIdCardDoc
+                    ? "accent"
+                    : "neutral"
+                }
+              />
+            </div>
+
+            {myIdCardDoc?.reviewNote ? (
+              <div className="text-[11px] text-[var(--hr-alert)]">
+                검수 메모: {myIdCardDoc.reviewNote}
+              </div>
+            ) : null}
+
+            {myIdCardDoc ? (
+              <div className="flex flex-col gap-1.5">
+                <span className="text-[11px] text-[var(--hr-muted)] truncate">
+                  {myIdCardDoc.fileName} · {myIdCardDoc.uploadedAt.slice(0, 16).replace("T", " ")}
+                </span>
+                {myIdCardDoc.mimeType.startsWith("image/") ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={myIdCardDoc.fileDataUrl}
+                    alt="신분증사본"
+                    className="max-h-40 rounded border border-[var(--hr-border)] object-contain bg-[var(--hr-bg-sub)]"
+                  />
+                ) : null}
+              </div>
+            ) : null}
+
+            <label className="hr-btn hr-btn-primary w-full cursor-pointer">
+              <Upload className="w-3.5 h-3.5" />
+              <span>
+                {uploadingDocType === "ID_CARD"
+                  ? "업로드중"
+                  : myIdCardDoc
+                  ? "신분증사본 다시 올리기"
+                  : "신분증사본 촬영·업로드"}
+              </span>
+              <input
+                type="file"
+                accept="image/*,application/pdf"
+                disabled={uploadingDocType !== null}
+                onChange={(e) => {
+                  const f = e.target.files?.[0] ?? null;
+                  e.target.value = "";
+                  void handleUploadEmployeeDoc("ID_CARD", f);
+                }}
+                className="hidden"
+              />
+            </label>
+          </div>
         </section>
       ) : null}
 

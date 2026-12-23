@@ -1,12 +1,12 @@
 {
   "schemaVersion": "1.0.0",
   "targetRoute": "https://www.dragonrpa.co.kr/erp",
-  "specFingerprint": "8e3dc4541d7b66b3",
+  "specFingerprint": "f78dc98338fc364d",
   "summary": {
-    "totalErpFiles": 366,
-    "totalLines": 206606,
-    "totalKB": 11054.1,
-    "godFileCount": 2,
+    "totalErpFiles": 367,
+    "totalLines": 208515,
+    "totalKB": 11144.5,
+    "godFileCount": 3,
     "largeStaticDataCount": 3,
     "highCouplingHubCount": 34,
     "eagerRouteImportCount": 2,
@@ -33,15 +33,15 @@
       "key": "L3_UI_TABS",
       "label": "메뉴 탭 화면 계층",
       "fileCount": 48,
-      "totalLines": 40572,
-      "totalKB": 1664.8
+      "totalLines": 41100,
+      "totalKB": 1687.5
     },
     {
       "key": "L4_UI_SUBMODULES",
       "label": "도메인 하위 패널·모달·타입 계층",
       "fileCount": 109,
-      "totalLines": 57663,
-      "totalKB": 2564.6
+      "totalLines": 58000,
+      "totalKB": 2577.8
     },
     {
       "key": "L5_STATIC_DATA",
@@ -54,8 +54,8 @@
       "key": "L6_API_ROUTES",
       "label": "백엔드 API 라우트 및 집계 엔진 계층",
       "fileCount": 92,
-      "totalLines": 67136,
-      "totalKB": 5255.6
+      "totalLines": 67561,
+      "totalKB": 5272
     },
     {
       "key": "L7_LINKED_ROUTES",
@@ -67,16 +67,16 @@
     {
       "key": "L8_DOMAIN_LIBS",
       "label": "공통 도메인·보안·연동 라이브러리 계층",
-      "fileCount": 60,
-      "totalLines": 22456,
-      "totalKB": 796.5
+      "fileCount": 61,
+      "totalLines": 23068,
+      "totalKB": 834.2
     },
     {
       "key": "L9_DB_RPA_SCRIPTS",
       "label": "DB 스키마·마이그레이션·RPA·명세 스크립트 계층",
       "fileCount": 14,
-      "totalLines": 5835,
-      "totalKB": 260.8
+      "totalLines": 5842,
+      "totalKB": 261.2
     }
   ],
   "files": [
@@ -201,9 +201,9 @@
     },
     {
       "path": "scripts/descriptions/hrStandaloneDescriptions.cjs",
-      "lines": 360,
-      "sizeBytes": 19926,
-      "sizeKB": 19.5,
+      "lines": 367,
+      "sizeBytes": 20336,
+      "sizeKB": 19.9,
       "layer": "L9_DB_RPA_SCRIPTS",
       "layerLabel": "DB 스키마·마이그레이션·RPA·명세 스크립트 계층",
       "menuId": "SPEC_SSOT",
@@ -2952,9 +2952,9 @@
     },
     {
       "path": "src/app/api/hr/bootstrap/route.ts",
-      "lines": 1159,
-      "sizeBytes": 44208,
-      "sizeKB": 43.2,
+      "lines": 1221,
+      "sizeBytes": 46961,
+      "sizeKB": 45.9,
       "layer": "L6_API_ROUTES",
       "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
       "menuId": "HR_SHELL",
@@ -2982,6 +2982,7 @@
         "hr_sa_contract_templates",
         "hr_sa_contracts",
         "hr_sa_departments",
+        "hr_sa_employee_documents",
         "hr_sa_employees",
         "hr_sa_employment_policies",
         "hr_sa_meeting_rooms",
@@ -2999,9 +3000,9 @@
     },
     {
       "path": "src/app/api/hr/contracts/route.ts",
-      "lines": 430,
-      "sizeBytes": 13573,
-      "sizeKB": 13.3,
+      "lines": 793,
+      "sizeBytes": 27606,
+      "sizeKB": 27,
       "layer": "L6_API_ROUTES",
       "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
       "menuId": "HR_CONTRACT_CERT",
@@ -3022,10 +3023,15 @@
       "apiEndpointsCalled": [],
       "dbTables": [
         "hr_sa_certificates",
+        "hr_sa_companies",
         "hr_sa_contract_templates",
         "hr_sa_contracts",
         "hr_sa_departments",
+        "hr_sa_employee_documents",
         "hr_sa_employees",
+        "hr_sa_webauthn_challenges",
+        "hr_sa_webauthn_credentials",
+        "hr_sa_work_locations",
         "hr_sa_work_schedules"
       ],
       "optimizationSignals": [],
@@ -8056,9 +8062,9 @@
     },
     {
       "path": "src/app/hr/components/desktop/DesktopContractCertView.tsx",
-      "lines": 1144,
-      "sizeBytes": 44812,
-      "sizeKB": 43.8,
+      "lines": 1672,
+      "sizeBytes": 68099,
+      "sizeKB": 66.5,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
       "menuId": "HR_CONTRACT_CERT",
@@ -8082,7 +8088,9 @@
         "/api/hr/contracts"
       ],
       "dbTables": [],
-      "optimizationSignals": [],
+      "optimizationSignals": [
+        "GOD_FILE"
+      ],
       "description": "PC 전자계약·증명서 메뉴 뷰. 근로계약서 양식 관리, 대상 구성원 일괄 계약 발송, 캔버스 전자서명 체결 확인 및 재직·경력증명서 발급·A4 인쇄를 제공한다."
     },
     {
@@ -8336,9 +8344,9 @@
     },
     {
       "path": "src/app/hr/components/mobile/MobileDocsAndOrgTab.tsx",
-      "lines": 1037,
-      "sizeBytes": 44832,
-      "sizeKB": 43.8,
+      "lines": 1374,
+      "sizeBytes": 58358,
+      "sizeKB": 57,
       "layer": "L4_UI_SUBMODULES",
       "layerLabel": "도메인 하위 패널·모달·타입 계층",
       "menuId": "HR_MOBILE_PWA",
@@ -8352,7 +8360,8 @@
         "src/app/hr/components/shared/HrSharedUi.tsx",
         "src/lib/hrClientApi.ts",
         "src/lib/hrStandaloneDomain.ts",
-        "src/lib/hrStandaloneTypes.ts"
+        "src/lib/hrStandaloneTypes.ts",
+        "src/lib/hrWebAuthnClient.ts"
       ],
       "importedBy": [
         "src/app/hr/components/mobile/HrMobileAppShell.tsx"
@@ -10648,9 +10657,9 @@
     },
     {
       "path": "src/lib/hrClientApi.ts",
-      "lines": 67,
-      "sizeBytes": 2046,
-      "sizeKB": 2,
+      "lines": 146,
+      "sizeBytes": 4514,
+      "sizeKB": 4.4,
       "layer": "L8_DOMAIN_LIBS",
       "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
       "menuId": "HR_SHARED",
@@ -10658,7 +10667,8 @@
       "exports": [
         "hrApiFetch",
         "exportHrRowsToXlsx",
-        "formatKrCurrency"
+        "formatKrCurrency",
+        "readHrDocumentFileAsDataUrl"
       ],
       "internalImports": [],
       "importedBy": [
@@ -10687,6 +10697,29 @@
         "HIGH_COUPLING_HUB"
       ],
       "description": "독립 인사·근태 클라이언트 fetch 오류 검증 래퍼(hrApiFetch), SheetJS 기반 엑셀(.xlsx) 내보내기(exportHrRowsToXlsx) 및 원화 통화 포맷 함수를 제공하는 유틸 모듈"
+    },
+    {
+      "path": "src/lib/hrContractTemplates.ts",
+      "lines": 447,
+      "sizeBytes": 32788,
+      "sizeKB": 32,
+      "layer": "L8_DOMAIN_LIBS",
+      "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
+      "menuId": "HR_CONTRACTS_CERTS",
+      "counterpart": "src/app/api/hr/contracts/route.ts",
+      "exports": [
+        "OfficialHrContractTemplateDef",
+        "OFFICIAL_HR_CONTRACT_TEMPLATES"
+      ],
+      "internalImports": [],
+      "importedBy": [
+        "src/lib/hrStandaloneSchema.ts"
+      ],
+      "fanIn": 1,
+      "apiEndpointsCalled": [],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "본사 정규직, 매장 정규직(수습), 변경계약서, 파트타임, 일용근로계약서 5종 및 비밀유지서약서(NDA) 1종 표준 양식 본문과 치환 변수를 정의하는 SSOT 모듈"
     },
     {
       "path": "src/lib/hrEmployeeImportService.ts",
@@ -10789,9 +10822,9 @@
     },
     {
       "path": "src/lib/hrStandaloneSchema.ts",
-      "lines": 869,
-      "sizeBytes": 54482,
-      "sizeKB": 53.2,
+      "lines": 910,
+      "sizeBytes": 56692,
+      "sizeKB": 55.4,
       "layer": "L8_DOMAIN_LIBS",
       "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
       "menuId": "HR_SHARED",
@@ -10802,6 +10835,7 @@
         "ensureHrStandaloneSchema"
       ],
       "internalImports": [
+        "src/lib/hrContractTemplates.ts",
         "src/lib/hrStandaloneDomain.ts",
         "src/lib/piiCrypto.ts",
         "src/lib/supabaseErp.ts"
@@ -10833,6 +10867,7 @@
         "hr_sa_contract_templates",
         "hr_sa_contracts",
         "hr_sa_departments",
+        "hr_sa_employee_documents",
         "hr_sa_employees",
         "hr_sa_employment_policies",
         "hr_sa_meeting_rooms",
@@ -10902,9 +10937,9 @@
     },
     {
       "path": "src/lib/hrStandaloneTypes.ts",
-      "lines": 653,
-      "sizeBytes": 16699,
-      "sizeKB": 16.3,
+      "lines": 698,
+      "sizeBytes": 17840,
+      "sizeKB": 17.4,
       "layer": "L8_DOMAIN_LIBS",
       "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
       "menuId": "HR_SHARED",
@@ -10965,6 +11000,11 @@
         "HrApprovalRequest",
         "HrBoardReaderItem",
         "HrBoardPost",
+        "HrEmployeeDocType",
+        "HrEmployeeDocReviewStatus",
+        "HR_EMPLOYEE_DOC_TYPE_LABELS",
+        "HR_EMPLOYEE_DOC_REVIEW_LABELS",
+        "HrEmployeeDocument",
         "HrContractTemplate",
         "HrContractDoc",
         "HrCertificateIssue",
@@ -11035,15 +11075,16 @@
         "src/lib/hrClientApi.ts"
       ],
       "importedBy": [
+        "src/app/hr/components/mobile/MobileDocsAndOrgTab.tsx",
         "src/app/hr/components/mobile/MobilePunchTab.tsx"
       ],
-      "fanIn": 1,
+      "fanIn": 2,
       "apiEndpointsCalled": [
         "/api/hr/webauthn"
       ],
       "dbTables": [],
       "optimizationSignals": [],
-      "description": "삼성 갤럭시 지문 및 애플 아이폰 Face ID·Touch ID 출퇴근 인증을 위한 브라우저 WebAuthn(navigator.credentials) 등록·검증 클라이언트 모듈"
+      "description": "삼성 갤럭시 지문 및 애플 아이폰 Face ID·Touch ID 출퇴근·근로계약 본인확인을 위한 브라우저 WebAuthn(navigator.credentials) 등록·검증 클라이언트 모듈"
     },
     {
       "path": "src/lib/ibkBankParser.ts",

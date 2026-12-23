@@ -29,6 +29,9 @@ import {
   type HrContractTemplate,
   type HrDepartment,
   type HrEmployeeCard,
+  type HrEmployeeDocReviewStatus,
+  type HrEmployeeDocType,
+  type HrEmployeeDocument,
   type HrEmployeePublic,
   type HrEmploymentPolicy,
   type HrEmploymentStatus,
@@ -272,6 +275,7 @@ export async function GET(req: Request) {
       readsRes,
       templatesRes,
       contractsRes,
+      empDocsRes,
       certsRes,
       payrollsRes,
       roomsRes,
@@ -390,6 +394,35 @@ export async function GET(req: Request) {
              LEFT JOIN hr_sa_departments d ON d.id = e.department_id
              WHERE c.employee_id = $1
              ORDER BY c.id DESC`,
+            [meId]
+          ),
+      isManagerOrAdmin
+        ? pool.query(
+            `SELECT
+               doc.*,
+               e.employee_no,
+               e.name AS employee_name,
+               COALESCE(d.name, '미배정') AS department_name,
+               COALESCE(co.name, '') AS company_name
+             FROM hr_sa_employee_documents doc
+             JOIN hr_sa_employees e ON e.id = doc.employee_id
+             LEFT JOIN hr_sa_departments d ON d.id = e.department_id
+             LEFT JOIN hr_sa_companies co ON co.id = e.company_id
+             ORDER BY doc.uploaded_at DESC, doc.id DESC`
+          )
+        : pool.query(
+            `SELECT
+               doc.*,
+               e.employee_no,
+               e.name AS employee_name,
+               COALESCE(d.name, '미배정') AS department_name,
+               COALESCE(co.name, '') AS company_name
+             FROM hr_sa_employee_documents doc
+             JOIN hr_sa_employees e ON e.id = doc.employee_id
+             LEFT JOIN hr_sa_departments d ON d.id = e.department_id
+             LEFT JOIN hr_sa_companies co ON co.id = e.company_id
+             WHERE doc.employee_id = $1
+             ORDER BY doc.uploaded_at DESC, doc.id DESC`,
             [meId]
           ),
       isManagerOrAdmin
@@ -1011,6 +1044,7 @@ export async function GET(req: Request) {
 
     const contractTemplates: HrContractTemplate[] = templatesRes.rows.map((r) => ({
       id: Number(r.id),
+      templateCode: String(r.template_code || ""),
       title: String(r.title || ""),
       contractKind: String(r.contract_kind || "근로계약서"),
       bodyTemplate: String(r.body_template || ""),
@@ -1037,6 +1071,33 @@ export async function GET(req: Request) {
       signerIp: String(r.signer_ip || ""),
       signerUserAgent: String(r.signer_user_agent || ""),
       documentHash: String(r.document_hash || ""),
+      biometricVerified: Boolean(r.biometric_verified),
+      biometricMethod: String(r.biometric_method || ""),
+      biometricDeviceLabel: String(r.biometric_device_label || ""),
+      biometricVerifiedAt: toIsoOrNull(r.biometric_verified_at),
+    }));
+
+    const employeeDocuments: HrEmployeeDocument[] = empDocsRes.rows.map((r) => ({
+      id: Number(r.id),
+      employeeId: Number(r.employee_id),
+      employeeNo: String(r.employee_no || ""),
+      employeeName: String(r.employee_name || ""),
+      departmentName: String(r.department_name || "미배정"),
+      companyName: String(r.company_name || ""),
+      docType: (String(r.doc_type || "BANKBOOK").toUpperCase() === "ID_CARD"
+        ? "ID_CARD"
+        : "BANKBOOK") as HrEmployeeDocType,
+      fileName: String(r.file_name || ""),
+      mimeType: String(r.mime_type || "image/jpeg"),
+      fileSize: Number(r.file_size || 0),
+      fileDataUrl: String(r.file_data_url || ""),
+      bankName: String(r.bank_name || ""),
+      accountNumberMasked: String(r.account_number_masked || ""),
+      reviewStatus: String(r.review_status || "SUBMITTED").toUpperCase() as HrEmployeeDocReviewStatus,
+      reviewNote: String(r.review_note || ""),
+      reviewedByName: String(r.reviewed_by_name || ""),
+      reviewedAt: toIsoOrNull(r.reviewed_at),
+      uploadedAt: toIsoStringRequired(r.uploaded_at),
     }));
 
     const certificates: HrCertificateIssue[] = certsRes.rows.map((r) => ({
@@ -1138,6 +1199,7 @@ export async function GET(req: Request) {
       posts,
       contractTemplates,
       contracts,
+      employeeDocuments,
       certificates,
       payrolls,
       rooms,

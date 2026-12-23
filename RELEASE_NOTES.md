@@ -1,5 +1,18 @@
 # Release Notes
 
+## [v0.6.4.Build.1] - 2026-12-23 11:30
+
+### ✍️ `/hr` 계약 유형별 근로계약서 5종·비밀유지서약서(NDA), 모바일 지문·Face ID 체결 및 통장·신분증 업로드 구현
+- **공식 근로계약서 5종 + 비밀유지서약서(NDA) 1종 양식 SSOT (`src/lib/hrContractTemplates.ts`, `src/lib/hrStandaloneSchema.ts`)**:
+  - `본사 정규직 근로계약서`, `매장 정규직(수습) 근로계약서`, `변경 근로계약서`, `파트타임 근로계약서`, `일용근로계약서`, `비밀유지서약서(NDA)` 6종 양식 멱등 동기화 및 회사·근무지·인적사항·급여·계좌 자동 치환
+- **모바일 지문·Face ID 생체인증 계약 체결 및 입사서류 제출 (`MobileDocsAndOrgTab.tsx`, `/api/hr/contracts`)**:
+  - 계약서 화면 내 WebAuthn 지문·Face ID 즉시 등록 및 1회용 생체 검증 토큰 기반 전자서명 체결 (`biometric_verified`, `biometric_device_label`, `signed_at`, `signer_ip`, SHA-256 `document_hash` 부인방지 증적 영구 저장)
+  - 모바일 `서류제출` 탭에서 `통장사본`(은행·계좌 연동) 및 `신분증사본` 카메라 촬영·이미지/PDF 업로드 (이미지 자동 리사이즈·압축 적용, `hr_sa_employee_documents` 테이블 저장)
+- **PC 유형별 발송(NDA 동시 발송) 및 입사서류 검수 화면 (`DesktopContractCertView.tsx`, `/api/hr/bootstrap`)**:
+  - 계약 유형 필터, `비밀유지서약서(NDA) 함께 동시 발송` 옵션, 체결본 생체 본인확인 증적 표시 및 `입사서류(통장·신분증)` 미리보기·다운로드·확인완료/보완요청 검수 기능 추가
+- **코드 명세 SSOT 동기화 (`docs/CODE_FILE_SPECIFICATION.md`, `docs/code_file_manifest.json`)**:
+  - 대상 367개 파일 1:1 정합성 검증 통과
+
 ## [v0.6.3.Build.4] - 2026-12-23 10:35
 
 ### 🧭 `/hr` 자회사 전체 부서 조회 차단 및 등록 스케줄 기준 접기/펼치기 UI 적용

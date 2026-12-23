@@ -515,8 +515,48 @@ export interface HrBoardPost {
   readers?: HrBoardReaderItem[];
 }
 
+export type HrEmployeeDocType = "BANKBOOK" | "ID_CARD";
+
+export type HrEmployeeDocReviewStatus = "SUBMITTED" | "APPROVED" | "REJECTED";
+
+export const HR_EMPLOYEE_DOC_TYPE_LABELS: Record<HrEmployeeDocType, string> = {
+  BANKBOOK: "통장사본",
+  ID_CARD: "신분증사본",
+};
+
+export const HR_EMPLOYEE_DOC_REVIEW_LABELS: Record<
+  HrEmployeeDocReviewStatus,
+  string
+> = {
+  SUBMITTED: "제출완료",
+  APPROVED: "확인완료",
+  REJECTED: "보완요청",
+};
+
+export interface HrEmployeeDocument {
+  id: number;
+  employeeId: number;
+  employeeNo: string;
+  employeeName: string;
+  departmentName: string;
+  companyName: string;
+  docType: HrEmployeeDocType;
+  fileName: string;
+  mimeType: string;
+  fileSize: number;
+  fileDataUrl: string;
+  bankName: string;
+  accountNumberMasked: string;
+  reviewStatus: HrEmployeeDocReviewStatus;
+  reviewNote: string;
+  reviewedByName: string;
+  reviewedAt: string | null;
+  uploadedAt: string;
+}
+
 export interface HrContractTemplate {
   id: number;
+  templateCode?: string;
   title: string;
   contractKind: string;
   bodyTemplate: string;
@@ -543,6 +583,10 @@ export interface HrContractDoc {
   signerIp: string;
   signerUserAgent?: string;
   documentHash?: string;
+  biometricVerified?: boolean;
+  biometricMethod?: string;
+  biometricDeviceLabel?: string;
+  biometricVerifiedAt?: string | null;
 }
 
 export interface HrCertificateIssue {
@@ -644,6 +688,7 @@ export interface HrBootstrapPayload {
   posts: HrBoardPost[];
   contractTemplates: HrContractTemplate[];
   contracts: HrContractDoc[];
+  employeeDocuments: HrEmployeeDocument[];
   certificates: HrCertificateIssue[];
   payrolls: HrPayrollItem[];
   rooms: HrMeetingRoom[];

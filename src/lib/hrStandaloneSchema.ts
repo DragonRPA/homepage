@@ -7,6 +7,7 @@ import {
   getKstTodayYmd,
   renderContractTemplateBody,
 } from "./hrStandaloneDomain";
+import { OFFICIAL_HR_CONTRACT_TEMPLATES } from "./hrContractTemplates";
 
 /**
  * /hr 독립형 인사·근태 웹앱 전용 PostgreSQL 스키마 및 시드 데이터 초기화 모듈
@@ -403,8 +404,33 @@ async function initSchemaAndSeedInternal(): Promise<void> {
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       );
 
+      ALTER TABLE hr_sa_contract_templates ADD COLUMN IF NOT EXISTS template_code VARCHAR(40) NOT NULL DEFAULT '';
+
       ALTER TABLE hr_sa_contracts ADD COLUMN IF NOT EXISTS signer_user_agent VARCHAR(255) NOT NULL DEFAULT '';
       ALTER TABLE hr_sa_contracts ADD COLUMN IF NOT EXISTS document_hash VARCHAR(64) NOT NULL DEFAULT '';
+      ALTER TABLE hr_sa_contracts ADD COLUMN IF NOT EXISTS biometric_verified BOOLEAN NOT NULL DEFAULT FALSE;
+      ALTER TABLE hr_sa_contracts ADD COLUMN IF NOT EXISTS biometric_method VARCHAR(40) NOT NULL DEFAULT '';
+      ALTER TABLE hr_sa_contracts ADD COLUMN IF NOT EXISTS biometric_device_label VARCHAR(120) NOT NULL DEFAULT '';
+      ALTER TABLE hr_sa_contracts ADD COLUMN IF NOT EXISTS biometric_verified_at TIMESTAMPTZ;
+
+      CREATE TABLE IF NOT EXISTS hr_sa_employee_documents (
+        id SERIAL PRIMARY KEY,
+        employee_id INTEGER NOT NULL REFERENCES hr_sa_employees(id) ON DELETE CASCADE,
+        doc_type VARCHAR(30) NOT NULL,
+        file_name VARCHAR(200) NOT NULL,
+        mime_type VARCHAR(80) NOT NULL DEFAULT 'image/jpeg',
+        file_size INTEGER NOT NULL DEFAULT 0,
+        file_data_url TEXT NOT NULL,
+        bank_name VARCHAR(60) NOT NULL DEFAULT '',
+        account_number_masked VARCHAR(80) NOT NULL DEFAULT '',
+        review_status VARCHAR(20) NOT NULL DEFAULT 'SUBMITTED',
+        review_note VARCHAR(255) NOT NULL DEFAULT '',
+        reviewed_by_name VARCHAR(80) NOT NULL DEFAULT '',
+        reviewed_at TIMESTAMPTZ,
+        uploaded_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        UNIQUE(employee_id, doc_type)
+      );
+      CREATE INDEX IF NOT EXISTS idx_hr_sa_emp_docs_emp ON hr_sa_employee_documents(employee_id);
 
       CREATE TABLE IF NOT EXISTS hr_sa_certificates (
         id SERIAL PRIMARY KEY,
@@ -807,6 +833,21 @@ async function initSchemaAndSeedInternal(): Promise<void> {
             calc.deductionTotal,
             calc.netPay,
           ]
+        );
+      }
+    }
+
+    // 공식 근로계약서 5종 + 비밀유지서약서(NDA) 1종 멱등 동기화
+    for (const tpl of OFFICIAL_HR_CONTRACT_TEMPLATES) {
+      const exists = await client.query<{ id: number }>(
+        `SELECT id FROM hr_sa_contract_templates WHERE template_code = $1 LIMIT 1`,
+        [tpl.templateCode]
+      );
+      if (exists.rows.length === 0) {
+        await client.query(
+          `INSERT INTO hr_sa_contract_templates (template_code, title, contract_kind, body_template)
+           VALUES ($1, $2, $3, $4)`,
+          [tpl.templateCode, tpl.title, tpl.contractKind, tpl.bodyTemplate]
         );
       }
     }

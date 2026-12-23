@@ -1,16 +1,25 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { Award, CheckCircle2, Edit3, FileSignature, Printer, Send, X } from "lucide-react";
-import { formatKrCurrency, hrApiFetch } from "@/lib/hrClientApi";
+import { Award, CheckCircle2, Download, Edit3, FileCheck2, FileSignature, Fingerprint, Printer, Send, Trash2, Upload, X } from "lucide-react";
+import {
+  formatKrCurrency,
+  hrApiFetch,
+  readHrDocumentFileAsDataUrl,
+} from "@/lib/hrClientApi";
 import { getKstTodayYmd } from "@/lib/hrStandaloneDomain";
 import {
   HR_CERTIFICATE_TYPE_LABELS,
   HR_CONTRACT_STATUS_LABELS,
+  HR_EMPLOYEE_DOC_REVIEW_LABELS,
+  HR_EMPLOYEE_DOC_TYPE_LABELS,
   type HrCertificateIssue,
   type HrCertificateType,
   type HrContractDoc,
   type HrContractStatus,
+  type HrEmployeeDocReviewStatus,
+  type HrEmployeeDocType,
+  type HrEmployeeDocument,
 } from "@/lib/hrStandaloneTypes";
 import { HrBadge, HrField, HrSignatureCanvas } from "../shared/HrSharedUi";
 import type { HrDesktopViewProps } from "./DesktopAttendanceLedgerView";
@@ -24,10 +33,11 @@ export function DesktopContractCertView({
   const isManagerOrAdmin =
     data.user.roleCode === "ADMIN" || data.user.roleCode === "MANAGER";
 
-  const [subTab, setSubTab] = useState<"CONTRACT" | "CERT">("CONTRACT");
+  const [subTab, setSubTab] = useState<"CONTRACT" | "ONBOARDING_DOCS" | "CERT">("CONTRACT");
   const [busy, setBusy] = useState(false);
 
-  // 서브탭 1: 전자 근로계약서 상태
+  // 서브탭 1: 전자 근로계약서·서약서 상태
+  const [contractKindFilter, setContractKindFilter] = useState<string>("ALL");
   const [contractStatusFilter, setContractStatusFilter] = useState<
     "ALL" | HrContractStatus
   >("ALL");
@@ -52,7 +62,21 @@ export function DesktopContractCertView({
   const [issueTitle, setIssueTitle] = useState("");
   const [issueStartDate, setIssueStartDate] = useState(() => getKstTodayYmd());
   const [issueEndDate, setIssueEndDate] = useState("기한의 정함 없음");
+  const [issueAlsoNda, setIssueAlsoNda] = useState<boolean>(true);
   const [issueEmpIds, setIssueEmpIds] = useState<number[]>([]);
+
+  // 서브탭 2: 입사서류(통장사본·신분증사본) 상태
+  const [docTypeFilter, setDocTypeFilter] = useState<"ALL" | HrEmployeeDocType>("ALL");
+  const [docStatusFilter, setDocStatusFilter] = useState<"ALL" | HrEmployeeDocReviewStatus>("ALL");
+  const [docKeyword, setDocKeyword] = useState("");
+  const [selectedDocId, setSelectedDocId] = useState<number | null>(
+    data.employeeDocuments?.[0]?.id ?? null
+  );
+  const [docReviewNote, setDocReviewNote] = useState("");
+  const [uploadTargetEmpId, setUploadTargetEmpId] = useState<number>(data.user.id);
+  const [uploadDocType, setUploadDocType] = useState<HrEmployeeDocType>("BANKBOOK");
+  const [uploadBankName, setUploadBankName] = useState("");
+  const [uploadBankAccount, setUploadBankAccount] = useState("");
 
   // 서브탭 2: 재직·경력증명서 발급 상태
   const [certTypeFilter, setCertTypeFilter] = useState<
@@ -67,9 +91,23 @@ export function DesktopContractCertView({
     data.certificates[0]?.id ?? null
   );
 
+  const contractKinds = useMemo(() => {
+    const set = new Set<string>();
+    for (const t of data.contractTemplates) {
+      if (t.contractKind) set.add(t.contractKind);
+    }
+    for (const c of data.contracts) {
+      if (c.contractKind) set.add(c.contractKind);
+    }
+    return Array.from(set);
+  }, [data.contractTemplates, data.contracts]);
+
   const filteredContracts = useMemo(() => {
     const kw = contractKeyword.trim().toLowerCase();
     return data.contracts.filter((c) => {
+      if (contractKindFilter !== "ALL" && c.contractKind !== contractKindFilter) {
+        return false;
+      }
       if (
         contractStatusFilter !== "ALL" &&
         c.status !== contractStatusFilter
@@ -77,12 +115,50 @@ export function DesktopContractCertView({
         return false;
       }
       if (kw) {
-        const hay = `${c.employeeName} ${c.employeeNo} ${c.departmentName} ${c.title}`.toLowerCase();
+        const hay = `${c.employeeName} ${c.employeeNo} ${c.departmentName} ${c.title} ${c.contractKind}`.toLowerCase();
         if (!hay.includes(kw)) return false;
       }
       return true;
     });
-  }, [data.contracts, contractStatusFilter, contractKeyword]);
+  }, [data.contracts, contractKindFilter, contractStatusFilter, contractKeyword]);
+
+  const filteredEmployeeDocs = useMemo(() => {
+    const kw = docKeyword.trim().toLowerCase();
+    return (data.employeeDocuments || []).filter((doc) => {
+      if (docTypeFilter !== "ALL" && doc.docType !== docTypeFilter) {
+        return false;
+      }
+      if (docStatusFilter !== "ALL" && doc.reviewStatus !== docStatusFilter) {
+        return false;
+      }
+      if (kw) {
+        const hay = `${doc.employeeName} ${doc.employeeNo} ${doc.departmentName} ${doc.companyName} ${doc.fileName}`.toLowerCase();
+        if (!hay.includes(kw)) return false;
+      }
+      return true;
+    });
+  }, [data.employeeDocuments, docTypeFilter, docStatusFilter, docKeyword]);
+
+  const selectedDoc: HrEmployeeDocument | null = useMemo(() => {
+    if (filteredEmployeeDocs.length === 0) return null;
+    return (
+      filteredEmployeeDocs.find((d) => d.id === selectedDocId) ||
+      filteredEmployeeDocs[0]
+    );
+  }, [filteredEmployeeDocs, selectedDocId]);
+
+  const docAudit = useMemo(() => {
+    const total = filteredEmployeeDocs.length;
+    let approved = 0;
+    let submitted = 0;
+    let rejected = 0;
+    for (const d of filteredEmployeeDocs) {
+      if (d.reviewStatus === "APPROVED") approved += 1;
+      else if (d.reviewStatus === "REJECTED") rejected += 1;
+      else submitted += 1;
+    }
+    return { total, approved, submitted, rejected };
+  }, [filteredEmployeeDocs]);
 
   const selectedContract: HrContractDoc | null = useMemo(() => {
     if (filteredContracts.length === 0) return null;
@@ -226,11 +302,12 @@ export function DesktopContractCertView({
             title: issueTitle.trim(),
             contractStartDate: issueStartDate,
             contractEndDate: issueEndDate.trim() || "기한의 정함 없음",
+            alsoIssueNda: issueAlsoNda,
           }),
         }
       );
       setIssueModalOpen(false);
-      onNotify(`${res.issuedCount}건 전자계약서가 발송되었습니다.`);
+      onNotify(`${res.issuedCount}건 전자계약서·서약서가 발송되었습니다.`);
       await onRefresh();
     } catch (err) {
       onError(err instanceof Error ? err.message : "계약서 발송에 실패했습니다.");
@@ -261,6 +338,88 @@ export function DesktopContractCertView({
       await onRefresh();
     } catch (err) {
       onError(err instanceof Error ? err.message : "전자서명 체결에 실패했습니다.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleUploadPcEmployeeDoc = async (file: File | null) => {
+    if (!file || busy) return;
+    setBusy(true);
+    try {
+      const parsed = await readHrDocumentFileAsDataUrl(file);
+      const res = await hrApiFetch<{ success: true; id: number }>(
+        "/api/hr/contracts",
+        {
+          method: "POST",
+          body: JSON.stringify({
+            action: "UPLOAD_EMPLOYEE_DOC",
+            employeeId: isManagerOrAdmin ? uploadTargetEmpId : data.user.id,
+            docType: uploadDocType,
+            fileName: parsed.fileName,
+            mimeType: parsed.mimeType,
+            fileDataUrl: parsed.fileDataUrl,
+            bankName: uploadDocType === "BANKBOOK" ? uploadBankName.trim() : "",
+            accountNumberMasked:
+              uploadDocType === "BANKBOOK" ? uploadBankAccount.trim() : "",
+          }),
+        }
+      );
+      setSelectedDocId(res.id);
+      onNotify(`${HR_EMPLOYEE_DOC_TYPE_LABELS[uploadDocType]} 업로드 완료`);
+      await onRefresh();
+    } catch (err) {
+      onError(err instanceof Error ? err.message : "입사서류 업로드 실패");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleReviewEmployeeDoc = async (
+    docId: number,
+    reviewStatus: "APPROVED" | "REJECTED"
+  ) => {
+    if (!isManagerOrAdmin || busy) return;
+    setBusy(true);
+    try {
+      await hrApiFetch("/api/hr/contracts", {
+        method: "POST",
+        body: JSON.stringify({
+          action: "REVIEW_EMPLOYEE_DOC",
+          id: docId,
+          reviewStatus,
+          reviewNote: docReviewNote.trim(),
+        }),
+      });
+      setDocReviewNote("");
+      onNotify(
+        reviewStatus === "APPROVED"
+          ? "입사서류 확인완료 처리되었습니다."
+          : "입사서류 보완요청 처리되었습니다."
+      );
+      await onRefresh();
+    } catch (err) {
+      onError(err instanceof Error ? err.message : "검수 처리 실패");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleDeleteEmployeeDoc = async (docId: number) => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      await hrApiFetch("/api/hr/contracts", {
+        method: "POST",
+        body: JSON.stringify({
+          action: "DELETE_EMPLOYEE_DOC",
+          id: docId,
+        }),
+      });
+      onNotify("입사서류가 삭제되었습니다.");
+      await onRefresh();
+    } catch (err) {
+      onError(err instanceof Error ? err.message : "서류 삭제 실패");
     } finally {
       setBusy(false);
     }
@@ -316,7 +475,17 @@ export function DesktopContractCertView({
           }`}
         >
           <FileSignature className="w-3.5 h-3.5" />
-          <span>전자 근로계약서 관리</span>
+          <span>전자 근로계약서·서약서</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setSubTab("ONBOARDING_DOCS")}
+          className={`hr-btn ${
+            subTab === "ONBOARDING_DOCS" ? "hr-btn-primary" : ""
+          }`}
+        >
+          <FileCheck2 className="w-3.5 h-3.5" />
+          <span>입사서류(통장·신분증)</span>
         </button>
         <button
           type="button"
@@ -333,6 +502,21 @@ export function DesktopContractCertView({
           {/* 1. 좌상단 필터 + 2. 우상단 양식편집·일괄발송 */}
           <div className="hr-no-print hr-panel p-3 flex flex-wrap items-end justify-between gap-3">
             <div className="flex flex-wrap items-end gap-2.5">
+              <HrField label="계약 유형">
+                <select
+                  value={contractKindFilter}
+                  onChange={(e) => setContractKindFilter(e.target.value)}
+                  className="hr-select w-40"
+                >
+                  <option value="ALL">전체 유형</option>
+                  {contractKinds.map((kind) => (
+                    <option key={kind} value={kind}>
+                      {kind}
+                    </option>
+                  ))}
+                </select>
+              </HrField>
+
               <HrField label="체결상태">
                 <select
                   value={contractStatusFilter}
@@ -497,6 +681,15 @@ export function DesktopContractCertView({
                           <span className="font-bold text-[var(--hr-success)] whitespace-nowrap">
                             전자서명 체결 완료 (부인방지 증적 저장됨)
                           </span>
+                          {selectedContract.biometricVerified ? (
+                            <span className="inline-flex items-center gap-1 font-bold text-[var(--hr-accent)] whitespace-nowrap">
+                              <Fingerprint className="w-3.5 h-3.5 shrink-0" />
+                              <span>
+                                생체 본인확인: 지문·Face ID (
+                                {selectedContract.biometricDeviceLabel || "등록 단말"})
+                              </span>
+                            </span>
+                          ) : null}
                           <span className="font-mono text-[var(--hr-ink-sub)] whitespace-nowrap">
                             서명 타임스탬프:{" "}
                             {selectedContract.signedAt
@@ -568,6 +761,329 @@ export function DesktopContractCertView({
                   <span>전자서명 체결 확정</span>
                 </button>
               ) : null}
+            </div>
+          </div>
+        </>
+      ) : subTab === "ONBOARDING_DOCS" ? (
+        <>
+          {/* 서브탭 2: 입사서류(통장사본·신분증사본) 관리 */}
+          <div className="hr-no-print hr-panel p-3 flex flex-wrap items-end justify-between gap-3">
+            <div className="flex flex-wrap items-end gap-2.5">
+              <HrField label="서류 구분">
+                <select
+                  value={docTypeFilter}
+                  onChange={(e) =>
+                    setDocTypeFilter(e.target.value as "ALL" | HrEmployeeDocType)
+                  }
+                  className="hr-select w-36"
+                >
+                  <option value="ALL">전체</option>
+                  <option value="BANKBOOK">통장사본</option>
+                  <option value="ID_CARD">신분증사본</option>
+                </select>
+              </HrField>
+
+              <HrField label="검수 상태">
+                <select
+                  value={docStatusFilter}
+                  onChange={(e) =>
+                    setDocStatusFilter(
+                      e.target.value as "ALL" | HrEmployeeDocReviewStatus
+                    )
+                  }
+                  className="hr-select w-36"
+                >
+                  <option value="ALL">전체</option>
+                  <option value="SUBMITTED">제출완료</option>
+                  <option value="APPROVED">확인완료</option>
+                  <option value="REJECTED">보완요청</option>
+                </select>
+              </HrField>
+
+              <HrField label="검색어">
+                <input
+                  type="text"
+                  value={docKeyword}
+                  onChange={(e) => setDocKeyword(e.target.value)}
+                  className="hr-input w-48"
+                />
+              </HrField>
+            </div>
+
+            <div className="flex flex-wrap items-end gap-2">
+              {isManagerOrAdmin ? (
+                <HrField label="대상 구성원">
+                  <select
+                    value={uploadTargetEmpId}
+                    onChange={(e) => setUploadTargetEmpId(Number(e.target.value))}
+                    className="hr-select w-40"
+                  >
+                    {data.directory.map((emp) => (
+                      <option key={emp.id} value={emp.id}>
+                        {emp.name} ({emp.departmentName})
+                      </option>
+                    ))}
+                  </select>
+                </HrField>
+              ) : null}
+
+              <HrField label="업로드 서류">
+                <select
+                  value={uploadDocType}
+                  onChange={(e) =>
+                    setUploadDocType(e.target.value as HrEmployeeDocType)
+                  }
+                  className="hr-select w-32"
+                >
+                  <option value="BANKBOOK">통장사본</option>
+                  <option value="ID_CARD">신분증사본</option>
+                </select>
+              </HrField>
+
+              {uploadDocType === "BANKBOOK" ? (
+                <>
+                  <HrField label="은행명">
+                    <input
+                      type="text"
+                      value={uploadBankName}
+                      onChange={(e) => setUploadBankName(e.target.value)}
+                      className="hr-input w-28"
+                    />
+                  </HrField>
+                  <HrField label="계좌번호">
+                    <input
+                      type="text"
+                      value={uploadBankAccount}
+                      onChange={(e) => setUploadBankAccount(e.target.value)}
+                      className="hr-input w-40"
+                    />
+                  </HrField>
+                </>
+              ) : null}
+
+              <label className="hr-btn hr-btn-primary cursor-pointer">
+                <Upload className="w-3.5 h-3.5" />
+                <span>서류 업로드</span>
+                <input
+                  type="file"
+                  accept="image/*,application/pdf"
+                  disabled={busy}
+                  onChange={(e) => {
+                    const f = e.target.files?.[0] ?? null;
+                    e.target.value = "";
+                    void handleUploadPcEmployeeDoc(f);
+                  }}
+                  className="hidden"
+                />
+              </label>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 xl:grid-cols-12 gap-3 flex-1 min-h-[430px]">
+            <div className="xl:col-span-6 hr-grid-wrap">
+              <table className="hr-grid">
+                <thead>
+                  <tr>
+                    <th>조치</th>
+                    <th>서류구분</th>
+                    <th>검수상태</th>
+                    <th>성명</th>
+                    <th>소속</th>
+                    <th>파일명</th>
+                    <th>제출일시</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredEmployeeDocs.length === 0 ? (
+                    <tr>
+                      <td
+                        colSpan={7}
+                        className="text-center text-[var(--hr-ink-muted)]"
+                      >
+                        제출된 입사서류가 없습니다.
+                      </td>
+                    </tr>
+                  ) : (
+                    filteredEmployeeDocs.map((doc) => {
+                      const isSel = selectedDoc?.id === doc.id;
+                      const stTone =
+                        doc.reviewStatus === "APPROVED"
+                          ? "success"
+                          : doc.reviewStatus === "REJECTED"
+                          ? "alert"
+                          : "accent";
+                      return (
+                        <tr
+                          key={doc.id}
+                          onClick={() => {
+                            setSelectedDocId(doc.id);
+                            setDocReviewNote(doc.reviewNote || "");
+                          }}
+                          className={
+                            isSel
+                              ? "!bg-[var(--hr-primary-tint)] cursor-pointer"
+                              : "cursor-pointer"
+                          }
+                        >
+                          <td>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setSelectedDocId(doc.id);
+                                setDocReviewNote(doc.reviewNote || "");
+                              }}
+                              className={`hr-btn hr-btn-sm ${
+                                isSel ? "hr-btn-primary" : ""
+                              }`}
+                            >
+                              열람
+                            </button>
+                          </td>
+                          <td>
+                            <HrBadge
+                              label={HR_EMPLOYEE_DOC_TYPE_LABELS[doc.docType]}
+                              tone="neutral"
+                            />
+                          </td>
+                          <td>
+                            <HrBadge
+                              label={HR_EMPLOYEE_DOC_REVIEW_LABELS[doc.reviewStatus]}
+                              tone={stTone}
+                            />
+                          </td>
+                          <td className="font-bold">{doc.employeeName}</td>
+                          <td>{doc.departmentName}</td>
+                          <td className="truncate max-w-[160px]" title={doc.fileName}>
+                            {doc.fileName}
+                          </td>
+                          <td className="font-mono">
+                            {doc.uploadedAt.slice(0, 16).replace("T", " ")}
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            {/* 우측 입사서류 미리보기 및 검수 */}
+            <div className="xl:col-span-6 hr-panel p-4 flex flex-col justify-between gap-3">
+              {!selectedDoc ? (
+                <div className="flex-1 flex items-center justify-center text-xs text-[var(--hr-ink-muted)]">
+                  좌측 목록에서 서류를 선택하십시오.
+                </div>
+              ) : (
+                <>
+                  <div className="flex flex-col gap-3">
+                    <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[var(--hr-border)]">
+                      <span className="text-sm font-bold truncate">
+                        [{HR_EMPLOYEE_DOC_TYPE_LABELS[selectedDoc.docType]}]{" "}
+                        {selectedDoc.employeeName} ({selectedDoc.employeeNo})
+                      </span>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <a
+                          href={selectedDoc.fileDataUrl}
+                          download={selectedDoc.fileName}
+                          className="hr-btn hr-btn-sm"
+                        >
+                          <Download className="w-3.5 h-3.5" />
+                          <span>다운로드</span>
+                        </a>
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => void handleDeleteEmployeeDoc(selectedDoc.id)}
+                          className="hr-btn hr-btn-sm"
+                        >
+                          <Trash2 className="w-3.5 h-3.5 text-[var(--hr-danger)]" />
+                          <span>삭제</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2 text-xs hr-subbar p-2.5">
+                      <span>소속: {selectedDoc.companyName} {selectedDoc.departmentName}</span>
+                      <span>파일: {selectedDoc.fileName}</span>
+                      {selectedDoc.docType === "BANKBOOK" ? (
+                        <>
+                          <span>급여은행: {selectedDoc.bankName || "-"}</span>
+                          <span>계좌번호: {selectedDoc.accountNumberMasked || "-"}</span>
+                        </>
+                      ) : null}
+                      <span>
+                        검수상태: {HR_EMPLOYEE_DOC_REVIEW_LABELS[selectedDoc.reviewStatus]}
+                        {selectedDoc.reviewedByName ? ` (${selectedDoc.reviewedByName})` : ""}
+                      </span>
+                      <span>
+                        제출일시: {selectedDoc.uploadedAt.slice(0, 16).replace("T", " ")}
+                      </span>
+                    </div>
+
+                    <div className="border border-[var(--hr-border)] rounded bg-[var(--hr-bg-sub)] p-2 flex items-center justify-center min-h-[240px] max-h-[360px] overflow-auto">
+                      {selectedDoc.mimeType.startsWith("image/") ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={selectedDoc.fileDataUrl}
+                          alt={selectedDoc.fileName}
+                          className="max-h-[340px] object-contain"
+                        />
+                      ) : (
+                        <iframe
+                          src={selectedDoc.fileDataUrl}
+                          title={selectedDoc.fileName}
+                          className="w-full h-[340px] border-0"
+                        />
+                      )}
+                    </div>
+                  </div>
+
+                  {isManagerOrAdmin ? (
+                    <div className="pt-2.5 border-t border-[var(--hr-border)] flex flex-wrap items-end justify-between gap-2">
+                      <HrField label="검수 메모" className="flex-1 min-w-[200px]">
+                        <input
+                          type="text"
+                          value={docReviewNote}
+                          onChange={(e) => setDocReviewNote(e.target.value)}
+                          placeholder="보완요청 사유 등"
+                          className="hr-input w-full"
+                        />
+                      </HrField>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() =>
+                            void handleReviewEmployeeDoc(selectedDoc.id, "REJECTED")
+                          }
+                          className="hr-btn"
+                        >
+                          <span>보완요청</span>
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() =>
+                            void handleReviewEmployeeDoc(selectedDoc.id, "APPROVED")
+                          }
+                          className="hr-btn hr-btn-success"
+                        >
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          <span>확인완료</span>
+                        </button>
+                      </div>
+                    </div>
+                  ) : null}
+                </>
+              )}
+            </div>
+          </div>
+
+          <div className="hr-no-print hr-audit-bar">
+            <div className="whitespace-nowrap">
+              입사서류 {docAudit.total}건 = 확인완료 {docAudit.approved}건 + 제출완료{" "}
+              {docAudit.submitted}건 + 보완요청 {docAudit.rejected}건
             </div>
           </div>
         </>
@@ -1007,7 +1523,7 @@ export function DesktopContractCertView({
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <HrField label="적용 계약서 양식" required>
+              <HrField label="적용 계약서·서약서 유형" required>
                 <select
                   value={issueTplId}
                   onChange={(e) => {
@@ -1022,13 +1538,13 @@ export function DesktopContractCertView({
                 >
                   {data.contractTemplates.map((t) => (
                     <option key={t.id} value={t.id}>
-                      {t.title}
+                      [{t.contractKind}] {t.title}
                     </option>
                   ))}
                 </select>
               </HrField>
 
-              <HrField label="발송 계약서 제목" required>
+              <HrField label="발송 문서 제목" required>
                 <input
                   type="text"
                   value={issueTitle}
@@ -1055,6 +1571,18 @@ export function DesktopContractCertView({
                 />
               </HrField>
             </div>
+
+            {data.contractTemplates.find((t) => t.id === issueTplId)?.contractKind !==
+            "비밀유지서약서" ? (
+              <label className="inline-flex items-center gap-2 text-xs font-bold text-[var(--hr-ink)] cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={issueAlsoNda}
+                  onChange={(e) => setIssueAlsoNda(e.target.checked)}
+                />
+                <span>비밀유지서약서(NDA) 함께 동시 발송</span>
+              </label>
+            ) : null}
 
             <div className="hr-grid-wrap max-h-56">
               <table className="hr-grid">

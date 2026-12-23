@@ -64,3 +64,82 @@ export function formatKrCurrency(amount: number | null | undefined): string {
   const n = Number(amount || 0);
   return `₩${Math.round(n).toLocaleString("ko-KR")}`;
 }
+
+/**
+ * 입사서류(통장사본·신분증사본) 이미지/PDF 파일을 Data URL로 변환한다.
+ * - 스마트폰 고해상도 사진은 최대 1280px JPEG(0.82)로 자동 압축해 전송한다.
+ */
+export async function readHrDocumentFileAsDataUrl(file: File): Promise<{
+  fileName: string;
+  mimeType: string;
+  fileDataUrl: string;
+}> {
+  const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+  const isImage = file.type.startsWith("image/");
+
+  if (!isPdf && !isImage) {
+    throw new Error("이미지(JPG/PNG/WEBP) 또는 PDF 파일만 선택할 수 있습니다.");
+  }
+
+  if (isPdf) {
+    if (file.size > 3.5 * 1024 * 1024) {
+      throw new Error("PDF 파일은 3.5MB 이하만 업로드할 수 있습니다.");
+    }
+    const dataUrl = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ""));
+      reader.onerror = () => reject(new Error("파일 읽기에 실패했습니다."));
+      reader.readAsDataURL(file);
+    });
+    return {
+      fileName: file.name,
+      mimeType: "application/pdf",
+      fileDataUrl: dataUrl,
+    };
+  }
+
+  const rawDataUrl = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ""));
+    reader.onerror = () => reject(new Error("이미지 읽기에 실패했습니다."));
+    reader.readAsDataURL(file);
+  });
+
+  const compressed = await new Promise<string>((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      const maxDim = 1280;
+      let w = img.width;
+      let h = img.height;
+      if (w > maxDim || h > maxDim) {
+        if (w >= h) {
+          h = Math.round((h * maxDim) / w);
+          w = maxDim;
+        } else {
+          w = Math.round((w * maxDim) / h);
+          h = maxDim;
+        }
+      }
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        resolve(rawDataUrl);
+        return;
+      }
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(img, 0, 0, w, h);
+      resolve(canvas.toDataURL("image/jpeg", 0.82));
+    };
+    img.onerror = () => resolve(rawDataUrl);
+    img.src = rawDataUrl;
+  });
+
+  return {
+    fileName: file.name,
+    mimeType: "image/jpeg",
+    fileDataUrl: compressed,
+  };
+}

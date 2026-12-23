@@ -622,8 +622,8 @@ export async function POST(req: Request) {
       if (rawDocType === "BANKBOOK" && (bankName || accountNumberMasked)) {
         await pool.query(
           `UPDATE hr_sa_employees
-           SET bank_name = CASE WHEN $2 <> '' THEN $2 ELSE bank_name END,
-               bank_account_masked = CASE WHEN $3 <> '' THEN $3 ELSE bank_account_masked END
+           SET bank_name = COALESCE(NULLIF($2::text, ''), bank_name),
+               bank_account_masked = COALESCE(NULLIF($3::text, ''), bank_account_masked)
            WHERE id = $1`,
           [targetEmployeeId, bankName, accountNumberMasked]
         );

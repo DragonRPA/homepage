@@ -416,7 +416,7 @@ export async function POST(req: Request) {
       if (!id || !name) return fail("규정 ID와 규정명이 필요합니다.");
       const upd = await pool.query(
         `UPDATE hr_sa_regulations
-         SET name = $2, category = COALESCE(NULLIF($3,''), category), updated_at = NOW()
+         SET name = $2, category = COALESCE(NULLIF($3::text, ''), category), updated_at = NOW()
          WHERE id = $1 AND is_deleted = FALSE RETURNING id`,
         [id, name, category]
       );
@@ -638,9 +638,16 @@ export async function POST(req: Request) {
         const vIns = await client.query(
           `INSERT INTO hr_sa_regulation_versions
              (regulation_id, version_no, status, effective_date, revision_note, created_by, published_at)
-           VALUES ($1, 1, $2, $3, $4, $5, CASE WHEN $2 = 'CURRENT' THEN NOW() ELSE NULL END)
+           VALUES ($1, 1, $2, $3, $4, $5, $6::timestamptz)
            RETURNING id`,
-          [regId, vStatus, effectiveDate, revisionNote || "제정 (엑셀 업로드)", me.name]
+          [
+            regId,
+            vStatus,
+            effectiveDate,
+            revisionNote || "제정 (엑셀 업로드)",
+            me.name,
+            publishNow ? new Date().toISOString() : null,
+          ]
         );
         const versionId = Number(vIns.rows[0].id);
         await insertClauses(client, versionId, normalizedClauses);
@@ -690,8 +697,8 @@ export async function POST(req: Request) {
         } else {
           await client.query(
             `UPDATE hr_sa_regulation_versions
-             SET effective_date = CASE WHEN $2 <> '' THEN $2 ELSE effective_date END,
-                 revision_note = CASE WHEN $3 <> '' THEN $3 ELSE revision_note END
+             SET effective_date = COALESCE(NULLIF($2::text, ''), effective_date),
+                 revision_note = COALESCE(NULLIF($3::text, ''), revision_note)
              WHERE id = $1`,
             [versionId, effectiveDate, revisionNote]
           );

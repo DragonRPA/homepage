@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0.0",
   "targetRoute": "https://www.dragonrpa.co.kr/erp",
-  "specFingerprint": "fc6f39a33e3e961b",
+  "specFingerprint": "39f34cbe3dca327d",
   "summary": {
     "totalErpFiles": 376,
-    "totalLines": 213223,
-    "totalKB": 11311.5,
+    "totalLines": 213231,
+    "totalKB": 11311.6,
     "godFileCount": 3,
     "largeStaticDataCount": 3,
     "highCouplingHubCount": 34,
@@ -54,8 +54,8 @@
       "key": "L6_API_ROUTES",
       "label": "백엔드 API 라우트 및 집계 엔진 계층",
       "fileCount": 93,
-      "totalLines": 68394,
-      "totalKB": 5305.1
+      "totalLines": 68402,
+      "totalKB": 5305.2
     },
     {
       "key": "L7_LINKED_ROUTES",
@@ -2804,7 +2804,7 @@
     {
       "path": "src/app/api/hr/attendance/route.ts",
       "lines": 1048,
-      "sizeBytes": 35080,
+      "sizeBytes": 35076,
       "sizeKB": 34.3,
       "layer": "L6_API_ROUTES",
       "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
@@ -3001,7 +3001,7 @@
     {
       "path": "src/app/api/hr/contracts/route.ts",
       "lines": 793,
-      "sizeBytes": 27606,
+      "sizeBytes": 27598,
       "sizeKB": 27,
       "layer": "L6_API_ROUTES",
       "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
@@ -3139,9 +3139,9 @@
     },
     {
       "path": "src/app/api/hr/regulations/route.ts",
-      "lines": 738,
-      "sizeBytes": 30702,
-      "sizeKB": 30,
+      "lines": 745,
+      "sizeBytes": 30798,
+      "sizeKB": 30.1,
       "layer": "L6_API_ROUTES",
       "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
       "menuId": "HR_REGULATION",
@@ -3174,8 +3174,8 @@
     },
     {
       "path": "src/app/api/hr/requests/route.ts",
-      "lines": 310,
-      "sizeBytes": 9336,
+      "lines": 311,
+      "sizeBytes": 9359,
       "sizeKB": 9.1,
       "layer": "L6_API_ROUTES",
       "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",

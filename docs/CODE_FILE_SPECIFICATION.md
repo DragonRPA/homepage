@@ -4,8 +4,8 @@
 > 본 문서는 전사 시스템 개발 표준 헌장 **1.5조** 및 **카테고리 XV(15.1~15.5조)**에 따라 TypeScript AST 분석 엔진(`scripts/generate_code_file_spec.cjs`)과 기능 설명 사전(`scripts/code_file_descriptions.cjs`)으로 생성되는 단일 진실의 원천(SSOT)이다.
 
 - **대상 서비스**: `https://www.dragonrpa.co.kr/erp` (드래곤알피에이 통합 ERP & 그룹웨어 웹앱)
-- **스키마 버전 / 무결성 지문**: `v1.0.0` / `fc6f39a33e3e961b`
-- **총 구성 코드 파일**: **376개** (213,223줄, 11,311.5 KB)
+- **스키마 버전 / 무결성 지문**: `v1.0.0` / `39f34cbe3dca327d`
+- **총 구성 코드 파일**: **376개** (213,231줄, 11,311.6 KB)
 - **기계 판독 매니페스트**: [code_file_manifest.json](file:///D:/01.AntiGravity/www.dragonrpa.co.kr/docs/code_file_manifest.json)
 - **비대상 경계**: 동일 저장소 내 공식 홈페이지·스토어·스케치 릴레이·배포 정리 파일(47개)은 부록 B에 분리 명시한다.
 
@@ -22,11 +22,11 @@
 | `L3_UI_TABS` | 메뉴 탭 화면 계층 | src/app/erp/components/*Tab.tsx | 49 | 42,562 | 1,740.7 | L551 |
 | `L4_UI_SUBMODULES` | 도메인 하위 패널·모달·타입 계층 | src/app/erp/components/<domain>/* | 111 | 58,979 | 2,611.6 | L947 |
 | `L5_STATIC_DATA` | 회계기준 정적 데이터 계층 | src/app/erp/data/* | 6 | 2,170 | 140.1 | L1839 |
-| `L6_API_ROUTES` | 백엔드 API 라우트 및 집계 엔진 계층 | src/app/api/erp/** | 93 | 68,394 | 5,305.1 | L1891 |
+| `L6_API_ROUTES` | 백엔드 API 라우트 및 집계 엔진 계층 | src/app/api/erp/** | 93 | 68,402 | 5,305.2 | L1891 |
 | `L7_LINKED_ROUTES` | 외부 공유·주주명부 연계 라우트 계층 | src/app/share/** · src/app/shareholder-registry/** | 6 | 1,650 | 65 | L2639 |
 | `L8_DOMAIN_LIBS` | 공통 도메인·보안·연동 라이브러리 계층 | src/lib/* · src/types/* | 65 | 24,281 | 872.9 | L2691 |
 | `L9_DB_RPA_SCRIPTS` | DB 스키마·마이그레이션·RPA·명세 스크립트 계층 | schema.sql · scripts/*.cjs | 14 | 5,905 | 264.7 | L3215 |
-| **합계** | **전체 9개 계층** | **`/erp` 종단 의존성 범위 전수** | **376** | **213,223** | **11,311.5** | **L285** |
+| **합계** | **전체 9개 계층** | **`/erp` 종단 의존성 범위 전수** | **376** | **213,231** | **11,311.6** | **L285** |
 
 ### 1.2 전체 목차 및 시작 라인 색인
 
@@ -2573,7 +2573,7 @@
 - **핵심 기능 명세**: POST로 권한그룹 등록·수정·삭제, 그룹별 PC·모바일 메뉴 표시·편집 권한 매트릭스 저장 및 임직원별 권한그룹 일괄 지정을 처리하는 API 라우트
 
 #### 4.6.86 `src/app/api/hr/regulations/route.ts`
-- **규모 / 계층 / 메뉴ID**: 738줄 (30 KB) / `L6_API_ROUTES` / `HR_REGULATION` / 대칭·연관 쌍: `src/app/hr/components/desktop/DesktopRegulationView.tsx`
+- **규모 / 계층 / 메뉴ID**: 745줄 (30.1 KB) / `L6_API_ROUTES` / `HR_REGULATION` / 대칭·연관 쌍: `src/app/hr/components/desktop/DesktopRegulationView.tsx`
 - **주요 Export 심볼**: `dynamic`, `GET`, `POST`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/hrRegulationTypes.ts`, `src/lib/hrStandaloneSchema.ts`, `src/lib/hrStandaloneSession.ts`, `src/lib/supabaseErp.ts` · 호출 API 없음
 - **역방향 피참조 (`In`, `Fan-In: 0`)**: 없음
@@ -2581,7 +2581,7 @@
 - **핵심 기능 명세**: GET으로 규정 목록·차수별 조문·개정 이력·키워드 검색을 제공하고 POST로 규정 등록·수정·삭제, 개정 초안 생성·저장·시행·폐기를 처리하는 API 라우트
 
 #### 4.6.87 `src/app/api/hr/requests/route.ts`
-- **규모 / 계층 / 메뉴ID**: 310줄 (9.1 KB) / `L6_API_ROUTES` / `HR_APPROVAL_INBOX` / 대칭·연관 쌍: `src/app/hr/components/mobile/MobileRequestTab.tsx`
+- **규모 / 계층 / 메뉴ID**: 311줄 (9.1 KB) / `L6_API_ROUTES` / `HR_APPROVAL_INBOX` / 대칭·연관 쌍: `src/app/hr/components/mobile/MobileRequestTab.tsx`
 - **주요 Export 심볼**: `dynamic`, `POST`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/hrStandaloneDomain.ts`, `src/lib/hrStandaloneSchema.ts`, `src/lib/hrStandaloneSession.ts`, `src/lib/hrStandaloneTypes.ts`, `src/lib/supabaseErp.ts` · 호출 API 없음
 - **역방향 피참조 (`In`, `Fan-In: 0`)**: 없음

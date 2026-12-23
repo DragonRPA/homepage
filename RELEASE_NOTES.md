@@ -1,5 +1,15 @@
 # Release Notes
 
+## [v0.7.0.Build.4] - 2026-12-23 19:48
+
+### 🔧 `/hr` PostgreSQL 파라미터 타입 추론 충돌(`inconsistent types deduced`) 일괄 수정 및 전체 SQL 검증
+- **근태·기안 신청 등록 오류 수정 (`/api/hr/requests`)**:
+  - `VARCHAR` 컬럼 `status($13)`와 `CASE WHEN $13 = 'APPROVED'`의 타입 추론 충돌 제거 (`$17::timestamptz` 별도 바인딩)
+- **동일 패턴 잠재 오류 5건 일괄 패치 (`/api/hr/regulations`, `/api/hr/contracts`, `/api/hr/attendance`)**:
+  - 규정 엑셀 신규·개정 업로드 및 규정명 수정, 통장사본 은행·계좌 인사카드 동기화, 근태 관리자 수동 확정 쿼리의 파라미터 재사용 및 `CASE WHEN $N <> ''` 패턴을 별도 바인딩 및 `COALESCE(NULLIF($N::text, ''), ...)`로 표준화
+- **PostgreSQL `PREPARE` 일괄 검증 완료**:
+  - `/api/hr/**` 전체 정적 SQL 197개 쿼리 타입 검증 0건 오류 통과 및 코드 명세 SSOT 동기화 완료
+
 ## [v0.7.0.Build.3] - 2026-12-23 19:25
 
 ### 📊 `/hr` 규정 엑셀 내보내기·업로드, 승인자 테스터 로그인 반영 및 근태 승인자 셀프결재 구현

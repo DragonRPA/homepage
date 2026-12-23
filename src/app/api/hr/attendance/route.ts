@@ -705,7 +705,7 @@ export async function POST(req: Request) {
              verify_method = 'ADMIN_MANUAL',
              verified_by_name = $2,
              verified_at = NOW(),
-             note = CASE WHEN $3 <> '' THEN $3 ELSE note END
+             note = COALESCE(NULLIF($3::text, ''), note)
          WHERE id = $1`,
         [id, me.name, note]
       );

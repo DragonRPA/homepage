@@ -175,7 +175,7 @@ export async function POST(req: Request) {
            decided_at
          ) VALUES (
            $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13,
-           $14, $15, $16, CASE WHEN $13 = 'APPROVED' THEN NOW() ELSE NULL END
+           $14, $15, $16, $17::timestamptz
          )
          RETURNING id`,
         [
@@ -195,6 +195,7 @@ export async function POST(req: Request) {
           autoApproved ? meId : null,
           autoApproved ? me.name : "",
           autoApproved ? "셀프결재" : "",
+          autoApproved ? new Date().toISOString() : null,
         ]
       );
 

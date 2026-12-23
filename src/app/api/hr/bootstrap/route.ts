@@ -932,6 +932,10 @@ export async function GET(req: Request) {
         registeredDeviceUid: String(r.registered_device_uid || ""),
         registeredDeviceLabel: String(r.registered_device_label || ""),
         deviceRegisteredAt: toIsoOrNull(r.device_registered_at),
+        mustChangePassword:
+          r.must_change_password !== undefined && r.must_change_password !== null
+            ? Boolean(r.must_change_password)
+            : true,
         employmentStatus: String(
           r.employment_status || "ACTIVE"
         ) as HrEmploymentStatus,

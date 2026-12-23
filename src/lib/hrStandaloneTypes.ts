@@ -377,6 +377,7 @@ export interface HrEmployeePublic {
   registeredDeviceUid?: string;
   registeredDeviceLabel?: string;
   deviceRegisteredAt?: string | null;
+  mustChangePassword?: boolean;
   employmentStatus: HrEmploymentStatus;
   employmentType: HrEmploymentType;
   wageType: HrWageType;

@@ -392,6 +392,20 @@ const HR_STANDALONE_DESCRIPTIONS = {
     description:
       "모바일 로그인 화면의 근태·단말기 이용 고지 문구 조회(GET) 및 인사담당자·관리자 편집 저장(POST)을 처리하는 API 라우트",
   },
+  "src/app/api/hr/auth/change-password/route.ts": {
+    layer: "L6_API_ROUTES",
+    menuId: "HR_AUTH",
+    counterpart: "src/app/hr/components/shared/HrChangePasswordModal.tsx",
+    description:
+      "로그인된 임직원의 현재 비밀번호를 검증하고 새 비밀번호로 변경하며 초기 비밀번호 변경 플래그를 해제하는 API 라우트",
+  },
+  "src/app/hr/components/shared/HrChangePasswordModal.tsx": {
+    layer: "L2_UI_SHARED",
+    menuId: "HR_AUTH",
+    counterpart: "src/app/api/hr/auth/change-password/route.ts",
+    description:
+      "PC와 모바일 공통으로 사용하는 임직원 비밀번호 변경 모달 컴포넌트",
+  },
   "src/app/api/hr/leave-promotions/route.ts": {
     layer: "L6_API_ROUTES",
     menuId: "HR_APPROVAL",

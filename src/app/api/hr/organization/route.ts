@@ -905,7 +905,7 @@ export async function POST(req: Request) {
         });
       }
 
-      const passwordHash = hashPassword(rawPassword || "hr1234!");
+      const passwordHash = hashPassword(rawPassword || "1111");
       const ins = await pool.query<{ id: number }>(
         `INSERT INTO hr_sa_employees (
            employee_no,

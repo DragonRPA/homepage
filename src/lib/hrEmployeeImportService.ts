@@ -144,7 +144,7 @@ export async function importHrEmployeesForCompany(
       return newId;
     };
 
-    const defaultPwdHash = hashPassword("hr1234!");
+    const defaultPwdHash = hashPassword("1111");
     const todayYmd = getKstTodayYmd();
 
     let insertedCount = 0;

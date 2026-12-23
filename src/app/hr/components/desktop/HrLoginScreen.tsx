@@ -134,7 +134,7 @@ function clearSavedLogin(): void {
 
 export function HrLoginScreen({ onLoginSuccess, onError }: HrLoginScreenProps) {
   const [loginId, setLoginId] = useState("hradmin");
-  const [password, setPassword] = useState("hr1234!");
+  const [password, setPassword] = useState("1111");
   const [rememberCreds, setRememberCreds] = useState(false);
   const [submittingId, setSubmittingId] = useState<string | null>(null);
   const [guideOpen, setGuideOpen] = useState(true);
@@ -272,7 +272,7 @@ export function HrLoginScreen({ onLoginSuccess, onError }: HrLoginScreenProps) {
                 테스트 계정 ({TEST_ACCOUNTS.length}명)
               </span>
               <span className="text-[11px] font-mono text-[var(--hr-muted)] whitespace-nowrap">
-                공통 비밀번호: hr1234!
+                초기 비밀번호: 1111
               </span>
             </div>
 
@@ -310,8 +310,8 @@ export function HrLoginScreen({ onLoginSuccess, onError }: HrLoginScreenProps) {
                       disabled={submittingId !== null}
                       onClick={() => {
                         setLoginId(acc.loginId);
-                        setPassword("hr1234!");
-                        void executeLogin(acc.loginId, "hr1234!");
+                        setPassword("1111");
+                        void executeLogin(acc.loginId, "1111");
                       }}
                       className="hr-btn hr-btn-primary hr-btn-sm shrink-0"
                     >
@@ -412,8 +412,8 @@ export function HrLoginScreen({ onLoginSuccess, onError }: HrLoginScreenProps) {
                             disabled={submittingId !== null}
                             onClick={() => {
                               setLoginId(acc.loginId);
-                              setPassword("hr1234!");
-                              void executeLogin(acc.loginId, "hr1234!");
+                              setPassword("1111");
+                              void executeLogin(acc.loginId, "1111");
                             }}
                             className="hr-btn hr-btn-primary hr-btn-sm"
                           >

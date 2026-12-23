@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0.0",
   "targetRoute": "https://www.dragonrpa.co.kr/erp",
-  "specFingerprint": "2e6a16d28caedc83",
+  "specFingerprint": "1634b1b4f11eba7a",
   "summary": {
-    "totalErpFiles": 380,
-    "totalLines": 218092,
-    "totalKB": 11497.9,
+    "totalErpFiles": 382,
+    "totalLines": 218543,
+    "totalKB": 11513.6,
     "godFileCount": 5,
     "largeStaticDataCount": 3,
     "highCouplingHubCount": 34,
@@ -19,15 +19,15 @@
       "key": "L1_SHELL_SECURITY",
       "label": "진입 셸 및 보안 가드 계층",
       "fileCount": 18,
-      "totalLines": 5379,
-      "totalKB": 172.5
+      "totalLines": 5422,
+      "totalKB": 174.3
     },
     {
       "key": "L2_UI_SHARED",
       "label": "공통 UI 컴포넌트 계층",
-      "fileCount": 14,
-      "totalLines": 3903,
-      "totalKB": 138.9
+      "fileCount": 15,
+      "totalLines": 4038,
+      "totalKB": 142.9
     },
     {
       "key": "L3_UI_TABS",
@@ -40,8 +40,8 @@
       "key": "L4_UI_SUBMODULES",
       "label": "도메인 하위 패널·모달·타입 계층",
       "fileCount": 111,
-      "totalLines": 59544,
-      "totalKB": 2634.9
+      "totalLines": 59647,
+      "totalKB": 2638.7
     },
     {
       "key": "L5_STATIC_DATA",
@@ -53,9 +53,9 @@
     {
       "key": "L6_API_ROUTES",
       "label": "백엔드 API 라우트 및 집계 엔진 계층",
-      "fileCount": 95,
-      "totalLines": 70038,
-      "totalKB": 5365.8
+      "fileCount": 96,
+      "totalLines": 70191,
+      "totalKB": 5371
     },
     {
       "key": "L7_LINKED_ROUTES",
@@ -68,15 +68,15 @@
       "key": "L8_DOMAIN_LIBS",
       "label": "공통 도메인·보안·연동 라이브러리 계층",
       "fileCount": 66,
-      "totalLines": 24721,
-      "totalKB": 887.4
+      "totalLines": 24724,
+      "totalKB": 887.6
     },
     {
       "key": "L9_DB_RPA_SCRIPTS",
       "label": "DB 스키마·마이그레이션·RPA·명세 스크립트 계층",
       "fileCount": 14,
-      "totalLines": 5933,
-      "totalKB": 266.2
+      "totalLines": 5947,
+      "totalKB": 266.8
     }
   ],
   "files": [
@@ -201,9 +201,9 @@
     },
     {
       "path": "scripts/descriptions/hrStandaloneDescriptions.cjs",
-      "lines": 458,
-      "sizeBytes": 25420,
-      "sizeKB": 24.8,
+      "lines": 472,
+      "sizeBytes": 26091,
+      "sizeKB": 25.5,
       "layer": "L9_DB_RPA_SCRIPTS",
       "layerLabel": "DB 스키마·마이그레이션·RPA·명세 스크립트 계층",
       "menuId": "SPEC_SSOT",
@@ -2842,6 +2842,34 @@
       "description": "POST로 GPS 반경·공인IP 검증 기반 출근·조퇴·퇴근 기록, 범위 외 사유 저장, 확인필요 건 정상 확정 및 관리자 수기 기록 보정을 처리하는 API 라우트"
     },
     {
+      "path": "src/app/api/hr/auth/change-password/route.ts",
+      "lines": 94,
+      "sizeBytes": 3014,
+      "sizeKB": 2.9,
+      "layer": "L6_API_ROUTES",
+      "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
+      "menuId": "HR_AUTH",
+      "counterpart": "src/app/hr/components/shared/HrChangePasswordModal.tsx",
+      "exports": [
+        "dynamic",
+        "POST"
+      ],
+      "internalImports": [
+        "src/lib/hrStandaloneSchema.ts",
+        "src/lib/hrStandaloneSession.ts",
+        "src/lib/piiCrypto.ts",
+        "src/lib/supabaseErp.ts"
+      ],
+      "importedBy": [],
+      "fanIn": 0,
+      "apiEndpointsCalled": [],
+      "dbTables": [
+        "hr_sa_employees"
+      ],
+      "optimizationSignals": [],
+      "description": "로그인된 임직원의 현재 비밀번호를 검증하고 새 비밀번호로 변경하며 초기 비밀번호 변경 플래그를 해제하는 API 라우트"
+    },
+    {
       "path": "src/app/api/hr/auth/login/route.ts",
       "lines": 139,
       "sizeBytes": 3896,
@@ -2956,9 +2984,9 @@
     },
     {
       "path": "src/app/api/hr/bootstrap/route.ts",
-      "lines": 1369,
-      "sizeBytes": 53336,
-      "sizeKB": 52.1,
+      "lines": 1373,
+      "sizeBytes": 53512,
+      "sizeKB": 52.3,
       "layer": "L6_API_ROUTES",
       "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
       "menuId": "HR_SHELL",
@@ -3081,7 +3109,7 @@
     {
       "path": "src/app/api/hr/organization/route.ts",
       "lines": 1106,
-      "sizeBytes": 37844,
+      "sizeBytes": 37841,
       "sizeKB": 37,
       "layer": "L6_API_ROUTES",
       "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
@@ -3338,9 +3366,9 @@
     },
     {
       "path": "src/app/api/hr/webauthn/route.ts",
-      "lines": 448,
-      "sizeBytes": 15722,
-      "sizeKB": 15.4,
+      "lines": 503,
+      "sizeBytes": 17860,
+      "sizeKB": 17.4,
       "layer": "L6_API_ROUTES",
       "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
       "menuId": "HR_ATTENDANCE_LEDGER",
@@ -8473,7 +8501,7 @@
     {
       "path": "src/app/hr/components/desktop/HrLoginScreen.tsx",
       "lines": 446,
-      "sizeBytes": 17840,
+      "sizeBytes": 17822,
       "sizeKB": 17.4,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
@@ -8503,9 +8531,9 @@
     },
     {
       "path": "src/app/hr/components/mobile/HrMobileAppShell.tsx",
-      "lines": 366,
-      "sizeBytes": 12134,
-      "sizeKB": 11.8,
+      "lines": 437,
+      "sizeBytes": 14944,
+      "sizeKB": 14.6,
       "layer": "L4_UI_SUBMODULES",
       "layerLabel": "도메인 하위 패널·모달·타입 계층",
       "menuId": "HR_MOBILE_PWA",
@@ -8520,6 +8548,7 @@
         "src/app/hr/components/mobile/MobilePunchTab.tsx",
         "src/app/hr/components/mobile/MobileRecordsTab.tsx",
         "src/app/hr/components/mobile/MobileRequestTab.tsx",
+        "src/lib/hrClientApi.ts",
         "src/lib/hrStandaloneTypes.ts",
         "src/lib/hrWebAuthnClient.ts"
       ],
@@ -8527,7 +8556,9 @@
         "src/app/hr/page.tsx"
       ],
       "fanIn": 1,
-      "apiEndpointsCalled": [],
+      "apiEndpointsCalled": [
+        "/api/hr/webauthn"
+      ],
       "dbTables": [],
       "optimizationSignals": [],
       "description": "임직원 모바일 단말 PWA 앱 셸. 상단 사용자·PWA 설치·PC 전환 헤더와 하단 5탭(출퇴근·근태신청·근태기록·소통·내문서) 고정 내비게이션을 렌더링한다."
@@ -8628,9 +8659,9 @@
     },
     {
       "path": "src/app/hr/components/mobile/MobilePunchTab.tsx",
-      "lines": 492,
-      "sizeBytes": 17486,
-      "sizeKB": 17.1,
+      "lines": 524,
+      "sizeBytes": 18665,
+      "sizeKB": 18.2,
       "layer": "L4_UI_SUBMODULES",
       "layerLabel": "도메인 하위 패널·모달·타입 계층",
       "menuId": "HR_MOBILE_PWA",
@@ -8652,7 +8683,8 @@
       ],
       "fanIn": 1,
       "apiEndpointsCalled": [
-        "/api/hr/attendance"
+        "/api/hr/attendance",
+        "/api/hr/webauthn"
       ],
       "dbTables": [],
       "optimizationSignals": [],
@@ -8745,6 +8777,35 @@
       "dbTables": [],
       "optimizationSignals": [],
       "description": "모바일 근태신청 탭. 부여·사용·잔여연차 요약 표시, 연차·반차·조퇴·외근·재택·초과근무·일반기안 상신 및 승인·대기·반려 상태 조회와 취소·결재 처리를 제공한다."
+    },
+    {
+      "path": "src/app/hr/components/shared/HrChangePasswordModal.tsx",
+      "lines": 135,
+      "sizeBytes": 4180,
+      "sizeKB": 4.1,
+      "layer": "L2_UI_SHARED",
+      "layerLabel": "공통 UI 컴포넌트 계층",
+      "menuId": "HR_AUTH",
+      "counterpart": "src/app/api/hr/auth/change-password/route.ts",
+      "exports": [
+        "HrChangePasswordModalProps",
+        "HrChangePasswordModal",
+        "default (HrChangePasswordModal)"
+      ],
+      "internalImports": [
+        "src/app/hr/components/shared/HrSharedUi.tsx",
+        "src/lib/hrClientApi.ts"
+      ],
+      "importedBy": [
+        "src/app/hr/page.tsx"
+      ],
+      "fanIn": 1,
+      "apiEndpointsCalled": [
+        "/api/hr/auth/change-password"
+      ],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "PC와 모바일 공통으로 사용하는 임직원 비밀번호 변경 모달 컴포넌트"
     },
     {
       "path": "src/app/hr/components/shared/HrLocationMap.tsx",
@@ -8841,9 +8902,10 @@
         "src/app/hr/components/mobile/MobileRecordsTab.tsx",
         "src/app/hr/components/mobile/MobileRegulationSection.tsx",
         "src/app/hr/components/mobile/MobileRequestTab.tsx",
+        "src/app/hr/components/shared/HrChangePasswordModal.tsx",
         "src/app/hr/page.tsx"
       ],
-      "fanIn": 21,
+      "fanIn": 22,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [
@@ -8897,9 +8959,9 @@
     },
     {
       "path": "src/app/hr/page.tsx",
-      "lines": 461,
-      "sizeBytes": 15982,
-      "sizeKB": 15.6,
+      "lines": 504,
+      "sizeBytes": 17806,
+      "sizeKB": 17.4,
       "layer": "L1_SHELL_SECURITY",
       "layerLabel": "진입 셸 및 보안 가드 계층",
       "menuId": "HR_SHELL",
@@ -8919,6 +8981,7 @@
         "src/app/hr/components/desktop/DesktopScheduleLocationView.tsx",
         "src/app/hr/components/desktop/HrLoginScreen.tsx",
         "src/app/hr/components/mobile/HrMobileAppShell.tsx",
+        "src/app/hr/components/shared/HrChangePasswordModal.tsx",
         "src/app/hr/components/shared/HrSharedUi.tsx",
         "src/lib/hrClientApi.ts",
         "src/lib/hrStandaloneDomain.ts",
@@ -10998,16 +11061,18 @@
         "src/app/hr/components/desktop/DesktopRegulationView.tsx",
         "src/app/hr/components/desktop/DesktopScheduleLocationView.tsx",
         "src/app/hr/components/desktop/HrLoginScreen.tsx",
+        "src/app/hr/components/mobile/HrMobileAppShell.tsx",
         "src/app/hr/components/mobile/MobileBoardTab.tsx",
         "src/app/hr/components/mobile/MobileDocsAndOrgTab.tsx",
         "src/app/hr/components/mobile/MobileLocationManageSection.tsx",
         "src/app/hr/components/mobile/MobilePunchTab.tsx",
         "src/app/hr/components/mobile/MobileRegulationSection.tsx",
         "src/app/hr/components/mobile/MobileRequestTab.tsx",
+        "src/app/hr/components/shared/HrChangePasswordModal.tsx",
         "src/app/hr/page.tsx",
         "src/lib/hrWebAuthnClient.ts"
       ],
-      "fanIn": 21,
+      "fanIn": 23,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [
@@ -11041,7 +11106,7 @@
     {
       "path": "src/lib/hrEmployeeImportService.ts",
       "lines": 329,
-      "sizeBytes": 10938,
+      "sizeBytes": 10935,
       "sizeKB": 10.7,
       "layer": "L8_DOMAIN_LIBS",
       "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
@@ -11290,9 +11355,9 @@
     },
     {
       "path": "src/lib/hrStandaloneSchema.ts",
-      "lines": 1038,
-      "sizeBytes": 63305,
-      "sizeKB": 61.8,
+      "lines": 1040,
+      "sizeBytes": 63458,
+      "sizeKB": 62,
       "layer": "L8_DOMAIN_LIBS",
       "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
       "menuId": "HR_SHARED",
@@ -11310,6 +11375,7 @@
       ],
       "importedBy": [
         "src/app/api/hr/attendance/route.ts",
+        "src/app/api/hr/auth/change-password/route.ts",
         "src/app/api/hr/auth/login/route.ts",
         "src/app/api/hr/auth/logout/route.ts",
         "src/app/api/hr/auth/session/route.ts",
@@ -11327,7 +11393,7 @@
         "src/app/api/hr/settings/route.ts",
         "src/app/api/hr/webauthn/route.ts"
       ],
-      "fanIn": 17,
+      "fanIn": 18,
       "apiEndpointsCalled": [],
       "dbTables": [
         "hr_sa_attendance_logs",
@@ -11390,6 +11456,7 @@
       ],
       "importedBy": [
         "src/app/api/hr/attendance/route.ts",
+        "src/app/api/hr/auth/change-password/route.ts",
         "src/app/api/hr/auth/login/route.ts",
         "src/app/api/hr/auth/logout/route.ts",
         "src/app/api/hr/auth/session/route.ts",
@@ -11408,7 +11475,7 @@
         "src/app/api/hr/webauthn/route.ts",
         "src/middleware.ts"
       ],
-      "fanIn": 18,
+      "fanIn": 19,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [
@@ -11418,8 +11485,8 @@
     },
     {
       "path": "src/lib/hrStandaloneTypes.ts",
-      "lines": 804,
-      "sizeBytes": 20582,
+      "lines": 805,
+      "sizeBytes": 20614,
       "sizeKB": 20.1,
       "layer": "L8_DOMAIN_LIBS",
       "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
@@ -11736,6 +11803,7 @@
         "src/app/api/erp/payroll/route.ts",
         "src/app/api/erp/rental-directory/route.ts",
         "src/app/api/erp/shareholder-registry/route.ts",
+        "src/app/api/hr/auth/change-password/route.ts",
         "src/app/api/hr/auth/login/route.ts",
         "src/app/api/hr/organization/route.ts",
         "src/lib/groqServerKey.ts",
@@ -11743,7 +11811,7 @@
         "src/lib/hrStandaloneSchema.ts",
         "src/lib/r2ErpVault.ts"
       ],
-      "fanIn": 16,
+      "fanIn": 17,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [
@@ -12503,6 +12571,7 @@
         "src/app/api/erp/warranties/route.ts",
         "src/app/api/erp/work-improvements/route.ts",
         "src/app/api/hr/attendance/route.ts",
+        "src/app/api/hr/auth/change-password/route.ts",
         "src/app/api/hr/auth/login/route.ts",
         "src/app/api/hr/auth/session/route.ts",
         "src/app/api/hr/board/route.ts",
@@ -12531,7 +12600,7 @@
         "src/lib/r2ErpVault.ts",
         "src/lib/scmDemoSchema.ts"
       ],
-      "fanIn": 86,
+      "fanIn": 87,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [

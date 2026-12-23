@@ -1,5 +1,18 @@
 # Release Notes
 
+## [v0.7.4.Build.1] - 2026-12-24 08:50
+
+### 🔐 `/hr` 초기 비밀번호 `1111` 일괄 적용, 비밀번호 변경·미변경 권장 안내 및 테스트용 기기등록 취소 기능 추가
+- **초기 비밀번호 `1111` 일괄 적용 (`hrStandaloneSchema.ts`, `hrEmployeeImportService.ts`, `/api/hr/organization`, `HrLoginScreen.tsx`)**:
+  - 운영 DB 전 임직원 120명 초기 비밀번호 `1111` (`must_change_password = TRUE`) 적용 및 신규 등록·엑셀 업로드·테스트 로그인 기본값 `1111` 통일
+- **비밀번호 변경 기능 및 미변경 권장 안내 (`/api/hr/auth/change-password`, `HrChangePasswordModal.tsx`, `page.tsx`, `HrMobileAppShell.tsx`)**:
+  - PC·모바일 공통 비밀번호 변경 모달 추가 (4자 이상, `1111` 제외, 변경 시 `must_change_password = FALSE` 반영)
+  - 초기 비밀번호 미변경 로그인 시 PC·모바일 상단에 변경 권장 배너 표출
+- **테스트 기간용 `기기등록 취소` 버튼 (`/api/hr/webauthn`, `HrMobileAppShell.tsx`, `MobilePunchTab.tsx`)**:
+  - `UNREGISTER_DEVICE` API(WebAuthn 키·등록 단말 ID 초기화 및 `UNREGISTER` 감사 로그 기록) 및 모바일 기기등록 취소 버튼 추가
+- **검증 및 코드 명세 SSOT 동기화**:
+  - PostgreSQL `PREPARE` 235개 쿼리 0건 오류, `spec:verify` 382개 파일 통과 및 프로덕션 빌드 완료
+
 ## [v0.7.3.Build.3] - 2026-12-24 05:12
 
 ### 🔑 `/hr` 웹앱·PC 로그인 화면 아이디·비밀번호 저장 기능 추가

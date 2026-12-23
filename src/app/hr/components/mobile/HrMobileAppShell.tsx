@@ -21,6 +21,7 @@ import {
   getOrCreateHrDeviceUid,
   registerHrBiometricDevice,
 } from "@/lib/hrWebAuthnClient";
+import { hrApiFetch } from "@/lib/hrClientApi";
 import { MobilePunchTab } from "./MobilePunchTab";
 import { MobileRequestTab } from "./MobileRequestTab";
 import { MobileRecordsTab } from "./MobileRecordsTab";
@@ -35,6 +36,7 @@ export interface HrMobileAppShellProps {
   onLogout: () => Promise<void>;
   onError: (m: string) => void;
   onNotify: (m: string) => void;
+  onOpenChangePassword?: () => void;
   canInstallPwa?: boolean;
   onInstallPwa?: () => void;
 }
@@ -58,6 +60,7 @@ export function HrMobileAppShell({
   onLogout,
   onError,
   onNotify,
+  onOpenChangePassword,
   canInstallPwa,
   onInstallPwa,
 }: HrMobileAppShellProps) {
@@ -66,6 +69,27 @@ export function HrMobileAppShell({
   const [locationOpenNonce, setLocationOpenNonce] = useState(0);
   const [currentDeviceUid, setCurrentDeviceUid] = useState("");
   const [registeringDevice, setRegisteringDevice] = useState(false);
+  const [pwdBannerDismissed, setPwdBannerDismissed] = useState(false);
+
+  const handleUnregisterDevice = async () => {
+    if (registeringDevice) return;
+    if (!window.confirm("등록된 단말기 정보를 취소(초기화)합니다. 계속하시겠습니까?")) {
+      return;
+    }
+    setRegisteringDevice(true);
+    try {
+      await hrApiFetch("/api/hr/webauthn", {
+        method: "POST",
+        body: JSON.stringify({ action: "UNREGISTER_DEVICE" }),
+      });
+      await onRefresh();
+      onNotify("기기등록이 취소되었습니다.");
+    } catch (err) {
+      onError(err instanceof Error ? err.message : "기기등록 취소에 실패했습니다.");
+    } finally {
+      setRegisteringDevice(false);
+    }
+  };
 
   useEffect(() => {
     setCurrentDeviceUid(getOrCreateHrDeviceUid());
@@ -212,6 +236,15 @@ export function HrMobileAppShell({
                 근무지
               </button>
             ) : null}
+            {onOpenChangePassword ? (
+              <button
+                type="button"
+                onClick={onOpenChangePassword}
+                className="h-9 px-2 text-xs whitespace-nowrap text-[var(--hr-ink)]"
+              >
+                비번변경
+              </button>
+            ) : null}
             <button
               type="button"
               disabled={loggingOut}
@@ -222,6 +255,34 @@ export function HrMobileAppShell({
             </button>
           </div>
         </div>
+
+        {data.myCard.mustChangePassword && !pwdBannerDismissed ? (
+          <div className="bg-[#D97706] text-white border-t border-[#F59E0B]">
+            <div className="max-w-xl mx-auto px-3 py-1.5 flex items-center justify-between gap-2">
+              <span className="text-[11px] font-bold truncate">
+                초기 비밀번호(1111) 사용 중 · 변경 권장
+              </span>
+              <div className="flex items-center gap-1.5 shrink-0">
+                {onOpenChangePassword ? (
+                  <button
+                    type="button"
+                    onClick={onOpenChangePassword}
+                    className="h-7 px-2.5 rounded bg-white text-[#B45309] text-[11px] font-bold whitespace-nowrap"
+                  >
+                    변경
+                  </button>
+                ) : null}
+                <button
+                  type="button"
+                  onClick={() => setPwdBannerDismissed(true)}
+                  className="h-7 px-2 rounded border border-white/60 text-white text-[11px] whitespace-nowrap"
+                >
+                  닫기
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : null}
 
         {isDeviceUnregistered ? (
           <div className="bg-[#2563EB] text-white border-t border-[#3B82F6]">
@@ -251,14 +312,24 @@ export function HrMobileAppShell({
                   미등록 단말기 · 기기변경등록 필요
                 </span>
               </div>
-              <button
-                type="button"
-                disabled={registeringDevice}
-                onClick={() => void handleDeviceRegisterOrChange("CHANGE")}
-                className="h-8 px-3 rounded bg-white text-[#B91C1C] text-xs font-bold whitespace-nowrap shrink-0"
-              >
-                {registeringDevice ? "인증중" : "기기변경등록"}
-              </button>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  disabled={registeringDevice}
+                  onClick={() => void handleUnregisterDevice()}
+                  className="h-8 px-2 rounded border border-white/70 text-white text-xs whitespace-nowrap"
+                >
+                  등록취소
+                </button>
+                <button
+                  type="button"
+                  disabled={registeringDevice}
+                  onClick={() => void handleDeviceRegisterOrChange("CHANGE")}
+                  className="h-8 px-3 rounded bg-white text-[#B91C1C] text-xs font-bold whitespace-nowrap"
+                >
+                  {registeringDevice ? "인증중" : "기기변경등록"}
+                </button>
+              </div>
             </div>
           </div>
         ) : null}

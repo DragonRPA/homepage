@@ -312,7 +312,9 @@ async function initSchemaAndSeedInternal(): Promise<void> {
         ADD COLUMN IF NOT EXISTS registered_device_uid VARCHAR(80) NOT NULL DEFAULT '',
         ADD COLUMN IF NOT EXISTS registered_device_label VARCHAR(120) NOT NULL DEFAULT '',
         ADD COLUMN IF NOT EXISTS device_registered_at TIMESTAMPTZ,
-        ADD COLUMN IF NOT EXISTS work_location_ids TEXT NOT NULL DEFAULT '';
+        ADD COLUMN IF NOT EXISTS work_location_ids TEXT NOT NULL DEFAULT '',
+        ADD COLUMN IF NOT EXISTS must_change_password BOOLEAN NOT NULL DEFAULT TRUE,
+        ADD COLUMN IF NOT EXISTS password_changed_at TIMESTAMPTZ;
 
       CREATE TABLE IF NOT EXISTS hr_sa_settings (
         setting_key VARCHAR(80) PRIMARY KEY,

@@ -13,6 +13,7 @@ import {
 import { getKstCurrentYm, getKstTodayYmd } from "@/lib/hrStandaloneDomain";
 import { hrApiFetch } from "@/lib/hrClientApi";
 import { HrErrorModal } from "./components/shared/HrSharedUi";
+import { HrChangePasswordModal } from "./components/shared/HrChangePasswordModal";
 
 const ViewLoadingFallback = () => (
   <div className="p-6 text-sm text-[var(--hr-muted)]">
@@ -124,6 +125,8 @@ export default function HrStandalonePage() {
 
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [pwdModalOpen, setPwdModalOpen] = useState(false);
+  const [pwdBannerDismissed, setPwdBannerDismissed] = useState(false);
   const [deferredPwaPrompt, setDeferredPwaPrompt] =
     useState<BeforeInstallPromptEvent | null>(null);
 
@@ -330,6 +333,14 @@ export default function HrStandalonePage() {
         onClose={() => setErrorMessage(null)}
       />
 
+      <HrChangePasswordModal
+        open={pwdModalOpen}
+        onClose={() => setPwdModalOpen(false)}
+        onSuccess={() => loadBootstrap()}
+        onError={setErrorMessage}
+        onNotify={showToast}
+      />
+
       {toastMessage ? (
         <div
           role="status"
@@ -370,6 +381,7 @@ export default function HrStandalonePage() {
             onLogout={handleLogout}
             onError={setErrorMessage}
             onNotify={showToast}
+            onOpenChangePassword={() => setPwdModalOpen(true)}
             canInstallPwa={Boolean(deferredPwaPrompt)}
             onInstallPwa={handleInstallPwa}
           />
@@ -404,6 +416,13 @@ export default function HrStandalonePage() {
               </span>
               <button
                 type="button"
+                onClick={() => setPwdModalOpen(true)}
+                className="hr-btn hr-btn-sm whitespace-nowrap"
+              >
+                비밀번호 변경
+              </button>
+              <button
+                type="button"
                 onClick={handleLogout}
                 className="hr-btn hr-btn-sm"
               >
@@ -411,6 +430,30 @@ export default function HrStandalonePage() {
               </button>
             </div>
           </header>
+
+          {bootstrapData.myCard.mustChangePassword && !pwdBannerDismissed ? (
+            <div className="hr-no-print shrink-0 px-6 py-2 bg-amber-50 border-b border-amber-300 text-amber-900 flex items-center justify-between gap-3 text-xs">
+              <span className="font-semibold">
+                초기 비밀번호(1111)를 사용 중입니다. 보안을 위해 비밀번호 변경을 권장합니다.
+              </span>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setPwdModalOpen(true)}
+                  className="hr-btn hr-btn-primary hr-btn-sm whitespace-nowrap"
+                >
+                  비밀번호 변경
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPwdBannerDismissed(true)}
+                  className="hr-btn hr-btn-sm whitespace-nowrap"
+                >
+                  닫기
+                </button>
+              </div>
+            </div>
+          ) : null}
 
           <div className="flex-1 flex min-h-0 overflow-hidden print:overflow-visible">
             <aside className="hr-no-print w-52 shrink-0 border-r border-[var(--hr-line)] py-3 px-2 overflow-y-auto bg-[var(--hr-paper)]">

@@ -67,14 +67,36 @@ export function MobilePunchTab({
   const [locating, setLocating] = useState(false);
   const [outOfRangeReason, setOutOfRangeReason] = useState("");
   const [submittingPunch, setSubmittingPunch] = useState<HrPunchType | null>(null);
+  const [unregistering, setUnregistering] = useState(false);
   const [currentDeviceUid, setCurrentDeviceUid] = useState("");
   const hasBiometric = Boolean(data.myCard.hasBiometricCredential);
   const registeredDeviceUid = data.myCard.registeredDeviceUid || "";
+  const hasRegisteredDevice = Boolean(hasBiometric || registeredDeviceUid);
   const isDeviceMismatch = Boolean(
-    (hasBiometric || registeredDeviceUid) &&
+    hasRegisteredDevice &&
       currentDeviceUid &&
       registeredDeviceUid !== currentDeviceUid
   );
+
+  const handleUnregisterDevice = async () => {
+    if (unregistering) return;
+    if (!window.confirm("등록된 단말기 정보를 취소(초기화)합니다. 계속하시겠습니까?")) {
+      return;
+    }
+    setUnregistering(true);
+    try {
+      await hrApiFetch("/api/hr/webauthn", {
+        method: "POST",
+        body: JSON.stringify({ action: "UNREGISTER_DEVICE" }),
+      });
+      await onRefresh();
+      onNotify("기기등록이 취소되었습니다.");
+    } catch (err) {
+      onError(err instanceof Error ? err.message : "기기등록 취소에 실패했습니다.");
+    } finally {
+      setUnregistering(false);
+    }
+  };
 
   useEffect(() => {
     setCurrentDeviceUid(getOrCreateHrDeviceUid());
@@ -404,6 +426,16 @@ export function MobilePunchTab({
               단말ID: {currentDeviceUid || "-"}
             </span>
           </div>
+          {hasRegisteredDevice ? (
+            <button
+              type="button"
+              disabled={unregistering}
+              onClick={() => void handleUnregisterDevice()}
+              className="hr-btn h-8 px-2.5 text-xs whitespace-nowrap shrink-0 text-[var(--hr-alert)]"
+            >
+              {unregistering ? "취소중" : "기기등록 취소"}
+            </button>
+          ) : null}
         </div>
 
         <div className="grid grid-cols-2 gap-2">

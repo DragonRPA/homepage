@@ -278,6 +278,61 @@ export async function POST(req: Request) {
       });
     }
 
+    // 2-1. 기기등록 취소 (테스트 기간 본인 기기 해제 또는 관리자 해제)
+    if (action === "UNREGISTER_DEVICE") {
+      const meRole = String(me.role_code || "EMPLOYEE").toUpperCase() as HrRoleCode;
+      const isManagerOrAdmin = meRole === "ADMIN" || meRole === "MANAGER";
+      const requestedEmpId = Number(body.employeeId || 0);
+      const targetEmpId =
+        requestedEmpId > 0 && isManagerOrAdmin ? requestedEmpId : me.id;
+
+      const curRes = await pool.query<{
+        registered_device_uid: string;
+        registered_device_label: string;
+      }>(
+        `SELECT COALESCE(registered_device_uid, '') AS registered_device_uid,
+                COALESCE(registered_device_label, '') AS registered_device_label
+         FROM hr_sa_employees
+         WHERE id = $1
+         LIMIT 1`,
+        [targetEmpId]
+      );
+      const prevUid = String(curRes.rows[0]?.registered_device_uid || "");
+      const prevLabel = String(curRes.rows[0]?.registered_device_label || "");
+      const clientIp = extractHrRequestClientIp(req);
+
+      const client = await pool.connect();
+      try {
+        await client.query("BEGIN");
+        await client.query(
+          `DELETE FROM hr_sa_webauthn_credentials WHERE employee_id = $1`,
+          [targetEmpId]
+        );
+        await client.query(
+          `UPDATE hr_sa_employees
+           SET registered_device_uid = '',
+               registered_device_label = '',
+               device_registered_at = NULL
+           WHERE id = $1`,
+          [targetEmpId]
+        );
+        await client.query(
+          `INSERT INTO hr_sa_device_change_logs
+             (employee_id, action_type, prev_device_uid, prev_device_label, new_device_uid, new_device_label, credential_id, client_ip)
+           VALUES ($1, 'UNREGISTER', $2, $3, '', '', '', $4)`,
+          [targetEmpId, prevUid, prevLabel, clientIp]
+        );
+        await client.query("COMMIT");
+      } catch (err) {
+        await client.query("ROLLBACK");
+        throw err;
+      } finally {
+        client.release();
+      }
+
+      return NextResponse.json({ success: true, employeeId: targetEmpId });
+    }
+
     // 3. 출퇴근 생체인증 챌린지 발급
     if (action === "AUTH_OPTIONS") {
       const creds = await pool.query<{ credential_id: string; transports: string }>(

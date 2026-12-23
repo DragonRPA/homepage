@@ -65,11 +65,13 @@ async function initSchemaAndSeedInternal(): Promise<void> {
       );
 
       INSERT INTO hr_sa_companies (code, name, company_type, ceo_name, address, is_active, sort_order)
-      VALUES
+      SELECT v.code, v.name, v.company_type, v.ceo_name, v.address, v.is_active, v.sort_order
+      FROM (VALUES
         ('ONEDATA', '(주)원데이타', 'HQ', '양종운', '서울특별시 강서구 공항대로 237, 216호', TRUE, 1),
         ('BAGELIST', '베이글리스트', 'SUBSIDIARY', '양종운', '서울특별시 강서구 마곡동로 55, 102호', TRUE, 2),
-        ('LACROUTE', '라크루뜨 서울', 'SUBSIDIARY', '양종운', '서울특별시 강서구 공항대로 237, 111-112호', TRUE, 3),
-        ('FIVEIT', '파이븟잇', 'SUBSIDIARY', '양종운', '서울특별시 강서구 공항대로 237, 217호', TRUE, 4)
+        ('LACROUTE', '라크루뜨 서울', 'SUBSIDIARY', '양종운', '서울특별시 강서구 공항대로 237, 111-112호', TRUE, 3)
+      ) AS v(code, name, company_type, ceo_name, address, is_active, sort_order)
+      WHERE NOT EXISTS (SELECT 1 FROM hr_sa_companies)
       ON CONFLICT (code) DO NOTHING;
 
       UPDATE hr_sa_companies

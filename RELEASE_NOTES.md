@@ -1,5 +1,13 @@
 # Release Notes
 
+## [v0.6.3.Build.3] - 2026-12-23 09:40
+
+### 🧹 `/hr` 미사용 `FIVEIT`(파이브잇) 법인·시드 제거 및 삭제 법인 재생성 방지
+- **법인 초기 시드 정리 (`src/lib/hrStandaloneSchema.ts`)**:
+  - `FIVEIT` 기본 시드 항목 제거 및 `WHERE NOT EXISTS (SELECT 1 FROM hr_sa_companies)` 가드 적용으로 삭제한 법인이 콜드스타트 시 재생성되지 않도록 수정 (운영 DB `파이브잇` 법인·근무지 1개소 삭제 완료)
+- **코드 명세 SSOT 동기화 (`docs/CODE_FILE_SPECIFICATION.md`, `docs/code_file_manifest.json`)**:
+  - 대상 366개 파일 1:1 정합성 검증 통과
+
 ## [v0.6.3.Build.2] - 2026-12-22 15:01
 
 ### 🗂️ `/hr` 좌측 메뉴 재배치(1~8), 회의실 예약 제거 및 0명 빈 조직 정리 배포

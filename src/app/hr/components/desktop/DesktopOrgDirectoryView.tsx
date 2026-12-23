@@ -185,10 +185,10 @@ export function DesktopOrgDirectoryView({
       setEmpPassword("hr1234!");
       setEmpName("");
       setEmpDeptId(
-        selectedDeptId !== "ALL"
+        typeof selectedDeptId === "number" && selectedDeptId > 0
           ? String(selectedDeptId)
-          : data.departments[0]
-          ? String(data.departments[0].id)
+          : filteredDepartments[0]
+          ? String(filteredDepartments[0].id)
           : ""
       );
       setEmpPosition("사원");
@@ -288,11 +288,41 @@ export function DesktopOrgDirectoryView({
     }
   }, [mergedCards]);
 
+  const selectedCompany = useMemo(() => {
+    if (companyFilter === "ALL") return null;
+    const cid = Number(companyFilter);
+    return data.companies.find((c) => c.id === cid) ?? null;
+  }, [data.companies, companyFilter]);
+
+  const isSubsidiarySelected = selectedCompany?.companyType === "SUBSIDIARY";
+  const canViewAllDepts = !isSubsidiarySelected;
+
   const filteredDepartments = useMemo(() => {
     if (companyFilter === "ALL") return data.departments;
     const cid = Number(companyFilter);
     return data.departments.filter((d) => d.companyId === cid);
   }, [data.departments, companyFilter]);
+
+  const companyScopedCardsCount = useMemo(() => {
+    if (companyFilter === "ALL") return mergedCards.length;
+    return mergedCards.filter((c) => String(c.companyId || "") === companyFilter).length;
+  }, [mergedCards, companyFilter]);
+
+  useEffect(() => {
+    if (isSubsidiarySelected) {
+      const hasCurrent =
+        selectedDeptId !== "ALL" &&
+        filteredDepartments.some((d) => d.id === selectedDeptId);
+      if (!hasCurrent) {
+        setSelectedDeptId(filteredDepartments[0]?.id ?? -1);
+      }
+    } else if (
+      selectedDeptId !== "ALL" &&
+      !filteredDepartments.some((d) => d.id === selectedDeptId)
+    ) {
+      setSelectedDeptId("ALL");
+    }
+  }, [isSubsidiarySelected, filteredDepartments, selectedDeptId]);
 
   const deptTree = useMemo(
     () => buildDepartmentTree(filteredDepartments),
@@ -316,6 +346,9 @@ export function DesktopOrgDirectoryView({
   }, [selectedDeptId, data.departments]);
 
   const filteredCards = useMemo(() => {
+    if (isSubsidiarySelected && selectedDeptId === "ALL") {
+      return [];
+    }
     const kw = orgKeyword.trim().toLowerCase();
     return mergedCards.filter((c) => {
       if (companyFilter !== "ALL" && String(c.companyId || "") !== companyFilter) {
@@ -333,7 +366,7 @@ export function DesktopOrgDirectoryView({
       }
       return true;
     });
-  }, [mergedCards, descendantDeptIds, empStatusFilter, orgKeyword]);
+  }, [mergedCards, companyFilter, isSubsidiarySelected, selectedDeptId, descendantDeptIds, empStatusFilter, orgKeyword]);
 
   const cardAudit = useMemo(() => {
     const total = mergedCards.length;
@@ -827,8 +860,23 @@ export function DesktopOrgDirectoryView({
                 <select
                   value={companyFilter}
                   onChange={(e) => {
-                    setCompanyFilter(e.target.value);
-                    setSelectedDeptId("ALL");
+                    const nextVal = e.target.value;
+                    setCompanyFilter(nextVal);
+                    if (nextVal === "ALL") {
+                      setSelectedDeptId("ALL");
+                    } else {
+                      const nextCompany = data.companies.find(
+                        (c) => String(c.id) === nextVal
+                      );
+                      if (nextCompany?.companyType === "SUBSIDIARY") {
+                        const firstSubDept = data.departments.find(
+                          (d) => d.companyId === nextCompany.id
+                        );
+                        setSelectedDeptId(firstSubDept?.id ?? -1);
+                      } else {
+                        setSelectedDeptId("ALL");
+                      }
+                    }
                   }}
                   className="hr-select w-48"
                 >
@@ -899,22 +947,26 @@ export function DesktopOrgDirectoryView({
                   조직 부서 트리
                 </span>
                 <span className="text-[11px] font-mono text-[var(--hr-ink-muted)] whitespace-nowrap">
-                  {data.departments.length}개 부서
+                  {filteredDepartments.length}개 부서
                 </span>
               </div>
 
-              <button
-                type="button"
-                onClick={() => setSelectedDeptId("ALL")}
-                className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded border text-xs font-bold whitespace-nowrap ${
-                  selectedDeptId === "ALL"
-                    ? "bg-[var(--hr-primary)] text-[var(--hr-on-accent)] border-[var(--hr-primary)]"
-                    : "bg-[var(--hr-bg-sub)] border-[var(--hr-border)]"
-                }`}
-              >
-                <span>전사 전체 부서</span>
-                <span>{mergedCards.length}명</span>
-              </button>
+              {canViewAllDepts ? (
+                <button
+                  type="button"
+                  onClick={() => setSelectedDeptId("ALL")}
+                  className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded border text-xs font-bold whitespace-nowrap ${
+                    selectedDeptId === "ALL"
+                      ? "bg-[var(--hr-primary)] text-[var(--hr-on-accent)] border-[var(--hr-primary)]"
+                      : "bg-[var(--hr-bg-sub)] border-[var(--hr-border)]"
+                  }`}
+                >
+                  <span>
+                    {companyFilter === "ALL" ? "전사 전체 부서" : "본사 전체 부서"}
+                  </span>
+                  <span>{companyScopedCardsCount}명</span>
+                </button>
+              ) : null}
 
               <div className="flex flex-col gap-1">
                 {deptTree.map((root) => renderDeptNode(root, 0))}

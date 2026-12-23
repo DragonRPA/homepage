@@ -1,12 +1,12 @@
 {
   "schemaVersion": "1.0.0",
   "targetRoute": "https://www.dragonrpa.co.kr/erp",
-  "specFingerprint": "efd5dd35b42295b9",
+  "specFingerprint": "8e3dc4541d7b66b3",
   "summary": {
     "totalErpFiles": 366,
-    "totalLines": 206530,
-    "totalKB": 11050.7,
-    "godFileCount": 1,
+    "totalLines": 206606,
+    "totalKB": 11054.1,
+    "godFileCount": 2,
     "largeStaticDataCount": 3,
     "highCouplingHubCount": 34,
     "eagerRouteImportCount": 2,
@@ -33,8 +33,8 @@
       "key": "L3_UI_TABS",
       "label": "메뉴 탭 화면 계층",
       "fileCount": 48,
-      "totalLines": 40496,
-      "totalKB": 1661.4
+      "totalLines": 40572,
+      "totalKB": 1664.8
     },
     {
       "key": "L4_UI_SUBMODULES",
@@ -8118,9 +8118,9 @@
     },
     {
       "path": "src/app/hr/components/desktop/DesktopOrgDirectoryView.tsx",
-      "lines": 1802,
-      "sizeBytes": 70333,
-      "sizeKB": 68.7,
+      "lines": 1854,
+      "sizeBytes": 72476,
+      "sizeKB": 70.8,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
       "menuId": "HR_ORG_DIRECTORY",
@@ -8213,9 +8213,9 @@
     },
     {
       "path": "src/app/hr/components/desktop/DesktopScheduleLocationView.tsx",
-      "lines": 1487,
-      "sizeBytes": 59393,
-      "sizeKB": 58,
+      "lines": 1511,
+      "sizeBytes": 60695,
+      "sizeKB": 59.3,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
       "menuId": "HR_SCHEDULE_LOCATION",
@@ -8240,7 +8240,9 @@
         "/api/hr/schedules"
       ],
       "dbTables": [],
-      "optimizationSignals": [],
+      "optimizationSignals": [
+        "GOD_FILE"
+      ],
       "description": "PC 근무스케줄·근무지 설정 메뉴 뷰. 고정·시차·선택적근로 스케줄 생성 및 구성원 일괄 배정, 근무지 GPS 좌표·허용반경·사내 공인IP 허용 목록 관리를 제공한다."
     },
     {

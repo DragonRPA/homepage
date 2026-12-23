@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
-import { Building2, CalendarClock, CheckCircle2, Edit3, MapPin, Plus, Save, Search, ShieldCheck, Trash2, Wifi, X } from "lucide-react";
+import { Building2, CalendarClock, CheckCircle2, ChevronDown, ChevronRight, Edit3, MapPin, Plus, Save, Search, ShieldCheck, Trash2, Wifi, X } from "lucide-react";
 import { hrApiFetch } from "@/lib/hrClientApi";
 import { toIpWildcardBand } from "@/lib/hrStandaloneDomain";
 import {
@@ -44,6 +44,7 @@ export function DesktopScheduleLocationView({
   // 탭 1: 구성원 근무스케줄 배정 상태
   const [deptFilter, setDeptFilter] = useState<string>("ALL");
   const [scheduleFilter, setScheduleFilter] = useState<string>("ALL");
+  const [scheduleCriteriaOpen, setScheduleCriteriaOpen] = useState(false);
   const [selectedEmpIds, setSelectedEmpIds] = useState<number[]>([]);
   const [bulkScheduleId, setBulkScheduleId] = useState<number>(
     data.schedules[0]?.id ?? 0
@@ -627,35 +628,58 @@ export function DesktopScheduleLocationView({
             </div>
           </div>
 
-          {/* 등록 스케줄 기준표 */}
-          <div className="hr-subbar px-3 py-2 flex flex-wrap items-center gap-2">
-            <span className="text-xs font-bold text-[var(--hr-ink-sub)] whitespace-nowrap">
-              등록 스케줄 기준:
-            </span>
-            {data.schedules.map((sch) => (
-              <div
-                key={sch.id}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-[var(--hr-border-strong)] bg-[var(--hr-bg-panel)] text-xs whitespace-nowrap"
-              >
-                <span className="font-bold">{sch.name}</span>
-                <span className="text-[var(--hr-ink-muted)] font-mono">
-                  {sch.startTime}~{sch.endTime} · {sch.assignedCount}명
+          {/* 등록 스케줄 기준표 (접기/펼치기) */}
+          <div className="hr-subbar px-3 py-2 flex flex-col">
+            <button
+              type="button"
+              onClick={() => setScheduleCriteriaOpen((prev) => !prev)}
+              aria-expanded={scheduleCriteriaOpen}
+              className="w-full flex items-center justify-between gap-2 text-left"
+            >
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--hr-ink-sub)] whitespace-nowrap">
+                {scheduleCriteriaOpen ? (
+                  <ChevronDown className="w-3.5 h-3.5 shrink-0" />
+                ) : (
+                  <ChevronRight className="w-3.5 h-3.5 shrink-0" />
+                )}
+                <span>등록 스케줄 기준</span>
+                <span className="font-mono text-[var(--hr-ink-muted)]">
+                  {data.schedules.length}건
                 </span>
-                {sch.isDefault ? (
-                  <HrBadge label="기본" tone="accent" />
-                ) : null}
-                {isManagerOrAdmin ? (
-                  <button
-                    type="button"
-                    onClick={() => openScheduleModal(sch)}
-                    className="hr-btn hr-btn-sm !h-5 !px-1.5"
+              </span>
+              <span className="text-[11px] font-medium text-[var(--hr-ink-muted)] whitespace-nowrap">
+                {scheduleCriteriaOpen ? "접기" : "펼치기"}
+              </span>
+            </button>
+
+            {scheduleCriteriaOpen ? (
+              <div className="mt-2 pt-2 border-t border-[var(--hr-border)] flex flex-wrap items-center gap-2 max-h-40 overflow-y-auto">
+                {data.schedules.map((sch) => (
+                  <div
+                    key={sch.id}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-[var(--hr-border-strong)] bg-[var(--hr-bg-panel)] text-xs whitespace-nowrap"
                   >
-                    <Edit3 className="w-3 h-3" />
-                    <span>편집</span>
-                  </button>
-                ) : null}
+                    <span className="font-bold">{sch.name}</span>
+                    <span className="text-[var(--hr-ink-muted)] font-mono">
+                      {sch.startTime}~{sch.endTime} · {sch.assignedCount}명
+                    </span>
+                    {sch.isDefault ? (
+                      <HrBadge label="기본" tone="accent" />
+                    ) : null}
+                    {isManagerOrAdmin ? (
+                      <button
+                        type="button"
+                        onClick={() => openScheduleModal(sch)}
+                        className="hr-btn hr-btn-sm !h-5 !px-1.5"
+                      >
+                        <Edit3 className="w-3 h-3" />
+                        <span>편집</span>
+                      </button>
+                    ) : null}
+                  </div>
+                ))}
               </div>
-            ))}
+            ) : null}
           </div>
 
           {/* 3. 중앙 본문 구성원 근무스케줄 배정 그리드 */}

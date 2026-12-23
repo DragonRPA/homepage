@@ -1,5 +1,16 @@
 # Release Notes
 
+## [v0.6.3.Build.4] - 2026-12-23 10:35
+
+### 🧭 `/hr` 자회사 전체 부서 조회 차단 및 등록 스케줄 기준 접기/펼치기 UI 적용
+- **자회사 전체 부서 버튼 숨김 및 조회 차단 (`src/app/hr/components/desktop/DesktopOrgDirectoryView.tsx`)**:
+  - `회사(본사·자회사)` 필터에서 자회사 선택 시 `전체 부서` 버튼을 숨기고 해당 자회사의 첫 번째 부서를 자동 선택하도록 변경 (`selectedDeptId === "ALL"` 전체 조회 원천 차단)
+  - 본사 선택 시 `본사 전체 부서` 및 본사 인원수 표시, 조직 부서 트리 우측 부서 수를 선택 회사 기준(`filteredDepartments.length`)으로 정합화
+- **등록 스케줄 기준 접기/펼치기 토글 적용 (`src/app/hr/components/desktop/DesktopScheduleLocationView.tsx`)**:
+  - `구성원 근무스케줄 배정` 화면의 `등록 스케줄 기준` 영역을 기본 접힘 상태로 변경하고 헤더 클릭으로 펼치기/접기 전환 지원 (`max-h-40` 내부 스크롤 적용)
+- **코드 명세 SSOT 동기화 (`docs/CODE_FILE_SPECIFICATION.md`, `docs/code_file_manifest.json`)**:
+  - 대상 366개 파일 1:1 정합성 검증 통과
+
 ## [v0.6.3.Build.3] - 2026-12-23 09:40
 
 ### 🧹 `/hr` 미사용 `FIVEIT`(파이브잇) 법인·시드 제거 및 삭제 법인 재생성 방지

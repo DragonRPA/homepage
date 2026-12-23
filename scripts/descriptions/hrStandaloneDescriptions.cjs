@@ -371,6 +371,13 @@ const HR_STANDALONE_DESCRIPTIONS = {
     description:
       "규정 조문 엑셀 내보내기, 업로드 양식 내려받기 및 신규·개정 규정 엑셀 파싱(행키·조항 매칭)을 처리하는 클라이언트 유틸리티",
   },
+  "src/lib/hrAnnualLeaveExcel.ts": {
+    layer: "L8_DOMAIN_LIBS",
+    menuId: "HR_APPROVAL",
+    counterpart: "src/app/hr/components/desktop/DesktopLeavePromotionPanel.tsx",
+    description:
+      "회계연도 기준 전 임직원 연차 일괄 업데이트용 엑셀 양식(입사연도·근속·법정참고연차 포함) 생성 및 업로드 파일 파싱 유틸리티",
+  },
   "src/app/api/hr/regulations/route.ts": {
     layer: "L6_API_ROUTES",
     menuId: "HR_REGULATION",

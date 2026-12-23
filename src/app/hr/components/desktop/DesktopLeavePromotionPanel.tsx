@@ -1,8 +1,13 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
-import { CalendarCheck2, CheckCircle2, Download, Plus, Send, Trash2, X } from "lucide-react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { CalendarCheck2, CheckCircle2, Download, FileSpreadsheet, Plus, Send, Trash2, Upload, X } from "lucide-react";
 import { exportHrRowsToXlsx, hrApiFetch } from "@/lib/hrClientApi";
+import {
+  downloadAnnualLeaveTemplateXlsx,
+  parseAnnualLeaveUploadXlsx,
+  type ParsedAnnualLeaveUploadResult,
+} from "@/lib/hrAnnualLeaveExcel";
 import {
   HR_LEAVE_PLAN_REVIEW_LABELS,
   HR_LEAVE_PROMOTION_STATUS_LABELS,
@@ -137,6 +142,15 @@ export function DesktopLeavePromotionPanel({
   const [newPlanType, setNewPlanType] = useState<HrLeavePlanEntry["type"]>("ANNUAL");
   const [reviewComment, setReviewComment] = useState("");
 
+  // 회계연도 기준 전 임직원 연차 일괄 업데이트 모달 상태
+  const [bulkLeaveOpen, setBulkLeaveOpen] = useState(false);
+  const [bulkTargetYear, setBulkTargetYear] = useState<number>(currentYear + 1);
+  const [bulkCompanyId, setBulkCompanyId] = useState<string>("");
+  const [bulkFileName, setBulkFileName] = useState("");
+  const [bulkParsed, setBulkParsed] = useState<ParsedAnnualLeaveUploadResult | null>(null);
+  const [bulkParsing, setBulkParsing] = useState(false);
+  const bulkFileRef = useRef<HTMLInputElement | null>(null);
+
   const yearOptions = useMemo(() => {
     const set = new Set<number>([currentYear, currentYear - 1, currentYear + 1]);
     for (const p of allPromos) set.add(p.promoYear);
@@ -176,6 +190,102 @@ export function DesktopLeavePromotionPanel({
     }
     return { total, done, pending };
   }, [filteredPromos]);
+
+  const openBulkLeaveModal = () => {
+    const nextFiscalYear =
+      Number(data.yearMonth.slice(5, 7)) >= 10 ? currentYear + 1 : currentYear;
+    setBulkTargetYear(nextFiscalYear);
+    setBulkCompanyId("");
+    setBulkFileName("");
+    setBulkParsed(null);
+    if (bulkFileRef.current) bulkFileRef.current.value = "";
+    setBulkLeaveOpen(true);
+  };
+
+  const handleDownloadLeaveTemplate = async () => {
+    setBusy(true);
+    try {
+      const targetEmps = bulkCompanyId
+        ? data.employeeCards.filter((e) => String(e.companyId ?? "") === bulkCompanyId)
+        : data.employeeCards;
+      const compName = bulkCompanyId
+        ? data.companies.find((c) => String(c.id) === bulkCompanyId)?.name || ""
+        : "전사";
+      const count = await downloadAnnualLeaveTemplateXlsx({
+        targetYear: bulkTargetYear,
+        employees: targetEmps,
+        companyLabel: compName,
+      });
+      onNotify(`${bulkTargetYear}년 연차 업데이트 양식(${count}명)을 내려받았습니다.`);
+    } catch (err) {
+      onError(err instanceof Error ? err.message : "양식 생성에 실패했습니다.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleBulkLeaveFileChange = async (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setBulkParsing(true);
+    try {
+      const parsed = await parseAnnualLeaveUploadXlsx(file, data.employeeCards);
+      setBulkFileName(file.name);
+      setBulkParsed(parsed);
+    } catch (err) {
+      setBulkFileName("");
+      setBulkParsed(null);
+      onError(err instanceof Error ? err.message : "엑셀 파일 읽기에 실패했습니다.");
+    } finally {
+      setBulkParsing(false);
+      e.target.value = "";
+    }
+  };
+
+  const handleApplyBulkLeave = async () => {
+    if (!bulkParsed || bulkParsed.updates.length === 0) {
+      onError("반영할 연차 변경 데이터가 없습니다.");
+      return;
+    }
+    if (bulkParsed.invalid.length > 0) {
+      onError("오류가 있는 행을 수정한 뒤 다시 업로드하십시오.");
+      return;
+    }
+    if (
+      !window.confirm(
+        `${bulkTargetYear}년 기준 ${bulkParsed.updates.length}명의 부여 연차를 일괄 업데이트합니다.`
+      )
+    ) {
+      return;
+    }
+    setBusy(true);
+    try {
+      const res = await hrApiFetch<{
+        success: true;
+        updatedCount: number;
+        notFoundEmployeeNos: string[];
+      }>("/api/hr/organization", {
+        method: "POST",
+        body: JSON.stringify({
+          action: "BULK_UPDATE_ANNUAL_LEAVE",
+          targetYear: bulkTargetYear,
+          items: bulkParsed.updates.map((u) => ({
+            employeeNo: u.employeeNo,
+            annualLeaveGranted: u.nextDays,
+          })),
+        }),
+      });
+      setBulkLeaveOpen(false);
+      onNotify(`임직원 ${res.updatedCount}명의 부여 연차가 일괄 업데이트되었습니다.`);
+      await onRefresh();
+    } catch (err) {
+      onError(err instanceof Error ? err.message : "연차 일괄 업데이트에 실패했습니다.");
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const openSendModal = () => {
     const tpl = getDefaultPromoTemplate(currentYear, 3);
@@ -477,6 +587,16 @@ export function DesktopLeavePromotionPanel({
           {isManagerOrAdmin ? (
             <button
               type="button"
+              onClick={openBulkLeaveModal}
+              className="hr-btn whitespace-nowrap"
+            >
+              <FileSpreadsheet className="w-3.5 h-3.5" />
+              <span>연차 일괄 업데이트</span>
+            </button>
+          ) : null}
+          {isManagerOrAdmin ? (
+            <button
+              type="button"
               onClick={openSendModal}
               className="hr-btn hr-btn-primary whitespace-nowrap"
             >
@@ -672,6 +792,181 @@ export function DesktopLeavePromotionPanel({
           미완료 {auditCounts.pending}명
         </div>
       </div>
+
+      {/* 회계연도 기준 전 임직원 연차 일괄 업데이트(엑셀) 모달 */}
+      {bulkLeaveOpen ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-40 flex items-center justify-center p-4 hr-overlay"
+        >
+          <div className="hr-panel w-full max-w-4xl p-4 flex flex-col gap-3.5">
+            <div className="flex items-center justify-between pb-2.5 border-b border-[var(--hr-border)]">
+              <span className="text-sm font-bold whitespace-nowrap">
+                회계연도 연차 일괄 업데이트 (엑셀)
+              </span>
+              <button
+                type="button"
+                onClick={() => setBulkLeaveOpen(false)}
+                className="hr-btn hr-btn-sm"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+            <div className="hr-subbar p-2.5 text-xs text-[var(--hr-ink-sub)] leading-relaxed">
+              회계연도(1월 1일) 기준으로 사용연차는 자동 초기화됩니다. 아래 양식을 내려받아{" "}
+              <strong>입사연도·법정참고연차</strong>를 참고해 <strong>부여연차</strong> 열만 입력 후 업로드하십시오.
+              (빈 칸으로 둔 임직원은 기존 값 유지)
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+              <HrField label="적용 회계연도">
+                <input
+                  type="number"
+                  min={2020}
+                  max={2100}
+                  value={bulkTargetYear}
+                  onChange={(e) =>
+                    setBulkTargetYear(Number(e.target.value) || currentYear + 1)
+                  }
+                  className="hr-input w-full"
+                />
+              </HrField>
+
+              <HrField label="양식 대상 회사">
+                <select
+                  value={bulkCompanyId}
+                  onChange={(e) => setBulkCompanyId(e.target.value)}
+                  className="hr-select w-full"
+                >
+                  <option value="">전사 (본사·자회사 전체)</option>
+                  {data.companies.map((c) => (
+                    <option key={c.id} value={String(c.id)}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </HrField>
+
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void handleDownloadLeaveTemplate()}
+                className="hr-btn whitespace-nowrap"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>업데이트 양식 내려받기</span>
+              </button>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <input
+                ref={bulkFileRef}
+                type="file"
+                accept=".xlsx,.xls"
+                onChange={(e) => void handleBulkLeaveFileChange(e)}
+                className="hidden"
+              />
+              <button
+                type="button"
+                disabled={bulkParsing}
+                onClick={() => bulkFileRef.current?.click()}
+                className="hr-btn hr-btn-primary whitespace-nowrap"
+              >
+                <Upload className="w-3.5 h-3.5" />
+                <span>{bulkParsing ? "읽는 중" : "작성 엑셀 업로드"}</span>
+              </button>
+              <span className="text-xs text-[var(--hr-ink-muted)] truncate">
+                {bulkFileName || "선택된 파일 없음"}
+              </span>
+            </div>
+
+            {bulkParsed ? (
+              <div className="flex flex-col gap-2">
+                <div className="hr-subbar px-3 py-2 flex flex-wrap items-center gap-3 text-xs">
+                  <span className="font-bold text-[var(--hr-primary)]">
+                    변경 예정 {bulkParsed.updates.length}명
+                  </span>
+                  <span>미입력(유지) {bulkParsed.skippedBlank}명</span>
+                  {bulkParsed.unmatched.length > 0 ? (
+                    <span className="text-[var(--hr-danger)] font-bold">
+                      미매칭 사번 {bulkParsed.unmatched.length}건 ({bulkParsed.unmatched.slice(0, 5).join(", ")})
+                    </span>
+                  ) : null}
+                  {bulkParsed.invalid.length > 0 ? (
+                    <span className="text-[var(--hr-danger)] font-bold">
+                      오류 값 {bulkParsed.invalid.length}건 ({bulkParsed.invalid.slice(0, 3).join(", ")})
+                    </span>
+                  ) : null}
+                </div>
+
+                <div className="hr-grid-wrap max-h-64 overflow-auto">
+                  <table className="hr-grid">
+                    <thead>
+                      <tr>
+                        <th className="whitespace-nowrap">사번</th>
+                        <th className="whitespace-nowrap">회사</th>
+                        <th className="whitespace-nowrap">부서</th>
+                        <th className="whitespace-nowrap">성명</th>
+                        <th className="whitespace-nowrap">입사연도</th>
+                        <th className="whitespace-nowrap">기존 연차</th>
+                        <th className="whitespace-nowrap">변경 연차</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {bulkParsed.updates.length === 0 ? (
+                        <tr>
+                          <td colSpan={7} className="text-center text-[var(--hr-ink-muted)]">
+                            부여연차 열에 입력된 변경 대상이 없습니다.
+                          </td>
+                        </tr>
+                      ) : (
+                        bulkParsed.updates.map((u) => (
+                          <tr key={u.employeeNo}>
+                            <td className="font-mono whitespace-nowrap">{u.employeeNo}</td>
+                            <td className="whitespace-nowrap">{u.companyName}</td>
+                            <td className="whitespace-nowrap">{u.departmentName}</td>
+                            <td className="font-bold whitespace-nowrap">{u.name}</td>
+                            <td className="font-mono whitespace-nowrap">{u.hireYear}</td>
+                            <td className="font-mono whitespace-nowrap">{u.prevDays}일</td>
+                            <td className="font-mono font-bold text-[var(--hr-primary)] whitespace-nowrap">
+                              {u.nextDays}일
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            ) : null}
+
+            <div className="flex justify-end gap-2 pt-2 border-t border-[var(--hr-border)]">
+              <button
+                type="button"
+                onClick={() => setBulkLeaveOpen(false)}
+                className="hr-btn"
+              >
+                취소
+              </button>
+              <button
+                type="button"
+                disabled={
+                  busy ||
+                  !bulkParsed ||
+                  bulkParsed.updates.length === 0 ||
+                  bulkParsed.invalid.length > 0
+                }
+                onClick={() => void handleApplyBulkLeave()}
+                className="hr-btn hr-btn-primary"
+              >
+                일괄 반영
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       {/* 분기말 연차촉진 일괄 발송 모달 */}
       {sendOpen ? (

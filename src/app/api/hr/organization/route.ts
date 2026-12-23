@@ -972,6 +972,75 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: true, id: newEmpId });
     }
 
+    if (action === "BULK_UPDATE_ANNUAL_LEAVE") {
+      const rawItems = Array.isArray(body.items) ? body.items : [];
+      if (rawItems.length === 0) {
+        return NextResponse.json(
+          { success: false, error: "업데이트할 연차 데이터가 없습니다." },
+          { status: 400 }
+        );
+      }
+
+      const validItems: Array<{ employeeNo: string; days: number }> = [];
+      for (const raw of rawItems) {
+        if (!raw || typeof raw !== "object") continue;
+        const rec = raw as Record<string, unknown>;
+        const employeeNo = String(rec.employeeNo || "").trim();
+        const days = Math.round(Number(rec.annualLeaveGranted) * 10) / 10;
+        if (!employeeNo || !Number.isFinite(days) || days < 0 || days > 50) {
+          return NextResponse.json(
+            {
+              success: false,
+              error: `유효하지 않은 연차 값이 포함되어 있습니다 (${employeeNo || "사번누락"}).`,
+            },
+            { status: 400 }
+          );
+        }
+        validItems.push({ employeeNo, days });
+      }
+
+      if (validItems.length === 0) {
+        return NextResponse.json(
+          { success: false, error: "반영할 유효한 임직원 연차 항목이 없습니다." },
+          { status: 400 }
+        );
+      }
+
+      let updatedCount = 0;
+      const notFoundEmployeeNos: string[] = [];
+
+      const client = await pool.connect();
+      try {
+        await client.query("BEGIN");
+        for (const item of validItems) {
+          const upd = await client.query(
+            `UPDATE hr_sa_employees
+             SET annual_leave_granted = $2
+             WHERE employee_no = $1 AND employment_status <> 'RESIGNED'
+             RETURNING id`,
+            [item.employeeNo, item.days]
+          );
+          if ((upd.rowCount ?? 0) > 0) {
+            updatedCount += 1;
+          } else {
+            notFoundEmployeeNos.push(item.employeeNo);
+          }
+        }
+        await client.query("COMMIT");
+      } catch (err) {
+        await client.query("ROLLBACK");
+        throw err;
+      } finally {
+        client.release();
+      }
+
+      return NextResponse.json({
+        success: true,
+        updatedCount,
+        notFoundEmployeeNos,
+      });
+    }
+
     return NextResponse.json(
       { success: false, error: "지원하지 않는 요청 구분입니다." },
       { status: 400 }

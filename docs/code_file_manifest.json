@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0.0",
   "targetRoute": "https://www.dragonrpa.co.kr/erp",
-  "specFingerprint": "8c9d844022783538",
+  "specFingerprint": "4d96fbb35ccd5788",
   "summary": {
-    "totalErpFiles": 379,
-    "totalLines": 216580,
-    "totalKB": 11440.3,
+    "totalErpFiles": 380,
+    "totalLines": 217156,
+    "totalKB": 11460.8,
     "godFileCount": 3,
     "largeStaticDataCount": 3,
     "highCouplingHubCount": 34,
@@ -33,8 +33,8 @@
       "key": "L3_UI_TABS",
       "label": "메뉴 탭 화면 계층",
       "fileCount": 50,
-      "totalLines": 44089,
-      "totalKB": 1800.7
+      "totalLines": 44384,
+      "totalKB": 1812.3
     },
     {
       "key": "L4_UI_SUBMODULES",
@@ -54,8 +54,8 @@
       "key": "L6_API_ROUTES",
       "label": "백엔드 API 라우트 및 집계 엔진 계층",
       "fileCount": 95,
-      "totalLines": 69520,
-      "totalKB": 5346
+      "totalLines": 69589,
+      "totalKB": 5348.2
     },
     {
       "key": "L7_LINKED_ROUTES",
@@ -67,16 +67,16 @@
     {
       "key": "L8_DOMAIN_LIBS",
       "label": "공통 도메인·보안·연동 라이브러리 계층",
-      "fileCount": 65,
-      "totalLines": 24515,
-      "totalKB": 881
+      "fileCount": 66,
+      "totalLines": 24720,
+      "totalKB": 887.3
     },
     {
       "key": "L9_DB_RPA_SCRIPTS",
       "label": "DB 스키마·마이그레이션·RPA·명세 스크립트 계층",
       "fileCount": 14,
-      "totalLines": 5926,
-      "totalKB": 265.8
+      "totalLines": 5933,
+      "totalKB": 266.2
     }
   ],
   "files": [
@@ -201,9 +201,9 @@
     },
     {
       "path": "scripts/descriptions/hrStandaloneDescriptions.cjs",
-      "lines": 451,
-      "sizeBytes": 25040,
-      "sizeKB": 24.5,
+      "lines": 458,
+      "sizeBytes": 25420,
+      "sizeKB": 24.8,
       "layer": "L9_DB_RPA_SCRIPTS",
       "layerLabel": "DB 스키마·마이그레이션·RPA·명세 스크립트 계층",
       "menuId": "SPEC_SSOT",
@@ -3077,9 +3077,9 @@
     },
     {
       "path": "src/app/api/hr/organization/route.ts",
-      "lines": 993,
-      "sizeBytes": 33797,
-      "sizeKB": 33,
+      "lines": 1062,
+      "sizeBytes": 36110,
+      "sizeKB": 35.3,
       "layer": "L6_API_ROUTES",
       "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
       "menuId": "HR_ORG_DIRECTORY",
@@ -8203,9 +8203,9 @@
     },
     {
       "path": "src/app/hr/components/desktop/DesktopLeavePromotionPanel.tsx",
-      "lines": 1069,
-      "sizeBytes": 41690,
-      "sizeKB": 40.7,
+      "lines": 1364,
+      "sizeBytes": 53577,
+      "sizeKB": 52.3,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
       "menuId": "HR_APPROVAL",
@@ -8217,6 +8217,7 @@
       "internalImports": [
         "src/app/hr/components/desktop/DesktopAttendanceLedgerView.tsx",
         "src/app/hr/components/shared/HrSharedUi.tsx",
+        "src/lib/hrAnnualLeaveExcel.ts",
         "src/lib/hrClientApi.ts",
         "src/lib/hrStandaloneTypes.ts"
       ],
@@ -8226,6 +8227,7 @@
       "fanIn": 1,
       "apiEndpointsCalled": [
         "/api/hr/leave-promotions",
+        "/api/hr/organization",
         "/api/hr/settings"
       ],
       "dbTables": [],
@@ -10935,6 +10937,33 @@
       "description": "복자음 분해, 초성 추출, 정규식 매처 캐싱, 다중 토큰 AND 통합검색, 거래처명 정제 및 가나다순 정렬을 수행하는 한글 초성 검색 유틸"
     },
     {
+      "path": "src/lib/hrAnnualLeaveExcel.ts",
+      "lines": 205,
+      "sizeBytes": 6431,
+      "sizeKB": 6.3,
+      "layer": "L8_DOMAIN_LIBS",
+      "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
+      "menuId": "HR_APPROVAL",
+      "counterpart": "src/app/hr/components/desktop/DesktopLeavePromotionPanel.tsx",
+      "exports": [
+        "downloadAnnualLeaveTemplateXlsx",
+        "ParsedAnnualLeaveUpdateRow",
+        "ParsedAnnualLeaveUploadResult",
+        "parseAnnualLeaveUploadXlsx"
+      ],
+      "internalImports": [
+        "src/lib/hrStandaloneTypes.ts"
+      ],
+      "importedBy": [
+        "src/app/hr/components/desktop/DesktopLeavePromotionPanel.tsx"
+      ],
+      "fanIn": 1,
+      "apiEndpointsCalled": [],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "회계연도 기준 전 임직원 연차 일괄 업데이트용 엑셀 양식(입사연도·근속·법정참고연차 포함) 생성 및 업로드 파일 파싱 유틸리티"
+    },
+    {
       "path": "src/lib/hrClientApi.ts",
       "lines": 146,
       "sizeBytes": 4514,
@@ -11505,10 +11534,11 @@
         "src/app/hr/components/mobile/MobileRecordsTab.tsx",
         "src/app/hr/components/mobile/MobileRequestTab.tsx",
         "src/app/hr/page.tsx",
+        "src/lib/hrAnnualLeaveExcel.ts",
         "src/lib/hrStandaloneDomain.ts",
         "src/lib/hrStandaloneSession.ts"
       ],
-      "fanIn": 36,
+      "fanIn": 37,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [

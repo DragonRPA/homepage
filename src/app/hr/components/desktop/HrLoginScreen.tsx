@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { ChevronDown, ChevronUp, LogIn, ShieldAlert } from "lucide-react";
 import { hrApiFetch } from "@/lib/hrClientApi";
 import { HR_ROLE_LABELS, type HrRoleCode } from "@/lib/hrStandaloneTypes";
@@ -100,6 +100,36 @@ export function HrLoginScreen({ onLoginSuccess, onError }: HrLoginScreenProps) {
   const [password, setPassword] = useState("hr1234!");
   const [submittingId, setSubmittingId] = useState<string | null>(null);
   const [guideOpen, setGuideOpen] = useState(true);
+  const [noticeTitle, setNoticeTitle] = useState("근태 기록 및 단말기 이용 안내");
+  const [noticeBody, setNoticeBody] = useState(
+    [
+      "· 본인 단말기 이용: 등록된 본인 스마트폰(1인 1단말기)에서 출퇴근을 기록합니다.",
+      "· 단말기 불일치 시 제한: 등록된 기기와 다른 단말기에서는 출퇴근 처리가 제한되며, 확인을 위해 시도 이력이 기록됩니다.",
+      "· 기기 교체 안내: 스마트폰을 교체한 경우 지문 또는 Face ID 확인을 거쳐 기기 변경 후 이용하십시오.",
+      "· 위치·IP 확인: 정확한 근태 관리를 위해 출퇴근 시 GPS 위치와 접속 IP가 함께 기록됩니다.",
+    ].join("\n")
+  );
+
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/hr/settings", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((payload) => {
+        if (!alive || !payload || !payload.success) return;
+        if (typeof payload.mobileFraudNoticeTitle === "string") {
+          setNoticeTitle(payload.mobileFraudNoticeTitle);
+        }
+        if (typeof payload.mobileFraudNoticeBody === "string") {
+          setNoticeBody(payload.mobileFraudNoticeBody);
+        }
+      })
+      .catch(() => {
+        // 기본 안내 문구 유지
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   const executeLogin = async (targetId: string, targetPassword: string) => {
     const trimmedId = targetId.trim();
@@ -270,26 +300,17 @@ export function HrLoginScreen({ onLoginSuccess, onError }: HrLoginScreenProps) {
                     </ul>
                   </div>
 
-                  <div className="flex flex-col gap-1.5 border border-[var(--hr-alert)] rounded p-2.5">
-                    <div className="flex items-center gap-1.5 text-[var(--hr-alert)] font-bold whitespace-nowrap">
-                      <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
-                      <span>부정 출퇴근 방지 및 감사 기록 고지</span>
+                  {noticeBody.trim() ? (
+                    <div className="flex flex-col gap-1.5 border border-[var(--hr-alert)] rounded p-2.5">
+                      <div className="flex items-center gap-1.5 text-[var(--hr-alert)] font-bold whitespace-nowrap">
+                        <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
+                        <span>{noticeTitle || "근태 기록 및 단말기 이용 안내"}</span>
+                      </div>
+                      <div className="text-[11px] text-[var(--hr-muted)] whitespace-pre-line leading-relaxed">
+                        {noticeBody}
+                      </div>
                     </div>
-                    <ul className="flex flex-col gap-1 text-[11px] text-[var(--hr-muted)]">
-                      <li>
-                        <strong className="text-[var(--hr-ink)]">· 본인 단말기 외 출퇴근 차단</strong> : 계정에 등록된 단말기와 불일치하거나 타인 등록 단말기로 출퇴근 시도 시 즉시 차단됩니다.
-                      </li>
-                      <li>
-                        <strong className="text-[var(--hr-ink)]">· 부정 시도 이력 영구 기록</strong> : 차단 시 시도 시각, 계정, 단말기 ID, 단말기 소유자, 접속 IP, GPS 좌표가 감사 이력에 자동 저장되어 인사팀에 적발됩니다.
-                      </li>
-                      <li>
-                        <strong className="text-[var(--hr-ink)]">· 기기 교체 절차</strong> : 스마트폰 교체 시 본인 지문·Face ID 재인증으로 기기 변경을 진행해야 하며, 변경 이력이 기록됩니다.
-                      </li>
-                      <li>
-                        <strong className="text-[var(--hr-ink)]">· 대리 출퇴근·허위 등록 금지</strong> : 타인 계정 대리 로그인, 위치 조작 등 부정 행위는 사내 취업규칙에 따른 징계 대상입니다.
-                      </li>
-                    </ul>
-                  </div>
+                  ) : null}
                 </div>
               ) : null}
             </div>

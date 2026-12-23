@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0.0",
   "targetRoute": "https://www.dragonrpa.co.kr/erp",
-  "specFingerprint": "cf066e9811797e52",
+  "specFingerprint": "2b11d33fe93d4fa1",
   "summary": {
-    "totalErpFiles": 376,
-    "totalLines": 213917,
-    "totalKB": 11340.9,
+    "totalErpFiles": 377,
+    "totalLines": 214249,
+    "totalKB": 11352,
     "godFileCount": 3,
     "largeStaticDataCount": 3,
     "highCouplingHubCount": 34,
@@ -33,8 +33,8 @@
       "key": "L3_UI_TABS",
       "label": "메뉴 탭 화면 계층",
       "fileCount": 49,
-      "totalLines": 42800,
-      "totalKB": 1752.9
+      "totalLines": 42977,
+      "totalKB": 1758.5
     },
     {
       "key": "L4_UI_SUBMODULES",
@@ -53,9 +53,9 @@
     {
       "key": "L6_API_ROUTES",
       "label": "백엔드 API 라우트 및 집계 엔진 계층",
-      "fileCount": 93,
-      "totalLines": 68686,
-      "totalKB": 5316.2
+      "fileCount": 94,
+      "totalLines": 68827,
+      "totalKB": 5321.1
     },
     {
       "key": "L7_LINKED_ROUTES",
@@ -68,15 +68,15 @@
       "key": "L8_DOMAIN_LIBS",
       "label": "공통 도메인·보안·연동 라이브러리 계층",
       "fileCount": 65,
-      "totalLines": 24413,
-      "totalKB": 877.6
+      "totalLines": 24420,
+      "totalKB": 877.9
     },
     {
       "key": "L9_DB_RPA_SCRIPTS",
       "label": "DB 스키마·마이그레이션·RPA·명세 스크립트 계층",
       "fileCount": 14,
-      "totalLines": 5905,
-      "totalKB": 264.7
+      "totalLines": 5912,
+      "totalKB": 265
     }
   ],
   "files": [
@@ -201,9 +201,9 @@
     },
     {
       "path": "scripts/descriptions/hrStandaloneDescriptions.cjs",
-      "lines": 430,
-      "sizeBytes": 23863,
-      "sizeKB": 23.3,
+      "lines": 437,
+      "sizeBytes": 24221,
+      "sizeKB": 23.7,
       "layer": "L9_DB_RPA_SCRIPTS",
       "layerLabel": "DB 스키마·마이그레이션·RPA·명세 스크립트 계층",
       "menuId": "SPEC_SSOT",
@@ -3266,6 +3266,38 @@
       ],
       "optimizationSignals": [],
       "description": "POST로 근무스케줄 템플릿 저장, 구성원별 근무스케줄 일괄 배정 및 출퇴근 허용 근무지(GPS 좌표·반경·공인IP) 저장·삭제를 처리하는 API 라우트"
+    },
+    {
+      "path": "src/app/api/hr/settings/route.ts",
+      "lines": 141,
+      "sizeBytes": 5025,
+      "sizeKB": 4.9,
+      "layer": "L6_API_ROUTES",
+      "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
+      "menuId": "HR_ATTENDANCE",
+      "counterpart": "src/app/hr/components/desktop/HrLoginScreen.tsx",
+      "exports": [
+        "dynamic",
+        "DEFAULT_MOBILE_FRAUD_NOTICE_TITLE",
+        "DEFAULT_MOBILE_FRAUD_NOTICE_BODY",
+        "GET",
+        "POST"
+      ],
+      "internalImports": [
+        "src/lib/hrStandaloneSchema.ts",
+        "src/lib/hrStandaloneSession.ts",
+        "src/lib/hrStandaloneTypes.ts",
+        "src/lib/supabaseErp.ts"
+      ],
+      "importedBy": [],
+      "fanIn": 0,
+      "apiEndpointsCalled": [],
+      "dbTables": [
+        "hr_sa_employees",
+        "hr_sa_settings"
+      ],
+      "optimizationSignals": [],
+      "description": "모바일 로그인 화면의 근태·단말기 이용 고지 문구 조회(GET) 및 인사담당자·관리자 편집 저장(POST)을 처리하는 API 라우트"
     },
     {
       "path": "src/app/api/hr/webauthn/route.ts",
@@ -8031,9 +8063,9 @@
     },
     {
       "path": "src/app/hr/components/desktop/DesktopAttendanceLedgerView.tsx",
-      "lines": 1182,
-      "sizeBytes": 46433,
-      "sizeKB": 45.3,
+      "lines": 1338,
+      "sizeBytes": 51826,
+      "sizeKB": 50.6,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
       "menuId": "HR_ATTENDANCE_LEDGER",
@@ -8062,7 +8094,8 @@
       ],
       "fanIn": 9,
       "apiEndpointsCalled": [
-        "/api/hr/attendance"
+        "/api/hr/attendance",
+        "/api/hr/settings"
       ],
       "dbTables": [],
       "optimizationSignals": [
@@ -8366,9 +8399,9 @@
     },
     {
       "path": "src/app/hr/components/desktop/HrLoginScreen.tsx",
-      "lines": 359,
-      "sizeBytes": 15351,
-      "sizeKB": 15,
+      "lines": 380,
+      "sizeBytes": 15700,
+      "sizeKB": 15.3,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
       "menuId": "HR_AUTH",
@@ -8388,7 +8421,8 @@
       ],
       "fanIn": 1,
       "apiEndpointsCalled": [
-        "/api/hr/auth/login"
+        "/api/hr/auth/login",
+        "/api/hr/settings"
       ],
       "dbTables": [],
       "optimizationSignals": [],
@@ -11152,9 +11186,9 @@
     },
     {
       "path": "src/lib/hrStandaloneSchema.ts",
-      "lines": 996,
-      "sizeBytes": 61267,
-      "sizeKB": 59.8,
+      "lines": 1003,
+      "sizeBytes": 61533,
+      "sizeKB": 60.1,
       "layer": "L8_DOMAIN_LIBS",
       "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
       "menuId": "HR_SHARED",
@@ -11185,9 +11219,10 @@
         "src/app/api/hr/requests/route.ts",
         "src/app/api/hr/rooms/route.ts",
         "src/app/api/hr/schedules/route.ts",
+        "src/app/api/hr/settings/route.ts",
         "src/app/api/hr/webauthn/route.ts"
       ],
-      "fanIn": 15,
+      "fanIn": 16,
       "apiEndpointsCalled": [],
       "dbTables": [
         "hr_sa_attendance_logs",
@@ -11212,6 +11247,7 @@
         "hr_sa_regulations",
         "hr_sa_requests",
         "hr_sa_room_bookings",
+        "hr_sa_settings",
         "hr_sa_webauthn_challenges",
         "hr_sa_webauthn_credentials",
         "hr_sa_work_locations",
@@ -11261,10 +11297,11 @@
         "src/app/api/hr/requests/route.ts",
         "src/app/api/hr/rooms/route.ts",
         "src/app/api/hr/schedules/route.ts",
+        "src/app/api/hr/settings/route.ts",
         "src/app/api/hr/webauthn/route.ts",
         "src/middleware.ts"
       ],
-      "fanIn": 16,
+      "fanIn": 17,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [
@@ -11367,6 +11404,7 @@
         "src/app/api/hr/requests/route.ts",
         "src/app/api/hr/rooms/route.ts",
         "src/app/api/hr/schedules/route.ts",
+        "src/app/api/hr/settings/route.ts",
         "src/app/api/hr/webauthn/route.ts",
         "src/app/hr/components/desktop/DesktopApprovalInboxView.tsx",
         "src/app/hr/components/desktop/DesktopAttendanceLedgerView.tsx",
@@ -11389,7 +11427,7 @@
         "src/lib/hrStandaloneDomain.ts",
         "src/lib/hrStandaloneSession.ts"
       ],
-      "fanIn": 33,
+      "fanIn": 34,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [
@@ -12360,6 +12398,7 @@
         "src/app/api/hr/requests/route.ts",
         "src/app/api/hr/rooms/route.ts",
         "src/app/api/hr/schedules/route.ts",
+        "src/app/api/hr/settings/route.ts",
         "src/app/api/hr/webauthn/route.ts",
         "src/app/api/scm/action/route.ts",
         "src/app/api/scm/bootstrap/route.ts",
@@ -12374,7 +12413,7 @@
         "src/lib/r2ErpVault.ts",
         "src/lib/scmDemoSchema.ts"
       ],
-      "fanIn": 84,
+      "fanIn": 85,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [

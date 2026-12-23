@@ -49,6 +49,16 @@ export function DesktopAttendanceLedgerView({
   const [verifyFilter, setVerifyFilter] = useState<"ALL" | HrVerifyStatus>("ALL");
   const [deviceFilter, setDeviceFilter] = useState<"ALL" | HrDeviceMatchStatus>("ALL");
   const [attemptModalOpen, setAttemptModalOpen] = useState(false);
+
+  // 모바일 로그인 고지문구 편집 모달 상태
+  const [noticeModalOpen, setNoticeModalOpen] = useState(false);
+  const [noticeTitle, setNoticeTitle] = useState("");
+  const [noticeBody, setNoticeBody] = useState("");
+  const [noticeDefaults, setNoticeDefaults] = useState<{ title: string; body: string }>({
+    title: "",
+    body: "",
+  });
+  const [noticeLoading, setNoticeLoading] = useState(false);
   const [overtimeFilter, setOvertimeFilter] = useState<
     "ALL" | "PENDING" | "APPROVED" | "REJECTED"
   >("ALL");
@@ -166,6 +176,58 @@ export function DesktopAttendanceLedgerView({
     );
     return selectedIds.filter((id) => pendingSet.has(id));
   }, [filteredLogs, selectedIds]);
+
+  const openNoticeModal = async () => {
+    if (!isManagerOrAdmin) {
+      onError("인사담당자 또는 관리자 권한이 필요합니다.");
+      return;
+    }
+    setNoticeModalOpen(true);
+    setNoticeLoading(true);
+    try {
+      const res = await hrApiFetch<{
+        success: true;
+        mobileFraudNoticeTitle: string;
+        mobileFraudNoticeBody: string;
+        defaults?: {
+          mobileFraudNoticeTitle: string;
+          mobileFraudNoticeBody: string;
+        };
+      }>("/api/hr/settings");
+      setNoticeTitle(res.mobileFraudNoticeTitle || "");
+      setNoticeBody(res.mobileFraudNoticeBody || "");
+      if (res.defaults) {
+        setNoticeDefaults({
+          title: res.defaults.mobileFraudNoticeTitle,
+          body: res.defaults.mobileFraudNoticeBody,
+        });
+      }
+    } catch (err) {
+      onError(err instanceof Error ? err.message : "고지문구 조회에 실패했습니다.");
+    } finally {
+      setNoticeLoading(false);
+    }
+  };
+
+  const handleSaveNotice = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    try {
+      await hrApiFetch("/api/hr/settings", {
+        method: "POST",
+        body: JSON.stringify({
+          mobileFraudNoticeTitle: noticeTitle.trim(),
+          mobileFraudNoticeBody: noticeBody.trim(),
+        }),
+      });
+      setNoticeModalOpen(false);
+      onNotify("모바일 로그인 고지문구가 저장되었습니다.");
+    } catch (err) {
+      onError(err instanceof Error ? err.message : "고지문구 저장에 실패했습니다.");
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const openNewUpsertModal = () => {
     if (!isManagerOrAdmin) {
@@ -514,6 +576,17 @@ export function DesktopAttendanceLedgerView({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {isManagerOrAdmin ? (
+            <button
+              type="button"
+              onClick={() => void openNoticeModal()}
+              className="hr-btn whitespace-nowrap"
+            >
+              <Edit3 className="w-3.5 h-3.5" />
+              <span>고지문구 편집</span>
+            </button>
+          ) : null}
+
           {isManagerOrAdmin ? (
             <button
               type="button"
@@ -954,6 +1027,89 @@ export function DesktopAttendanceLedgerView({
               </button>
             </div>
           </div>
+        </div>
+      ) : null}
+
+      {/* 모바일 로그인 고지문구 편집 모달 */}
+      {noticeModalOpen ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-40 flex items-center justify-center p-4 hr-overlay"
+        >
+          <form
+            onSubmit={handleSaveNotice}
+            className="hr-panel w-full max-w-xl p-4 flex flex-col gap-3.5"
+          >
+            <div className="flex items-center justify-between pb-2.5 border-b border-[var(--hr-border)]">
+              <span className="text-sm font-bold whitespace-nowrap">
+                모바일 로그인 고지문구 편집
+              </span>
+              <button
+                type="button"
+                onClick={() => setNoticeModalOpen(false)}
+                className="hr-btn hr-btn-sm"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+            {noticeLoading ? (
+              <div className="py-6 text-center text-xs text-[var(--hr-ink-muted)]">
+                불러오는 중
+              </div>
+            ) : (
+              <>
+                <HrField label="고지 제목">
+                  <input
+                    type="text"
+                    value={noticeTitle}
+                    onChange={(e) => setNoticeTitle(e.target.value)}
+                    className="hr-input w-full"
+                  />
+                </HrField>
+
+                <HrField label="고지 내용 (비워두면 모바일 로그인 화면에서 숨김)">
+                  <textarea
+                    rows={7}
+                    value={noticeBody}
+                    onChange={(e) => setNoticeBody(e.target.value)}
+                    className="hr-textarea w-full text-xs leading-relaxed"
+                  />
+                </HrField>
+
+                <div className="flex items-center justify-between gap-2 pt-2 border-t border-[var(--hr-border)]">
+                  <button
+                    type="button"
+                    disabled={busy || !noticeDefaults.body}
+                    onClick={() => {
+                      setNoticeTitle(noticeDefaults.title);
+                      setNoticeBody(noticeDefaults.body);
+                    }}
+                    className="hr-btn"
+                  >
+                    기본 문구 복원
+                  </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setNoticeModalOpen(false)}
+                      className="hr-btn"
+                    >
+                      취소
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={busy}
+                      className="hr-btn hr-btn-primary"
+                    >
+                      저장
+                    </button>
+                  </div>
+                </div>
+              </>
+            )}
+          </form>
         </div>
       ) : null}
 

@@ -378,6 +378,13 @@ const HR_STANDALONE_DESCRIPTIONS = {
     description:
       "GET으로 규정 목록·차수별 조문·개정 이력·키워드 검색을 제공하고 POST로 규정 등록·수정·삭제, 개정 초안 생성·저장·시행·폐기를 처리하는 API 라우트",
   },
+  "src/app/api/hr/settings/route.ts": {
+    layer: "L6_API_ROUTES",
+    menuId: "HR_ATTENDANCE",
+    counterpart: "src/app/hr/components/desktop/HrLoginScreen.tsx",
+    description:
+      "모바일 로그인 화면의 근태·단말기 이용 고지 문구 조회(GET) 및 인사담당자·관리자 편집 저장(POST)을 처리하는 API 라우트",
+  },
   "src/app/hr/components/desktop/DesktopRegulationView.tsx": {
     layer: "L3_UI_TABS",
     menuId: "HR_REGULATION",

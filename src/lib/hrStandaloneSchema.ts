@@ -313,6 +313,13 @@ async function initSchemaAndSeedInternal(): Promise<void> {
         ADD COLUMN IF NOT EXISTS registered_device_label VARCHAR(120) NOT NULL DEFAULT '',
         ADD COLUMN IF NOT EXISTS device_registered_at TIMESTAMPTZ;
 
+      CREATE TABLE IF NOT EXISTS hr_sa_settings (
+        setting_key VARCHAR(80) PRIMARY KEY,
+        setting_value TEXT NOT NULL DEFAULT '',
+        updated_by VARCHAR(80) NOT NULL DEFAULT '',
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+
       CREATE TABLE IF NOT EXISTS hr_sa_device_change_logs (
         id SERIAL PRIMARY KEY,
         employee_id INTEGER NOT NULL REFERENCES hr_sa_employees(id) ON DELETE CASCADE,

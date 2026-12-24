@@ -6,6 +6,7 @@ import {
   Download,
   History,
   Plus,
+  RefreshCw,
   RotateCcw,
   Save,
   Undo2,
@@ -25,6 +26,7 @@ import {
 } from "@/lib/hrStandaloneTypes";
 import { HrBadge, HrField } from "../shared/HrSharedUi";
 import type { HrDesktopViewProps } from "./DesktopAttendanceLedgerView";
+import { DesktopAnnualLeaveRenewModal } from "./DesktopAnnualLeaveRenewModal";
 
 interface LeaveSummaryRow {
   employeeId: number;
@@ -84,6 +86,7 @@ interface LeaveResetLogRow {
 
 const RESET_ACTION_LABELS: Record<string, string> = {
   RESET: "개인 초기화",
+  ANNUAL_RENEW: "회계연도 일괄갱신",
   ADJUST_GRANT: "부여일수 조정",
   MANUAL_USE: "사용 수기등록",
   CANCEL_USE: "사용이력 취소",
@@ -140,6 +143,7 @@ export function DesktopLeaveHistoryPanel({
 
   // 연차 사용이력 수기 등록 모달 상태
   const [manualModalOpen, setManualModalOpen] = useState<boolean>(false);
+  const [renewModalOpen, setRenewModalOpen] = useState<boolean>(false);
   const [manualEmpId, setManualEmpId] = useState<number>(0);
   const [manualType, setManualType] = useState<HrRequestType>("ANNUAL");
   const [manualStartDate, setManualStartDate] = useState<string>(() => getKstTodayYmd());
@@ -485,15 +489,26 @@ export function DesktopLeaveHistoryPanel({
 
         <div className="flex flex-wrap items-center gap-2">
           {isManagerOrAdmin ? (
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => openManualModal(selectedSummary)}
-              className="hr-btn hr-btn-primary whitespace-nowrap"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>연차 수기등록</span>
-            </button>
+            <>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => setRenewModalOpen(true)}
+                className="hr-btn hr-btn-success whitespace-nowrap"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+                <span>매년초 연차 일괄갱신</span>
+              </button>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => openManualModal(selectedSummary)}
+                className="hr-btn hr-btn-primary whitespace-nowrap"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>연차 수기등록</span>
+              </button>
+            </>
           ) : null}
           <button
             type="button"
@@ -804,7 +819,8 @@ export function DesktopLeaveHistoryPanel({
                               />
                             </td>
                             <td className="font-mono">
-                              {log.actionType === "RESET"
+                              {log.actionType === "RESET" ||
+                              log.actionType === "ANNUAL_RENEW"
                                 ? `${log.prevGrantedDays}→${log.newGrantedDays}일${
                                     log.clearedUsedDays > 0
                                       ? ` (사용 ${log.clearedUsedDays}일 초기화)`
@@ -1053,6 +1069,20 @@ export function DesktopLeaveHistoryPanel({
           </div>
         </div>
       ) : null}
+
+      {/* 매년초 전 임직원 법정 연차 일괄갱신 모달 */}
+      <DesktopAnnualLeaveRenewModal
+        open={renewModalOpen}
+        defaultYear={targetYear + 1}
+        companies={data.companies}
+        employees={summaries}
+        onClose={() => setRenewModalOpen(false)}
+        onSuccess={async (msg) => {
+          onNotify(msg);
+          await Promise.all([loadLeaveData(), onRefresh()]);
+        }}
+        onError={onError}
+      />
     </>
   );
 }

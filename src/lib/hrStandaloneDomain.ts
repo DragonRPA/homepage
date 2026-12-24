@@ -718,3 +718,137 @@ export function renderContractTemplateBody(
   }
   return rendered;
 }
+
+export type HrProRataRoundingMode = "CEIL_INT" | "CEIL_HALF" | "ROUND_1";
+
+export interface HrFiscalAnnualLeaveCalcResult {
+  hireDate: string;
+  targetYear: number;
+  completedYears: number;
+  baseDays: number;
+  bonusDays: number;
+  calculatedDays: number;
+  category: "REGULAR" | "PRO_RATA" | "NEW_HIRE" | "NO_HIRE_DATE";
+  formulaNote: string;
+  needsReview: boolean;
+}
+
+function isLeapYear(year: number): boolean {
+  return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+}
+
+/**
+ * 근로기준법 제60조 및 노동OK(nodong.kr) 회계연도(매년 1월 1일) 기준 연차 자동 산출 SSOT
+ * - 1년 미만 당해연도 입사자: 0일 (매월 개근 시 월차 별도 발생)
+ * - 전년도 중도 입사자: 비례연차 = 15 × (전년도 재직일수 / 전년도 총일수)
+ * - 만 1년 이상 근속자: 15일 + floor((만 근속연수 - 1) / 2), 최대 25일 한도
+ */
+export function calculateFiscalYearAnnualLeave(
+  rawHireDate: string | null | undefined,
+  targetYear: number,
+  roundingMode: HrProRataRoundingMode = "CEIL_INT"
+): HrFiscalAnnualLeaveCalcResult {
+  const hireDate = String(rawHireDate || "").trim();
+  const m = hireDate.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) {
+    return {
+      hireDate,
+      targetYear,
+      completedYears: 0,
+      baseDays: 0,
+      bonusDays: 0,
+      calculatedDays: 0,
+      category: "NO_HIRE_DATE",
+      formulaNote: "입사일 미등록 (수동 확인 필요)",
+      needsReview: true,
+    };
+  }
+
+  const hireYear = Number(m[1]);
+  const hireMonth = Number(m[2]);
+  const hireDay = Number(m[3]);
+  const hireUtc = Date.UTC(hireYear, hireMonth - 1, hireDay);
+  if (!Number.isFinite(hireUtc)) {
+    return {
+      hireDate,
+      targetYear,
+      completedYears: 0,
+      baseDays: 0,
+      bonusDays: 0,
+      calculatedDays: 0,
+      category: "NO_HIRE_DATE",
+      formulaNote: "입사일 형식 오류 (수동 확인 필요)",
+      needsReview: true,
+    };
+  }
+
+  // 당해연도(targetYear) 또는 이후 입사자
+  if (hireYear >= targetYear) {
+    return {
+      hireDate,
+      targetYear,
+      completedYears: 0,
+      baseDays: 0,
+      bonusDays: 0,
+      calculatedDays: 0,
+      category: "NEW_HIRE",
+      formulaNote: `${targetYear}년 입사 (1년 미만 매월 1일 발생)`,
+      needsReview: true,
+    };
+  }
+
+  // 회계연도 기준(targetYear-01-01) 만 근속연수
+  const isJan1 = hireMonth === 1 && hireDay === 1;
+  const completedYears = isJan1 ? targetYear - hireYear : targetYear - hireYear - 1;
+
+  // 전년도 중도 입사자 (completedYears === 0): 비례연차
+  if (completedYears === 0) {
+    const prevYear = targetYear - 1;
+    const daysInPrevYear = isLeapYear(prevYear) ? 366 : 365;
+    const prevYearEndUtc = Date.UTC(prevYear, 11, 31);
+    const workedDays = Math.max(
+      1,
+      Math.floor((prevYearEndUtc - hireUtc) / 86400000) + 1
+    );
+    const rawProRata = (15 * workedDays) / daysInPrevYear;
+    let calculatedDays = Math.ceil(rawProRata);
+    if (roundingMode === "CEIL_HALF") {
+      calculatedDays = Math.ceil(rawProRata * 2) / 2;
+    } else if (roundingMode === "ROUND_1") {
+      calculatedDays = Math.round(rawProRata * 10) / 10;
+    }
+    calculatedDays = Math.min(15, Math.max(0, calculatedDays));
+
+    return {
+      hireDate,
+      targetYear,
+      completedYears: 0,
+      baseDays: calculatedDays,
+      bonusDays: 0,
+      calculatedDays,
+      category: "PRO_RATA",
+      formulaNote: `비례연차 15×(${workedDays}/${daysInPrevYear})=${rawProRata.toFixed(1)} → ${calculatedDays}일`,
+      needsReview: false,
+    };
+  }
+
+  // 만 1년 이상 근속자: 기본 15일 + 매 2년마다 1일 가산 (최대 25일)
+  const bonusDays = Math.max(0, Math.floor((completedYears - 1) / 2));
+  const calculatedDays = Math.min(25, 15 + bonusDays);
+  const capped = 15 + bonusDays > 25;
+
+  return {
+    hireDate,
+    targetYear,
+    completedYears,
+    baseDays: 15,
+    bonusDays: calculatedDays - 15,
+    calculatedDays,
+    category: "REGULAR",
+    formulaNote:
+      bonusDays > 0
+        ? `만 ${completedYears}년 (기본15 + 가산${calculatedDays - 15}${capped ? ", 25일 상한" : ""})`
+        : `만 ${completedYears}년 (기본15일)`,
+    needsReview: false,
+  };
+}

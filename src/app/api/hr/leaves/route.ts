@@ -709,6 +709,144 @@ export async function POST(req: Request) {
       });
     }
 
+    // 4. 매년초 전 임직원 법정 연차 일괄갱신 (인사담당자 개별 조정값·특이사항 포함)
+    if (action === "BULK_RENEW_ANNUAL_LEAVE") {
+      const rawYear = Number(body.targetYear || 0);
+      const targetYear =
+        rawYear >= 2020 && rawYear <= 2100
+          ? rawYear
+          : Number(getKstTodayYmd().slice(0, 4)) + 1;
+      const rawItems = Array.isArray(body.items) ? body.items : [];
+      if (rawItems.length === 0) {
+        return NextResponse.json(
+          { success: false, error: "갱신할 대상 구성원이 없습니다." },
+          { status: 400 }
+        );
+      }
+
+      const parsedItems: Array<{
+        employeeId: number;
+        grantedDays: number;
+        reason: string;
+        isOverridden: boolean;
+      }> = [];
+      const seen = new Set<number>();
+      for (const raw of rawItems) {
+        if (!raw || typeof raw !== "object") continue;
+        const rec = raw as Record<string, unknown>;
+        const employeeId = Number(rec.employeeId || 0);
+        const grantedDays = Math.round(Number(rec.grantedDays ?? 0) * 10) / 10;
+        const reason = String(rec.reason || "").trim().slice(0, 500);
+        const isOverridden = Boolean(rec.isOverridden);
+        if (!Number.isInteger(employeeId) || employeeId <= 0 || seen.has(employeeId)) {
+          continue;
+        }
+        if (!Number.isFinite(grantedDays) || grantedDays < 0 || grantedDays > 60) {
+          return NextResponse.json(
+            {
+              success: false,
+              error: `연차 일수 범위(0~60일)를 벗어난 항목이 있습니다. (직원 ID #${employeeId})`,
+            },
+            { status: 400 }
+          );
+        }
+        seen.add(employeeId);
+        parsedItems.push({
+          employeeId,
+          grantedDays,
+          reason: reason || `${targetYear}년 회계연도 연차 일괄갱신`,
+          isOverridden,
+        });
+      }
+
+      if (parsedItems.length === 0) {
+        return NextResponse.json(
+          { success: false, error: "유효한 갱신 대상이 없습니다." },
+          { status: 400 }
+        );
+      }
+
+      const client = await pool.connect();
+      try {
+        await client.query("BEGIN");
+
+        const empIds = parsedItems.map((i) => i.employeeId);
+        const curRes = await client.query<{
+          id: number;
+          annual_leave_granted: string;
+        }>(
+          `SELECT id, COALESCE(annual_leave_granted, 15)::text AS annual_leave_granted
+           FROM hr_sa_employees
+           WHERE id = ANY($1::int[]) AND employment_status <> 'RESIGNED'`,
+          [empIds]
+        );
+        const prevMap = new Map<number, number>(
+          curRes.rows.map((r) => [Number(r.id), Number(r.annual_leave_granted || 0)])
+        );
+
+        let updatedCount = 0;
+        let overriddenCount = 0;
+
+        for (const item of parsedItems) {
+          if (!prevMap.has(item.employeeId)) continue;
+          const prevGranted = prevMap.get(item.employeeId) ?? 0;
+
+          await client.query(
+            `UPDATE hr_sa_employees
+             SET annual_leave_granted = $2::numeric
+             WHERE id = $1::int`,
+            [item.employeeId, item.grantedDays]
+          );
+
+          await client.query(
+            `INSERT INTO hr_sa_leave_reset_logs (
+               employee_id,
+               target_year,
+               action_type,
+               prev_granted_days,
+               new_granted_days,
+               cleared_used_days,
+               cleared_request_count,
+               reason,
+               actor_employee_id,
+               actor_name
+             ) VALUES (
+               $1::int, $2::int, 'ANNUAL_RENEW',
+               $3::numeric, $4::numeric,
+               0, 0,
+               $5::text, $6::int, $7::text
+             )`,
+            [
+              item.employeeId,
+              targetYear,
+              prevGranted,
+              item.grantedDays,
+              item.reason,
+              meId,
+              me.name,
+            ]
+          );
+
+          updatedCount += 1;
+          if (item.isOverridden) overriddenCount += 1;
+        }
+
+        await client.query("COMMIT");
+
+        return NextResponse.json({
+          success: true,
+          targetYear,
+          updatedCount,
+          overriddenCount,
+        });
+      } catch (txErr) {
+        await client.query("ROLLBACK");
+        throw txErr;
+      } finally {
+        client.release();
+      }
+    }
+
     return NextResponse.json(
       { success: false, error: "지원하지 않는 요청 구분입니다." },
       { status: 400 }

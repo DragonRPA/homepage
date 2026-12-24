@@ -149,6 +149,13 @@ const HR_STANDALONE_DESCRIPTIONS = {
     description:
       "PC 근태 현황 연차 관리·사용이력 서브패널. 연도·회사·부서별 구성원 부여·사용·대기·잔여 연차 현황 조회, 개인별 연차 초기화, 사용이력 수기등록·취소복원 및 초기화 감사이력 조회를 제공한다.",
   },
+  "src/app/hr/components/desktop/DesktopAnnualLeaveRenewModal.tsx": {
+    layer: "L3_UI_TABS",
+    menuId: "HR_ATTENDANCE_LEDGER",
+    counterpart: "src/app/api/hr/leaves/route.ts",
+    description:
+      "PC 매년초 전 임직원 법정 연차 일괄갱신 검토·반영 모달. 근로기준법 회계연도 기준 입사일·근속연수별 기본연차·가산연차·비례연차 자동산출과 인사담당자 개별수정·특이사항 입력 및 일괄반영을 제공한다.",
+  },
 
   // =========================================================================
   // L4_UI_SUBMODULES — /hr 임직원 모바일 PWA 셸 및 5대 하단 탭

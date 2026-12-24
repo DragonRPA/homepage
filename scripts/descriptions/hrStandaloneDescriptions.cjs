@@ -156,6 +156,27 @@ const HR_STANDALONE_DESCRIPTIONS = {
     description:
       "PC 매년초 전 임직원 법정 연차 일괄갱신 검토·반영 모달. 근로기준법 회계연도 기준 입사일·근속연수별 기본연차·가산연차·비례연차 자동산출과 인사담당자 개별수정·특이사항 입력 및 일괄반영을 제공한다.",
   },
+  "src/app/hr/components/desktop/DesktopPersonnelMovementPanel.tsx": {
+    layer: "L3_UI_TABS",
+    menuId: "HR_ORG_DIRECTORY",
+    counterpart: "src/app/api/hr/movements/route.ts",
+    description:
+      "PC 조직·구성원 승진·부서전보 서브패널. 좌측 승진인사(대상자 행추가·승진 후 직급)와 우측 부서전보(본사·자회사 간 이동 포함, 회사·부서 선택) 분할 입력 및 하단 발령이력 조회·엑셀 내보내기를 제공한다.",
+  },
+  "src/app/hr/components/desktop/DesktopDepartmentApproverPanel.tsx": {
+    layer: "L3_UI_TABS",
+    menuId: "HR_ORG_DIRECTORY",
+    counterpart: "src/app/api/hr/organization/route.ts",
+    description:
+      "PC 조직·구성원 조직별 결재자 지정 서브패널. 조직당 1명의 결재권자 지정·해제, 개별 적용 및 일괄 저장과 일반 구성원 지정 시 결재승인자 권한 자동 부여 연동을 제공한다.",
+  },
+  "src/app/hr/components/desktop/DesktopApprovalLineDesignPanel.tsx": {
+    layer: "L3_UI_TABS",
+    menuId: "HR_APPROVAL_INBOX",
+    counterpart: "src/app/api/hr/approval-lines/route.ts",
+    description:
+      "PC 결재함 결재선 설계 서브패널. 제한조건(전사·회사·부서) 및 상신자(팀원·팀장) 조건별 1차·2차·3차 다단계 결재선 템플릿 생성·수정·삭제를 제공한다.",
+  },
 
   // =========================================================================
   // L4_UI_SUBMODULES — /hr 임직원 모바일 PWA 셸 및 5대 하단 탭
@@ -253,7 +274,14 @@ const HR_STANDALONE_DESCRIPTIONS = {
     menuId: "HR_APPROVAL_INBOX",
     counterpart: "src/app/hr/components/mobile/MobileRequestTab.tsx",
     description:
-      "POST로 연차·반차·조퇴·외근·재택·초과근무·일반기안 상신, 잔여연차 한도 검증, 승인·반려 결재 처리 및 대기 건 취소를 수행하는 API 라우트",
+      "POST로 연차·반차·조퇴·외근·재택·초과근무·일반기안 상신, 사전 설계 결재선 기반 1~3차 순차 승인·반려 처리 및 대기 건 취소를 수행하는 API 라우트",
+  },
+  "src/app/api/hr/approval-lines/route.ts": {
+    layer: "L6_API_ROUTES",
+    menuId: "HR_APPROVAL_INBOX",
+    counterpart: "src/app/hr/components/desktop/DesktopApprovalLineDesignPanel.tsx",
+    description:
+      "GET으로 제한조건(회사·부서·팀원/팀장)에 부합하는 결재선 템플릿 및 단계별 결재자 미리보기를 조회하고, POST로 결재선 템플릿 저장·삭제를 처리하는 API 라우트",
   },
   "src/app/api/hr/leaves/route.ts": {
     layer: "L6_API_ROUTES",
@@ -275,6 +303,13 @@ const HR_STANDALONE_DESCRIPTIONS = {
     counterpart: "src/app/hr/components/desktop/DesktopOrgDirectoryView.tsx",
     description:
       "POST로 hr_sa_departments 부서 계층 저장·삭제 및 hr_sa_employees 구성원 인사카드·비밀번호 해시 등록·수정을 처리하는 API 라우트",
+  },
+  "src/app/api/hr/movements/route.ts": {
+    layer: "L6_API_ROUTES",
+    menuId: "HR_ORG_DIRECTORY",
+    counterpart: "src/app/hr/components/desktop/DesktopPersonnelMovementPanel.tsx",
+    description:
+      "GET으로 hr_sa_personnel_movements 승진·부서전보 발령이력을 조회하고, POST로 다수 대상자 승진인사(PROMOTE_BATCH) 및 본사·자회사 간 부서전보(TRANSFER_BATCH)를 트랜잭션 처리하는 API 라우트",
   },
   "src/app/api/hr/board/route.ts": {
     layer: "L6_API_ROUTES",
@@ -335,6 +370,13 @@ const HR_STANDALONE_DESCRIPTIONS = {
     counterpart: "src/lib/hrStandaloneTypes.ts",
     description:
       "Haversine GPS 거리 계산, 공인IP 패턴 매칭, 출퇴근 인증 판정, 근로시간·연차 차감일수 산출, 4대보험·원천세 급여 계산 및 계약서 변수 치환을 수행하는 순수 도메인 모듈",
+  },
+  "src/lib/hrApprovalLineResolver.ts": {
+    layer: "L8_DOMAIN_LIBS",
+    menuId: "HR_APPROVAL_INBOX",
+    counterpart: "src/app/api/hr/approval-lines/route.ts",
+    description:
+      "사전 설계 결재선 템플릿의 제한조건(전사·회사·부서·팀원/팀장) 판별 및 1차·2차·3차 실제 결재권자(팀장·인사담당자·대표이사·타부서장·특정인) 해석을 담당하는 서버 도메인 모듈",
   },
   "src/lib/hrStandaloneSession.ts": {
     layer: "L8_DOMAIN_LIBS",

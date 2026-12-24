@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
-import { Building2, Download, Edit3, FolderTree, MapPin, Plus, Save, Search, Trash2, UserPlus, Users, Wifi, X } from "lucide-react";
+import { ArrowLeftRight, Building2, Download, Edit3, FolderTree, MapPin, Plus, Save, Search, Trash2, UserCheck, UserPlus, Users, Wifi, X } from "lucide-react";
 import { exportHrRowsToXlsx, hrApiFetch } from "@/lib/hrClientApi";
 import { getKstTodayYmd, resolveEffectiveWorkRule, toIpWildcardBand } from "@/lib/hrStandaloneDomain";
 import {
@@ -21,6 +21,8 @@ import {
 } from "@/lib/hrStandaloneTypes";
 import { HrBadge, HrField } from "../shared/HrSharedUi";
 import { DesktopCompanyManagePanel } from "./DesktopCompanyManagePanel";
+import { DesktopPersonnelMovementPanel } from "./DesktopPersonnelMovementPanel";
+import { DesktopDepartmentApproverPanel } from "./DesktopDepartmentApproverPanel";
 import type { HrDesktopViewProps } from "./DesktopAttendanceLedgerView";
 
 const HrLocationMap = dynamic(() => import("../shared/HrLocationMap"), {
@@ -61,7 +63,9 @@ export function DesktopOrgDirectoryView({
   const isManagerOrAdmin =
     data.user.roleCode === "ADMIN" || data.user.roleCode === "MANAGER";
 
-  const [subTab, setSubTab] = useState<"COMPANIES" | "ORG_CARD" | "DIRECTORY">("ORG_CARD");
+  const [subTab, setSubTab] = useState<
+    "COMPANIES" | "ORG_CARD" | "MOVEMENTS" | "APPROVERS" | "DIRECTORY"
+  >("ORG_CARD");
   const [busy, setBusy] = useState(false);
 
   // 탭 1: 조직도 + 부서원 + 인사카드 상태
@@ -841,7 +845,7 @@ export function DesktopOrgDirectoryView({
         <button
           type="button"
           onClick={() => setSubTab("ORG_CARD")}
-          className={`hr-btn ${
+          className={`hr-btn whitespace-nowrap ${
             subTab === "ORG_CARD" ? "hr-btn-primary" : ""
           }`}
         >
@@ -850,8 +854,28 @@ export function DesktopOrgDirectoryView({
         </button>
         <button
           type="button"
+          onClick={() => setSubTab("MOVEMENTS")}
+          className={`hr-btn whitespace-nowrap ${
+            subTab === "MOVEMENTS" ? "hr-btn-primary" : ""
+          }`}
+        >
+          <ArrowLeftRight className="w-3.5 h-3.5" />
+          <span>승진·부서전보</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setSubTab("APPROVERS")}
+          className={`hr-btn whitespace-nowrap ${
+            subTab === "APPROVERS" ? "hr-btn-primary" : ""
+          }`}
+        >
+          <UserCheck className="w-3.5 h-3.5" />
+          <span>조직별 결재자 지정</span>
+        </button>
+        <button
+          type="button"
           onClick={() => setSubTab("DIRECTORY")}
-          className={`hr-btn ${
+          className={`hr-btn whitespace-nowrap ${
             subTab === "DIRECTORY" ? "hr-btn-primary" : ""
           }`}
         >
@@ -862,6 +886,20 @@ export function DesktopOrgDirectoryView({
 
       {subTab === "COMPANIES" ? (
         <DesktopCompanyManagePanel
+          data={data}
+          onRefresh={onRefresh}
+          onError={onError}
+          onNotify={onNotify}
+        />
+      ) : subTab === "MOVEMENTS" ? (
+        <DesktopPersonnelMovementPanel
+          data={data}
+          onRefresh={onRefresh}
+          onError={onError}
+          onNotify={onNotify}
+        />
+      ) : subTab === "APPROVERS" ? (
+        <DesktopDepartmentApproverPanel
           data={data}
           onRefresh={onRefresh}
           onError={onError}

@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
-import { CheckCircle2, Download, FilePlus2, Trash2, X, XCircle } from "lucide-react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { CheckCircle2, Download, FilePlus2, FileText, GitBranch, Trash2, X, XCircle } from "lucide-react";
 import { exportHrRowsToXlsx, hrApiFetch } from "@/lib/hrClientApi";
 import {
   calculateLeaveDeductDays,
@@ -10,13 +10,20 @@ import {
 import {
   HR_APPROVAL_STATUS_LABELS,
   HR_REQUEST_TYPE_LABELS,
+  type HrApprovalLineTemplate,
   type HrApprovalRequest,
   type HrApprovalStatus,
+  type HrRequestApprovalStep,
   type HrRequestCategory,
   type HrRequestType,
 } from "@/lib/hrStandaloneTypes";
 import { HrBadge, HrField } from "../shared/HrSharedUi";
 import type { HrDesktopViewProps } from "./DesktopAttendanceLedgerView";
+import { DesktopApprovalLineDesignPanel } from "./DesktopApprovalLineDesignPanel";
+
+interface AvailableApprovalLine extends HrApprovalLineTemplate {
+  resolvedSteps: HrRequestApprovalStep[];
+}
 
 export function DesktopApprovalInboxView({
   data,
@@ -26,6 +33,36 @@ export function DesktopApprovalInboxView({
 }: HrDesktopViewProps) {
   const isApprover =
     data.user.roleCode === "ADMIN" || data.user.roleCode === "MANAGER";
+
+  const [inboxSubTab, setInboxSubTab] = useState<"APPROVAL" | "LINES">("APPROVAL");
+  const [availableLines, setAvailableLines] = useState<AvailableApprovalLine[]>([]);
+  const [selectedLineId, setSelectedLineId] = useState<number>(0);
+
+  const loadAvailableLines = useCallback(async () => {
+    try {
+      const res = await hrApiFetch<{
+        success: true;
+        availableTemplates: AvailableApprovalLine[];
+      }>("/api/hr/approval-lines");
+      const list = res.availableTemplates || [];
+      setAvailableLines(list);
+      setSelectedLineId((prev) => {
+        if (prev > 0 && list.some((l) => l.id === prev)) return prev;
+        return list[0]?.id ?? 0;
+      });
+    } catch {
+      // fallback to manual approver selector
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadAvailableLines();
+  }, [loadAvailableLines]);
+
+  const selectedAvailableLine = useMemo(
+    () => availableLines.find((l) => l.id === selectedLineId) || null,
+    [availableLines, selectedLineId]
+  );
 
   const [categoryFilter, setCategoryFilter] = useState<"ALL" | HrRequestCategory>("ALL");
   const [statusFilter, setStatusFilter] = useState<"ALL" | HrApprovalStatus>("ALL");
@@ -53,6 +90,20 @@ export function DesktopApprovalInboxView({
   );
   const [newApproverId, setNewApproverId] = useState<number>(0);
 
+  const defaultDeptApproverId = useMemo(() => {
+    const myDept = data.departments.find((d) => d.id === data.myCard.departmentId);
+    if (myDept?.leaderEmployeeId && myDept.leaderEmployeeId !== data.user.id) {
+      return myDept.leaderEmployeeId;
+    }
+    if (myDept?.parentId) {
+      const parentDept = data.departments.find((d) => d.id === myDept.parentId);
+      if (parentDept?.leaderEmployeeId && parentDept.leaderEmployeeId !== data.user.id) {
+        return parentDept.leaderEmployeeId;
+      }
+    }
+    return 0;
+  }, [data.departments, data.myCard.departmentId, data.user.id]);
+
   const upperApprovers = useMemo(() => {
     const myCompId = data.myCard.companyId ?? null;
     return data.directory
@@ -63,6 +114,9 @@ export function DesktopApprovalInboxView({
           e.id !== data.user.id
       )
       .sort((a, b) => {
+        const aDeptApr = a.id === defaultDeptApproverId ? 0 : 1;
+        const bDeptApr = b.id === defaultDeptApproverId ? 0 : 1;
+        if (aDeptApr !== bDeptApr) return aDeptApr - bDeptApr;
         const aSameComp = a.companyId === myCompId ? 0 : 1;
         const bSameComp = b.companyId === myCompId ? 0 : 1;
         if (aSameComp !== bSameComp) return aSameComp - bSameComp;
@@ -71,7 +125,7 @@ export function DesktopApprovalInboxView({
         if (aRank !== bRank) return aRank - bRank;
         return a.name.localeCompare(b.name, "ko");
       });
-  }, [data.directory, data.myCard.companyId, data.user.id]);
+  }, [data.directory, data.myCard.companyId, data.user.id, defaultDeptApproverId]);
 
   const filteredRequests = useMemo(() => {
     const kw = keyword.trim().toLowerCase();
@@ -146,7 +200,10 @@ export function DesktopApprovalInboxView({
     setNewApprovalMode(
       isApprover && upperApprovers.length === 0 ? "SELF" : "UPPER_APPROVER"
     );
-    setNewApproverId(upperApprovers[0]?.id ?? 0);
+    setNewApproverId(defaultDeptApproverId || (upperApprovers[0]?.id ?? 0));
+    if (availableLines.length > 0 && !availableLines.some((l) => l.id === selectedLineId)) {
+      setSelectedLineId(availableLines[0].id);
+    }
     setCreateOpen(true);
   };
 
@@ -197,35 +254,41 @@ export function DesktopApprovalInboxView({
 
     setBusy(true);
     try {
-      const res = await hrApiFetch<{ autoApproved?: boolean; approverName?: string }>(
-        "/api/hr/requests",
-        {
-          method: "POST",
-          body: JSON.stringify({
-            action: "CREATE",
-            category: newCategory,
-            requestType: newType,
-            title: resolvedTitle,
-            startDate: newStartDate,
-            endDate: effectiveEndDate,
-            startTime: newStartTime,
-            endTime: newEndTime,
-            deductDays: computedDeductDays,
-            hours: Number(newHours || 0),
-            reason: newReason.trim(),
-            attachmentName: newAttachment.trim(),
-            approvalMode: effectiveApprovalMode,
-            approverId:
-              effectiveApprovalMode === "UPPER_APPROVER" && newApproverId > 0
-                ? newApproverId
-                : null,
-          }),
-        }
-      );
+      const res = await hrApiFetch<{
+        autoApproved?: boolean;
+        approverName?: string;
+        approvalLineName?: string;
+      }>("/api/hr/requests", {
+        method: "POST",
+        body: JSON.stringify({
+          action: "CREATE",
+          category: newCategory,
+          requestType: newType,
+          title: resolvedTitle,
+          startDate: newStartDate,
+          endDate: effectiveEndDate,
+          startTime: newStartTime,
+          endTime: newEndTime,
+          deductDays: computedDeductDays,
+          hours: Number(newHours || 0),
+          reason: newReason.trim(),
+          attachmentName: newAttachment.trim(),
+          approvalLineId: selectedLineId > 0 ? selectedLineId : null,
+          approvalMode: effectiveApprovalMode,
+          approverId:
+            selectedLineId === 0 &&
+            effectiveApprovalMode === "UPPER_APPROVER" &&
+            newApproverId > 0
+              ? newApproverId
+              : null,
+        }),
+      });
       setCreateOpen(false);
       onNotify(
         res.autoApproved
           ? "셀프결재로 승인 처리되었습니다."
+          : res.approvalLineName
+          ? `[${res.approvalLineName}] 결재선으로 상신되었습니다.`
           : res.approverName
           ? `${res.approverName} 결재자에게 상신되었습니다.`
           : "결재 신청서가 상신되었습니다."
@@ -334,14 +397,50 @@ export function DesktopApprovalInboxView({
   const canDecideSelected =
     selectedRequest &&
     selectedRequest.status === "PENDING" &&
-    isApprover &&
     selectedRequest.employeeId !== data.user.id &&
-    (!selectedRequest.approverId ||
-      selectedRequest.approverId === data.user.id ||
-      data.user.roleCode === "ADMIN");
+    (selectedRequest.approverId === data.user.id ||
+      data.user.roleCode === "ADMIN" ||
+      (selectedRequest.approverId === null && isApprover));
 
   return (
     <div className="flex flex-col gap-3 h-full">
+      {isApprover ? (
+        <div className="hr-subbar p-1.5 flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => {
+              setInboxSubTab("APPROVAL");
+              void loadAvailableLines();
+            }}
+            className={`hr-btn whitespace-nowrap ${
+              inboxSubTab === "APPROVAL" ? "hr-btn-primary" : ""
+            }`}
+          >
+            <FileText className="w-3.5 h-3.5" />
+            <span>전자결재함</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setInboxSubTab("LINES")}
+            className={`hr-btn whitespace-nowrap ${
+              inboxSubTab === "LINES" ? "hr-btn-primary" : ""
+            }`}
+          >
+            <GitBranch className="w-3.5 h-3.5" />
+            <span>결재선 설계</span>
+          </button>
+        </div>
+      ) : null}
+
+      {isApprover && inboxSubTab === "LINES" ? (
+        <DesktopApprovalLineDesignPanel
+          data={data}
+          onRefresh={onRefresh}
+          onError={onError}
+          onNotify={onNotify}
+        />
+      ) : (
+        <>
       {/* 1. 좌상단 Scope 필터 + 2. 우상단 입력·내보내기 버튼 */}
       <div className="hr-panel p-3 flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-wrap items-end gap-2.5">
@@ -546,6 +645,57 @@ export function DesktopApprovalInboxView({
                     </span>
                   </div>
                 </div>
+
+                {/* 다단계 결재선 진행 현황 */}
+                {selectedRequest.approvalSteps &&
+                selectedRequest.approvalSteps.length > 0 ? (
+                  <div className="hr-subbar px-3 py-2 flex flex-col gap-1.5 text-xs">
+                    <div className="flex items-center justify-between">
+                      <span className="font-bold text-[var(--hr-ink-sub)]">
+                        결재선{selectedRequest.approvalLineName ? ` · ${selectedRequest.approvalLineName}` : ""}
+                      </span>
+                      <span className="font-mono text-[11px] text-[var(--hr-ink-muted)]">
+                        {selectedRequest.currentStep || 1} / {selectedRequest.totalSteps || selectedRequest.approvalSteps.length}단계
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {selectedRequest.approvalSteps.map((st, idx) => (
+                        <React.Fragment key={st.stepOrder}>
+                          {idx > 0 ? (
+                            <span className="text-[var(--hr-ink-muted)]">→</span>
+                          ) : null}
+                          <div className="inline-flex items-center gap-1 px-2 py-1 rounded border border-[var(--hr-border)] bg-[var(--hr-bg-panel)]">
+                            <span className="font-mono text-[11px] text-[var(--hr-ink-muted)]">
+                              {st.stepOrder}차
+                            </span>
+                            <span className="font-bold">{st.approverName}</span>
+                            <span className="text-[11px] text-[var(--hr-ink-muted)]">
+                              ({st.roleLabel})
+                            </span>
+                            <HrBadge
+                              label={
+                                st.status === "APPROVED"
+                                  ? "승인"
+                                  : st.status === "REJECTED"
+                                  ? "반려"
+                                  : st.status === "PENDING"
+                                  ? "대기"
+                                  : "예정"
+                              }
+                              tone={
+                                st.status === "APPROVED"
+                                  ? "accent"
+                                  : st.status === "REJECTED" || st.status === "PENDING"
+                                  ? "alert"
+                                  : "neutral"
+                              }
+                            />
+                          </div>
+                        </React.Fragment>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
 
                 {/* 기안자 연차 잔여 현황 */}
                 {requesterLeaveCard ? (
@@ -816,54 +966,97 @@ export function DesktopApprovalInboxView({
               />
             </HrField>
 
-            {/* 결재 방식 선택 (전결권자: 차상위권자 상신 vs 셀프결재 / 일반: 결재자 지정) */}
+            {/* 사전 설계 결재선 선택 (제한조건에 부합하는 결재선만 표시) */}
             <div className="p-3 rounded border border-[var(--hr-border)] bg-[var(--hr-bg-subtle)] flex flex-col gap-2.5">
-              {isApprover ? (
-                <HrField label="결재 처리 방식" required>
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setNewApprovalMode("UPPER_APPROVER")}
-                      className={`hr-btn justify-center whitespace-nowrap ${
-                        newApprovalMode === "UPPER_APPROVER" ? "hr-btn-primary" : ""
-                      }`}
+              {availableLines.length > 0 ? (
+                <>
+                  <HrField label="결재선 선택" required>
+                    <select
+                      value={selectedLineId}
+                      onChange={(e) => setSelectedLineId(Number(e.target.value))}
+                      className="hr-select w-full"
                     >
-                      차상위권자 상신
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setNewApprovalMode("SELF")}
-                      className={`hr-btn justify-center whitespace-nowrap ${
-                        newApprovalMode === "SELF" ? "hr-btn-primary" : ""
-                      }`}
-                    >
-                      셀프결재 (전결)
-                    </button>
-                  </div>
-                </HrField>
-              ) : null}
+                      {availableLines.map((line) => (
+                        <option key={line.id} value={line.id}>
+                          {line.name} ({line.resolvedSteps.length}단계)
+                        </option>
+                      ))}
+                    </select>
+                  </HrField>
 
-              {!isApprover || newApprovalMode === "UPPER_APPROVER" ? (
-                <HrField label={isApprover ? "차상위 결재자" : "결재자 지정"}>
-                  <select
-                    value={newApproverId}
-                    onChange={(e) => setNewApproverId(Number(e.target.value))}
-                    className="hr-select w-full"
-                  >
-                    <option value={0}>지정 안 함 (결재권자 공용 수신)</option>
-                    {upperApprovers.map((apr) => (
-                      <option key={apr.id} value={apr.id}>
-                        {apr.name} ({apr.positionName || apr.dutyName || apr.roleCode} ·{" "}
-                        {apr.companyName ? `${apr.companyName} ` : ""}
-                        {apr.departmentName})
-                      </option>
-                    ))}
-                  </select>
-                </HrField>
+                  {selectedAvailableLine ? (
+                    <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                      {selectedAvailableLine.resolvedSteps.map((st, idx) => (
+                        <React.Fragment key={st.stepOrder}>
+                          {idx > 0 ? (
+                            <span className="text-[var(--hr-ink-muted)]">→</span>
+                          ) : null}
+                          <span className="inline-flex items-center gap-1 px-2 py-1 rounded border border-[var(--hr-border-strong)] bg-[var(--hr-bg-panel)]">
+                            <span className="font-mono text-[11px] text-[var(--hr-ink-muted)]">
+                              {st.stepOrder}차
+                            </span>
+                            <span className="font-bold">{st.approverName}</span>
+                            <span className="text-[11px] text-[var(--hr-ink-muted)]">
+                              ({st.roleLabel}
+                              {st.approverId === data.user.id ? " · 전결" : ""})
+                            </span>
+                          </span>
+                        </React.Fragment>
+                      ))}
+                    </div>
+                  ) : null}
+                </>
               ) : (
-                <div className="text-xs text-[var(--hr-ink-sub)]">
-                  본인 전결({data.user.name})로 즉시 승인 처리됩니다.
-                </div>
+                <>
+                  {isApprover ? (
+                    <HrField label="결재 처리 방식" required>
+                      <div className="grid grid-cols-2 gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setNewApprovalMode("UPPER_APPROVER")}
+                          className={`hr-btn justify-center whitespace-nowrap ${
+                            newApprovalMode === "UPPER_APPROVER" ? "hr-btn-primary" : ""
+                          }`}
+                        >
+                          차상위권자 상신
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setNewApprovalMode("SELF")}
+                          className={`hr-btn justify-center whitespace-nowrap ${
+                            newApprovalMode === "SELF" ? "hr-btn-primary" : ""
+                          }`}
+                        >
+                          셀프결재 (전결)
+                        </button>
+                      </div>
+                    </HrField>
+                  ) : null}
+
+                  {!isApprover || newApprovalMode === "UPPER_APPROVER" ? (
+                    <HrField label={isApprover ? "차상위 결재자" : "결재자 지정"}>
+                      <select
+                        value={newApproverId}
+                        onChange={(e) => setNewApproverId(Number(e.target.value))}
+                        className="hr-select w-full"
+                      >
+                        <option value={0}>지정 안 함 (결재권자 공용 수신)</option>
+                        {upperApprovers.map((apr) => (
+                          <option key={apr.id} value={apr.id}>
+                            {apr.id === defaultDeptApproverId ? "[조직 결재자] " : ""}
+                            {apr.name} ({apr.positionName || apr.dutyName || apr.roleCode} ·{" "}
+                            {apr.companyName ? `${apr.companyName} ` : ""}
+                            {apr.departmentName})
+                          </option>
+                        ))}
+                      </select>
+                    </HrField>
+                  ) : (
+                    <div className="text-xs text-[var(--hr-ink-sub)]">
+                      본인 전결({data.user.name})로 즉시 승인 처리됩니다.
+                    </div>
+                  )}
+                </>
               )}
             </div>
 
@@ -880,16 +1073,18 @@ export function DesktopApprovalInboxView({
                 disabled={busy}
                 className="hr-btn hr-btn-primary"
               >
-                {isApprover && newApprovalMode === "SELF"
-                  ? "셀프결재 처리"
-                  : isApprover
-                  ? "차상위권자 결재 상신"
-                  : "신청서 상신"}
+                {selectedAvailableLine &&
+                selectedAvailableLine.resolvedSteps.length === 1 &&
+                selectedAvailableLine.resolvedSteps[0]?.approverId === data.user.id
+                  ? "전결 승인 등록"
+                  : "결재 상신"}
               </button>
             </div>
           </form>
         </div>
       ) : null}
+        </>
+      )}
     </div>
   );
 }

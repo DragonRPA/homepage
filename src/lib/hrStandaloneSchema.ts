@@ -372,6 +372,27 @@ async function initSchemaAndSeedInternal(): Promise<void> {
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       );
 
+      CREATE TABLE IF NOT EXISTS hr_sa_personnel_movements (
+        id SERIAL PRIMARY KEY,
+        employee_id INTEGER NOT NULL REFERENCES hr_sa_employees(id) ON DELETE CASCADE,
+        movement_type VARCHAR(20) NOT NULL,
+        effective_date VARCHAR(10) NOT NULL,
+        prev_company_id INTEGER REFERENCES hr_sa_companies(id) ON DELETE SET NULL,
+        prev_company_name VARCHAR(120) NOT NULL DEFAULT '',
+        new_company_id INTEGER REFERENCES hr_sa_companies(id) ON DELETE SET NULL,
+        new_company_name VARCHAR(120) NOT NULL DEFAULT '',
+        prev_department_id INTEGER REFERENCES hr_sa_departments(id) ON DELETE SET NULL,
+        prev_department_name VARCHAR(120) NOT NULL DEFAULT '',
+        new_department_id INTEGER REFERENCES hr_sa_departments(id) ON DELETE SET NULL,
+        new_department_name VARCHAR(120) NOT NULL DEFAULT '',
+        prev_position_name VARCHAR(60) NOT NULL DEFAULT '',
+        new_position_name VARCHAR(60) NOT NULL DEFAULT '',
+        note TEXT NOT NULL DEFAULT '',
+        actor_employee_id INTEGER REFERENCES hr_sa_employees(id) ON DELETE SET NULL,
+        actor_name VARCHAR(80) NOT NULL DEFAULT '',
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+
       CREATE TABLE IF NOT EXISTS hr_sa_device_change_logs (
         id SERIAL PRIMARY KEY,
         employee_id INTEGER NOT NULL REFERENCES hr_sa_employees(id) ON DELETE CASCADE,
@@ -460,6 +481,27 @@ async function initSchemaAndSeedInternal(): Promise<void> {
         decided_at TIMESTAMPTZ,
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       );
+
+      CREATE TABLE IF NOT EXISTS hr_sa_approval_line_templates (
+        id SERIAL PRIMARY KEY,
+        name VARCHAR(120) NOT NULL,
+        scope_type VARCHAR(20) NOT NULL DEFAULT 'ALL',
+        company_id INTEGER REFERENCES hr_sa_companies(id) ON DELETE SET NULL,
+        department_id INTEGER REFERENCES hr_sa_departments(id) ON DELETE SET NULL,
+        submitter_type VARCHAR(20) NOT NULL DEFAULT 'ANY',
+        steps_json TEXT NOT NULL DEFAULT '[]',
+        is_active BOOLEAN NOT NULL DEFAULT TRUE,
+        sort_order INTEGER NOT NULL DEFAULT 10,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+
+      ALTER TABLE hr_sa_requests
+        ADD COLUMN IF NOT EXISTS approval_line_id INTEGER REFERENCES hr_sa_approval_line_templates(id) ON DELETE SET NULL,
+        ADD COLUMN IF NOT EXISTS approval_line_name VARCHAR(120) NOT NULL DEFAULT '',
+        ADD COLUMN IF NOT EXISTS current_step INTEGER NOT NULL DEFAULT 1,
+        ADD COLUMN IF NOT EXISTS total_steps INTEGER NOT NULL DEFAULT 1,
+        ADD COLUMN IF NOT EXISTS approval_steps_json TEXT NOT NULL DEFAULT '[]';
 
       CREATE TABLE IF NOT EXISTS hr_sa_board_posts (
         id SERIAL PRIMARY KEY,

@@ -355,7 +355,7 @@ export async function GET(req: Request) {
              FROM hr_sa_requests r
              JOIN hr_sa_employees e ON e.id = r.employee_id
              LEFT JOIN hr_sa_departments d ON d.id = e.department_id
-             WHERE r.employee_id = $1
+             WHERE r.employee_id = $1 OR r.approver_id = $1
              ORDER BY CASE WHEN r.status = 'PENDING' THEN 0 ELSE 1 END, r.created_at DESC, r.id DESC`,
             [meId]
           ),
@@ -1080,6 +1080,21 @@ export async function GET(req: Request) {
       approverComment: String(r.approver_comment || ""),
       decidedAt: toIsoOrNull(r.decided_at),
       createdAt: toIsoStringRequired(r.created_at),
+      approvalLineId:
+        r.approval_line_id !== null && r.approval_line_id !== undefined
+          ? Number(r.approval_line_id)
+          : null,
+      approvalLineName: String(r.approval_line_name || ""),
+      currentStep: Number(r.current_step || 1),
+      totalSteps: Number(r.total_steps || 1),
+      approvalSteps: (() => {
+        try {
+          const parsed = JSON.parse(String(r.approval_steps_json || "[]"));
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      })(),
     }));
 
     const readsByPostId = new Map<number, HrBoardReaderItem[]>();

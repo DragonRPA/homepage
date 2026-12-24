@@ -568,6 +568,69 @@ export interface HrLeavePromotionRecord {
   createdAt: string;
 }
 
+export type HrApprovalScopeType = "ALL" | "COMPANY" | "DEPARTMENT";
+export type HrApprovalSubmitterType = "ANY" | "MEMBER" | "LEADER";
+export type HrApprovalStepRole =
+  | "DEPT_LEADER"
+  | "HR_MANAGER"
+  | "CEO"
+  | "OTHER_DEPT_LEADER"
+  | "SPECIFIC_USER";
+
+export const HR_APPROVAL_SCOPE_LABELS: Record<HrApprovalScopeType, string> = {
+  ALL: "전사 공통",
+  COMPANY: "특정 회사",
+  DEPARTMENT: "특정 부서",
+};
+
+export const HR_APPROVAL_SUBMITTER_LABELS: Record<HrApprovalSubmitterType, string> = {
+  ANY: "전체",
+  MEMBER: "팀원",
+  LEADER: "팀장",
+};
+
+export const HR_APPROVAL_STEP_ROLE_LABELS: Record<HrApprovalStepRole, string> = {
+  DEPT_LEADER: "팀장",
+  HR_MANAGER: "인사담당자",
+  CEO: "대표이사",
+  OTHER_DEPT_LEADER: "타부서장",
+  SPECIFIC_USER: "타부서 특정인",
+};
+
+export interface HrApprovalLineStepDef {
+  stepOrder: 1 | 2 | 3;
+  approverType: HrApprovalStepRole;
+  targetDepartmentId?: number | null;
+  targetDepartmentName?: string;
+  targetEmployeeId?: number | null;
+  targetEmployeeName?: string;
+}
+
+export interface HrApprovalLineTemplate {
+  id: number;
+  name: string;
+  scopeType: HrApprovalScopeType;
+  companyId: number | null;
+  companyName: string;
+  departmentId: number | null;
+  departmentName: string;
+  submitterType: HrApprovalSubmitterType;
+  steps: HrApprovalLineStepDef[];
+  isActive: boolean;
+  sortOrder: number;
+}
+
+export interface HrRequestApprovalStep {
+  stepOrder: number;
+  approverType: HrApprovalStepRole;
+  roleLabel: string;
+  approverId: number | null;
+  approverName: string;
+  status: "WAITING" | "PENDING" | "APPROVED" | "REJECTED";
+  comment: string;
+  decidedAt: string | null;
+}
+
 export interface HrApprovalRequest {
   id: number;
   employeeId: number;
@@ -592,6 +655,11 @@ export interface HrApprovalRequest {
   approverComment: string;
   decidedAt: string | null;
   createdAt: string;
+  approvalLineId?: number | null;
+  approvalLineName?: string;
+  currentStep?: number;
+  totalSteps?: number;
+  approvalSteps?: HrRequestApprovalStep[];
 }
 
 export interface HrBoardReaderItem {

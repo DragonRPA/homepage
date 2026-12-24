@@ -1,5 +1,17 @@
 # Release Notes
 
+## [v0.7.7.Build.1] - 2026-12-24 16:40
+
+### 🔀 `/hr` 사전 설계 다단계 결재선(1~3차), 조직별 단일 결재자 지정 및 승진·부서전보 구현
+- **사전 설계 결재선 및 1~3차 순차 승인 엔진 (`hr_sa_approval_line_templates`, `hrApprovalLineResolver.ts`, `/api/hr/approval-lines`, `/api/hr/requests`, `DesktopApprovalLineDesignPanel.tsx`, `DesktopApprovalInboxView.tsx`, `MobileRequestTab.tsx`)**:
+  - `결재함` → **`결재선 설계`** 서브탭 신설: `결재선 명`, `제한조건(전사·특정 회사·특정 부서)`, `상신자(전체·팀원·팀장)`, `1차·2차·3차 결재자(팀장·인사담당자·대표이사·타부서장·타부서 특정인)` 사전 설계 지원
+  - 기본 결재선 4종(`팀원의 연차`, `팀장의연차1 (팀장 전결)`, `팀장의연차2 (인사담당자)`, `팀장의연차3 (대표이사)`) 자동 시드
+  - PC·모바일 상신 시 상신자의 소속(회사·부서) 및 팀원/팀장 제한조건에 부합하는 결재선만 노출되며, 선택한 결재선의 1~3차 실제 결재권자를 즉시 미리보기 후 순차 승인(`1차 승인 → 2차 대기 → 3차 예정`) 진행
+- **조직별 단일 결재자 지정 (`DesktopDepartmentApproverPanel.tsx`, `/api/hr/organization`)**:
+  - `조직·구성원` → **`조직별 결재자 지정`** 서브탭 신설: 조직당 결재권자 1명 지정·해제 및 일괄 저장, 일반 구성원 지정 시 `MANAGER` 권한 자동 부여 및 결재 상신 시 소속 조직 결재자 자동 매핑
+- **임직원 승진·부서전보 (`hr_sa_personnel_movements`, `/api/hr/movements`, `DesktopPersonnelMovementPanel.tsx`, `DesktopOrgDirectoryView.tsx`)**:
+  - `조직·구성원` → **`승진·부서전보`** 서브탭 신설: 좌측 `승진인사`(대상자 행추가 → 승진 후 직급), 우측 `부서전보`(본사↔자회사·자회사간 이동 포함, 회사·부서 선택) 2분할 구성 및 승진→전보 대상자 복사 연계, 하단 발령 이력 조회·엑셀 내보내기 제공
+
 ## [v0.7.6.Build.2] - 2026-12-24 16:00
 
 ### 📅 `/hr` `연차 일괄갱신` 버튼명 변경 및 비례연차 0.5/1일 반올림 규칙 적용

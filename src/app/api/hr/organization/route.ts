@@ -1085,6 +1085,117 @@ export async function POST(req: Request) {
       });
     }
 
+    // 조직별 단일 결재권자 지정 (조직당 결재권자 1명 원칙)
+    if (
+      action === "SET_DEPARTMENT_APPROVER" ||
+      action === "SET_DEPARTMENT_APPROVERS_BATCH"
+    ) {
+      const rawItems =
+        action === "SET_DEPARTMENT_APPROVER"
+          ? [
+              {
+                departmentId: Number(body.departmentId || 0),
+                approverEmployeeId:
+                  body.approverEmployeeId !== null &&
+                  body.approverEmployeeId !== undefined &&
+                  String(body.approverEmployeeId) !== "" &&
+                  Number(body.approverEmployeeId) > 0
+                    ? Number(body.approverEmployeeId)
+                    : null,
+              },
+            ]
+          : Array.isArray(body.items)
+          ? body.items.map((item) => {
+              const rec = (item || {}) as Record<string, unknown>;
+              const rawApr = rec.approverEmployeeId;
+              return {
+                departmentId: Number(rec.departmentId || 0),
+                approverEmployeeId:
+                  rawApr !== null &&
+                  rawApr !== undefined &&
+                  String(rawApr) !== "" &&
+                  Number(rawApr) > 0
+                    ? Number(rawApr)
+                    : null,
+              };
+            })
+          : [];
+
+      const validItems = rawItems.filter(
+        (i) => Number.isInteger(i.departmentId) && i.departmentId > 0
+      );
+      if (validItems.length === 0) {
+        return NextResponse.json(
+          { success: false, error: "결재자를 지정할 대상 조직을 선택해 주세요." },
+          { status: 400 }
+        );
+      }
+
+      const client = await pool.connect();
+      try {
+        await client.query("BEGIN");
+
+        let updatedCount = 0;
+        let promotedRoleCount = 0;
+
+        for (const item of validItems) {
+          if (item.approverEmployeeId !== null) {
+            const empRes = await client.query<{ id: number; role_code: string }>(
+              `SELECT id, role_code
+               FROM hr_sa_employees
+               WHERE id = $1::int AND employment_status <> 'RESIGNED'
+               LIMIT 1`,
+              [item.approverEmployeeId]
+            );
+            const emp = empRes.rows[0];
+            if (!emp) {
+              await client.query("ROLLBACK");
+              return NextResponse.json(
+                {
+                  success: false,
+                  error: `지정한 결재권자를 찾을 수 없습니다. (직원 ID #${item.approverEmployeeId})`,
+                },
+                { status: 404 }
+              );
+            }
+            // 일반 구성원이 조직 결재자로 지정되면 결재승인자(MANAGER) 권한 자동 부여
+            if (String(emp.role_code || "").toUpperCase() === "EMPLOYEE") {
+              await client.query(
+                `UPDATE hr_sa_employees
+                 SET role_code = 'MANAGER'
+                 WHERE id = $1::int`,
+                [item.approverEmployeeId]
+              );
+              promotedRoleCount += 1;
+            }
+          }
+
+          const upd = await client.query(
+            `UPDATE hr_sa_departments
+             SET leader_employee_id = $2::int
+             WHERE id = $1::int`,
+            [item.departmentId, item.approverEmployeeId]
+          );
+          if ((upd.rowCount ?? 0) > 0) {
+            updatedCount += 1;
+          }
+        }
+
+        await client.query("COMMIT");
+
+        return NextResponse.json({
+          success: true,
+          updatedCount,
+          promotedRoleCount,
+        });
+      } catch (txErr) {
+        await client.query("ROLLBACK");
+        throw txErr;
+      } finally {
+        client.release();
+      }
+    }
+
     return NextResponse.json(
       { success: false, error: "지원하지 않는 요청 구분입니다." },
       { status: 400 }

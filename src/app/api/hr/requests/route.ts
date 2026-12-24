@@ -4,8 +4,19 @@ import { getErpPool } from "@/lib/supabaseErp";
 import { getHrSessionFromRequest } from "@/lib/hrStandaloneSession";
 import { calculateLeaveDeductDays } from "@/lib/hrStandaloneDomain";
 import {
+  isTemplateEligibleForSubmitter,
+  loadSubmitterContext,
+  parseApprovalLineSteps,
+  parseRequestApprovalSteps,
+  resolveApprovalLineSteps,
+} from "@/lib/hrApprovalLineResolver";
+import {
   HR_REQUEST_TYPE_LABELS,
+  type HrApprovalLineTemplate,
+  type HrApprovalScopeType,
   type HrApprovalStatus,
+  type HrApprovalSubmitterType,
+  type HrRequestApprovalStep,
   type HrRequestCategory,
   type HrRequestType,
   type HrRoleCode,
@@ -51,7 +62,7 @@ export async function POST(req: Request) {
     }>(
       `SELECT id, name, role_code, COALESCE(annual_leave_granted, 15)::text AS annual_leave_granted
        FROM hr_sa_employees
-       WHERE id = $1 AND employment_status <> 'RESIGNED'
+       WHERE id = $1::int AND employment_status <> 'RESIGNED'
        LIMIT 1`,
       [session.uid]
     );
@@ -89,7 +100,6 @@ export async function POST(req: Request) {
 
       const startDate = String(body.startDate || "").trim();
       const rawEndDate = String(body.endDate || startDate).trim();
-      // 반차·조퇴는 단일일 기준으로 종료일을 시작일과 자동 정규화
       const endDate = SINGLE_DAY_TYPES.has(requestType) ? startDate : rawEndDate;
       const startTime = String(body.startTime || "").trim().slice(0, 10);
       const endTime = String(body.endTime || "").trim().slice(0, 10);
@@ -123,61 +133,6 @@ export async function POST(req: Request) {
           { success: false, error: "종료일은 시작일보다 이전일 수 없습니다." },
           { status: 400 }
         );
-      }
-
-      // 결재 방식 결정: UPPER_APPROVER(차상위권자 상신) vs SELF(전결자 셀프결재)
-      const rawApprovalMode = String(body.approvalMode || "").trim().toUpperCase();
-      let approvalMode: "UPPER_APPROVER" | "SELF" = "UPPER_APPROVER";
-      if (rawApprovalMode === "SELF") {
-        if (!isManagerOrAdmin) {
-          return NextResponse.json(
-            { success: false, error: "셀프결재는 결재승인자(관리자·팀장)만 사용할 수 있습니다." },
-            { status: 403 }
-          );
-        }
-        approvalMode = "SELF";
-      } else if (rawApprovalMode === "UPPER_APPROVER") {
-        approvalMode = "UPPER_APPROVER";
-      } else {
-        // 하위 호환: approvalMode 미지정 시 기본은 차상위권자 상신
-        approvalMode = "UPPER_APPROVER";
-      }
-
-      const autoApproved = approvalMode === "SELF";
-      let targetApproverId: number | null = autoApproved ? meId : null;
-      let targetApproverName = autoApproved ? me.name : "";
-
-      if (!autoApproved) {
-        const rawApproverId = Number(body.approverId || 0);
-        if (rawApproverId > 0) {
-          if (rawApproverId === meId) {
-            return NextResponse.json(
-              {
-                success: false,
-                error: "차상위권자 상신 시 본인을 결재자로 지정할 수 없습니다. 셀프결재를 선택해 주세요.",
-              },
-              { status: 400 }
-            );
-          }
-          const aprRes = await pool.query<{ id: number; name: string; role_code: string }>(
-            `SELECT id, name, role_code
-             FROM hr_sa_employees
-             WHERE id = $1::int
-               AND employment_status <> 'RESIGNED'
-               AND role_code IN ('ADMIN', 'MANAGER')
-             LIMIT 1`,
-            [rawApproverId]
-          );
-          const apr = aprRes.rows[0];
-          if (!apr) {
-            return NextResponse.json(
-              { success: false, error: "지정한 차상위 결재권자를 찾을 수 없습니다." },
-              { status: 404 }
-            );
-          }
-          targetApproverId = Number(apr.id);
-          targetApproverName = String(apr.name || "");
-        }
       }
 
       const deductDays = calculateLeaveDeductDays(requestType, startDate, endDate);
@@ -215,7 +170,6 @@ export async function POST(req: Request) {
           );
         }
 
-        // 동일 기간 중복 연차 신청 검증 (연차끼리 중복 또는 동일 반차 중복 차단)
         const dupRes = await pool.query<{
           id: number;
           request_type: string;
@@ -250,6 +204,190 @@ export async function POST(req: Request) {
         }
       }
 
+      // 결재선 형성: 1) 사전 디자인된 결재선 템플릿(approvalLineId) 선택 시 다단계(1~3차) 결재선 생성
+      let approvalLineId: number | null = null;
+      let approvalLineName = "";
+      let currentStep = 1;
+      let totalSteps = 1;
+      let resolvedSteps: HrRequestApprovalStep[] = [];
+      let autoApproved = false;
+      let targetApproverId: number | null = null;
+      let targetApproverName = "";
+      let initialComment = "";
+
+      const requestedLineId = Number(body.approvalLineId || 0);
+
+      if (requestedLineId > 0) {
+        const tplRes = await pool.query(
+          `SELECT * FROM hr_sa_approval_line_templates WHERE id = $1::int LIMIT 1`,
+          [requestedLineId]
+        );
+        const tplRow = tplRes.rows[0];
+        if (!tplRow) {
+          return NextResponse.json(
+            { success: false, error: "선택한 결재선을 찾을 수 없습니다." },
+            { status: 404 }
+          );
+        }
+
+        const ctx = await loadSubmitterContext(pool, meId);
+        if (!ctx) {
+          return NextResponse.json(
+            { success: false, error: "상신자 정보를 확인할 수 없습니다." },
+            { status: 401 }
+          );
+        }
+
+        const tpl: HrApprovalLineTemplate = {
+          id: Number(tplRow.id),
+          name: String(tplRow.name || ""),
+          scopeType: String(tplRow.scope_type || "ALL").toUpperCase() as HrApprovalScopeType,
+          companyId: tplRow.company_id !== null ? Number(tplRow.company_id) : null,
+          companyName: "",
+          departmentId: tplRow.department_id !== null ? Number(tplRow.department_id) : null,
+          departmentName: "",
+          submitterType: String(
+            tplRow.submitter_type || "ANY"
+          ).toUpperCase() as HrApprovalSubmitterType,
+          steps: parseApprovalLineSteps(tplRow.steps_json),
+          isActive: Boolean(tplRow.is_active),
+          sortOrder: Number(tplRow.sort_order || 10),
+        };
+
+        if (!isTemplateEligibleForSubmitter(tpl, ctx)) {
+          return NextResponse.json(
+            {
+              success: false,
+              error: "현재 소속 또는 직책 제한조건에 맞지 않는 결재선입니다.",
+            },
+            { status: 403 }
+          );
+        }
+
+        resolvedSteps = await resolveApprovalLineSteps(pool, tpl.steps, ctx);
+        if (resolvedSteps.length === 0) {
+          return NextResponse.json(
+            { success: false, error: "결재선에 유효한 결재 단계가 없습니다." },
+            { status: 400 }
+          );
+        }
+
+        approvalLineId = tpl.id;
+        approvalLineName = tpl.name;
+        totalSteps = resolvedSteps.length;
+
+        // 1차 결재자가 상신자 본인(예: 팀장의연차1 — 팀장 전결)인 경우 1차 자동승인 처리
+        const nowIso = new Date().toISOString();
+        if (
+          resolvedSteps[0].approverId === meId &&
+          (ctx.isDeptLeader || isManagerOrAdmin)
+        ) {
+          resolvedSteps[0].status = "APPROVED";
+          resolvedSteps[0].comment = "셀프결재";
+          resolvedSteps[0].decidedAt = nowIso;
+
+          if (resolvedSteps.length === 1) {
+            autoApproved = true;
+            currentStep = 1;
+            targetApproverId = meId;
+            targetApproverName = me.name;
+            initialComment = "셀프결재";
+          } else {
+            resolvedSteps[1].status = "PENDING";
+            currentStep = 2;
+            targetApproverId = resolvedSteps[1].approverId;
+            targetApproverName =
+              resolvedSteps[1].approverName !== "미지정"
+                ? resolvedSteps[1].approverName
+                : "";
+          }
+        } else {
+          currentStep = 1;
+          targetApproverId = resolvedSteps[0].approverId;
+          targetApproverName =
+            resolvedSteps[0].approverName !== "미지정"
+              ? resolvedSteps[0].approverName
+              : "";
+        }
+      } else {
+        // 하위 호환: approvalLineId 미지정 시 기존 단단계 결재 방식(UPPER_APPROVER / SELF)
+        const rawApprovalMode = String(body.approvalMode || "").trim().toUpperCase();
+        if (rawApprovalMode === "SELF") {
+          if (!isManagerOrAdmin) {
+            return NextResponse.json(
+              {
+                success: false,
+                error: "셀프결재는 결재승인자(관리자·팀장)만 사용할 수 있습니다.",
+              },
+              { status: 403 }
+            );
+          }
+          autoApproved = true;
+          targetApproverId = meId;
+          targetApproverName = me.name;
+          initialComment = "셀프결재";
+        } else {
+          const rawApproverId = Number(body.approverId || 0);
+          if (rawApproverId > 0) {
+            if (rawApproverId === meId) {
+              return NextResponse.json(
+                {
+                  success: false,
+                  error:
+                    "차상위권자 상신 시 본인을 결재자로 지정할 수 없습니다. 셀프결재를 선택해 주세요.",
+                },
+                { status: 400 }
+              );
+            }
+            const aprRes = await pool.query<{ id: number; name: string }>(
+              `SELECT id, name
+               FROM hr_sa_employees
+               WHERE id = $1::int
+                 AND employment_status <> 'RESIGNED'
+                 AND role_code IN ('ADMIN', 'MANAGER')
+               LIMIT 1`,
+              [rawApproverId]
+            );
+            if (!aprRes.rows[0]) {
+              return NextResponse.json(
+                { success: false, error: "지정한 차상위 결재권자를 찾을 수 없습니다." },
+                { status: 404 }
+              );
+            }
+            targetApproverId = Number(aprRes.rows[0].id);
+            targetApproverName = String(aprRes.rows[0].name || "");
+          } else {
+            const deptAprRes = await pool.query<{
+              dept_leader_id: number | null;
+              dept_leader_name: string;
+              parent_leader_id: number | null;
+              parent_leader_name: string;
+            }>(
+              `SELECT d.leader_employee_id AS dept_leader_id,
+                      COALESCE(dl.name, '') AS dept_leader_name,
+                      pd.leader_employee_id AS parent_leader_id,
+                      COALESCE(pl.name, '') AS parent_leader_name
+               FROM hr_sa_employees e
+               LEFT JOIN hr_sa_departments d ON d.id = e.department_id
+               LEFT JOIN hr_sa_employees dl ON dl.id = d.leader_employee_id AND dl.employment_status <> 'RESIGNED'
+               LEFT JOIN hr_sa_departments pd ON pd.id = d.parent_id
+               LEFT JOIN hr_sa_employees pl ON pl.id = pd.leader_employee_id AND pl.employment_status <> 'RESIGNED'
+               WHERE e.id = $1::int
+               LIMIT 1`,
+              [meId]
+            );
+            const row = deptAprRes.rows[0];
+            if (row?.dept_leader_id && Number(row.dept_leader_id) !== meId) {
+              targetApproverId = Number(row.dept_leader_id);
+              targetApproverName = String(row.dept_leader_name || "");
+            } else if (row?.parent_leader_id && Number(row.parent_leader_id) !== meId) {
+              targetApproverId = Number(row.parent_leader_id);
+              targetApproverName = String(row.parent_leader_name || "");
+            }
+          }
+        }
+      }
+
       const rawHours = Number(body.hours);
       const computedHours =
         Number.isFinite(rawHours) && rawHours > 0
@@ -279,11 +417,17 @@ export async function POST(req: Request) {
            approver_id,
            approver_name,
            approver_comment,
-           decided_at
+           decided_at,
+           approval_line_id,
+           approval_line_name,
+           current_step,
+           total_steps,
+           approval_steps_json
          ) VALUES (
            $1::int, $2::text, $3::text, $4::text, $5::text, $6::text,
            $7::text, $8::text, $9::numeric, $10::numeric, $11::text, $12::text,
-           $13::text, $14::int, $15::text, $16::text, $17::timestamptz
+           $13::text, $14::int, $15::text, $16::text, $17::timestamptz,
+           $18::int, $19::text, $20::int, $21::int, $22::text
          )
          RETURNING id`,
         [
@@ -302,8 +446,13 @@ export async function POST(req: Request) {
           initialStatus,
           targetApproverId,
           targetApproverName,
-          autoApproved ? "셀프결재" : "",
+          initialComment,
           autoApproved ? new Date().toISOString() : null,
+          approvalLineId,
+          approvalLineName,
+          currentStep,
+          totalSteps,
+          JSON.stringify(resolvedSteps),
         ]
       );
 
@@ -312,7 +461,9 @@ export async function POST(req: Request) {
         id: Number(insRes.rows[0].id),
         deductDays,
         autoApproved,
-        approvalMode,
+        approvalLineName,
+        currentStep,
+        totalSteps,
         approverId: targetApproverId,
         approverName: targetApproverName,
         status: initialStatus,
@@ -320,13 +471,6 @@ export async function POST(req: Request) {
     }
 
     if (action === "DECIDE") {
-      if (!isManagerOrAdmin) {
-        return NextResponse.json(
-          { success: false, error: "결재 처리 권한이 없습니다." },
-          { status: 403 }
-        );
-      }
-
       const id = Number(body.id ?? body.requestId ?? 0);
       const decision = String(
         body.decision ?? body.status ?? ""
@@ -350,10 +494,16 @@ export async function POST(req: Request) {
         status: string;
         approver_id: number | null;
         approver_name: string;
+        current_step: number;
+        total_steps: number;
+        approval_steps_json: string;
         annual_leave_granted: string;
       }>(
         `SELECT r.id, r.employee_id, r.start_date, r.deduct_days::text, r.status,
                 r.approver_id, r.approver_name,
+                COALESCE(r.current_step, 1) AS current_step,
+                COALESCE(r.total_steps, 1) AS total_steps,
+                COALESCE(r.approval_steps_json, '[]') AS approval_steps_json,
                 COALESCE(e.annual_leave_granted, 15)::text AS annual_leave_granted
          FROM hr_sa_requests r
          JOIN hr_sa_employees e ON e.id = r.employee_id
@@ -364,7 +514,10 @@ export async function POST(req: Request) {
       const target = targetRes.rows[0];
       if (!target || target.status !== "PENDING") {
         return NextResponse.json(
-          { success: false, error: "대기 상태의 결재 문서를 찾을 수 없거나 이미 처리되었습니다." },
+          {
+            success: false,
+            error: "대기 상태의 결재 문서를 찾을 수 없거나 이미 처리되었습니다.",
+          },
           { status: 409 }
         );
       }
@@ -373,26 +526,84 @@ export async function POST(req: Request) {
         return NextResponse.json(
           {
             success: false,
-            error: "차상위권자에게 상신한 본인 문서는 직접 결재할 수 없습니다.",
+            error: "상신한 본인 문서는 대기 상태에서 직접 결재할 수 없습니다.",
           },
           { status: 403 }
         );
       }
 
+      // 결재 권한 확인: 지정 결재자 본인(타부서 특정인 포함) 또는 총괄관리자(ADMIN) 또는 미지정 시 MANAGER
+      const isDesignatedApprover =
+        target.approver_id !== null && Number(target.approver_id) === meId;
       if (
-        target.approver_id !== null &&
-        Number(target.approver_id) !== meId &&
-        meRole !== "ADMIN"
+        !isDesignatedApprover &&
+        meRole !== "ADMIN" &&
+        !(target.approver_id === null && isManagerOrAdmin)
       ) {
         return NextResponse.json(
           {
             success: false,
-            error: `지정 결재자(${target.approver_name || "차상위권자"}) 또는 총괄관리자만 결재할 수 있습니다.`,
+            error: `현재 단계 지정 결재자(${target.approver_name || "결재권자"}) 또는 총괄관리자만 결재할 수 있습니다.`,
           },
           { status: 403 }
         );
       }
 
+      const steps = parseRequestApprovalSteps(target.approval_steps_json);
+      const curStepOrder = Number(target.current_step || 1);
+      const totalSteps = Math.max(1, Number(target.total_steps || steps.length || 1));
+      const nowIso = new Date().toISOString();
+
+      // 다단계 결재선(steps.length > 0) 순차 진행 처리
+      if (steps.length > 0) {
+        const curIdx = steps.findIndex((s) => s.stepOrder === curStepOrder);
+        if (curIdx >= 0) {
+          steps[curIdx].status = decision;
+          steps[curIdx].approverId = meId;
+          steps[curIdx].approverName = me.name;
+          steps[curIdx].comment = comment;
+          steps[curIdx].decidedAt = nowIso;
+        }
+
+        if (decision === "APPROVED" && curIdx >= 0 && curIdx + 1 < steps.length) {
+          // 다음 단계(2차 또는 3차)로 이관
+          const nextStep = steps[curIdx + 1];
+          nextStep.status = "PENDING";
+          const nextApproverId = nextStep.approverId;
+          const nextApproverName =
+            nextStep.approverName !== "미지정" ? nextStep.approverName : "";
+
+          await pool.query(
+            `UPDATE hr_sa_requests
+             SET current_step = $2::int,
+                 approver_id = $3::int,
+                 approver_name = $4::text,
+                 approver_comment = $5::text,
+                 approval_steps_json = $6::text
+             WHERE id = $1::int AND status = 'PENDING'`,
+            [
+              id,
+              nextStep.stepOrder,
+              nextApproverId,
+              nextApproverName,
+              comment
+                ? `${curStepOrder}차(${me.name}) 승인: ${comment}`
+                : `${curStepOrder}차(${me.name}) 승인 완료`,
+              JSON.stringify(steps),
+            ]
+          );
+
+          return NextResponse.json({
+            success: true,
+            status: "PENDING",
+            currentStep: nextStep.stepOrder,
+            totalSteps,
+            nextApproverName,
+          });
+        }
+      }
+
+      // 최종 승인 시 잔여 연차 재검증
       if (decision === "APPROVED" && Number(target.deduct_days || 0) > 0) {
         const yearStr = String(target.start_date || "").slice(0, 4);
         const usedRes = await pool.query<{ used_days: string }>(
@@ -426,19 +637,28 @@ export async function POST(req: Request) {
              approver_id = $3::int,
              approver_name = $4::text,
              approver_comment = $5::text,
+             approval_steps_json = $6::text,
              decided_at = NOW()
          WHERE id = $1::int AND status = 'PENDING'`,
-        [id, decision, meId, me.name, comment]
+        [id, decision, meId, me.name, comment, JSON.stringify(steps)]
       );
 
       if ((updRes.rowCount ?? 0) === 0) {
         return NextResponse.json(
-          { success: false, error: "대기 상태의 결재 문서를 찾을 수 없거나 이미 처리되었습니다." },
+          {
+            success: false,
+            error: "대기 상태의 결재 문서를 찾을 수 없거나 이미 처리되었습니다.",
+          },
           { status: 409 }
         );
       }
 
-      return NextResponse.json({ success: true });
+      return NextResponse.json({
+        success: true,
+        status: decision,
+        currentStep: curStepOrder,
+        totalSteps,
+      });
     }
 
     if (action === "CANCEL") {
@@ -491,7 +711,10 @@ export async function POST(req: Request) {
     return NextResponse.json(
       {
         success: false,
-        error: err instanceof Error ? err.message : "전자결재 처리 중 오류가 발생했습니다.",
+        error:
+          err instanceof Error
+            ? err.message
+            : "전자결재 처리 중 오류가 발생했습니다.",
       },
       { status: 500 }
     );

@@ -497,7 +497,7 @@ export function DesktopLeaveHistoryPanel({
                 className="hr-btn hr-btn-success whitespace-nowrap"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
-                <span>매년초 연차 일괄갱신</span>
+                <span>연차 일괄갱신</span>
               </button>
               <button
                 type="button"

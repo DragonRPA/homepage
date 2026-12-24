@@ -719,7 +719,7 @@ export function renderContractTemplateBody(
   return rendered;
 }
 
-export type HrProRataRoundingMode = "CEIL_INT" | "CEIL_HALF" | "ROUND_1";
+export type HrProRataRoundingMode = "HALF_STEP_UP" | "CEIL_INT" | "ROUND_1";
 
 export interface HrFiscalAnnualLeaveCalcResult {
   hireDate: string;
@@ -738,15 +738,16 @@ function isLeapYear(year: number): boolean {
 }
 
 /**
- * 근로기준법 제60조 및 노동OK(nodong.kr) 회계연도(매년 1월 1일) 기준 연차 자동 산출 SSOT
- * - 1년 미만 당해연도 입사자: 0일 (매월 개근 시 월차 별도 발생)
- * - 전년도 중도 입사자: 비례연차 = 15 × (전년도 재직일수 / 전년도 총일수)
+ * 근로기준법 제60조 회계연도(매년 1월 1일) 기준 연차 자동 산출 SSOT
+ * - 당해연도 입사자: 0일 (1년 미만 매월 개근 시 월차 별도 발생, 최대 11일)
+ * - 전년도 중도 입사자 (비례연차): 15 × (전년도 재직일수 / 전년도 총일수)
+ *   기본 소수점 처리(HALF_STEP_UP): 소수점 0.5 미만 → 0.5일, 0.5 이상 → 1일
  * - 만 1년 이상 근속자: 15일 + floor((만 근속연수 - 1) / 2), 최대 25일 한도
  */
 export function calculateFiscalYearAnnualLeave(
   rawHireDate: string | null | undefined,
   targetYear: number,
-  roundingMode: HrProRataRoundingMode = "CEIL_INT"
+  roundingMode: HrProRataRoundingMode = "HALF_STEP_UP"
 ): HrFiscalAnnualLeaveCalcResult {
   const hireDate = String(rawHireDate || "").trim();
   const m = hireDate.match(/^(\d{4})-(\d{2})-(\d{2})$/);
@@ -792,7 +793,7 @@ export function calculateFiscalYearAnnualLeave(
       bonusDays: 0,
       calculatedDays: 0,
       category: "NEW_HIRE",
-      formulaNote: `${targetYear}년 입사 (1년 미만 매월 1일 발생)`,
+      formulaNote: `${targetYear}년 입사 (1년 미만 매월 개근 시 1일, 최대 11일)`,
       needsReview: true,
     };
   }
@@ -811,10 +812,20 @@ export function calculateFiscalYearAnnualLeave(
       Math.floor((prevYearEndUtc - hireUtc) / 86400000) + 1
     );
     const rawProRata = (15 * workedDays) / daysInPrevYear;
-    let calculatedDays = Math.ceil(rawProRata);
-    if (roundingMode === "CEIL_HALF") {
-      calculatedDays = Math.ceil(rawProRata * 2) / 2;
-    } else if (roundingMode === "ROUND_1") {
+    let calculatedDays: number;
+    if (roundingMode === "HALF_STEP_UP") {
+      const intPart = Math.floor(rawProRata);
+      const frac = rawProRata - intPart;
+      if (frac < 1e-9) {
+        calculatedDays = intPart;
+      } else if (frac < 0.5) {
+        calculatedDays = intPart + 0.5;
+      } else {
+        calculatedDays = intPart + 1;
+      }
+    } else if (roundingMode === "CEIL_INT") {
+      calculatedDays = Math.ceil(rawProRata);
+    } else {
       calculatedDays = Math.round(rawProRata * 10) / 10;
     }
     calculatedDays = Math.min(15, Math.max(0, calculatedDays));
@@ -827,7 +838,7 @@ export function calculateFiscalYearAnnualLeave(
       bonusDays: 0,
       calculatedDays,
       category: "PRO_RATA",
-      formulaNote: `비례연차 15×(${workedDays}/${daysInPrevYear})=${rawProRata.toFixed(1)} → ${calculatedDays}일`,
+      formulaNote: `비례연차 15×(${workedDays}/${daysInPrevYear})=${rawProRata.toFixed(2)} → ${calculatedDays}일`,
       needsReview: false,
     };
   }

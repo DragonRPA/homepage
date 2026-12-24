@@ -46,7 +46,7 @@ export function DesktopAnnualLeaveRenewModal({
 }: DesktopAnnualLeaveRenewModalProps) {
   const [renewYear, setRenewYear] = useState<number>(defaultYear);
   const [roundingMode, setRoundingMode] =
-    useState<HrProRataRoundingMode>("CEIL_INT");
+    useState<HrProRataRoundingMode>("HALF_STEP_UP");
   const [companyFilter, setCompanyFilter] = useState<string>("ALL");
   const [rowFilter, setRowFilter] = useState<
     "ALL" | "CHANGED" | "OVERRIDDEN" | "REVIEW"
@@ -264,10 +264,10 @@ export function DesktopAnnualLeaveRenewModal({
           <div className="flex items-center gap-2 min-w-0">
             <RefreshCw className="w-4 h-4 shrink-0 text-[var(--hr-accent)]" />
             <span className="text-sm font-bold whitespace-nowrap">
-              매년초 연차 일괄갱신 (근로기준법 회계연도 기준)
+              연차 일괄갱신 (근로기준법 회계연도 기준)
             </span>
             <span className="text-xs text-[var(--hr-ink-muted)] truncate">
-              기본 15일 + 만 3년차부터 2년마다 +1일 (최대 25일) · 전년도 중도입사 비례연차
+              기본 15일 + 만 3년차부터 2년마다 +1일 (최대 25일) · 전년도 중도입사 비례연차 (0.5 미만→0.5일, 0.5 이상→1일)
             </span>
           </div>
           <button
@@ -307,10 +307,10 @@ export function DesktopAnnualLeaveRenewModal({
                   setRoundingMode(e.target.value as HrProRataRoundingMode);
                   setOverrideDaysByEmp({});
                 }}
-                className="hr-select w-40"
+                className="hr-select w-48"
               >
-                <option value="CEIL_INT">정수 올림 (권장)</option>
-                <option value="CEIL_HALF">0.5일 올림</option>
+                <option value="HALF_STEP_UP">0.5 미만→0.5일 / 0.5 이상→1일</option>
+                <option value="CEIL_INT">정수 올림</option>
                 <option value="ROUND_1">소수 1자리 반올림</option>
               </select>
             </HrField>

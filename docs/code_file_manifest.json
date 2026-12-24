@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0.0",
   "targetRoute": "https://www.dragonrpa.co.kr/erp",
-  "specFingerprint": "ba66087f337d644e",
+  "specFingerprint": "c8672f87c373a7ae",
   "summary": {
     "totalErpFiles": 386,
-    "totalLines": 222194,
-    "totalKB": 11647.2,
+    "totalLines": 222205,
+    "totalKB": 11647.7,
     "godFileCount": 5,
     "largeStaticDataCount": 3,
     "highCouplingHubCount": 34,
@@ -34,7 +34,7 @@
       "label": "메뉴 탭 화면 계층",
       "fileCount": 53,
       "totalLines": 47247,
-      "totalKB": 1919.6
+      "totalKB": 1919.7
     },
     {
       "key": "L4_UI_SUBMODULES",
@@ -68,8 +68,8 @@
       "key": "L8_DOMAIN_LIBS",
       "label": "공통 도메인·보안·연동 라이브러리 계층",
       "fileCount": 66,
-      "totalLines": 24873,
-      "totalKB": 892.5
+      "totalLines": 24884,
+      "totalKB": 892.8
     },
     {
       "key": "L9_DB_RPA_SCRIPTS",
@@ -8130,8 +8130,8 @@
     {
       "path": "src/app/hr/components/desktop/DesktopAnnualLeaveRenewModal.tsx",
       "lines": 545,
-      "sizeBytes": 19596,
-      "sizeKB": 19.1,
+      "sizeBytes": 19651,
+      "sizeKB": 19.2,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
       "menuId": "HR_ATTENDANCE_LEDGER",
@@ -8301,7 +8301,7 @@
     {
       "path": "src/app/hr/components/desktop/DesktopLeaveHistoryPanel.tsx",
       "lines": 1089,
-      "sizeBytes": 41947,
+      "sizeBytes": 41937,
       "sizeKB": 41,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
@@ -11415,9 +11415,9 @@
     },
     {
       "path": "src/lib/hrStandaloneDomain.ts",
-      "lines": 855,
-      "sizeBytes": 27558,
-      "sizeKB": 26.9,
+      "lines": 866,
+      "sizeBytes": 27941,
+      "sizeKB": 27.3,
       "layer": "L8_DOMAIN_LIBS",
       "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
       "menuId": "HR_SHARED",

@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0.0",
   "targetRoute": "https://www.dragonrpa.co.kr/erp",
-  "specFingerprint": "2a80c14067803b41",
+  "specFingerprint": "7800efcce55dd65d",
   "summary": {
     "totalErpFiles": 385,
-    "totalLines": 220902,
-    "totalKB": 11600.9,
+    "totalLines": 221340,
+    "totalKB": 11618,
     "godFileCount": 5,
     "largeStaticDataCount": 3,
     "highCouplingHubCount": 34,
@@ -33,15 +33,15 @@
       "key": "L3_UI_TABS",
       "label": "메뉴 탭 화면 계층",
       "fileCount": 52,
-      "totalLines": 46528,
-      "totalKB": 1893.7
+      "totalLines": 46672,
+      "totalKB": 1899.4
     },
     {
       "key": "L4_UI_SUBMODULES",
       "label": "도메인 하위 패널·모달·타입 계층",
       "fileCount": 111,
-      "totalLines": 59459,
-      "totalKB": 2631.6
+      "totalLines": 59564,
+      "totalKB": 2635.7
     },
     {
       "key": "L5_STATIC_DATA",
@@ -54,8 +54,8 @@
       "key": "L6_API_ROUTES",
       "label": "백엔드 API 라우트 및 집계 엔진 계층",
       "fileCount": 97,
-      "totalLines": 70928,
-      "totalKB": 5396.7
+      "totalLines": 71117,
+      "totalKB": 5404.1
     },
     {
       "key": "L7_LINKED_ROUTES",
@@ -3275,9 +3275,9 @@
     },
     {
       "path": "src/app/api/hr/requests/route.ts",
-      "lines": 311,
-      "sizeBytes": 9359,
-      "sizeKB": 9.1,
+      "lines": 500,
+      "sizeBytes": 16934,
+      "sizeKB": 16.5,
       "layer": "L6_API_ROUTES",
       "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
       "menuId": "HR_APPROVAL_INBOX",
@@ -8129,9 +8129,9 @@
     },
     {
       "path": "src/app/hr/components/desktop/DesktopApprovalInboxView.tsx",
-      "lines": 754,
-      "sizeBytes": 27177,
-      "sizeKB": 26.5,
+      "lines": 898,
+      "sizeBytes": 32964,
+      "sizeKB": 32.2,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
       "menuId": "HR_APPROVAL_INBOX",
@@ -8839,9 +8839,9 @@
     },
     {
       "path": "src/app/hr/components/mobile/MobileRequestTab.tsx",
-      "lines": 934,
-      "sizeBytes": 36125,
-      "sizeKB": 35.3,
+      "lines": 1039,
+      "sizeBytes": 40318,
+      "sizeKB": 39.4,
       "layer": "L4_UI_SUBMODULES",
       "layerLabel": "도메인 하위 패널·모달·타입 계층",
       "menuId": "HR_MOBILE_PWA",

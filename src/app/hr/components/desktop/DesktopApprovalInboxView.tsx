@@ -48,6 +48,30 @@ export function DesktopApprovalInboxView({
   const [newHours, setNewHours] = useState<number>(8);
   const [newReason, setNewReason] = useState("");
   const [newAttachment, setNewAttachment] = useState("");
+  const [newApprovalMode, setNewApprovalMode] = useState<"UPPER_APPROVER" | "SELF">(
+    "UPPER_APPROVER"
+  );
+  const [newApproverId, setNewApproverId] = useState<number>(0);
+
+  const upperApprovers = useMemo(() => {
+    const myCompId = data.myCard.companyId ?? null;
+    return data.directory
+      .filter(
+        (e) =>
+          e.employmentStatus !== "RESIGNED" &&
+          (e.roleCode === "ADMIN" || e.roleCode === "MANAGER") &&
+          e.id !== data.user.id
+      )
+      .sort((a, b) => {
+        const aSameComp = a.companyId === myCompId ? 0 : 1;
+        const bSameComp = b.companyId === myCompId ? 0 : 1;
+        if (aSameComp !== bSameComp) return aSameComp - bSameComp;
+        const aRank = a.roleCode === "ADMIN" ? 0 : 1;
+        const bRank = b.roleCode === "ADMIN" ? 0 : 1;
+        if (aRank !== bRank) return aRank - bRank;
+        return a.name.localeCompare(b.name, "ko");
+      });
+  }, [data.directory, data.myCard.companyId, data.user.id]);
 
   const filteredRequests = useMemo(() => {
     const kw = keyword.trim().toLowerCase();
@@ -119,6 +143,10 @@ export function DesktopApprovalInboxView({
     setNewHours(8);
     setNewReason("");
     setNewAttachment("");
+    setNewApprovalMode(
+      isApprover && upperApprovers.length === 0 ? "SELF" : "UPPER_APPROVER"
+    );
+    setNewApproverId(upperApprovers[0]?.id ?? 0);
     setCreateOpen(true);
   };
 
@@ -133,6 +161,20 @@ export function DesktopApprovalInboxView({
     }
   };
 
+  const handleNewTypeChange = (nextType: HrRequestType) => {
+    setNewType(nextType);
+    if (
+      nextType === "HALF_AM" ||
+      nextType === "HALF_PM" ||
+      nextType === "EARLY_LEAVE_REQ"
+    ) {
+      setNewEndDate(newStartDate);
+      setNewHours(nextType === "EARLY_LEAVE_REQ" ? 2 : 4);
+    } else if (nextType === "ANNUAL") {
+      setNewHours(8);
+    }
+  };
+
   const handleCreateSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const resolvedTitle =
@@ -141,30 +183,51 @@ export function DesktopApprovalInboxView({
       onError("신청 사유를 입력하십시오.");
       return;
     }
+    const effectiveEndDate =
+      newType === "HALF_AM" ||
+      newType === "HALF_PM" ||
+      newType === "EARLY_LEAVE_REQ"
+        ? newStartDate
+        : newEndDate;
+    if (effectiveEndDate < newStartDate) {
+      onError("종료일은 시작일보다 이전일 수 없습니다.");
+      return;
+    }
+    const effectiveApprovalMode = isApprover ? newApprovalMode : "UPPER_APPROVER";
 
     setBusy(true);
     try {
-      const res = await hrApiFetch<{ autoApproved?: boolean }>("/api/hr/requests", {
-        method: "POST",
-        body: JSON.stringify({
-          action: "CREATE",
-          category: newCategory,
-          requestType: newType,
-          title: resolvedTitle,
-          startDate: newStartDate,
-          endDate: newEndDate,
-          startTime: newStartTime,
-          endTime: newEndTime,
-          deductDays: computedDeductDays,
-          hours: Number(newHours || 0),
-          reason: newReason.trim(),
-          attachmentName: newAttachment.trim(),
-        }),
-      });
+      const res = await hrApiFetch<{ autoApproved?: boolean; approverName?: string }>(
+        "/api/hr/requests",
+        {
+          method: "POST",
+          body: JSON.stringify({
+            action: "CREATE",
+            category: newCategory,
+            requestType: newType,
+            title: resolvedTitle,
+            startDate: newStartDate,
+            endDate: effectiveEndDate,
+            startTime: newStartTime,
+            endTime: newEndTime,
+            deductDays: computedDeductDays,
+            hours: Number(newHours || 0),
+            reason: newReason.trim(),
+            attachmentName: newAttachment.trim(),
+            approvalMode: effectiveApprovalMode,
+            approverId:
+              effectiveApprovalMode === "UPPER_APPROVER" && newApproverId > 0
+                ? newApproverId
+                : null,
+          }),
+        }
+      );
       setCreateOpen(false);
       onNotify(
         res.autoApproved
           ? "셀프결재로 승인 처리되었습니다."
+          : res.approverName
+          ? `${res.approverName} 결재자에게 상신되었습니다.`
           : "결재 신청서가 상신되었습니다."
       );
       await onRefresh();
@@ -269,7 +332,13 @@ export function DesktopApprovalInboxView({
     (selectedRequest.employeeId === data.user.id || data.user.roleCode === "ADMIN");
 
   const canDecideSelected =
-    selectedRequest && selectedRequest.status === "PENDING" && isApprover;
+    selectedRequest &&
+    selectedRequest.status === "PENDING" &&
+    isApprover &&
+    selectedRequest.employeeId !== data.user.id &&
+    (!selectedRequest.approverId ||
+      selectedRequest.approverId === data.user.id ||
+      data.user.roleCode === "ADMIN");
 
   return (
     <div className="flex flex-col gap-3 h-full">
@@ -619,7 +688,9 @@ export function DesktopApprovalInboxView({
               <HrField label="신청유형" required>
                 <select
                   value={newType}
-                  onChange={(e) => setNewType(e.target.value as HrRequestType)}
+                  onChange={(e) =>
+                    handleNewTypeChange(e.target.value as HrRequestType)
+                  }
                   className="hr-select w-full"
                 >
                   {newCategory === "ATTENDANCE" ? (
@@ -643,9 +714,15 @@ export function DesktopApprovalInboxView({
                   type="date"
                   value={newStartDate}
                   onChange={(e) => {
-                    setNewStartDate(e.target.value);
-                    if (e.target.value > newEndDate) {
-                      setNewEndDate(e.target.value);
+                    const nextStart = e.target.value;
+                    setNewStartDate(nextStart);
+                    if (
+                      nextStart > newEndDate ||
+                      newType === "HALF_AM" ||
+                      newType === "HALF_PM" ||
+                      newType === "EARLY_LEAVE_REQ"
+                    ) {
+                      setNewEndDate(nextStart);
                     }
                   }}
                   className="hr-input w-full"
@@ -655,7 +732,19 @@ export function DesktopApprovalInboxView({
               <HrField label="종료일자" required>
                 <input
                   type="date"
-                  value={newEndDate}
+                  value={
+                    newType === "HALF_AM" ||
+                    newType === "HALF_PM" ||
+                    newType === "EARLY_LEAVE_REQ"
+                      ? newStartDate
+                      : newEndDate
+                  }
+                  min={newStartDate}
+                  disabled={
+                    newType === "HALF_AM" ||
+                    newType === "HALF_PM" ||
+                    newType === "EARLY_LEAVE_REQ"
+                  }
                   onChange={(e) => setNewEndDate(e.target.value)}
                   className="hr-input w-full"
                 />
@@ -727,6 +816,57 @@ export function DesktopApprovalInboxView({
               />
             </HrField>
 
+            {/* 결재 방식 선택 (전결권자: 차상위권자 상신 vs 셀프결재 / 일반: 결재자 지정) */}
+            <div className="p-3 rounded border border-[var(--hr-border)] bg-[var(--hr-bg-subtle)] flex flex-col gap-2.5">
+              {isApprover ? (
+                <HrField label="결재 처리 방식" required>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setNewApprovalMode("UPPER_APPROVER")}
+                      className={`hr-btn justify-center whitespace-nowrap ${
+                        newApprovalMode === "UPPER_APPROVER" ? "hr-btn-primary" : ""
+                      }`}
+                    >
+                      차상위권자 상신
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setNewApprovalMode("SELF")}
+                      className={`hr-btn justify-center whitespace-nowrap ${
+                        newApprovalMode === "SELF" ? "hr-btn-primary" : ""
+                      }`}
+                    >
+                      셀프결재 (전결)
+                    </button>
+                  </div>
+                </HrField>
+              ) : null}
+
+              {!isApprover || newApprovalMode === "UPPER_APPROVER" ? (
+                <HrField label={isApprover ? "차상위 결재자" : "결재자 지정"}>
+                  <select
+                    value={newApproverId}
+                    onChange={(e) => setNewApproverId(Number(e.target.value))}
+                    className="hr-select w-full"
+                  >
+                    <option value={0}>지정 안 함 (결재권자 공용 수신)</option>
+                    {upperApprovers.map((apr) => (
+                      <option key={apr.id} value={apr.id}>
+                        {apr.name} ({apr.positionName || apr.dutyName || apr.roleCode} ·{" "}
+                        {apr.companyName ? `${apr.companyName} ` : ""}
+                        {apr.departmentName})
+                      </option>
+                    ))}
+                  </select>
+                </HrField>
+              ) : (
+                <div className="text-xs text-[var(--hr-ink-sub)]">
+                  본인 전결({data.user.name})로 즉시 승인 처리됩니다.
+                </div>
+              )}
+            </div>
+
             <div className="flex justify-end gap-2 pt-2 border-t border-[var(--hr-border)]">
               <button
                 type="button"
@@ -740,7 +880,11 @@ export function DesktopApprovalInboxView({
                 disabled={busy}
                 className="hr-btn hr-btn-primary"
               >
-                {isApprover ? "셀프결재 등록" : "신청서 상신"}
+                {isApprover && newApprovalMode === "SELF"
+                  ? "셀프결재 처리"
+                  : isApprover
+                  ? "차상위권자 결재 상신"
+                  : "신청서 상신"}
               </button>
             </div>
           </form>

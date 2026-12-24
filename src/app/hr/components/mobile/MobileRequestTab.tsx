@@ -73,6 +73,33 @@ export function MobileRequestTab({
   const [reason, setReason] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
+  const upperApprovers = useMemo(() => {
+    const myCompId = data.myCard.companyId ?? null;
+    return data.directory
+      .filter(
+        (e) =>
+          e.employmentStatus !== "RESIGNED" &&
+          (e.roleCode === "ADMIN" || e.roleCode === "MANAGER") &&
+          e.id !== data.user.id
+      )
+      .sort((a, b) => {
+        const aSameComp = a.companyId === myCompId ? 0 : 1;
+        const bSameComp = b.companyId === myCompId ? 0 : 1;
+        if (aSameComp !== bSameComp) return aSameComp - bSameComp;
+        const aRank = a.roleCode === "ADMIN" ? 0 : 1;
+        const bRank = b.roleCode === "ADMIN" ? 0 : 1;
+        if (aRank !== bRank) return aRank - bRank;
+        return a.name.localeCompare(b.name, "ko");
+      });
+  }, [data.directory, data.myCard.companyId, data.user.id]);
+
+  const [approvalMode, setApprovalMode] = useState<"UPPER_APPROVER" | "SELF">(() =>
+    isManagerOrAdmin && upperApprovers.length === 0 ? "SELF" : "UPPER_APPROVER"
+  );
+  const [selectedApproverId, setSelectedApproverId] = useState<number>(
+    () => upperApprovers[0]?.id ?? 0
+  );
+
   const [statusFilter, setStatusFilter] = useState<"ALL" | HrApprovalStatus>("ALL");
   const [busyId, setBusyId] = useState<number | null>(null);
   const [commentById, setCommentById] = useState<Record<number, string>>({});
@@ -286,25 +313,45 @@ const filteredRequests = useMemo(() => {
 
     setSubmitting(true);
     try {
-      const res = await hrApiFetch<{ autoApproved?: boolean }>("/api/hr/requests", {
-        method: "POST",
-        body: JSON.stringify({
-          action: "CREATE",
-          category: requestType === "GENERAL_DOC" ? "GENERAL" : "ATTENDANCE",
-          requestType,
-          title: title.trim(),
-          startDate,
-          endDate,
-          startTime: needsTime ? startTime : "",
-          endTime: needsTime ? endTime : "",
-          deductDays,
-          hours: calculatedHours,
-          reason: reason.trim(),
-        }),
-      });
+      const effectiveMode = isManagerOrAdmin ? approvalMode : "UPPER_APPROVER";
+      const res = await hrApiFetch<{ autoApproved?: boolean; approverName?: string }>(
+        "/api/hr/requests",
+        {
+          method: "POST",
+          body: JSON.stringify({
+            action: "CREATE",
+            category: requestType === "GENERAL_DOC" ? "GENERAL" : "ATTENDANCE",
+            requestType,
+            title: title.trim(),
+            startDate,
+            endDate:
+              requestType === "HALF_AM" ||
+              requestType === "HALF_PM" ||
+              requestType === "EARLY_LEAVE_REQ"
+                ? startDate
+                : endDate,
+            startTime: needsTime ? startTime : "",
+            endTime: needsTime ? endTime : "",
+            deductDays,
+            hours: calculatedHours,
+            reason: reason.trim(),
+            approvalMode: effectiveMode,
+            approverId:
+              effectiveMode === "UPPER_APPROVER" && selectedApproverId > 0
+                ? selectedApproverId
+                : null,
+          }),
+        }
+      );
       await onRefresh();
       setReason("");
-      onNotify(res.autoApproved ? "셀프결재 완료" : "결재 상신 완료");
+      onNotify(
+        res.autoApproved
+          ? "셀프결재 완료"
+          : res.approverName
+          ? `${res.approverName} 결재자 상신 완료`
+          : "결재 상신 완료"
+      );
     } catch (err) {
       onError(err instanceof Error ? err.message : "요청 처리 실패");
     } finally {
@@ -754,6 +801,56 @@ const filteredRequests = useMemo(() => {
           />
         </HrField>
 
+        {/* 결재 방식 선택 */}
+        <div className="p-2.5 rounded border border-[var(--hr-line)] flex flex-col gap-2">
+          {isManagerOrAdmin ? (
+            <HrField label="결재 처리 방식" required>
+              <div className="grid grid-cols-2 gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setApprovalMode("UPPER_APPROVER")}
+                  className={`hr-btn h-9 text-xs justify-center whitespace-nowrap ${
+                    approvalMode === "UPPER_APPROVER" ? "hr-btn-primary" : ""
+                  }`}
+                >
+                  차상위권자 상신
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setApprovalMode("SELF")}
+                  className={`hr-btn h-9 text-xs justify-center whitespace-nowrap ${
+                    approvalMode === "SELF" ? "hr-btn-primary" : ""
+                  }`}
+                >
+                  셀프결재 (전결)
+                </button>
+              </div>
+            </HrField>
+          ) : null}
+
+          {!isManagerOrAdmin || approvalMode === "UPPER_APPROVER" ? (
+            <HrField label={isManagerOrAdmin ? "차상위 결재자" : "결재자 지정"}>
+              <select
+                value={selectedApproverId}
+                onChange={(e) => setSelectedApproverId(Number(e.target.value))}
+                className="hr-select w-full text-xs"
+              >
+                <option value={0}>지정 안 함 (결재권자 공용 수신)</option>
+                {upperApprovers.map((apr) => (
+                  <option key={apr.id} value={apr.id}>
+                    {apr.name} ({apr.positionName || apr.dutyName || apr.roleCode} ·{" "}
+                    {apr.departmentName})
+                  </option>
+                ))}
+              </select>
+            </HrField>
+          ) : (
+            <div className="text-[11px] text-[var(--hr-muted)]">
+              본인 전결({data.user.name})로 즉시 승인 처리됩니다.
+            </div>
+          )}
+        </div>
+
         <button
           type="submit"
           disabled={submitting}
@@ -762,8 +859,10 @@ const filteredRequests = useMemo(() => {
           <span>
             {submitting
               ? "처리중"
+              : isManagerOrAdmin && approvalMode === "SELF"
+              ? "셀프결재 처리"
               : isManagerOrAdmin
-              ? "셀프결재 등록"
+              ? "차상위권자 결재 상신"
               : "결재 상신"}
           </span>
         </button>
@@ -812,7 +911,13 @@ const filteredRequests = useMemo(() => {
                   : "warning";
               const isOwnPending =
                 req.employeeId === data.user.id && req.status === "PENDING";
-              const canApprove = isManagerOrAdmin && req.status === "PENDING";
+              const canApprove =
+                isManagerOrAdmin &&
+                req.status === "PENDING" &&
+                req.employeeId !== data.user.id &&
+                (!req.approverId ||
+                  req.approverId === data.user.id ||
+                  data.user.roleCode === "ADMIN");
 
               return (
                 <div key={req.id} className="py-2.5 flex flex-col gap-1.5 text-xs">

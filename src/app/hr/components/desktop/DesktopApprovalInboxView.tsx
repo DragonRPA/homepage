@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { CalendarCheck2, CalendarDays, CheckCircle2, Download, FilePlus2, FileText, Trash2, X, XCircle } from "lucide-react";
+import { CheckCircle2, Download, FilePlus2, Trash2, X, XCircle } from "lucide-react";
 import { exportHrRowsToXlsx, hrApiFetch } from "@/lib/hrClientApi";
 import {
   calculateLeaveDeductDays,
@@ -17,8 +17,6 @@ import {
 } from "@/lib/hrStandaloneTypes";
 import { HrBadge, HrField } from "../shared/HrSharedUi";
 import type { HrDesktopViewProps } from "./DesktopAttendanceLedgerView";
-import { DesktopLeavePromotionPanel } from "./DesktopLeavePromotionPanel";
-import { DesktopLeaveHistoryPanel } from "./DesktopLeaveHistoryPanel";
 
 export function DesktopApprovalInboxView({
   data,
@@ -28,17 +26,6 @@ export function DesktopApprovalInboxView({
 }: HrDesktopViewProps) {
   const isApprover =
     data.user.roleCode === "ADMIN" || data.user.roleCode === "MANAGER";
-
-  const [inboxSubTab, setInboxSubTab] = useState<
-    "APPROVAL" | "LEAVE_HISTORY" | "PROMOTION"
-  >("APPROVAL");
-  const pendingPromoCount = useMemo(
-    () =>
-      (data.leavePromotions ?? []).filter((p) =>
-        p.planRequired ? p.status !== "PLAN_SUBMITTED" : p.status === "SENT"
-      ).length,
-    [data.leavePromotions]
-  );
 
   const [categoryFilter, setCategoryFilter] = useState<"ALL" | HrRequestCategory>("ALL");
   const [statusFilter, setStatusFilter] = useState<"ALL" | HrApprovalStatus>("ALL");
@@ -286,52 +273,6 @@ export function DesktopApprovalInboxView({
 
   return (
     <div className="flex flex-col gap-3 h-full">
-      <div className="hr-subbar p-1.5 flex items-center gap-1.5">
-        <button
-          type="button"
-          onClick={() => setInboxSubTab("APPROVAL")}
-          className={`hr-btn whitespace-nowrap ${inboxSubTab === "APPROVAL" ? "hr-btn-primary" : ""}`}
-        >
-          <FileText className="w-3.5 h-3.5" />
-          <span>전자결재함</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setInboxSubTab("LEAVE_HISTORY")}
-          className={`hr-btn whitespace-nowrap ${inboxSubTab === "LEAVE_HISTORY" ? "hr-btn-primary" : ""}`}
-        >
-          <CalendarDays className="w-3.5 h-3.5" />
-          <span>연차 관리·사용이력</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setInboxSubTab("PROMOTION")}
-          className={`hr-btn whitespace-nowrap ${inboxSubTab === "PROMOTION" ? "hr-btn-primary" : ""}`}
-        >
-          <CalendarCheck2 className="w-3.5 h-3.5" />
-          <span>연차사용 촉진</span>
-          {pendingPromoCount > 0 ? (
-            <HrBadge label={`${pendingPromoCount}건`} tone="alert" />
-          ) : null}
-        </button>
-      </div>
-
-      {inboxSubTab === "LEAVE_HISTORY" ? (
-        <DesktopLeaveHistoryPanel
-          data={data}
-          onRefresh={onRefresh}
-          onError={onError}
-          onNotify={onNotify}
-        />
-      ) : inboxSubTab === "PROMOTION" ? (
-        <DesktopLeavePromotionPanel
-          data={data}
-          onRefresh={onRefresh}
-          onError={onError}
-          onNotify={onNotify}
-        />
-      ) : (
-        <>
       {/* 1. 좌상단 Scope 필터 + 2. 우상단 입력·내보내기 버튼 */}
       <div className="hr-panel p-3 flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-wrap items-end gap-2.5">
@@ -805,8 +746,6 @@ export function DesktopApprovalInboxView({
           </form>
         </div>
       ) : null}
-        </>
-      )}
     </div>
   );
 }

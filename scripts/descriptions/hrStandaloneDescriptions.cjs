@@ -144,10 +144,10 @@ const HR_STANDALONE_DESCRIPTIONS = {
   },
   "src/app/hr/components/desktop/DesktopLeaveHistoryPanel.tsx": {
     layer: "L3_UI_TABS",
-    menuId: "HR_APPROVAL_INBOX",
+    menuId: "HR_ATTENDANCE_LEDGER",
     counterpart: "src/app/api/hr/leaves/route.ts",
     description:
-      "PC 연차 관리·사용이력 서브패널. 연도·회사·부서별 구성원 부여·사용·대기·잔여 연차 현황 조회, 개인별 연차 초기화, 사용이력 수기등록·취소복원 및 초기화 감사이력 조회를 제공한다.",
+      "PC 근태 현황 연차 관리·사용이력 서브패널. 연도·회사·부서별 구성원 부여·사용·대기·잔여 연차 현황 조회, 개인별 연차 초기화, 사용이력 수기등록·취소복원 및 초기화 감사이력 조회를 제공한다.",
   },
 
   // =========================================================================
@@ -250,7 +250,7 @@ const HR_STANDALONE_DESCRIPTIONS = {
   },
   "src/app/api/hr/leaves/route.ts": {
     layer: "L6_API_ROUTES",
-    menuId: "HR_APPROVAL_INBOX",
+    menuId: "HR_ATTENDANCE_LEDGER",
     counterpart: "src/app/hr/components/desktop/DesktopLeaveHistoryPanel.tsx",
     description:
       "GET으로 연도별 구성원 연차 현황·사용이력·초기화 감사이력을 조회하고, POST로 개인별 연차 초기화(RESET_INDIVIDUAL)·수기등록(ADD_MANUAL_USAGE)·사용이력 취소복원(CANCEL_USAGE)을 처리하는 API 라우트",

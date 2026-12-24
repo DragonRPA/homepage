@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { CheckCircle2, Clock, Download, Edit3, PlusSquare, SearchCheck, ShieldAlert, X, XCircle } from "lucide-react";
+import { CalendarCheck2, CalendarDays, CheckCircle2, Clock, Download, Edit3, PlusSquare, SearchCheck, ShieldAlert, X, XCircle } from "lucide-react";
 import { exportHrRowsToXlsx, hrApiFetch } from "@/lib/hrClientApi";
 import {
   formatKstTimeHm,
@@ -21,6 +21,8 @@ import {
   type HrVerifyStatus,
 } from "@/lib/hrStandaloneTypes";
 import { HrBadge, HrField } from "../shared/HrSharedUi";
+import { DesktopLeaveHistoryPanel } from "./DesktopLeaveHistoryPanel";
+import { DesktopLeavePromotionPanel } from "./DesktopLeavePromotionPanel";
 
 export interface HrDesktopViewProps {
   data: HrBootstrapPayload;
@@ -43,6 +45,17 @@ export function DesktopAttendanceLedgerView({
 }: HrDesktopViewProps) {
   const isManagerOrAdmin =
     data.user.roleCode === "ADMIN" || data.user.roleCode === "MANAGER";
+
+  const [attendanceSubTab, setAttendanceSubTab] = useState<
+    "LEDGER" | "LEAVE_HISTORY" | "PROMOTION"
+  >("LEDGER");
+  const pendingPromoCount = useMemo(
+    () =>
+      (data.leavePromotions ?? []).filter((p) =>
+        p.planRequired ? p.status !== "PLAN_SUBMITTED" : p.status === "SENT"
+      ).length,
+    [data.leavePromotions]
+  );
 
   const [companyFilter, setCompanyFilter] = useState<string>("ALL");
   const [deptFilter, setDeptFilter] = useState<string>("ALL");
@@ -549,6 +562,59 @@ export function DesktopAttendanceLedgerView({
 
   return (
     <div className="flex flex-col gap-3 h-full">
+      {/* 상단 서브탭 전환 바 */}
+      <div className="hr-subbar p-1.5 flex items-center gap-1.5">
+        <button
+          type="button"
+          onClick={() => setAttendanceSubTab("LEDGER")}
+          className={`hr-btn whitespace-nowrap ${
+            attendanceSubTab === "LEDGER" ? "hr-btn-primary" : ""
+          }`}
+        >
+          <Clock className="w-3.5 h-3.5" />
+          <span>출퇴근 현황</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setAttendanceSubTab("LEAVE_HISTORY")}
+          className={`hr-btn whitespace-nowrap ${
+            attendanceSubTab === "LEAVE_HISTORY" ? "hr-btn-primary" : ""
+          }`}
+        >
+          <CalendarDays className="w-3.5 h-3.5" />
+          <span>연차 관리·사용이력</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setAttendanceSubTab("PROMOTION")}
+          className={`hr-btn whitespace-nowrap ${
+            attendanceSubTab === "PROMOTION" ? "hr-btn-primary" : ""
+          }`}
+        >
+          <CalendarCheck2 className="w-3.5 h-3.5" />
+          <span>연차사용 촉진</span>
+          {pendingPromoCount > 0 ? (
+            <HrBadge label={`${pendingPromoCount}건`} tone="alert" />
+          ) : null}
+        </button>
+      </div>
+
+      {attendanceSubTab === "LEAVE_HISTORY" ? (
+        <DesktopLeaveHistoryPanel
+          data={data}
+          onRefresh={onRefresh}
+          onError={onError}
+          onNotify={onNotify}
+        />
+      ) : attendanceSubTab === "PROMOTION" ? (
+        <DesktopLeavePromotionPanel
+          data={data}
+          onRefresh={onRefresh}
+          onError={onError}
+          onNotify={onNotify}
+        />
+      ) : (
+        <>
       {/* 1. 좌상단 Scope 필터 + 2. 우상단 Pipeline 버튼 */}
       <div className="hr-panel p-3 flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-wrap items-end gap-2.5">
@@ -1528,6 +1594,8 @@ export function DesktopAttendanceLedgerView({
           </form>
         </div>
       ) : null}
+        </>
+      )}
     </div>
   );
 }

@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0.0",
   "targetRoute": "https://www.dragonrpa.co.kr/erp",
-  "specFingerprint": "e111278525802214",
+  "specFingerprint": "2a80c14067803b41",
   "summary": {
     "totalErpFiles": 385,
-    "totalLines": 220895,
-    "totalKB": 11600.7,
+    "totalLines": 220902,
+    "totalKB": 11600.9,
     "godFileCount": 5,
     "largeStaticDataCount": 3,
     "highCouplingHubCount": 34,
@@ -33,8 +33,8 @@
       "key": "L3_UI_TABS",
       "label": "메뉴 탭 화면 계층",
       "fileCount": 52,
-      "totalLines": 46521,
-      "totalKB": 1893.6
+      "totalLines": 46528,
+      "totalKB": 1893.7
     },
     {
       "key": "L4_UI_SUBMODULES",
@@ -202,7 +202,7 @@
     {
       "path": "scripts/descriptions/hrStandaloneDescriptions.cjs",
       "lines": 493,
-      "sizeBytes": 27461,
+      "sizeBytes": 27481,
       "sizeKB": 26.8,
       "layer": "L9_DB_RPA_SCRIPTS",
       "layerLabel": "DB 스키마·마이그레이션·RPA·명세 스크립트 계층",
@@ -3111,7 +3111,7 @@
       "sizeKB": 25.3,
       "layer": "L6_API_ROUTES",
       "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
-      "menuId": "HR_APPROVAL_INBOX",
+      "menuId": "HR_ATTENDANCE_LEDGER",
       "counterpart": "src/app/hr/components/desktop/DesktopLeaveHistoryPanel.tsx",
       "exports": [
         "dynamic",
@@ -8129,9 +8129,9 @@
     },
     {
       "path": "src/app/hr/components/desktop/DesktopApprovalInboxView.tsx",
-      "lines": 815,
-      "sizeBytes": 29320,
-      "sizeKB": 28.6,
+      "lines": 754,
+      "sizeBytes": 27177,
+      "sizeKB": 26.5,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
       "menuId": "HR_APPROVAL_INBOX",
@@ -8142,8 +8142,6 @@
       ],
       "internalImports": [
         "src/app/hr/components/desktop/DesktopAttendanceLedgerView.tsx",
-        "src/app/hr/components/desktop/DesktopLeaveHistoryPanel.tsx",
-        "src/app/hr/components/desktop/DesktopLeavePromotionPanel.tsx",
         "src/app/hr/components/shared/HrSharedUi.tsx",
         "src/lib/hrClientApi.ts",
         "src/lib/hrStandaloneDomain.ts",
@@ -8162,9 +8160,9 @@
     },
     {
       "path": "src/app/hr/components/desktop/DesktopAttendanceLedgerView.tsx",
-      "lines": 1536,
-      "sizeBytes": 59672,
-      "sizeKB": 58.3,
+      "lines": 1604,
+      "sizeBytes": 61959,
+      "sizeKB": 60.5,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
       "menuId": "HR_ATTENDANCE_LEDGER",
@@ -8175,6 +8173,8 @@
         "default (DesktopAttendanceLedgerView)"
       ],
       "internalImports": [
+        "src/app/hr/components/desktop/DesktopLeaveHistoryPanel.tsx",
+        "src/app/hr/components/desktop/DesktopLeavePromotionPanel.tsx",
         "src/app/hr/components/shared/HrSharedUi.tsx",
         "src/lib/hrClientApi.ts",
         "src/lib/hrStandaloneDomain.ts",
@@ -8275,7 +8275,7 @@
       "sizeKB": 39.8,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
-      "menuId": "HR_APPROVAL_INBOX",
+      "menuId": "HR_ATTENDANCE_LEDGER",
       "counterpart": "src/app/api/hr/leaves/route.ts",
       "exports": [
         "DesktopLeaveHistoryPanel"
@@ -8288,7 +8288,7 @@
         "src/lib/hrStandaloneTypes.ts"
       ],
       "importedBy": [
-        "src/app/hr/components/desktop/DesktopApprovalInboxView.tsx"
+        "src/app/hr/components/desktop/DesktopAttendanceLedgerView.tsx"
       ],
       "fanIn": 1,
       "apiEndpointsCalled": [
@@ -8296,7 +8296,7 @@
       ],
       "dbTables": [],
       "optimizationSignals": [],
-      "description": "PC 연차 관리·사용이력 서브패널. 연도·회사·부서별 구성원 부여·사용·대기·잔여 연차 현황 조회, 개인별 연차 초기화, 사용이력 수기등록·취소복원 및 초기화 감사이력 조회를 제공한다."
+      "description": "PC 근태 현황 연차 관리·사용이력 서브패널. 연도·회사·부서별 구성원 부여·사용·대기·잔여 연차 현황 조회, 개인별 연차 초기화, 사용이력 수기등록·취소복원 및 초기화 감사이력 조회를 제공한다."
     },
     {
       "path": "src/app/hr/components/desktop/DesktopLeavePromotionPanel.tsx",
@@ -8319,7 +8319,7 @@
         "src/lib/hrStandaloneTypes.ts"
       ],
       "importedBy": [
-        "src/app/hr/components/desktop/DesktopApprovalInboxView.tsx"
+        "src/app/hr/components/desktop/DesktopAttendanceLedgerView.tsx"
       ],
       "fanIn": 1,
       "apiEndpointsCalled": [

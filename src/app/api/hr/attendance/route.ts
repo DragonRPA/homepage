@@ -320,121 +320,65 @@ export async function POST(req: Request) {
       const assignedLocIds = Array.from(assignedLocIdSet);
       const selectedWorkLocationId = Number(body.workLocationId || 0);
 
-      // 1. 타인 계정에 등록된 단말기에서 대리 출퇴근 시도 적발 및 차단
+      // 방안 2 (소프트 추적 모드): 출퇴근은 오작동 없이 정상 처리하되,
+      // 단말 고유 ID를 백그라운드 자동 수집하고 타인 단말 공유·불일치 흔적을 사후 적발용 로그에 기록한다.
+      let deviceMatchStatus: HrDeviceMatchStatus = "UNREGISTERED";
+
       if (attemptedDeviceUid) {
-        const otherOwnerRes = await pool.query<{ id: number; name: string }>(
-          `SELECT id, name
-           FROM hr_sa_employees
-           WHERE registered_device_uid = $1
-             AND id <> $2
-             AND employment_status <> 'RESIGNED'
+        // 1. 타인 계정에서 이미 사용된 단말기인지 확인 (대리 출퇴근 흔적 사후 적발용 기록)
+        const otherUsedRes = await pool.query<{ id: number; name: string }>(
+          `SELECT e.id, e.name
+           FROM hr_sa_employees e
+           WHERE e.id <> $2
+             AND e.employment_status <> 'RESIGNED'
+             AND (
+               e.registered_device_uid = $1
+               OR EXISTS (
+                 SELECT 1 FROM hr_sa_attendance_logs l
+                 WHERE l.employee_id = e.id
+                   AND l.device_uid = $1
+                   AND l.created_at >= NOW() - INTERVAL '30 days'
+               )
+             )
            LIMIT 1`,
           [attemptedDeviceUid, meId]
         );
-        if (otherOwnerRes.rows.length > 0) {
-          const owner = otherOwnerRes.rows[0];
-          const detail = `타인(${owner.name}) 등록 단말기(${attemptedDeviceUid})로 ${me.name} 계정 출퇴근 시도 차단`;
+
+        if (otherUsedRes.rows.length > 0) {
+          const owner = otherUsedRes.rows[0];
+          deviceMatchStatus = "SHARED_DEVICE";
           await logBlockedAttempt({
             blockReason: "SHARED_DEVICE",
             registeredDeviceUid,
             ownerId: Number(owner.id),
             ownerName: owner.name,
-            detailMessage: detail,
+            detailMessage: `타인(${owner.name}) 사용 단말기(${attemptedDeviceUid})에서 ${me.name} 계정 출퇴근 감지`,
           });
-          return NextResponse.json(
-            {
-              success: false,
-              blocked: true,
-              blockReason: "SHARED_DEVICE",
-              error: `타인(${owner.name})에게 등록된 단말기에서는 출퇴근 처리할 수 없습니다. 시도 이력이 기록되었습니다.`,
-            },
-            { status: 403 }
+        } else if (!registeredDeviceUid) {
+          // 최초 출퇴근 단말기를 기준 단말기로 자동 바인딩 (사용자 추가 조작 불필요)
+          await pool.query(
+            `UPDATE hr_sa_employees
+             SET registered_device_uid = $2,
+                 registered_device_label = $3,
+                 device_registered_at = NOW()
+             WHERE id = $1`,
+            [meId, attemptedDeviceUid, attemptedDeviceLabel]
           );
-        }
-      }
-
-      // 2. 본인 계정에 등록된 단말기와 불일치 시 출퇴근 차단 및 시도 이력 기록
-      if (registeredDeviceUid && attemptedDeviceUid !== registeredDeviceUid) {
-        const detail = `등록 단말기(${registeredDeviceUid}) 불일치 — 시도 단말기(${attemptedDeviceUid || "미식별"} / ${attemptedDeviceLabel})`;
-        await logBlockedAttempt({
-          blockReason: "DEVICE_MISMATCH",
-          registeredDeviceUid,
-          ownerId: null,
-          ownerName: "",
-          detailMessage: detail,
-        });
-        return NextResponse.json(
-          {
-            success: false,
-            blocked: true,
+          deviceMatchStatus = "MATCHED";
+        } else if (attemptedDeviceUid === registeredDeviceUid) {
+          deviceMatchStatus = "MATCHED";
+        } else {
+          // 기존 단말기와 다른 기기에서 출퇴근 (차단하지 않고 불일치 흔적 기록)
+          deviceMatchStatus = "DEVICE_MISMATCH";
+          await logBlockedAttempt({
             blockReason: "DEVICE_MISMATCH",
-            error:
-              "등록된 본인 단말기와 일치하지 않아 출퇴근 처리가 차단되었습니다. 본인 기기에서 기기 변경 후 재시도하십시오. (시도 이력 기록됨)",
-          },
-          { status: 403 }
-        );
-      }
-
-      // 3. 등록된 생체인증 기기가 있는 임직원은 1회용 생체인증 토큰 검증 필수
-      const bioCredRes = await pool.query<{ id: number }>(
-        `SELECT id FROM hr_sa_webauthn_credentials WHERE employee_id = $1 LIMIT 1`,
-        [meId]
-      );
-      if (bioCredRes.rows.length > 0) {
-        if (!biometricToken) {
-          await logBlockedAttempt({
-            blockReason: "BIOMETRIC_FAILED",
             registeredDeviceUid,
             ownerId: null,
             ownerName: "",
-            detailMessage: "생체인증(지문·Face ID) 미통과 출퇴근 시도 차단",
+            detailMessage: `기존 단말기(${registeredDeviceUid})와 다른 단말기(${attemptedDeviceUid} / ${attemptedDeviceLabel})에서 출퇴근 감지`,
           });
-          return NextResponse.json(
-            {
-              success: false,
-              blocked: true,
-              blockReason: "BIOMETRIC_FAILED",
-              error: "생체인증(지문·Face ID) 확인 후 출퇴근을 진행하십시오.",
-            },
-            { status: 403 }
-          );
-        }
-        const bioConsume = await pool.query<{ id: number }>(
-          `UPDATE hr_sa_webauthn_challenges
-           SET consumed_at = NOW()
-           WHERE employee_id = $1
-             AND purpose = 'AUTH'
-             AND token = $2
-             AND verified_at IS NOT NULL
-             AND consumed_at IS NULL
-             AND expires_at > NOW()
-           RETURNING id`,
-          [meId, biometricToken]
-        );
-        if ((bioConsume.rowCount ?? 0) === 0) {
-          await logBlockedAttempt({
-            blockReason: "BIOMETRIC_FAILED",
-            registeredDeviceUid,
-            ownerId: null,
-            ownerName: "",
-            detailMessage: "생체인증 토큰 만료·불일치 출퇴근 시도 차단",
-          });
-          return NextResponse.json(
-            {
-              success: false,
-              blocked: true,
-              blockReason: "BIOMETRIC_FAILED",
-              error: "생체인증 확인이 만료되었거나 유효하지 않습니다. 다시 인증해 주세요.",
-            },
-            { status: 403 }
-          );
         }
       }
-
-      const deviceMatchStatus: HrDeviceMatchStatus =
-        registeredDeviceUid && attemptedDeviceUid === registeredDeviceUid
-          ? "MATCHED"
-          : "UNREGISTERED";
 
       const [locRes, deptLocRes] = await Promise.all([
         pool.query(`SELECT * FROM hr_sa_work_locations ORDER BY id ASC`),

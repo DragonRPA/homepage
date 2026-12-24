@@ -357,6 +357,21 @@ async function initSchemaAndSeedInternal(): Promise<void> {
         ADD COLUMN IF NOT EXISTS reviewed_by_name VARCHAR(80) NOT NULL DEFAULT '',
         ADD COLUMN IF NOT EXISTS reviewed_at TIMESTAMPTZ;
 
+      CREATE TABLE IF NOT EXISTS hr_sa_leave_reset_logs (
+        id SERIAL PRIMARY KEY,
+        employee_id INTEGER NOT NULL REFERENCES hr_sa_employees(id) ON DELETE CASCADE,
+        target_year INTEGER NOT NULL,
+        action_type VARCHAR(30) NOT NULL DEFAULT 'RESET',
+        prev_granted_days NUMERIC(5,1) NOT NULL DEFAULT 0,
+        new_granted_days NUMERIC(5,1) NOT NULL DEFAULT 0,
+        cleared_used_days NUMERIC(5,1) NOT NULL DEFAULT 0,
+        cleared_request_count INTEGER NOT NULL DEFAULT 0,
+        reason TEXT NOT NULL DEFAULT '',
+        actor_employee_id INTEGER REFERENCES hr_sa_employees(id) ON DELETE SET NULL,
+        actor_name VARCHAR(80) NOT NULL DEFAULT '',
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+
       CREATE TABLE IF NOT EXISTS hr_sa_device_change_logs (
         id SERIAL PRIMARY KEY,
         employee_id INTEGER NOT NULL REFERENCES hr_sa_employees(id) ON DELETE CASCADE,

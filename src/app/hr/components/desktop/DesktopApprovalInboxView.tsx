@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { CalendarCheck2, CheckCircle2, Download, FilePlus2, FileText, Trash2, X, XCircle } from "lucide-react";
+import { CalendarCheck2, CalendarDays, CheckCircle2, Download, FilePlus2, FileText, Trash2, X, XCircle } from "lucide-react";
 import { exportHrRowsToXlsx, hrApiFetch } from "@/lib/hrClientApi";
 import {
   calculateLeaveDeductDays,
@@ -18,6 +18,7 @@ import {
 import { HrBadge, HrField } from "../shared/HrSharedUi";
 import type { HrDesktopViewProps } from "./DesktopAttendanceLedgerView";
 import { DesktopLeavePromotionPanel } from "./DesktopLeavePromotionPanel";
+import { DesktopLeaveHistoryPanel } from "./DesktopLeaveHistoryPanel";
 
 export function DesktopApprovalInboxView({
   data,
@@ -28,7 +29,9 @@ export function DesktopApprovalInboxView({
   const isApprover =
     data.user.roleCode === "ADMIN" || data.user.roleCode === "MANAGER";
 
-  const [inboxSubTab, setInboxSubTab] = useState<"APPROVAL" | "PROMOTION">("APPROVAL");
+  const [inboxSubTab, setInboxSubTab] = useState<
+    "APPROVAL" | "LEAVE_HISTORY" | "PROMOTION"
+  >("APPROVAL");
   const pendingPromoCount = useMemo(
     () =>
       (data.leavePromotions ?? []).filter((p) =>
@@ -287,15 +290,23 @@ export function DesktopApprovalInboxView({
         <button
           type="button"
           onClick={() => setInboxSubTab("APPROVAL")}
-          className={`hr-btn ${inboxSubTab === "APPROVAL" ? "hr-btn-primary" : ""}`}
+          className={`hr-btn whitespace-nowrap ${inboxSubTab === "APPROVAL" ? "hr-btn-primary" : ""}`}
         >
           <FileText className="w-3.5 h-3.5" />
           <span>전자결재함</span>
         </button>
         <button
           type="button"
+          onClick={() => setInboxSubTab("LEAVE_HISTORY")}
+          className={`hr-btn whitespace-nowrap ${inboxSubTab === "LEAVE_HISTORY" ? "hr-btn-primary" : ""}`}
+        >
+          <CalendarDays className="w-3.5 h-3.5" />
+          <span>연차 관리·사용이력</span>
+        </button>
+        <button
+          type="button"
           onClick={() => setInboxSubTab("PROMOTION")}
-          className={`hr-btn ${inboxSubTab === "PROMOTION" ? "hr-btn-primary" : ""}`}
+          className={`hr-btn whitespace-nowrap ${inboxSubTab === "PROMOTION" ? "hr-btn-primary" : ""}`}
         >
           <CalendarCheck2 className="w-3.5 h-3.5" />
           <span>연차사용 촉진</span>
@@ -305,7 +316,14 @@ export function DesktopApprovalInboxView({
         </button>
       </div>
 
-      {inboxSubTab === "PROMOTION" ? (
+      {inboxSubTab === "LEAVE_HISTORY" ? (
+        <DesktopLeaveHistoryPanel
+          data={data}
+          onRefresh={onRefresh}
+          onError={onError}
+          onNotify={onNotify}
+        />
+      ) : inboxSubTab === "PROMOTION" ? (
         <DesktopLeavePromotionPanel
           data={data}
           onRefresh={onRefresh}

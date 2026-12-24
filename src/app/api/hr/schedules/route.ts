@@ -191,6 +191,73 @@ export async function POST(req: Request) {
       });
     }
 
+    if (action === "ASSIGN_WORK_LOCATIONS") {
+      const rawEmpIds = Array.isArray(body.employeeIds) ? body.employeeIds : [];
+      const employeeIds = Array.from(
+        new Set(
+          rawEmpIds
+            .map((v) => Number(v))
+            .filter((n) => Number.isInteger(n) && n > 0)
+        )
+      );
+      if (employeeIds.length === 0) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: "근무지를 배정할 대상 구성원을 선택해 주세요.",
+          },
+          { status: 400 }
+        );
+      }
+
+      const rawLocIds = Array.isArray(body.workLocationIds)
+        ? body.workLocationIds
+        : [];
+      const workLocationIds: number[] = [];
+      for (const v of rawLocIds) {
+        const n = Number(v);
+        if (Number.isInteger(n) && n > 0 && !workLocationIds.includes(n)) {
+          workLocationIds.push(n);
+        }
+      }
+
+      if (workLocationIds.length > 0) {
+        const locCheck = await pool.query<{ id: number }>(
+          `SELECT id FROM hr_sa_work_locations WHERE id = ANY($1::int[])`,
+          [workLocationIds]
+        );
+        const foundSet = new Set(locCheck.rows.map((r) => Number(r.id)));
+        const missing = workLocationIds.filter((id) => !foundSet.has(id));
+        if (missing.length > 0) {
+          return NextResponse.json(
+            {
+              success: false,
+              error: `존재하지 않는 근무지 ID가 포함되어 있습니다: ${missing.join(", ")}`,
+            },
+            { status: 404 }
+          );
+        }
+      }
+
+      const primaryLocationId = workLocationIds[0] ?? null;
+      const workLocationIdsCsv = workLocationIds.join(",");
+
+      const res = await pool.query(
+        `UPDATE hr_sa_employees
+         SET work_location_id = $1::int,
+             work_location_ids = $2::text
+         WHERE id = ANY($3::int[])`,
+        [primaryLocationId, workLocationIdsCsv, employeeIds]
+      );
+
+      return NextResponse.json({
+        success: true,
+        updatedCount: res.rowCount ?? 0,
+        primaryLocationId,
+        workLocationIds,
+      });
+    }
+
     if (action === "SAVE_LOCATION") {
       const id = Number(body.id ?? body.locationId ?? 0);
       const companyId =

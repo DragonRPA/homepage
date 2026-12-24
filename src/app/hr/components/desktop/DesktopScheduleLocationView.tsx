@@ -19,6 +19,7 @@ import {
 } from "@/lib/hrStandaloneTypes";
 import { HrBadge, HrField } from "../shared/HrSharedUi";
 import type { HrDesktopViewProps } from "./DesktopAttendanceLedgerView";
+import { DesktopWorkLocationAssignPanel } from "./DesktopWorkLocationAssignPanel";
 
 const HrLocationMap = dynamic(() => import("../shared/HrLocationMap"), {
   ssr: false,
@@ -38,7 +39,9 @@ export function DesktopScheduleLocationView({
   const isManagerOrAdmin =
     data.user.roleCode === "ADMIN" || data.user.roleCode === "MANAGER";
 
-  const [subTab, setSubTab] = useState<"SCHEDULE" | "LOCATION" | "POLICY">("SCHEDULE");
+  const [subTab, setSubTab] = useState<
+    "SCHEDULE" | "WORKPLACE_ASSIGN" | "LOCATION" | "POLICY"
+  >("SCHEDULE");
   const [busy, setBusy] = useState(false);
 
   // 탭 1: 구성원 근무스케줄 배정 상태
@@ -536,12 +539,22 @@ export function DesktopScheduleLocationView({
         <button
           type="button"
           onClick={() => setSubTab("SCHEDULE")}
-          className={`hr-btn ${
+          className={`hr-btn whitespace-nowrap ${
             subTab === "SCHEDULE" ? "hr-btn-primary" : ""
           }`}
         >
           <CalendarClock className="w-3.5 h-3.5" />
           <span>구성원 근무스케줄 배정</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setSubTab("WORKPLACE_ASSIGN")}
+          className={`hr-btn whitespace-nowrap ${
+            subTab === "WORKPLACE_ASSIGN" ? "hr-btn-primary" : ""
+          }`}
+        >
+          <MapPin className="w-3.5 h-3.5" />
+          <span>구성원 근무지 배정</span>
         </button>
         <button
           type="button"
@@ -824,6 +837,13 @@ export function DesktopScheduleLocationView({
             </button>
           </div>
         </>
+      ) : subTab === "WORKPLACE_ASSIGN" ? (
+        <DesktopWorkLocationAssignPanel
+          data={data}
+          onRefresh={onRefresh}
+          onError={onError}
+          onNotify={onNotify}
+        />
       ) : subTab === "LOCATION" ? (
         <>
           {/* 탭 2: 근무지·사내IP 설정 */}

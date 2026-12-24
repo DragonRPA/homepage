@@ -141,10 +141,9 @@ export function HrLoginScreen({ onLoginSuccess, onError }: HrLoginScreenProps) {
   const [noticeTitle, setNoticeTitle] = useState("근태 기록 및 단말기 이용 안내");
   const [noticeBody, setNoticeBody] = useState(
     [
-      "· 본인 단말기 이용: 등록된 본인 스마트폰(1인 1단말기)에서 출퇴근을 기록합니다.",
-      "· 단말기 불일치 시 제한: 등록된 기기와 다른 단말기에서는 출퇴근 처리가 제한되며, 확인을 위해 시도 이력이 기록됩니다.",
-      "· 기기 교체 안내: 스마트폰을 교체한 경우 지문 또는 Face ID 확인을 거쳐 기기 변경 후 이용하십시오.",
-      "· 위치·IP 확인: 정확한 근태 관리를 위해 출퇴근 시 GPS 위치와 접속 IP가 함께 기록됩니다.",
+      "· 본인 단말기 이용: 본인 스마트폰으로 출퇴근을 기록하며, 출퇴근 시 단말기 식별 정보·GPS 위치·접속 IP가 자동 기록됩니다.",
+      "· 이상 기록 점검: 동일 단말기 복수 계정 사용이나 단말기 불일치 이력은 인사팀 자동검사 대상에 포함됩니다.",
+      "· 초기 비밀번호 변경: 최초 로그인 후 보안을 위해 초기 비밀번호(1111)를 본인 비밀번호로 변경해 주십시오.",
     ].join("\n")
   );
 
@@ -348,20 +347,16 @@ export function HrLoginScreen({ onLoginSuccess, onError }: HrLoginScreenProps) {
                     </span>
                     <ul className="flex flex-col gap-1 text-[11px] text-[var(--hr-muted)]">
                       <li>
-                        <strong className="text-[var(--hr-ink)]">1. 기기 등록</strong> : 로그인 후{" "}
-                        <span className="text-[var(--hr-ink)]">출퇴근</span> 탭에서 지문 또는 Face ID로 본인 단말기 등록 (1인 1단말기)
+                        <strong className="text-[var(--hr-ink)]">1. 출퇴근</strong> : 지정 근무지 GPS 반경(30m) 또는 사내 Wi-Fi에서 위치 확인 후 출근·퇴근 처리 (소정 퇴근시각 이전 퇴근 시 조퇴 자동 기록)
                       </li>
                       <li>
-                        <strong className="text-[var(--hr-ink)]">2. 출퇴근</strong> : 근무지 GPS 반경(30m) 또는 사내 Wi-Fi에서 출근·퇴근 처리 (소정 퇴근시각 이전 퇴근 시 조퇴 자동 기록)
+                        <strong className="text-[var(--hr-ink)]">2. 근태신청</strong> : 연차·오전반차·오후반차·초과근무·일반기안 신청, 잔여 연차 확인 및 3분기말 연차사용계획서 제출
                       </li>
                       <li>
-                        <strong className="text-[var(--hr-ink)]">3. 근태신청</strong> : 연차·오전반차·오후반차·초과근무·일반기안 신청 및 잔여 연차 확인
+                        <strong className="text-[var(--hr-ink)]">3. 내 기록 · 소통</strong> : 일별 출퇴근·근무시간 조회, 사내공지 열람 확인 및 게시판 확인
                       </li>
                       <li>
-                        <strong className="text-[var(--hr-ink)]">4. 내 기록 · 소통</strong> : 일별 출퇴근·근무시간 조회, 사내공지 열람 확인 및 게시판 확인
-                      </li>
-                      <li>
-                        <strong className="text-[var(--hr-ink)]">5. 내 문서</strong> : 근로계약서·비밀유지서약서 생체 전자서명, 통장사본·주민등록등본 제출, 급여명세서·증명서 및 사내규정 조회·검색
+                        <strong className="text-[var(--hr-ink)]">4. 내 문서</strong> : 근로계약서·비밀유지서약서 전자서명, 통장사본·주민등록등본 제출, 급여명세서·증명서 및 사내규정 조회·검색
                       </li>
                     </ul>
                   </div>

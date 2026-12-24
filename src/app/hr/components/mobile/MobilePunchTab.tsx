@@ -15,10 +15,7 @@ import {
   getKstTodayYmd,
 } from "@/lib/hrStandaloneDomain";
 import { hrApiFetch } from "@/lib/hrClientApi";
-import {
-  getOrCreateHrDeviceUid,
-  verifyHrBiometricForPunch,
-} from "@/lib/hrWebAuthnClient";
+import { getOrCreateHrDeviceUid } from "@/lib/hrWebAuthnClient";
 import { HrField } from "../shared/HrSharedUi";
 
 const HrLocationMap = dynamic(() => import("../shared/HrLocationMap"), {
@@ -67,36 +64,7 @@ export function MobilePunchTab({
   const [locating, setLocating] = useState(false);
   const [outOfRangeReason, setOutOfRangeReason] = useState("");
   const [submittingPunch, setSubmittingPunch] = useState<HrPunchType | null>(null);
-  const [unregistering, setUnregistering] = useState(false);
   const [currentDeviceUid, setCurrentDeviceUid] = useState("");
-  const hasBiometric = Boolean(data.myCard.hasBiometricCredential);
-  const registeredDeviceUid = data.myCard.registeredDeviceUid || "";
-  const hasRegisteredDevice = Boolean(hasBiometric || registeredDeviceUid);
-  const isDeviceMismatch = Boolean(
-    hasRegisteredDevice &&
-      currentDeviceUid &&
-      registeredDeviceUid !== currentDeviceUid
-  );
-
-  const handleUnregisterDevice = async () => {
-    if (unregistering) return;
-    if (!window.confirm("등록된 단말기 정보를 취소(초기화)합니다. 계속하시겠습니까?")) {
-      return;
-    }
-    setUnregistering(true);
-    try {
-      await hrApiFetch("/api/hr/webauthn", {
-        method: "POST",
-        body: JSON.stringify({ action: "UNREGISTER_DEVICE" }),
-      });
-      await onRefresh();
-      onNotify("기기등록이 취소되었습니다.");
-    } catch (err) {
-      onError(err instanceof Error ? err.message : "기기등록 취소에 실패했습니다.");
-    } finally {
-      setUnregistering(false);
-    }
-  };
 
   useEffect(() => {
     setCurrentDeviceUid(getOrCreateHrDeviceUid());
@@ -222,10 +190,6 @@ export function MobilePunchTab({
     setSubmittingPunch(punchType);
     try {
       const deviceUid = currentDeviceUid || getOrCreateHrDeviceUid();
-      let biometricToken = "";
-      if (hasBiometric && !isDeviceMismatch) {
-        biometricToken = await verifyHrBiometricForPunch();
-      }
       const res = await hrApiFetch<{ isEarlyLeave?: boolean }>(
         "/api/hr/attendance",
         {
@@ -233,7 +197,6 @@ export function MobilePunchTab({
           body: JSON.stringify({
             action: "PUNCH",
             punchType,
-            biometricToken,
             deviceUid,
             workLocationId: selectedLocationId,
             lat: coords?.lat ?? null,
@@ -406,37 +369,6 @@ export function MobilePunchTab({
             />
           </HrField>
         ) : null}
-
-        <div className="flex items-center justify-between gap-2 text-xs">
-          <div className="flex flex-col min-w-0">
-            {isDeviceMismatch ? (
-              <span className="font-bold text-[var(--hr-alert)] whitespace-nowrap">
-                단말기 불일치 · 상단 기기변경등록 필요
-              </span>
-            ) : hasBiometric ? (
-              <span className="font-bold text-[var(--hr-accent)] truncate">
-                등록 단말 · {data.myCard.biometricDeviceLabel || data.myCard.registeredDeviceLabel || "본인 단말"}
-              </span>
-            ) : (
-              <span className="text-[var(--hr-muted)] whitespace-nowrap">
-                본인 단말기 미등록 · 상단 기기 등록 필요
-              </span>
-            )}
-            <span className="text-[11px] font-mono text-[var(--hr-muted)] truncate">
-              단말ID: {currentDeviceUid || "-"}
-            </span>
-          </div>
-          {hasRegisteredDevice ? (
-            <button
-              type="button"
-              disabled={unregistering}
-              onClick={() => void handleUnregisterDevice()}
-              className="hr-btn h-8 px-2.5 text-xs whitespace-nowrap shrink-0 text-[var(--hr-alert)]"
-            >
-              {unregistering ? "취소중" : "기기등록 취소"}
-            </button>
-          ) : null}
-        </div>
 
         <div className="grid grid-cols-2 gap-2">
           <button

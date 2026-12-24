@@ -1,5 +1,20 @@
 # Release Notes
 
+## [v0.7.5.Build.1] - 2026-12-24 14:55
+
+### 📅 `/hr` 연차 관리·사용이력 및 개인별 초기화, 구성원 고정·순환 근무지 배정 및 소프트 단말 추적 적용
+- **연차 관리·사용이력 및 개인별 초기화 (`hrStandaloneSchema.ts`, `/api/hr/leaves`, `DesktopLeaveHistoryPanel.tsx`, `DesktopApprovalInboxView.tsx`)**:
+  - `hr_sa_leave_reset_logs` 감사 이력 테이블 신설 및 `결재함` → **`연차 관리·사용이력`** 서브탭 추가
+  - 연도·회사·부서·잔여상태별 구성원 부여·사용·대기·잔여 연차 현황 및 개인별 사용이력·초기화 이력 조회
+  - **개인별 연차 초기화**(`RESET_INDIVIDUAL`: 부여연차 재설정 + 선택적 당해연도 사용이력 0일 초기화), **연차 수기등록**(`ADD_MANUAL_USAGE`), **승인 사용이력 취소·복원**(`CANCEL_USAGE`) 및 현황 엑셀 내보내기 구현
+- **구성원 고정(1곳)·순환(복수) 근무지 배정 (`/api/hr/schedules`, `DesktopWorkLocationAssignPanel.tsx`, `DesktopScheduleLocationView.tsx`)**:
+  - `근무 일정·근무지` → **`구성원 근무지 배정`** 서브탭 및 `ASSIGN_WORK_LOCATIONS` 개별·일괄 배정 API 추가
+  - 3개 사원 엑셀(113명) 기준 누락 근무지 `라크루뜨 현대아울렛 송도점`(ID #22) 생성 및 전 구성원 실 DB 매핑 완료 (고정 104명, 순환 1명, 미지정 8명)
+- **방안 2 소프트 단말 추적 모드 (`/api/hr/attendance`, `HrMobileAppShell.tsx`, `MobilePunchTab.tsx`, `HrLoginScreen.tsx`, `/api/hr/settings`)**:
+  - 아이폰 WebAuthn 오작동 리스크 해소를 위해 강제 기기등록·생체인증 차단 제거, 출퇴근 시 단말 고유ID 백그라운드 수집 및 타인 공유·불일치 흔적 사후 적발 로그 기록 유지
+- **검증 및 코드 명세 SSOT 동기화**:
+  - PostgreSQL `PREPARE` 249개 쿼리 0건 오류, `spec:verify` 385개 파일 통과, `tsc --noEmit` 및 `next build` 통과
+
 ## [v0.7.4.Build.1] - 2026-12-24 08:50
 
 ### 🔐 `/hr` 초기 비밀번호 `1111` 일괄 적용, 비밀번호 변경·미변경 권장 안내 및 테스트용 기기등록 취소 기능 추가

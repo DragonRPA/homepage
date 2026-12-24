@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0.0",
   "targetRoute": "https://www.dragonrpa.co.kr/erp",
-  "specFingerprint": "1634b1b4f11eba7a",
+  "specFingerprint": "e111278525802214",
   "summary": {
-    "totalErpFiles": 382,
-    "totalLines": 218543,
-    "totalKB": 11513.6,
+    "totalErpFiles": 385,
+    "totalLines": 220895,
+    "totalKB": 11600.7,
     "godFileCount": 5,
     "largeStaticDataCount": 3,
     "highCouplingHubCount": 34,
@@ -32,16 +32,16 @@
     {
       "key": "L3_UI_TABS",
       "label": "메뉴 탭 화면 계층",
-      "fileCount": 50,
-      "totalLines": 44754,
-      "totalKB": 1827.1
+      "fileCount": 52,
+      "totalLines": 46521,
+      "totalKB": 1893.6
     },
     {
       "key": "L4_UI_SUBMODULES",
       "label": "도메인 하위 패널·모달·타입 계층",
       "fileCount": 111,
-      "totalLines": 59647,
-      "totalKB": 2638.7
+      "totalLines": 59459,
+      "totalKB": 2631.6
     },
     {
       "key": "L5_STATIC_DATA",
@@ -53,9 +53,9 @@
     {
       "key": "L6_API_ROUTES",
       "label": "백엔드 API 라우트 및 집계 엔진 계층",
-      "fileCount": 96,
-      "totalLines": 70191,
-      "totalKB": 5371
+      "fileCount": 97,
+      "totalLines": 70928,
+      "totalKB": 5396.7
     },
     {
       "key": "L7_LINKED_ROUTES",
@@ -68,15 +68,15 @@
       "key": "L8_DOMAIN_LIBS",
       "label": "공통 도메인·보안·연동 라이브러리 계층",
       "fileCount": 66,
-      "totalLines": 24724,
-      "totalKB": 887.6
+      "totalLines": 24739,
+      "totalKB": 888.3
     },
     {
       "key": "L9_DB_RPA_SCRIPTS",
       "label": "DB 스키마·마이그레이션·RPA·명세 스크립트 계층",
       "fileCount": 14,
-      "totalLines": 5947,
-      "totalKB": 266.8
+      "totalLines": 5968,
+      "totalKB": 268.2
     }
   ],
   "files": [
@@ -201,9 +201,9 @@
     },
     {
       "path": "scripts/descriptions/hrStandaloneDescriptions.cjs",
-      "lines": 472,
-      "sizeBytes": 26091,
-      "sizeKB": 25.5,
+      "lines": 493,
+      "sizeBytes": 27461,
+      "sizeKB": 26.8,
       "layer": "L9_DB_RPA_SCRIPTS",
       "layerLabel": "DB 스키마·마이그레이션·RPA·명세 스크립트 계층",
       "menuId": "SPEC_SSOT",
@@ -2803,9 +2803,9 @@
     },
     {
       "path": "src/app/api/hr/attendance/route.ts",
-      "lines": 1597,
-      "sizeBytes": 56719,
-      "sizeKB": 55.4,
+      "lines": 1541,
+      "sizeBytes": 54938,
+      "sizeKB": 53.7,
       "layer": "L6_API_ROUTES",
       "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
       "menuId": "HR_ATTENDANCE_LEDGER",
@@ -2831,8 +2831,6 @@
         "hr_sa_employees",
         "hr_sa_employment_policies",
         "hr_sa_punch_attempt_logs",
-        "hr_sa_webauthn_challenges",
-        "hr_sa_webauthn_credentials",
         "hr_sa_work_locations",
         "hr_sa_work_schedules"
       ],
@@ -3107,6 +3105,40 @@
       "description": "1~3분기말 연차사용 촉진 안내 일괄 발송, 임직원 열람 확인 및 3분기말 잔여연차 사용계획서 제출을 처리하는 API 라우트"
     },
     {
+      "path": "src/app/api/hr/leaves/route.ts",
+      "lines": 727,
+      "sizeBytes": 25940,
+      "sizeKB": 25.3,
+      "layer": "L6_API_ROUTES",
+      "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
+      "menuId": "HR_APPROVAL_INBOX",
+      "counterpart": "src/app/hr/components/desktop/DesktopLeaveHistoryPanel.tsx",
+      "exports": [
+        "dynamic",
+        "GET",
+        "POST"
+      ],
+      "internalImports": [
+        "src/lib/hrStandaloneDomain.ts",
+        "src/lib/hrStandaloneSchema.ts",
+        "src/lib/hrStandaloneSession.ts",
+        "src/lib/hrStandaloneTypes.ts",
+        "src/lib/supabaseErp.ts"
+      ],
+      "importedBy": [],
+      "fanIn": 0,
+      "apiEndpointsCalled": [],
+      "dbTables": [
+        "hr_sa_companies",
+        "hr_sa_departments",
+        "hr_sa_employees",
+        "hr_sa_leave_reset_logs",
+        "hr_sa_requests"
+      ],
+      "optimizationSignals": [],
+      "description": "GET으로 연도별 구성원 연차 현황·사용이력·초기화 감사이력을 조회하고, POST로 개인별 연차 초기화(RESET_INDIVIDUAL)·수기등록(ADD_MANUAL_USAGE)·사용이력 취소복원(CANCEL_USAGE)을 처리하는 API 라우트"
+    },
+    {
       "path": "src/app/api/hr/organization/route.ts",
       "lines": 1106,
       "sizeBytes": 37841,
@@ -3303,9 +3335,9 @@
     },
     {
       "path": "src/app/api/hr/schedules/route.ts",
-      "lines": 485,
-      "sizeBytes": 16611,
-      "sizeKB": 16.2,
+      "lines": 552,
+      "sizeBytes": 18797,
+      "sizeKB": 18.4,
       "layer": "L6_API_ROUTES",
       "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
       "menuId": "HR_SCHEDULE_LOCATION",
@@ -3336,9 +3368,9 @@
     },
     {
       "path": "src/app/api/hr/settings/route.ts",
-      "lines": 166,
-      "sizeBytes": 6007,
-      "sizeKB": 5.9,
+      "lines": 165,
+      "sizeBytes": 5932,
+      "sizeKB": 5.8,
       "layer": "L6_API_ROUTES",
       "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
       "menuId": "HR_ATTENDANCE",
@@ -8097,9 +8129,9 @@
     },
     {
       "path": "src/app/hr/components/desktop/DesktopApprovalInboxView.tsx",
-      "lines": 797,
-      "sizeBytes": 28634,
-      "sizeKB": 28,
+      "lines": 815,
+      "sizeBytes": 29320,
+      "sizeKB": 28.6,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
       "menuId": "HR_APPROVAL_INBOX",
@@ -8110,6 +8142,7 @@
       ],
       "internalImports": [
         "src/app/hr/components/desktop/DesktopAttendanceLedgerView.tsx",
+        "src/app/hr/components/desktop/DesktopLeaveHistoryPanel.tsx",
         "src/app/hr/components/desktop/DesktopLeavePromotionPanel.tsx",
         "src/app/hr/components/shared/HrSharedUi.tsx",
         "src/lib/hrClientApi.ts",
@@ -8150,6 +8183,7 @@
       "importedBy": [
         "src/app/hr/components/desktop/DesktopApprovalInboxView.tsx",
         "src/app/hr/components/desktop/DesktopContractCertView.tsx",
+        "src/app/hr/components/desktop/DesktopLeaveHistoryPanel.tsx",
         "src/app/hr/components/desktop/DesktopLeavePromotionPanel.tsx",
         "src/app/hr/components/desktop/DesktopNoticeBoardRoomView.tsx",
         "src/app/hr/components/desktop/DesktopOrgDirectoryView.tsx",
@@ -8157,9 +8191,10 @@
         "src/app/hr/components/desktop/DesktopPermissionAdminView.tsx",
         "src/app/hr/components/desktop/DesktopRegulationView.tsx",
         "src/app/hr/components/desktop/DesktopScheduleLocationView.tsx",
+        "src/app/hr/components/desktop/DesktopWorkLocationAssignPanel.tsx",
         "src/app/hr/page.tsx"
       ],
-      "fanIn": 10,
+      "fanIn": 12,
       "apiEndpointsCalled": [
         "/api/hr/attendance",
         "/api/hr/settings"
@@ -8232,6 +8267,36 @@
         "GOD_FILE"
       ],
       "description": "PC 전자계약·증명서 메뉴 뷰. 근로계약서 양식 관리, 대상 구성원 일괄 계약 발송, 캔버스 전자서명 체결 확인 및 재직·경력증명서 발급·A4 인쇄를 제공한다."
+    },
+    {
+      "path": "src/app/hr/components/desktop/DesktopLeaveHistoryPanel.tsx",
+      "lines": 1059,
+      "sizeBytes": 40803,
+      "sizeKB": 39.8,
+      "layer": "L3_UI_TABS",
+      "layerLabel": "메뉴 탭 화면 계층",
+      "menuId": "HR_APPROVAL_INBOX",
+      "counterpart": "src/app/api/hr/leaves/route.ts",
+      "exports": [
+        "DesktopLeaveHistoryPanel"
+      ],
+      "internalImports": [
+        "src/app/hr/components/desktop/DesktopAttendanceLedgerView.tsx",
+        "src/app/hr/components/shared/HrSharedUi.tsx",
+        "src/lib/hrClientApi.ts",
+        "src/lib/hrStandaloneDomain.ts",
+        "src/lib/hrStandaloneTypes.ts"
+      ],
+      "importedBy": [
+        "src/app/hr/components/desktop/DesktopApprovalInboxView.tsx"
+      ],
+      "fanIn": 1,
+      "apiEndpointsCalled": [
+        "/api/hr/leaves"
+      ],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "PC 연차 관리·사용이력 서브패널. 연도·회사·부서별 구성원 부여·사용·대기·잔여 연차 현황 조회, 개인별 연차 초기화, 사용이력 수기등록·취소복원 및 초기화 감사이력 조회를 제공한다."
     },
     {
       "path": "src/app/hr/components/desktop/DesktopLeavePromotionPanel.tsx",
@@ -8466,9 +8531,9 @@
     },
     {
       "path": "src/app/hr/components/desktop/DesktopScheduleLocationView.tsx",
-      "lines": 1511,
-      "sizeBytes": 60691,
-      "sizeKB": 59.3,
+      "lines": 1531,
+      "sizeBytes": 61377,
+      "sizeKB": 59.9,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
       "menuId": "HR_SCHEDULE_LOCATION",
@@ -8479,6 +8544,7 @@
       ],
       "internalImports": [
         "src/app/hr/components/desktop/DesktopAttendanceLedgerView.tsx",
+        "src/app/hr/components/desktop/DesktopWorkLocationAssignPanel.tsx",
         "src/app/hr/components/shared/HrLocationMap.tsx",
         "src/app/hr/components/shared/HrSharedUi.tsx",
         "src/lib/hrClientApi.ts",
@@ -8499,10 +8565,39 @@
       "description": "PC 근무스케줄·근무지 설정 메뉴 뷰. 고정·시차·선택적근로 스케줄 생성 및 구성원 일괄 배정, 근무지 GPS 좌표·허용반경·사내 공인IP 허용 목록 관리를 제공한다."
     },
     {
+      "path": "src/app/hr/components/desktop/DesktopWorkLocationAssignPanel.tsx",
+      "lines": 675,
+      "sizeBytes": 26287,
+      "sizeKB": 25.7,
+      "layer": "L3_UI_TABS",
+      "layerLabel": "메뉴 탭 화면 계층",
+      "menuId": "HR_SCHEDULE_LOCATION",
+      "counterpart": "src/app/api/hr/schedules/route.ts",
+      "exports": [
+        "DesktopWorkLocationAssignPanel"
+      ],
+      "internalImports": [
+        "src/app/hr/components/desktop/DesktopAttendanceLedgerView.tsx",
+        "src/app/hr/components/shared/HrSharedUi.tsx",
+        "src/lib/hrClientApi.ts",
+        "src/lib/hrStandaloneTypes.ts"
+      ],
+      "importedBy": [
+        "src/app/hr/components/desktop/DesktopScheduleLocationView.tsx"
+      ],
+      "fanIn": 1,
+      "apiEndpointsCalled": [
+        "/api/hr/schedules"
+      ],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "PC 구성원 근무지 배정 서브패널. 회사·부서·출근유형(고정/순환/미지정)·근무지별 필터 조회 및 임직원 개별·일괄 고정(1곳)·순환(복수)·미지정 근무지 매핑을 제공한다."
+    },
+    {
       "path": "src/app/hr/components/desktop/HrLoginScreen.tsx",
-      "lines": 446,
-      "sizeBytes": 17822,
-      "sizeKB": 17.4,
+      "lines": 441,
+      "sizeBytes": 17473,
+      "sizeKB": 17.1,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
       "menuId": "HR_AUTH",
@@ -8531,9 +8626,9 @@
     },
     {
       "path": "src/app/hr/components/mobile/HrMobileAppShell.tsx",
-      "lines": 437,
-      "sizeBytes": 14944,
-      "sizeKB": 14.6,
+      "lines": 317,
+      "sizeBytes": 10285,
+      "sizeKB": 10,
       "layer": "L4_UI_SUBMODULES",
       "layerLabel": "도메인 하위 패널·모달·타입 계층",
       "menuId": "HR_MOBILE_PWA",
@@ -8548,17 +8643,13 @@
         "src/app/hr/components/mobile/MobilePunchTab.tsx",
         "src/app/hr/components/mobile/MobileRecordsTab.tsx",
         "src/app/hr/components/mobile/MobileRequestTab.tsx",
-        "src/lib/hrClientApi.ts",
-        "src/lib/hrStandaloneTypes.ts",
-        "src/lib/hrWebAuthnClient.ts"
+        "src/lib/hrStandaloneTypes.ts"
       ],
       "importedBy": [
         "src/app/hr/page.tsx"
       ],
       "fanIn": 1,
-      "apiEndpointsCalled": [
-        "/api/hr/webauthn"
-      ],
+      "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [],
       "description": "임직원 모바일 단말 PWA 앱 셸. 상단 사용자·PWA 설치·PC 전환 헤더와 하단 5탭(출퇴근·근태신청·근태기록·소통·내문서) 고정 내비게이션을 렌더링한다."
@@ -8659,9 +8750,9 @@
     },
     {
       "path": "src/app/hr/components/mobile/MobilePunchTab.tsx",
-      "lines": 524,
-      "sizeBytes": 18665,
-      "sizeKB": 18.2,
+      "lines": 456,
+      "sizeBytes": 16002,
+      "sizeKB": 15.6,
       "layer": "L4_UI_SUBMODULES",
       "layerLabel": "도메인 하위 패널·모달·타입 계층",
       "menuId": "HR_MOBILE_PWA",
@@ -8683,8 +8774,7 @@
       ],
       "fanIn": 1,
       "apiEndpointsCalled": [
-        "/api/hr/attendance",
-        "/api/hr/webauthn"
+        "/api/hr/attendance"
       ],
       "dbTables": [],
       "optimizationSignals": [],
@@ -8886,6 +8976,7 @@
         "src/app/hr/components/desktop/DesktopAttendanceLedgerView.tsx",
         "src/app/hr/components/desktop/DesktopCompanyManagePanel.tsx",
         "src/app/hr/components/desktop/DesktopContractCertView.tsx",
+        "src/app/hr/components/desktop/DesktopLeaveHistoryPanel.tsx",
         "src/app/hr/components/desktop/DesktopLeavePromotionPanel.tsx",
         "src/app/hr/components/desktop/DesktopNoticeBoardRoomView.tsx",
         "src/app/hr/components/desktop/DesktopOrgDirectoryView.tsx",
@@ -8894,6 +8985,7 @@
         "src/app/hr/components/desktop/DesktopRegulationRevisionEditor.tsx",
         "src/app/hr/components/desktop/DesktopRegulationView.tsx",
         "src/app/hr/components/desktop/DesktopScheduleLocationView.tsx",
+        "src/app/hr/components/desktop/DesktopWorkLocationAssignPanel.tsx",
         "src/app/hr/components/desktop/HrLoginScreen.tsx",
         "src/app/hr/components/mobile/MobileBoardTab.tsx",
         "src/app/hr/components/mobile/MobileDocsAndOrgTab.tsx",
@@ -8905,7 +8997,7 @@
         "src/app/hr/components/shared/HrChangePasswordModal.tsx",
         "src/app/hr/page.tsx"
       ],
-      "fanIn": 22,
+      "fanIn": 24,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [
@@ -11052,6 +11144,7 @@
         "src/app/hr/components/desktop/DesktopAttendanceLedgerView.tsx",
         "src/app/hr/components/desktop/DesktopCompanyManagePanel.tsx",
         "src/app/hr/components/desktop/DesktopContractCertView.tsx",
+        "src/app/hr/components/desktop/DesktopLeaveHistoryPanel.tsx",
         "src/app/hr/components/desktop/DesktopLeavePromotionPanel.tsx",
         "src/app/hr/components/desktop/DesktopNoticeBoardRoomView.tsx",
         "src/app/hr/components/desktop/DesktopOrgDirectoryView.tsx",
@@ -11060,8 +11153,8 @@
         "src/app/hr/components/desktop/DesktopRegulationRevisionEditor.tsx",
         "src/app/hr/components/desktop/DesktopRegulationView.tsx",
         "src/app/hr/components/desktop/DesktopScheduleLocationView.tsx",
+        "src/app/hr/components/desktop/DesktopWorkLocationAssignPanel.tsx",
         "src/app/hr/components/desktop/HrLoginScreen.tsx",
-        "src/app/hr/components/mobile/HrMobileAppShell.tsx",
         "src/app/hr/components/mobile/MobileBoardTab.tsx",
         "src/app/hr/components/mobile/MobileDocsAndOrgTab.tsx",
         "src/app/hr/components/mobile/MobileLocationManageSection.tsx",
@@ -11072,7 +11165,7 @@
         "src/app/hr/page.tsx",
         "src/lib/hrWebAuthnClient.ts"
       ],
-      "fanIn": 23,
+      "fanIn": 24,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [
@@ -11328,12 +11421,14 @@
         "src/app/api/hr/attendance/route.ts",
         "src/app/api/hr/bootstrap/route.ts",
         "src/app/api/hr/contracts/route.ts",
+        "src/app/api/hr/leaves/route.ts",
         "src/app/api/hr/organization/route.ts",
         "src/app/api/hr/payroll/route.ts",
         "src/app/api/hr/requests/route.ts",
         "src/app/hr/components/desktop/DesktopApprovalInboxView.tsx",
         "src/app/hr/components/desktop/DesktopAttendanceLedgerView.tsx",
         "src/app/hr/components/desktop/DesktopContractCertView.tsx",
+        "src/app/hr/components/desktop/DesktopLeaveHistoryPanel.tsx",
         "src/app/hr/components/desktop/DesktopOrgDirectoryView.tsx",
         "src/app/hr/components/desktop/DesktopScheduleLocationView.tsx",
         "src/app/hr/components/mobile/MobileDocsAndOrgTab.tsx",
@@ -11345,7 +11440,7 @@
         "src/lib/hrEmployeeImportService.ts",
         "src/lib/hrStandaloneSchema.ts"
       ],
-      "fanIn": 19,
+      "fanIn": 21,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [
@@ -11355,9 +11450,9 @@
     },
     {
       "path": "src/lib/hrStandaloneSchema.ts",
-      "lines": 1040,
-      "sizeBytes": 63458,
-      "sizeKB": 62,
+      "lines": 1055,
+      "sizeBytes": 64221,
+      "sizeKB": 62.7,
       "layer": "L8_DOMAIN_LIBS",
       "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
       "menuId": "HR_SHARED",
@@ -11383,6 +11478,7 @@
         "src/app/api/hr/bootstrap/route.ts",
         "src/app/api/hr/contracts/route.ts",
         "src/app/api/hr/leave-promotions/route.ts",
+        "src/app/api/hr/leaves/route.ts",
         "src/app/api/hr/organization/route.ts",
         "src/app/api/hr/payroll/route.ts",
         "src/app/api/hr/permissions/route.ts",
@@ -11393,7 +11489,7 @@
         "src/app/api/hr/settings/route.ts",
         "src/app/api/hr/webauthn/route.ts"
       ],
-      "fanIn": 18,
+      "fanIn": 19,
       "apiEndpointsCalled": [],
       "dbTables": [
         "hr_sa_attendance_logs",
@@ -11409,6 +11505,7 @@
         "hr_sa_employees",
         "hr_sa_employment_policies",
         "hr_sa_leave_promotions",
+        "hr_sa_leave_reset_logs",
         "hr_sa_meeting_rooms",
         "hr_sa_payrolls",
         "hr_sa_permission_group_menus",
@@ -11464,6 +11561,7 @@
         "src/app/api/hr/bootstrap/route.ts",
         "src/app/api/hr/contracts/route.ts",
         "src/app/api/hr/leave-promotions/route.ts",
+        "src/app/api/hr/leaves/route.ts",
         "src/app/api/hr/organization/route.ts",
         "src/app/api/hr/payroll/route.ts",
         "src/app/api/hr/permissions/route.ts",
@@ -11475,7 +11573,7 @@
         "src/app/api/hr/webauthn/route.ts",
         "src/middleware.ts"
       ],
-      "fanIn": 19,
+      "fanIn": 20,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [
@@ -11579,6 +11677,7 @@
         "src/app/api/hr/bootstrap/route.ts",
         "src/app/api/hr/contracts/route.ts",
         "src/app/api/hr/leave-promotions/route.ts",
+        "src/app/api/hr/leaves/route.ts",
         "src/app/api/hr/organization/route.ts",
         "src/app/api/hr/payroll/route.ts",
         "src/app/api/hr/permissions/route.ts",
@@ -11591,12 +11690,14 @@
         "src/app/hr/components/desktop/DesktopAttendanceLedgerView.tsx",
         "src/app/hr/components/desktop/DesktopCompanyManagePanel.tsx",
         "src/app/hr/components/desktop/DesktopContractCertView.tsx",
+        "src/app/hr/components/desktop/DesktopLeaveHistoryPanel.tsx",
         "src/app/hr/components/desktop/DesktopLeavePromotionPanel.tsx",
         "src/app/hr/components/desktop/DesktopNoticeBoardRoomView.tsx",
         "src/app/hr/components/desktop/DesktopOrgDirectoryView.tsx",
         "src/app/hr/components/desktop/DesktopPayrollSlipView.tsx",
         "src/app/hr/components/desktop/DesktopPermissionAdminView.tsx",
         "src/app/hr/components/desktop/DesktopScheduleLocationView.tsx",
+        "src/app/hr/components/desktop/DesktopWorkLocationAssignPanel.tsx",
         "src/app/hr/components/desktop/HrLoginScreen.tsx",
         "src/app/hr/components/mobile/HrMobileAppShell.tsx",
         "src/app/hr/components/mobile/MobileBoardTab.tsx",
@@ -11610,7 +11711,7 @@
         "src/lib/hrStandaloneDomain.ts",
         "src/lib/hrStandaloneSession.ts"
       ],
-      "fanIn": 37,
+      "fanIn": 40,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [
@@ -11637,11 +11738,10 @@
         "src/lib/hrClientApi.ts"
       ],
       "importedBy": [
-        "src/app/hr/components/mobile/HrMobileAppShell.tsx",
         "src/app/hr/components/mobile/MobileDocsAndOrgTab.tsx",
         "src/app/hr/components/mobile/MobilePunchTab.tsx"
       ],
-      "fanIn": 3,
+      "fanIn": 2,
       "apiEndpointsCalled": [
         "/api/hr/webauthn"
       ],
@@ -12578,6 +12678,7 @@
         "src/app/api/hr/bootstrap/route.ts",
         "src/app/api/hr/contracts/route.ts",
         "src/app/api/hr/leave-promotions/route.ts",
+        "src/app/api/hr/leaves/route.ts",
         "src/app/api/hr/organization/route.ts",
         "src/app/api/hr/payroll/route.ts",
         "src/app/api/hr/permissions/route.ts",
@@ -12600,7 +12701,7 @@
         "src/lib/r2ErpVault.ts",
         "src/lib/scmDemoSchema.ts"
       ],
-      "fanIn": 87,
+      "fanIn": 88,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [

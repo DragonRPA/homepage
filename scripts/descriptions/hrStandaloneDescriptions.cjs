@@ -135,6 +135,20 @@ const HR_STANDALONE_DESCRIPTIONS = {
     description:
       "PC 권한관리 독립 메뉴 뷰. 권한그룹 생성·수정·삭제, 그룹별 PC·모바일 메뉴 표시·편집 매트릭스 설정 및 임직원별 권한그룹 개별·일괄 지정을 제공한다.",
   },
+  "src/app/hr/components/desktop/DesktopWorkLocationAssignPanel.tsx": {
+    layer: "L3_UI_TABS",
+    menuId: "HR_SCHEDULE_LOCATION",
+    counterpart: "src/app/api/hr/schedules/route.ts",
+    description:
+      "PC 구성원 근무지 배정 서브패널. 회사·부서·출근유형(고정/순환/미지정)·근무지별 필터 조회 및 임직원 개별·일괄 고정(1곳)·순환(복수)·미지정 근무지 매핑을 제공한다.",
+  },
+  "src/app/hr/components/desktop/DesktopLeaveHistoryPanel.tsx": {
+    layer: "L3_UI_TABS",
+    menuId: "HR_APPROVAL_INBOX",
+    counterpart: "src/app/api/hr/leaves/route.ts",
+    description:
+      "PC 연차 관리·사용이력 서브패널. 연도·회사·부서별 구성원 부여·사용·대기·잔여 연차 현황 조회, 개인별 연차 초기화, 사용이력 수기등록·취소복원 및 초기화 감사이력 조회를 제공한다.",
+  },
 
   // =========================================================================
   // L4_UI_SUBMODULES — /hr 임직원 모바일 PWA 셸 및 5대 하단 탭
@@ -233,6 +247,13 @@ const HR_STANDALONE_DESCRIPTIONS = {
     counterpart: "src/app/hr/components/mobile/MobileRequestTab.tsx",
     description:
       "POST로 연차·반차·조퇴·외근·재택·초과근무·일반기안 상신, 잔여연차 한도 검증, 승인·반려 결재 처리 및 대기 건 취소를 수행하는 API 라우트",
+  },
+  "src/app/api/hr/leaves/route.ts": {
+    layer: "L6_API_ROUTES",
+    menuId: "HR_APPROVAL_INBOX",
+    counterpart: "src/app/hr/components/desktop/DesktopLeaveHistoryPanel.tsx",
+    description:
+      "GET으로 연도별 구성원 연차 현황·사용이력·초기화 감사이력을 조회하고, POST로 개인별 연차 초기화(RESET_INDIVIDUAL)·수기등록(ADD_MANUAL_USAGE)·사용이력 취소복원(CANCEL_USAGE)을 처리하는 API 라우트",
   },
   "src/app/api/hr/schedules/route.ts": {
     layer: "L6_API_ROUTES",

@@ -11,6 +11,7 @@ import {
   getKstTodayYmd,
   resolveEffectiveWorkRule,
 } from "@/lib/hrStandaloneDomain";
+import { computeSubstituteLeaveStatus } from "@/lib/hrWeeklyApprovalService";
 import {
   HR_PERMISSION_MENU_ITEMS,
   type HrApprovalRequest,
@@ -28,6 +29,7 @@ import {
   type HrContractStatus,
   type HrContractTemplate,
   type HrDepartment,
+  type HrDeptAttendanceMode,
   type HrDeviceMatchStatus,
   type HrEmployeeCard,
   type HrEmployeeDocReviewStatus,
@@ -751,6 +753,11 @@ export async function GET(req: Request) {
         leaderEmployeeId:
           r.leader_employee_id !== null ? Number(r.leader_employee_id) : null,
         leaderName: String(r.leader_name || ""),
+        attendanceMode: (
+          String(r.attendance_mode || "STANDARD").toUpperCase() === "WEEKLY_APPROVAL"
+            ? "WEEKLY_APPROVAL"
+            : "STANDARD"
+        ) as HrDeptAttendanceMode,
         sortOrder: Number(r.sort_order || 10),
         memberCount: deptMemberCountMap.get(id) || 0,
         address: String(r.address || ""),
@@ -1341,6 +1348,12 @@ export async function GET(req: Request) {
       };
     });
 
+    const substituteLeaveStatus = await computeSubstituteLeaveStatus(
+      pool,
+      user.id,
+      todayYmd
+    );
+
     const payload: HrBootstrapPayload = {
       success: true,
       yearMonth,
@@ -1350,6 +1363,7 @@ export async function GET(req: Request) {
       myCard,
       todayAttendance,
       myWeeklyMinutes,
+      substituteLeaveStatus,
       companies,
       permissionGroups,
       myMenuPermissions,

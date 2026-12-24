@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0.0",
   "targetRoute": "https://www.dragonrpa.co.kr/erp",
-  "specFingerprint": "9691b4f5d024a6e8",
+  "specFingerprint": "a1db9b3259b5598d",
   "summary": {
-    "totalErpFiles": 392,
-    "totalLines": 226137,
-    "totalKB": 11785.1,
+    "totalErpFiles": 395,
+    "totalLines": 228204,
+    "totalKB": 11855.1,
     "godFileCount": 5,
     "largeStaticDataCount": 3,
     "highCouplingHubCount": 34,
@@ -32,16 +32,16 @@
     {
       "key": "L3_UI_TABS",
       "label": "메뉴 탭 화면 계층",
-      "fileCount": 56,
-      "totalLines": 49330,
-      "totalKB": 1994
+      "fileCount": 57,
+      "totalLines": 50141,
+      "totalKB": 2023.8
     },
     {
       "key": "L4_UI_SUBMODULES",
       "label": "도메인 하위 패널·모달·타입 계층",
       "fileCount": 111,
-      "totalLines": 59655,
-      "totalKB": 2639.5
+      "totalLines": 59691,
+      "totalKB": 2641.1
     },
     {
       "key": "L5_STATIC_DATA",
@@ -53,9 +53,9 @@
     {
       "key": "L6_API_ROUTES",
       "label": "백엔드 API 라우트 및 집계 엔진 계층",
-      "fileCount": 99,
-      "totalLines": 72478,
-      "totalKB": 5449.3
+      "fileCount": 100,
+      "totalLines": 72971,
+      "totalKB": 5465.3
     },
     {
       "key": "L7_LINKED_ROUTES",
@@ -67,16 +67,16 @@
     {
       "key": "L8_DOMAIN_LIBS",
       "label": "공통 도메인·보안·연동 라이브러리 계층",
-      "fileCount": 67,
-      "totalLines": 25377,
-      "totalKB": 908.6
+      "fileCount": 68,
+      "totalLines": 26083,
+      "totalKB": 930.1
     },
     {
       "key": "L9_DB_RPA_SCRIPTS",
       "label": "DB 스키마·마이그레이션·RPA·명세 스크립트 계층",
       "fileCount": 14,
-      "totalLines": 6017,
-      "totalKB": 271.3
+      "totalLines": 6038,
+      "totalKB": 272.5
     }
   ],
   "files": [
@@ -201,9 +201,9 @@
     },
     {
       "path": "scripts/descriptions/hrStandaloneDescriptions.cjs",
-      "lines": 542,
-      "sizeBytes": 30693,
-      "sizeKB": 30,
+      "lines": 563,
+      "sizeBytes": 31907,
+      "sizeKB": 31.2,
       "layer": "L9_DB_RPA_SCRIPTS",
       "layerLabel": "DB 스키마·마이그레이션·RPA·명세 스크립트 계층",
       "menuId": "SPEC_SSOT",
@@ -2803,9 +2803,9 @@
     },
     {
       "path": "src/app/api/hr/approval-lines/route.ts",
-      "lines": 319,
-      "sizeBytes": 10625,
-      "sizeKB": 10.4,
+      "lines": 328,
+      "sizeBytes": 10855,
+      "sizeKB": 10.6,
       "layer": "L6_API_ROUTES",
       "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
       "menuId": "HR_APPROVAL_INBOX",
@@ -3015,9 +3015,9 @@
     },
     {
       "path": "src/app/api/hr/bootstrap/route.ts",
-      "lines": 1388,
-      "sizeBytes": 54074,
-      "sizeKB": 52.8,
+      "lines": 1402,
+      "sizeBytes": 54534,
+      "sizeKB": 53.3,
       "layer": "L6_API_ROUTES",
       "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
       "menuId": "HR_SHELL",
@@ -3031,6 +3031,7 @@
         "src/lib/hrStandaloneSchema.ts",
         "src/lib/hrStandaloneSession.ts",
         "src/lib/hrStandaloneTypes.ts",
+        "src/lib/hrWeeklyApprovalService.ts",
         "src/lib/supabaseErp.ts"
       ],
       "importedBy": [],
@@ -3206,9 +3207,9 @@
     },
     {
       "path": "src/app/api/hr/organization/route.ts",
-      "lines": 1217,
-      "sizeBytes": 41670,
-      "sizeKB": 40.7,
+      "lines": 1281,
+      "sizeBytes": 43902,
+      "sizeKB": 42.9,
       "layer": "L6_API_ROUTES",
       "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
       "menuId": "HR_ORG_DIRECTORY",
@@ -3341,9 +3342,9 @@
     },
     {
       "path": "src/app/api/hr/requests/route.ts",
-      "lines": 723,
-      "sizeBytes": 25362,
-      "sizeKB": 24.8,
+      "lines": 788,
+      "sizeBytes": 27684,
+      "sizeKB": 27,
       "layer": "L6_API_ROUTES",
       "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
       "menuId": "HR_APPROVAL_INBOX",
@@ -3358,6 +3359,7 @@
         "src/lib/hrStandaloneSchema.ts",
         "src/lib/hrStandaloneSession.ts",
         "src/lib/hrStandaloneTypes.ts",
+        "src/lib/hrWeeklyApprovalService.ts",
         "src/lib/supabaseErp.ts"
       ],
       "importedBy": [],
@@ -3495,6 +3497,39 @@
       ],
       "optimizationSignals": [],
       "description": "POST로 WebAuthn(지문·Face ID) 단말기 등록 챌린지·검증, 출퇴근 본인 생체인증 1회용 토큰 발급 및 관리자 기기 초기화를 처리하는 API 라우트"
+    },
+    {
+      "path": "src/app/api/hr/weekly-approvals/route.ts",
+      "lines": 341,
+      "sizeBytes": 11097,
+      "sizeKB": 10.8,
+      "layer": "L6_API_ROUTES",
+      "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
+      "menuId": "HR_ATTENDANCE_LEDGER",
+      "counterpart": "src/app/hr/components/desktop/DesktopWeeklyApprovalView.tsx",
+      "exports": [
+        "dynamic",
+        "GET",
+        "POST"
+      ],
+      "internalImports": [
+        "src/lib/hrStandaloneSchema.ts",
+        "src/lib/hrStandaloneSession.ts",
+        "src/lib/hrStandaloneTypes.ts",
+        "src/lib/hrWeeklyApprovalService.ts",
+        "src/lib/supabaseErp.ts"
+      ],
+      "importedBy": [],
+      "fanIn": 0,
+      "apiEndpointsCalled": [],
+      "dbTables": [
+        "hr_sa_companies",
+        "hr_sa_departments",
+        "hr_sa_employees",
+        "hr_sa_weekly_approvals"
+      ],
+      "optimizationSignals": [],
+      "description": "주간 팀장 승인 조직 대상 1주 단위 근무내역 조회(GET) 및 팀장 단건·일괄 승인·반려·초기화 처리(POST) API 라우트"
     },
     {
       "path": "src/app/api/scm/action/route.ts",
@@ -8228,9 +8263,9 @@
     },
     {
       "path": "src/app/hr/components/desktop/DesktopApprovalInboxView.tsx",
-      "lines": 1093,
-      "sizeBytes": 41731,
-      "sizeKB": 40.8,
+      "lines": 1125,
+      "sizeBytes": 43597,
+      "sizeKB": 42.6,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
       "menuId": "HR_APPROVAL_INBOX",
@@ -8261,9 +8296,9 @@
     },
     {
       "path": "src/app/hr/components/desktop/DesktopApprovalLineDesignPanel.tsx",
-      "lines": 639,
-      "sizeBytes": 22118,
-      "sizeKB": 21.6,
+      "lines": 697,
+      "sizeBytes": 24192,
+      "sizeKB": 23.6,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
       "menuId": "HR_APPROVAL_INBOX",
@@ -8290,9 +8325,9 @@
     },
     {
       "path": "src/app/hr/components/desktop/DesktopAttendanceLedgerView.tsx",
-      "lines": 1604,
-      "sizeBytes": 61959,
-      "sizeKB": 60.5,
+      "lines": 1643,
+      "sizeBytes": 63351,
+      "sizeKB": 61.9,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
       "menuId": "HR_ATTENDANCE_LEDGER",
@@ -8305,6 +8340,7 @@
       "internalImports": [
         "src/app/hr/components/desktop/DesktopLeaveHistoryPanel.tsx",
         "src/app/hr/components/desktop/DesktopLeavePromotionPanel.tsx",
+        "src/app/hr/components/desktop/DesktopWeeklyApprovalView.tsx",
         "src/app/hr/components/shared/HrSharedUi.tsx",
         "src/lib/hrClientApi.ts",
         "src/lib/hrStandaloneDomain.ts",
@@ -8324,10 +8360,11 @@
         "src/app/hr/components/desktop/DesktopPersonnelMovementPanel.tsx",
         "src/app/hr/components/desktop/DesktopRegulationView.tsx",
         "src/app/hr/components/desktop/DesktopScheduleLocationView.tsx",
+        "src/app/hr/components/desktop/DesktopWeeklyApprovalView.tsx",
         "src/app/hr/components/desktop/DesktopWorkLocationAssignPanel.tsx",
         "src/app/hr/page.tsx"
       ],
-      "fanIn": 15,
+      "fanIn": 16,
       "apiEndpointsCalled": [
         "/api/hr/attendance",
         "/api/hr/settings"
@@ -8403,9 +8440,9 @@
     },
     {
       "path": "src/app/hr/components/desktop/DesktopDepartmentApproverPanel.tsx",
-      "lines": 363,
-      "sizeBytes": 13585,
-      "sizeKB": 13.3,
+      "lines": 465,
+      "sizeBytes": 17312,
+      "sizeKB": 16.9,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
       "menuId": "HR_ORG_DIRECTORY",
@@ -8528,9 +8565,9 @@
     },
     {
       "path": "src/app/hr/components/desktop/DesktopOrgDirectoryView.tsx",
-      "lines": 1998,
-      "sizeBytes": 78975,
-      "sizeKB": 77.1,
+      "lines": 2025,
+      "sizeBytes": 80091,
+      "sizeKB": 78.2,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
       "menuId": "HR_ORG_DIRECTORY",
@@ -8758,6 +8795,36 @@
         "GOD_FILE"
       ],
       "description": "PC 근무스케줄·근무지 설정 메뉴 뷰. 고정·시차·선택적근로 스케줄 생성 및 구성원 일괄 배정, 근무지 GPS 좌표·허용반경·사내 공인IP 허용 목록 관리를 제공한다."
+    },
+    {
+      "path": "src/app/hr/components/desktop/DesktopWeeklyApprovalView.tsx",
+      "lines": 553,
+      "sizeBytes": 20329,
+      "sizeKB": 19.9,
+      "layer": "L3_UI_TABS",
+      "layerLabel": "메뉴 탭 화면 계층",
+      "menuId": "HR_ATTENDANCE_LEDGER",
+      "counterpart": "src/app/api/hr/weekly-approvals/route.ts",
+      "exports": [
+        "DesktopWeeklyApprovalView"
+      ],
+      "internalImports": [
+        "src/app/hr/components/desktop/DesktopAttendanceLedgerView.tsx",
+        "src/app/hr/components/shared/HrSharedUi.tsx",
+        "src/lib/hrClientApi.ts",
+        "src/lib/hrStandaloneDomain.ts",
+        "src/lib/hrStandaloneTypes.ts"
+      ],
+      "importedBy": [
+        "src/app/hr/components/desktop/DesktopAttendanceLedgerView.tsx"
+      ],
+      "fanIn": 1,
+      "apiEndpointsCalled": [
+        "/api/hr/weekly-approvals"
+      ],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "휴일근무 조직 팀장 전용 주간 근태 승인 화면. 주간(월~일) 일별 출퇴근 현황, 근로일수, 휴일근무, 5일 초과 대체휴무 발생 집계 및 단건·일괄 승인 처리를 제공한다."
     },
     {
       "path": "src/app/hr/components/desktop/DesktopWorkLocationAssignPanel.tsx",
@@ -9034,9 +9101,9 @@
     },
     {
       "path": "src/app/hr/components/mobile/MobileRequestTab.tsx",
-      "lines": 1130,
-      "sizeBytes": 44183,
-      "sizeKB": 43.1,
+      "lines": 1166,
+      "sizeBytes": 45877,
+      "sizeKB": 44.8,
       "layer": "L4_UI_SUBMODULES",
       "layerLabel": "도메인 하위 패널·모달·타입 계층",
       "menuId": "HR_MOBILE_PWA",
@@ -9185,6 +9252,7 @@
         "src/app/hr/components/desktop/DesktopRegulationRevisionEditor.tsx",
         "src/app/hr/components/desktop/DesktopRegulationView.tsx",
         "src/app/hr/components/desktop/DesktopScheduleLocationView.tsx",
+        "src/app/hr/components/desktop/DesktopWeeklyApprovalView.tsx",
         "src/app/hr/components/desktop/DesktopWorkLocationAssignPanel.tsx",
         "src/app/hr/components/desktop/HrLoginScreen.tsx",
         "src/app/hr/components/mobile/MobileBoardTab.tsx",
@@ -9197,7 +9265,7 @@
         "src/app/hr/components/shared/HrChangePasswordModal.tsx",
         "src/app/hr/page.tsx"
       ],
-      "fanIn": 28,
+      "fanIn": 29,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [
@@ -11325,9 +11393,9 @@
     },
     {
       "path": "src/lib/hrApprovalLineResolver.ts",
-      "lines": 383,
-      "sizeBytes": 11927,
-      "sizeKB": 11.6,
+      "lines": 593,
+      "sizeBytes": 17856,
+      "sizeKB": 17.4,
       "layer": "L8_DOMAIN_LIBS",
       "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
       "menuId": "HR_APPROVAL_INBOX",
@@ -11335,6 +11403,7 @@
       "exports": [
         "parseApprovalLineSteps",
         "parseRequestApprovalSteps",
+        "seedSampleApprovalLineTemplates",
         "ensureDefaultApprovalLineTemplates",
         "SubmitterContext",
         "loadSubmitterContext",
@@ -11352,6 +11421,7 @@
       "apiEndpointsCalled": [],
       "dbTables": [
         "hr_sa_approval_line_templates",
+        "hr_sa_companies",
         "hr_sa_departments",
         "hr_sa_employees"
       ],
@@ -11392,6 +11462,7 @@
         "src/app/hr/components/desktop/DesktopRegulationRevisionEditor.tsx",
         "src/app/hr/components/desktop/DesktopRegulationView.tsx",
         "src/app/hr/components/desktop/DesktopScheduleLocationView.tsx",
+        "src/app/hr/components/desktop/DesktopWeeklyApprovalView.tsx",
         "src/app/hr/components/desktop/DesktopWorkLocationAssignPanel.tsx",
         "src/app/hr/components/desktop/HrLoginScreen.tsx",
         "src/app/hr/components/mobile/MobileBoardTab.tsx",
@@ -11404,7 +11475,7 @@
         "src/app/hr/page.tsx",
         "src/lib/hrWebAuthnClient.ts"
       ],
-      "fanIn": 28,
+      "fanIn": 29,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [
@@ -11676,6 +11747,7 @@
         "src/app/hr/components/desktop/DesktopOrgDirectoryView.tsx",
         "src/app/hr/components/desktop/DesktopPersonnelMovementPanel.tsx",
         "src/app/hr/components/desktop/DesktopScheduleLocationView.tsx",
+        "src/app/hr/components/desktop/DesktopWeeklyApprovalView.tsx",
         "src/app/hr/components/mobile/MobileDocsAndOrgTab.tsx",
         "src/app/hr/components/mobile/MobileLocationManageSection.tsx",
         "src/app/hr/components/mobile/MobilePunchTab.tsx",
@@ -11683,9 +11755,10 @@
         "src/app/hr/components/mobile/MobileRequestTab.tsx",
         "src/app/hr/page.tsx",
         "src/lib/hrEmployeeImportService.ts",
-        "src/lib/hrStandaloneSchema.ts"
+        "src/lib/hrStandaloneSchema.ts",
+        "src/lib/hrWeeklyApprovalService.ts"
       ],
-      "fanIn": 24,
+      "fanIn": 26,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [
@@ -11695,9 +11768,9 @@
     },
     {
       "path": "src/lib/hrStandaloneSchema.ts",
-      "lines": 1097,
-      "sizeBytes": 66615,
-      "sizeKB": 65.1,
+      "lines": 1119,
+      "sizeBytes": 67856,
+      "sizeKB": 66.3,
       "layer": "L8_DOMAIN_LIBS",
       "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
       "menuId": "HR_SHARED",
@@ -11734,9 +11807,10 @@
         "src/app/api/hr/rooms/route.ts",
         "src/app/api/hr/schedules/route.ts",
         "src/app/api/hr/settings/route.ts",
-        "src/app/api/hr/webauthn/route.ts"
+        "src/app/api/hr/webauthn/route.ts",
+        "src/app/api/hr/weekly-approvals/route.ts"
       ],
-      "fanIn": 21,
+      "fanIn": 22,
       "apiEndpointsCalled": [],
       "dbTables": [
         "hr_sa_approval_line_templates",
@@ -11768,6 +11842,7 @@
         "hr_sa_settings",
         "hr_sa_webauthn_challenges",
         "hr_sa_webauthn_credentials",
+        "hr_sa_weekly_approvals",
         "hr_sa_work_locations",
         "hr_sa_work_schedules"
       ],
@@ -11822,9 +11897,10 @@
         "src/app/api/hr/schedules/route.ts",
         "src/app/api/hr/settings/route.ts",
         "src/app/api/hr/webauthn/route.ts",
+        "src/app/api/hr/weekly-approvals/route.ts",
         "src/middleware.ts"
       ],
-      "fanIn": 22,
+      "fanIn": 23,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [
@@ -11834,9 +11910,9 @@
     },
     {
       "path": "src/lib/hrStandaloneTypes.ts",
-      "lines": 873,
-      "sizeBytes": 22442,
-      "sizeKB": 21.9,
+      "lines": 934,
+      "sizeBytes": 24021,
+      "sizeKB": 23.5,
       "layer": "L8_DOMAIN_LIBS",
       "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
       "menuId": "HR_SHARED",
@@ -11852,6 +11928,8 @@
         "HrPunchType",
         "HrVerifyStatus",
         "HrVerifyMethod",
+        "HrDeptAttendanceMode",
+        "HR_DEPT_ATTENDANCE_MODE_LABELS",
         "HrRequestCategory",
         "HrRequestType",
         "HrApprovalStatus",
@@ -11926,6 +12004,9 @@
         "HrPayrollItem",
         "HrMeetingRoom",
         "HrRoomBooking",
+        "HrSubstituteLeaveStatus",
+        "HrWeeklyApprovalDailyItem",
+        "HrWeeklyApprovalRow",
         "HrBootstrapPayload"
       ],
       "internalImports": [],
@@ -11948,6 +12029,7 @@
         "src/app/api/hr/schedules/route.ts",
         "src/app/api/hr/settings/route.ts",
         "src/app/api/hr/webauthn/route.ts",
+        "src/app/api/hr/weekly-approvals/route.ts",
         "src/app/hr/components/desktop/DesktopAnnualLeaveRenewModal.tsx",
         "src/app/hr/components/desktop/DesktopApprovalInboxView.tsx",
         "src/app/hr/components/desktop/DesktopApprovalLineDesignPanel.tsx",
@@ -11963,6 +12045,7 @@
         "src/app/hr/components/desktop/DesktopPermissionAdminView.tsx",
         "src/app/hr/components/desktop/DesktopPersonnelMovementPanel.tsx",
         "src/app/hr/components/desktop/DesktopScheduleLocationView.tsx",
+        "src/app/hr/components/desktop/DesktopWeeklyApprovalView.tsx",
         "src/app/hr/components/desktop/DesktopWorkLocationAssignPanel.tsx",
         "src/app/hr/components/desktop/HrLoginScreen.tsx",
         "src/app/hr/components/mobile/HrMobileAppShell.tsx",
@@ -11976,9 +12059,10 @@
         "src/lib/hrAnnualLeaveExcel.ts",
         "src/lib/hrApprovalLineResolver.ts",
         "src/lib/hrStandaloneDomain.ts",
-        "src/lib/hrStandaloneSession.ts"
+        "src/lib/hrStandaloneSession.ts",
+        "src/lib/hrWeeklyApprovalService.ts"
       ],
-      "fanIn": 47,
+      "fanIn": 50,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [
@@ -12015,6 +12099,45 @@
       "dbTables": [],
       "optimizationSignals": [],
       "description": "삼성 갤럭시 지문 및 애플 아이폰 Face ID·Touch ID 출퇴근·근로계약 본인확인을 위한 브라우저 WebAuthn(navigator.credentials) 등록·검증 클라이언트 모듈"
+    },
+    {
+      "path": "src/lib/hrWeeklyApprovalService.ts",
+      "lines": 413,
+      "sizeBytes": 13243,
+      "sizeKB": 12.9,
+      "layer": "L8_DOMAIN_LIBS",
+      "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
+      "menuId": "HR_ATTENDANCE_LEDGER",
+      "counterpart": "src/app/api/hr/weekly-approvals/route.ts",
+      "exports": [
+        "getKstWeekRange",
+        "getKstPreviousWeekRange",
+        "shiftWeekStart",
+        "countInclusiveCalendarDays",
+        "computeSubstituteLeaveStatus",
+        "buildWeeklyApprovalRows"
+      ],
+      "internalImports": [
+        "src/lib/hrStandaloneDomain.ts",
+        "src/lib/hrStandaloneTypes.ts"
+      ],
+      "importedBy": [
+        "src/app/api/hr/bootstrap/route.ts",
+        "src/app/api/hr/requests/route.ts",
+        "src/app/api/hr/weekly-approvals/route.ts"
+      ],
+      "fanIn": 3,
+      "apiEndpointsCalled": [],
+      "dbTables": [
+        "hr_sa_attendance_logs",
+        "hr_sa_companies",
+        "hr_sa_departments",
+        "hr_sa_employees",
+        "hr_sa_requests",
+        "hr_sa_weekly_approvals"
+      ],
+      "optimizationSignals": [],
+      "description": "주간 팀장 승인 조직의 1주 단위 근무일수·휴일근무 집계 및 지난 1주 근로일 5일 초과 여부에 따른 대체휴무 가용일수·신청 자격 산출 도메인 서비스"
     },
     {
       "path": "src/lib/ibkBankParser.ts",
@@ -12957,6 +13080,7 @@
         "src/app/api/hr/schedules/route.ts",
         "src/app/api/hr/settings/route.ts",
         "src/app/api/hr/webauthn/route.ts",
+        "src/app/api/hr/weekly-approvals/route.ts",
         "src/app/api/scm/action/route.ts",
         "src/app/api/scm/bootstrap/route.ts",
         "src/app/api/scm/ocr/route.ts",
@@ -12970,7 +13094,7 @@
         "src/lib/r2ErpVault.ts",
         "src/lib/scmDemoSchema.ts"
       ],
-      "fanIn": 90,
+      "fanIn": 91,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [

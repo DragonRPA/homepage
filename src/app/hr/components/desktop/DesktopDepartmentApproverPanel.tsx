@@ -3,7 +3,11 @@
 import React, { useMemo, useState } from "react";
 import { CheckCircle2, Save, UserCheck } from "lucide-react";
 import { hrApiFetch } from "@/lib/hrClientApi";
-import { HR_COMPANY_TYPE_LABELS } from "@/lib/hrStandaloneTypes";
+import {
+  HR_COMPANY_TYPE_LABELS,
+  HR_DEPT_ATTENDANCE_MODE_LABELS,
+  type HrDeptAttendanceMode,
+} from "@/lib/hrStandaloneTypes";
 import { HrBadge, HrField } from "../shared/HrSharedUi";
 import type { HrDesktopViewProps } from "./DesktopAttendanceLedgerView";
 
@@ -23,6 +27,9 @@ export function DesktopDepartmentApproverPanel({
   const [keyword, setKeyword] = useState<string>("");
   const [draftApproverByDept, setDraftApproverByDept] = useState<
     Record<number, number | null>
+  >({});
+  const [draftModeByDept, setDraftModeByDept] = useState<
+    Record<number, HrDeptAttendanceMode>
   >({});
   const [busy, setBusy] = useState(false);
 
@@ -59,7 +66,16 @@ export function DesktopDepartmentApproverPanel({
   const audit = useMemo(() => {
     const total = data.departments.length;
     const assigned = data.departments.filter((d) => d.leaderEmployeeId !== null).length;
-    return { total, assigned, unassigned: total - assigned };
+    const weeklyApproval = data.departments.filter(
+      (d) => d.attendanceMode === "WEEKLY_APPROVAL"
+    ).length;
+    return {
+      total,
+      assigned,
+      unassigned: total - assigned,
+      weeklyApproval,
+      standard: total - weeklyApproval,
+    };
   }, [data.departments]);
 
   const dirtyItems = useMemo(() => {
@@ -74,6 +90,21 @@ export function DesktopDepartmentApproverPanel({
     }
     return out;
   }, [data.departments, draftApproverByDept]);
+
+  const dirtyModeItems = useMemo(() => {
+    const out: Array<{ departmentId: number; attendanceMode: HrDeptAttendanceMode }> = [];
+    for (const dept of data.departments) {
+      if (draftModeByDept[dept.id] === undefined) continue;
+      const nextVal = draftModeByDept[dept.id];
+      const curVal = dept.attendanceMode || "STANDARD";
+      if (nextVal !== curVal) {
+        out.push({ departmentId: dept.id, attendanceMode: nextVal });
+      }
+    }
+    return out;
+  }, [data.departments, draftModeByDept]);
+
+  const totalDirtyCount = dirtyItems.length + dirtyModeItems.length;
 
   const getSortedCandidates = (deptId: number, companyId: number | null) => {
     return [...activeEmployees].sort((a, b) => {
@@ -92,40 +123,60 @@ export function DesktopDepartmentApproverPanel({
 
   const handleSaveSingle = async (
     departmentId: number,
-    approverEmployeeId: number | null
+    approverEmployeeId: number | null,
+    attendanceMode?: HrDeptAttendanceMode,
+    modeDirty?: boolean,
+    approverDirty?: boolean
   ) => {
     if (!isManagerOrAdmin) {
-      onError("조직별 결재자 지정은 관리자 권한이 필요합니다.");
+      onError("조직 설정 변경은 관리자 권한이 필요합니다.");
       return;
     }
     setBusy(true);
     try {
-      const res = await hrApiFetch<{
-        success: true;
-        promotedRoleCount?: number;
-      }>("/api/hr/organization", {
-        method: "POST",
-        body: JSON.stringify({
-          action: "SET_DEPARTMENT_APPROVER",
-          departmentId,
-          approverEmployeeId,
-        }),
-      });
-      setDraftApproverByDept((prev) => {
-        const next = { ...prev };
-        delete next[departmentId];
-        return next;
-      });
+      let promotedRoleCount = 0;
+      if (approverDirty) {
+        const res = await hrApiFetch<{
+          success: true;
+          promotedRoleCount?: number;
+        }>("/api/hr/organization", {
+          method: "POST",
+          body: JSON.stringify({
+            action: "SET_DEPARTMENT_APPROVER",
+            departmentId,
+            approverEmployeeId,
+          }),
+        });
+        promotedRoleCount = res.promotedRoleCount || 0;
+        setDraftApproverByDept((prev) => {
+          const next = { ...prev };
+          delete next[departmentId];
+          return next;
+        });
+      }
+      if (modeDirty && attendanceMode) {
+        await hrApiFetch("/api/hr/organization", {
+          method: "POST",
+          body: JSON.stringify({
+            action: "SET_DEPARTMENT_ATTENDANCE_MODE",
+            departmentId,
+            attendanceMode,
+          }),
+        });
+        setDraftModeByDept((prev) => {
+          const next = { ...prev };
+          delete next[departmentId];
+          return next;
+        });
+      }
       onNotify(
-        res.promotedRoleCount
-          ? "조직 결재자가 지정되었습니다. (결재승인자 권한 자동 부여)"
-          : approverEmployeeId
-          ? "조직 결재자가 지정되었습니다."
-          : "조직 결재자 지정이 해제되었습니다."
+        promotedRoleCount
+          ? "조직 설정이 저장되었습니다. (결재승인자 권한 자동 부여)"
+          : "조직 설정이 저장되었습니다."
       );
       await onRefresh();
     } catch (err) {
-      onError(err instanceof Error ? err.message : "조직 결재자 저장에 실패했습니다.");
+      onError(err instanceof Error ? err.message : "조직 설정 저장에 실패했습니다.");
     } finally {
       setBusy(false);
     }
@@ -133,31 +184,45 @@ export function DesktopDepartmentApproverPanel({
 
   const handleSaveBatch = async () => {
     if (!isManagerOrAdmin) {
-      onError("조직별 결재자 지정은 관리자 권한이 필요합니다.");
+      onError("조직 설정 변경은 관리자 권한이 필요합니다.");
       return;
     }
-    if (dirtyItems.length === 0) {
-      onError("변경된 조직 결재자 항목이 없습니다.");
+    if (totalDirtyCount === 0) {
+      onError("변경된 조직 설정 항목이 없습니다.");
       return;
     }
     setBusy(true);
     try {
-      const res = await hrApiFetch<{
-        success: true;
-        updatedCount: number;
-        promotedRoleCount?: number;
-      }>("/api/hr/organization", {
-        method: "POST",
-        body: JSON.stringify({
-          action: "SET_DEPARTMENT_APPROVERS_BATCH",
-          items: dirtyItems,
-        }),
-      });
-      setDraftApproverByDept({});
+      let promotedRoleCount = 0;
+      if (dirtyItems.length > 0) {
+        const res = await hrApiFetch<{
+          success: true;
+          updatedCount: number;
+          promotedRoleCount?: number;
+        }>("/api/hr/organization", {
+          method: "POST",
+          body: JSON.stringify({
+            action: "SET_DEPARTMENT_APPROVERS_BATCH",
+            items: dirtyItems,
+          }),
+        });
+        promotedRoleCount = res.promotedRoleCount || 0;
+        setDraftApproverByDept({});
+      }
+      if (dirtyModeItems.length > 0) {
+        await hrApiFetch("/api/hr/organization", {
+          method: "POST",
+          body: JSON.stringify({
+            action: "SET_DEPARTMENT_ATTENDANCE_MODES_BATCH",
+            items: dirtyModeItems,
+          }),
+        });
+        setDraftModeByDept({});
+      }
       onNotify(
-        `${res.updatedCount}개 조직의 결재자가 저장되었습니다.${
-          res.promotedRoleCount
-            ? ` (결재승인자 권한 자동 부여 ${res.promotedRoleCount}명)`
+        `조직 설정 ${totalDirtyCount}건이 저장되었습니다.${
+          promotedRoleCount
+            ? ` (결재승인자 권한 자동 부여 ${promotedRoleCount}명)`
             : ""
         }`
       );
@@ -220,17 +285,17 @@ export function DesktopDepartmentApproverPanel({
           </span>
           <button
             type="button"
-            disabled={busy || !isManagerOrAdmin || dirtyItems.length === 0}
+            disabled={busy || !isManagerOrAdmin || totalDirtyCount === 0}
             onClick={() => void handleSaveBatch()}
             className="hr-btn hr-btn-success whitespace-nowrap"
           >
             <Save className="w-3.5 h-3.5" />
-            <span>변경 일괄 저장 ({dirtyItems.length}건)</span>
+            <span>변경 일괄 저장 ({totalDirtyCount}건)</span>
           </button>
         </div>
       </div>
 
-      {/* 3. 중앙 고밀도 조직별 결재자 지정 그리드 */}
+      {/* 3. 중앙 고밀도 조직별 결재자·근태방식 지정 그리드 */}
       <div className="hr-grid-wrap flex-1 min-h-[380px]">
         <table className="hr-grid">
           <thead>
@@ -239,6 +304,7 @@ export function DesktopDepartmentApproverPanel({
               <th>회사</th>
               <th>조직(부서)명</th>
               <th className="text-right">소속인원</th>
+              <th>근태 확정 방식</th>
               <th>현재 결재권자 (1명)</th>
               <th>결재권자 지정</th>
             </tr>
@@ -246,7 +312,7 @@ export function DesktopDepartmentApproverPanel({
           <tbody>
             {filteredDepartments.length === 0 ? (
               <tr>
-                <td colSpan={6} className="text-center text-[var(--hr-ink-muted)]">
+                <td colSpan={7} className="text-center text-[var(--hr-ink-muted)]">
                   내용 없음
                 </td>
               </tr>
@@ -257,7 +323,15 @@ export function DesktopDepartmentApproverPanel({
                   draftApproverByDept[dept.id] !== undefined
                     ? draftApproverByDept[dept.id]
                     : currentApproverId;
-                const isDirty = targetApproverId !== currentApproverId;
+                const currentMode: HrDeptAttendanceMode =
+                  dept.attendanceMode || "STANDARD";
+                const targetMode: HrDeptAttendanceMode =
+                  draftModeByDept[dept.id] !== undefined
+                    ? draftModeByDept[dept.id]
+                    : currentMode;
+                const approverDirty = targetApproverId !== currentApproverId;
+                const modeDirty = targetMode !== currentMode;
+                const isDirty = approverDirty || modeDirty;
                 const currentEmp = currentApproverId
                   ? empById.get(currentApproverId)
                   : null;
@@ -273,7 +347,13 @@ export function DesktopDepartmentApproverPanel({
                         type="button"
                         disabled={busy || !isManagerOrAdmin || !isDirty}
                         onClick={() =>
-                          void handleSaveSingle(dept.id, targetApproverId)
+                          void handleSaveSingle(
+                            dept.id,
+                            targetApproverId,
+                            targetMode,
+                            modeDirty,
+                            approverDirty
+                          )
                         }
                         className={`hr-btn hr-btn-sm whitespace-nowrap ${
                           isDirty ? "hr-btn-primary" : ""
@@ -286,6 +366,27 @@ export function DesktopDepartmentApproverPanel({
                     <td>{dept.companyName || "-"}</td>
                     <td className="font-bold">{dept.name}</td>
                     <td className="text-right font-mono">{dept.memberCount}명</td>
+                    <td>
+                      <select
+                        value={targetMode}
+                        disabled={!isManagerOrAdmin}
+                        onChange={(e) => {
+                          const nextMode = e.target.value as HrDeptAttendanceMode;
+                          setDraftModeByDept((prev) => ({
+                            ...prev,
+                            [dept.id]: nextMode,
+                          }));
+                        }}
+                        className="hr-select !h-7 text-xs w-40"
+                      >
+                        <option value="STANDARD">
+                          {HR_DEPT_ATTENDANCE_MODE_LABELS.STANDARD}
+                        </option>
+                        <option value="WEEKLY_APPROVAL">
+                          {HR_DEPT_ATTENDANCE_MODE_LABELS.WEEKLY_APPROVAL}
+                        </option>
+                      </select>
+                    </td>
                     <td>
                       {currentApproverId ? (
                         <div className="flex items-center gap-1.5">
@@ -337,19 +438,20 @@ export function DesktopDepartmentApproverPanel({
 
       {/* 4. 우하단 대차대조 감사 바 */}
       <div className="hr-audit-bar">
-        <div className="flex items-center gap-2 whitespace-nowrap">
+        <div className="flex flex-wrap items-center gap-2 whitespace-nowrap">
           <span>
             전체 조직 {audit.total}개 = 결재자 지정 {audit.assigned}개 + 미지정{" "}
-            {audit.unassigned}개
+            {audit.unassigned}개 | 주간 팀장 승인 {audit.weeklyApproval}개 · 통상 확정{" "}
+            {audit.standard}개
           </span>
-          {dirtyItems.length > 0 ? (
-            <HrBadge label={`미저장 변경 ${dirtyItems.length}건`} tone="alert" />
+          {totalDirtyCount > 0 ? (
+            <HrBadge label={`미저장 변경 ${totalDirtyCount}건`} tone="alert" />
           ) : null}
         </div>
 
         <button
           type="button"
-          disabled={busy || !isManagerOrAdmin || dirtyItems.length === 0}
+          disabled={busy || !isManagerOrAdmin || totalDirtyCount === 0}
           onClick={() => void handleSaveBatch()}
           className="hr-btn hr-btn-success whitespace-nowrap"
         >

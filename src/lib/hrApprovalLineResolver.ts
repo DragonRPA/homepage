@@ -116,7 +116,261 @@ export function parseRequestApprovalSteps(raw: unknown): HrRequestApprovalStep[]
 }
 
 /**
- * 기본 결재선 템플릿 4종 시드 (비어 있는 경우 최초 1회 자동 생성)
+ * 샘플 결재선 템플릿 10종(전사 공통 6종 + 실제 회사·부서·특정인 기반 4종) 시드.
+ * 동일 명칭이 이미 존재하면 건너뛰며, 신규 건만 멱등하게 적재한다.
+ */
+export async function seedSampleApprovalLineTemplates(pool: Pool): Promise<{
+  insertedCount: number;
+  skippedCount: number;
+  totalCount: number;
+}> {
+  const [existingRes, companiesRes, deptsRes, empsRes] = await Promise.all([
+    pool.query<{ name: string }>(`SELECT name FROM hr_sa_approval_line_templates`),
+    pool.query<{ id: number; name: string; company_type: string }>(
+      `SELECT id, name, company_type FROM hr_sa_companies ORDER BY id ASC`
+    ),
+    pool.query<{ id: number; company_id: number | null; name: string }>(
+      `SELECT id, company_id, name FROM hr_sa_departments ORDER BY id ASC`
+    ),
+    pool.query<{
+      id: number;
+      name: string;
+      position_name: string;
+      role_code: string;
+    }>(
+      `SELECT id, name, position_name, role_code
+       FROM hr_sa_employees
+       WHERE employment_status <> 'RESIGNED'
+       ORDER BY id ASC`
+    ),
+  ]);
+
+  const existingNames = new Set(existingRes.rows.map((r) => String(r.name || "").trim()));
+
+  const hqCompany =
+    companiesRes.rows.find((c) => c.company_type === "HQ") || companiesRes.rows[0] || null;
+  const subCompany =
+    companiesRes.rows.find((c) => c.company_type !== "HQ" && c.id !== hqCompany?.id) ||
+    companiesRes.rows[1] ||
+    null;
+
+  const mgmtDept =
+    deptsRes.rows.find(
+      (d) =>
+        (!hqCompany || Number(d.company_id) === Number(hqCompany.id)) &&
+        d.name.includes("경영지원")
+    ) ||
+    deptsRes.rows.find((d) => hqCompany && Number(d.company_id) === Number(hqCompany.id)) ||
+    null;
+
+  const subOpsDept =
+    deptsRes.rows.find(
+      (d) =>
+        subCompany &&
+        Number(d.company_id) === Number(subCompany.id) &&
+        d.name.includes("운영")
+    ) ||
+    deptsRes.rows.find((d) => subCompany && Number(d.company_id) === Number(subCompany.id)) ||
+    null;
+
+  const execEmployee =
+    empsRes.rows.find(
+      (e) =>
+        String(e.position_name || "").includes("상무") ||
+        String(e.position_name || "").includes("전무") ||
+        String(e.position_name || "").includes("이사")
+    ) ||
+    empsRes.rows.find(
+      (e) =>
+        String(e.role_code || "").toUpperCase() === "ADMIN" &&
+        !String(e.position_name || "").includes("대표")
+    ) ||
+    empsRes.rows[0] ||
+    null;
+
+  const samples: Array<{
+    name: string;
+    scopeType: HrApprovalScopeType;
+    companyId: number | null;
+    departmentId: number | null;
+    submitterType: HrApprovalSubmitterType;
+    steps: HrApprovalLineStepDef[];
+    sortOrder: number;
+  }> = [
+    {
+      name: "팀원 기본 연차 (1차 팀장)",
+      scopeType: "ALL",
+      companyId: null,
+      departmentId: null,
+      submitterType: "MEMBER",
+      steps: [{ stepOrder: 1, approverType: "DEPT_LEADER" }],
+      sortOrder: 10,
+    },
+    {
+      name: "팀원 장기휴가 (팀장→인사담당자)",
+      scopeType: "ALL",
+      companyId: null,
+      departmentId: null,
+      submitterType: "MEMBER",
+      steps: [
+        { stepOrder: 1, approverType: "DEPT_LEADER" },
+        { stepOrder: 2, approverType: "HR_MANAGER" },
+      ],
+      sortOrder: 20,
+    },
+    {
+      name: "팀원 경조사·특별휴가 (팀장→인사→대표)",
+      scopeType: "ALL",
+      companyId: null,
+      departmentId: null,
+      submitterType: "MEMBER",
+      steps: [
+        { stepOrder: 1, approverType: "DEPT_LEADER" },
+        { stepOrder: 2, approverType: "HR_MANAGER" },
+        { stepOrder: 3, approverType: "CEO" },
+      ],
+      sortOrder: 30,
+    },
+    {
+      name: "팀장 연차 (팀장 전결)",
+      scopeType: "ALL",
+      companyId: null,
+      departmentId: null,
+      submitterType: "LEADER",
+      steps: [{ stepOrder: 1, approverType: "DEPT_LEADER" }],
+      sortOrder: 40,
+    },
+    {
+      name: "팀장 연차 (인사담당자)",
+      scopeType: "ALL",
+      companyId: null,
+      departmentId: null,
+      submitterType: "LEADER",
+      steps: [{ stepOrder: 1, approverType: "HR_MANAGER" }],
+      sortOrder: 50,
+    },
+    {
+      name: "팀장 장기휴가 (인사담당자→대표이사)",
+      scopeType: "ALL",
+      companyId: null,
+      departmentId: null,
+      submitterType: "LEADER",
+      steps: [
+        { stepOrder: 1, approverType: "HR_MANAGER" },
+        { stepOrder: 2, approverType: "CEO" },
+      ],
+      sortOrder: 60,
+    },
+  ];
+
+  if (hqCompany && mgmtDept) {
+    samples.push({
+      name: `${hqCompany.name} 본사 공통 (팀장→${mgmtDept.name}장)`,
+      scopeType: "COMPANY",
+      companyId: Number(hqCompany.id),
+      departmentId: null,
+      submitterType: "MEMBER",
+      steps: [
+        { stepOrder: 1, approverType: "DEPT_LEADER" },
+        {
+          stepOrder: 2,
+          approverType: "OTHER_DEPT_LEADER",
+          targetDepartmentId: Number(mgmtDept.id),
+        },
+      ],
+      sortOrder: 70,
+    });
+  }
+
+  if (subCompany && subOpsDept) {
+    samples.push({
+      name: `${subCompany.name} 현장 (팀장→${subOpsDept.name}장→인사)`,
+      scopeType: "COMPANY",
+      companyId: Number(subCompany.id),
+      departmentId: null,
+      submitterType: "MEMBER",
+      steps: [
+        { stepOrder: 1, approverType: "DEPT_LEADER" },
+        {
+          stepOrder: 2,
+          approverType: "OTHER_DEPT_LEADER",
+          targetDepartmentId: Number(subOpsDept.id),
+        },
+        { stepOrder: 3, approverType: "HR_MANAGER" },
+      ],
+      sortOrder: 80,
+    });
+  }
+
+  if (hqCompany && mgmtDept) {
+    samples.push({
+      name: `${mgmtDept.name} 전용 (팀장→대표이사)`,
+      scopeType: "DEPARTMENT",
+      companyId: Number(hqCompany.id),
+      departmentId: Number(mgmtDept.id),
+      submitterType: "ANY",
+      steps: [
+        { stepOrder: 1, approverType: "DEPT_LEADER" },
+        { stepOrder: 2, approverType: "CEO" },
+      ],
+      sortOrder: 90,
+    });
+  }
+
+  if (execEmployee) {
+    samples.push({
+      name: `특이유형 (팀장→${execEmployee.name})`,
+      scopeType: "ALL",
+      companyId: null,
+      departmentId: null,
+      submitterType: "ANY",
+      steps: [
+        { stepOrder: 1, approverType: "DEPT_LEADER" },
+        {
+          stepOrder: 2,
+          approverType: "SPECIFIC_USER",
+          targetEmployeeId: Number(execEmployee.id),
+        },
+      ],
+      sortOrder: 100,
+    });
+  }
+
+  let insertedCount = 0;
+  let skippedCount = 0;
+
+  for (const d of samples) {
+    if (existingNames.has(d.name)) {
+      skippedCount += 1;
+      continue;
+    }
+    await pool.query(
+      `INSERT INTO hr_sa_approval_line_templates (
+         name, scope_type, company_id, department_id, submitter_type, steps_json, is_active, sort_order
+       ) VALUES ($1::text, $2::text, $3::int, $4::int, $5::text, $6::text, TRUE, $7::int)`,
+      [
+        d.name,
+        d.scopeType,
+        d.companyId,
+        d.departmentId,
+        d.submitterType,
+        JSON.stringify(d.steps),
+        d.sortOrder,
+      ]
+    );
+    insertedCount += 1;
+    existingNames.add(d.name);
+  }
+
+  return {
+    insertedCount,
+    skippedCount,
+    totalCount: existingNames.size,
+  };
+}
+
+/**
+ * 기본 결재선 템플릿 시드 (비어 있는 경우 최초 1회 자동 생성)
  */
 export async function ensureDefaultApprovalLineTemplates(pool: Pool): Promise<void> {
   const cntRes = await pool.query<{ cnt: string }>(
@@ -124,51 +378,7 @@ export async function ensureDefaultApprovalLineTemplates(pool: Pool): Promise<vo
   );
   if (Number(cntRes.rows[0]?.cnt || 0) > 0) return;
 
-  const defaults: Array<{
-    name: string;
-    scopeType: HrApprovalScopeType;
-    submitterType: HrApprovalSubmitterType;
-    steps: HrApprovalLineStepDef[];
-    sortOrder: number;
-  }> = [
-    {
-      name: "팀원의 연차",
-      scopeType: "ALL",
-      submitterType: "MEMBER",
-      steps: [{ stepOrder: 1, approverType: "DEPT_LEADER" }],
-      sortOrder: 10,
-    },
-    {
-      name: "팀장의연차1 (팀장 전결)",
-      scopeType: "ALL",
-      submitterType: "LEADER",
-      steps: [{ stepOrder: 1, approverType: "DEPT_LEADER" }],
-      sortOrder: 20,
-    },
-    {
-      name: "팀장의연차2 (인사담당자)",
-      scopeType: "ALL",
-      submitterType: "LEADER",
-      steps: [{ stepOrder: 1, approverType: "HR_MANAGER" }],
-      sortOrder: 30,
-    },
-    {
-      name: "팀장의연차3 (대표이사)",
-      scopeType: "ALL",
-      submitterType: "LEADER",
-      steps: [{ stepOrder: 1, approverType: "CEO" }],
-      sortOrder: 40,
-    },
-  ];
-
-  for (const d of defaults) {
-    await pool.query(
-      `INSERT INTO hr_sa_approval_line_templates (
-         name, scope_type, company_id, department_id, submitter_type, steps_json, is_active, sort_order
-       ) VALUES ($1::text, $2::text, NULL, NULL, $3::text, $4::text, TRUE, $5::int)`,
-      [d.name, d.scopeType, d.submitterType, JSON.stringify(d.steps), d.sortOrder]
-    );
-  }
+  await seedSampleApprovalLineTemplates(pool);
 }
 
 export interface SubmitterContext {

@@ -848,6 +848,16 @@ export function DesktopApprovalInboxView({
                       <option value="ANNUAL">연차</option>
                       <option value="HALF_AM">오전반차</option>
                       <option value="HALF_PM">오후반차</option>
+                      {data.substituteLeaveStatus?.isWeeklyApprovalDept ? (
+                        <option
+                          value="SUBSTITUTE_LEAVE"
+                          disabled={!data.substituteLeaveStatus.eligible}
+                        >
+                          {data.substituteLeaveStatus.eligible
+                            ? `대체휴무 (가용 ${data.substituteLeaveStatus.availableDays}일)`
+                            : `대체휴무 (선택 불가 · 지난 1주 ${data.substituteLeaveStatus.lastWeekWorkDays}일 근무)`}
+                        </option>
+                      ) : null}
                       <option value="EARLY_LEAVE_REQ">조퇴신청</option>
                       <option value="FIELD_WORK">외근</option>
                       <option value="REMOTE_WORK">재택근무</option>
@@ -858,6 +868,28 @@ export function DesktopApprovalInboxView({
                   )}
                 </select>
               </HrField>
+              {newCategory === "ATTENDANCE" &&
+              data.substituteLeaveStatus?.isWeeklyApprovalDept ? (
+                <div className="col-span-2 px-2.5 py-1.5 rounded border border-[var(--hr-border)] bg-[var(--hr-bg-subtle)] text-[11px] flex flex-wrap items-center justify-between gap-2">
+                  <span>
+                    지난 1주({data.substituteLeaveStatus.lastWeekStart}~
+                    {data.substituteLeaveStatus.lastWeekEnd}) 근로일{" "}
+                    <strong>{data.substituteLeaveStatus.lastWeekWorkDays}일</strong> · 대체휴무 가용{" "}
+                    <strong>{data.substituteLeaveStatus.availableDays}일</strong>
+                  </span>
+                  <span
+                    className={
+                      data.substituteLeaveStatus.eligible
+                        ? "font-bold text-[var(--hr-accent)]"
+                        : "text-[var(--hr-ink-muted)]"
+                    }
+                  >
+                    {data.substituteLeaveStatus.eligible
+                      ? "대체휴무 신청 가능 (결재 필요)"
+                      : data.substituteLeaveStatus.ineligibleReason}
+                  </span>
+                </div>
+              ) : null}
 
               <HrField label="시작일자" required>
                 <input

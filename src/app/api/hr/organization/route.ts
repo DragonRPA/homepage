@@ -256,6 +256,10 @@ export async function POST(req: Request) {
       const sortOrder = Number.isFinite(Number(body.sortOrder))
         ? Math.round(Number(body.sortOrder))
         : 10;
+      const attendanceMode =
+        String(body.attendanceMode || "STANDARD").toUpperCase() === "WEEKLY_APPROVAL"
+          ? "WEEKLY_APPROVAL"
+          : "STANDARD";
       const address = String(body.address || "").trim();
       const rawLat =
         body.latitude !== null &&
@@ -324,7 +328,8 @@ export async function POST(req: Request) {
                longitude = $10,
                radius_meters = $11,
                allowed_ips = $12,
-               wifi_ssids = $13
+               wifi_ssids = $13,
+               attendance_mode = $14
            WHERE id = $1
            RETURNING id`,
           [
@@ -341,6 +346,7 @@ export async function POST(req: Request) {
             radiusMeters,
             allowedIpsText,
             wifiSsidsText,
+            attendanceMode,
           ]
         );
         if ((upd.rowCount ?? 0) === 0) {
@@ -355,12 +361,12 @@ export async function POST(req: Request) {
       const ins = await pool.query<{ id: number }>(
         `INSERT INTO hr_sa_departments (
            company_id, name, code, parent_id, leader_employee_id, sort_order,
-           address, latitude, longitude, radius_meters, allowed_ips, wifi_ssids
+           address, latitude, longitude, radius_meters, allowed_ips, wifi_ssids, attendance_mode
          )
          VALUES (
            COALESCE($1, (SELECT id FROM hr_sa_companies WHERE code = 'ONEDATA' LIMIT 1)),
            $2, $3, $4, $5, $6,
-           $7, $8, $9, $10, $11, $12
+           $7, $8, $9, $10, $11, $12, $13
          )
          RETURNING id`,
         [
@@ -376,6 +382,7 @@ export async function POST(req: Request) {
           radiusMeters,
           allowedIpsText,
           wifiSsidsText,
+          attendanceMode,
         ]
       );
       return NextResponse.json({ success: true, id: Number(ins.rows[0].id) });
@@ -1194,6 +1201,63 @@ export async function POST(req: Request) {
       } finally {
         client.release();
       }
+    }
+
+    if (
+      action === "SET_DEPARTMENT_ATTENDANCE_MODE" ||
+      action === "SET_DEPARTMENT_ATTENDANCE_MODES_BATCH"
+    ) {
+      const rawItems: Array<{ departmentId: number; attendanceMode: string }> =
+        action === "SET_DEPARTMENT_ATTENDANCE_MODE"
+          ? [
+              {
+                departmentId: Number(body.departmentId || 0),
+                attendanceMode:
+                  String(body.attendanceMode || "STANDARD").toUpperCase() ===
+                  "WEEKLY_APPROVAL"
+                    ? "WEEKLY_APPROVAL"
+                    : "STANDARD",
+              },
+            ]
+          : Array.isArray(body.items)
+          ? body.items.map((item) => {
+              const rec = (item || {}) as Record<string, unknown>;
+              return {
+                departmentId: Number(rec.departmentId || 0),
+                attendanceMode:
+                  String(rec.attendanceMode || "STANDARD").toUpperCase() ===
+                  "WEEKLY_APPROVAL"
+                    ? "WEEKLY_APPROVAL"
+                    : "STANDARD",
+              };
+            })
+          : [];
+
+      const validItems = rawItems.filter(
+        (i) => Number.isInteger(i.departmentId) && i.departmentId > 0
+      );
+      if (validItems.length === 0) {
+        return NextResponse.json(
+          { success: false, error: "근태 확정 방식을 변경할 대상 조직을 선택해 주세요." },
+          { status: 400 }
+        );
+      }
+
+      let updatedCount = 0;
+      for (const item of validItems) {
+        const upd = await pool.query(
+          `UPDATE hr_sa_departments
+           SET attendance_mode = $2::text
+           WHERE id = $1::int`,
+          [item.departmentId, item.attendanceMode]
+        );
+        if ((upd.rowCount ?? 0) > 0) updatedCount += 1;
+      }
+
+      return NextResponse.json({
+        success: true,
+        updatedCount,
+      });
     }
 
     return NextResponse.json(

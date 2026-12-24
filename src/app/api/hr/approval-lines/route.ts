@@ -8,6 +8,7 @@ import {
   loadSubmitterContext,
   parseApprovalLineSteps,
   resolveApprovalLineSteps,
+  seedSampleApprovalLineTemplates,
 } from "@/lib/hrApprovalLineResolver";
 import type {
   HrApprovalLineTemplate,
@@ -296,6 +297,14 @@ export async function POST(req: Request) {
         [id]
       );
       return NextResponse.json({ success: true });
+    }
+
+    if (action === "SEED_SAMPLES") {
+      const result = await seedSampleApprovalLineTemplates(pool);
+      return NextResponse.json({
+        success: true,
+        ...result,
+      });
     }
 
     return NextResponse.json(

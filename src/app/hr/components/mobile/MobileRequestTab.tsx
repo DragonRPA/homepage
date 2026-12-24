@@ -780,6 +780,16 @@ const filteredRequests = useMemo(() => {
                   {HR_REQUEST_TYPE_LABELS[opt]}
                 </option>
               ))}
+              {data.substituteLeaveStatus?.isWeeklyApprovalDept ? (
+                <option
+                  value="SUBSTITUTE_LEAVE"
+                  disabled={!data.substituteLeaveStatus.eligible}
+                >
+                  {data.substituteLeaveStatus.eligible
+                    ? `대체휴무 (가용 ${data.substituteLeaveStatus.availableDays}일)`
+                    : `대체휴무 (선택 불가 · 지난 1주 ${data.substituteLeaveStatus.lastWeekWorkDays}일)`}
+                </option>
+              ) : null}
             </select>
           </HrField>
 
@@ -787,11 +797,37 @@ const filteredRequests = useMemo(() => {
             <input
               type="text"
               readOnly
-              value={`${deductDays}일${calculatedHours > 0 ? ` · ${calculatedHours}시간` : ""}`}
+              value={
+                requestType === "SUBSTITUTE_LEAVE"
+                  ? "대체휴무 차감"
+                  : `${deductDays}일${calculatedHours > 0 ? ` · ${calculatedHours}시간` : ""}`
+              }
               className="hr-input w-full font-bold text-[var(--hr-primary)]"
             />
           </HrField>
         </div>
+
+        {data.substituteLeaveStatus?.isWeeklyApprovalDept ? (
+          <div className="px-2.5 py-1.5 rounded border border-[var(--hr-border)] bg-[var(--hr-bg-subtle)] text-[11px] flex flex-col gap-0.5">
+            <div>
+              지난 1주({data.substituteLeaveStatus.lastWeekStart}~
+              {data.substituteLeaveStatus.lastWeekEnd}) 근로일{" "}
+              <strong>{data.substituteLeaveStatus.lastWeekWorkDays}일</strong> · 대체휴무 가용{" "}
+              <strong>{data.substituteLeaveStatus.availableDays}일</strong>
+            </div>
+            <div
+              className={
+                data.substituteLeaveStatus.eligible
+                  ? "font-bold text-[var(--hr-accent)]"
+                  : "text-[var(--hr-ink-muted)]"
+              }
+            >
+              {data.substituteLeaveStatus.eligible
+                ? "대체휴무 신청 가능 (결재 필요)"
+                : data.substituteLeaveStatus.ineligibleReason}
+            </div>
+          </div>
+        ) : null}
 
         <HrField label="제목" required>
           <input

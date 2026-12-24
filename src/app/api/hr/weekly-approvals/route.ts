@@ -1,0 +1,340 @@
+import { NextResponse } from "next/server";
+import { ensureHrStandaloneSchema } from "@/lib/hrStandaloneSchema";
+import { getErpPool } from "@/lib/supabaseErp";
+import { getHrSessionFromRequest } from "@/lib/hrStandaloneSession";
+import {
+  buildWeeklyApprovalRows,
+  getKstPreviousWeekRange,
+  getKstWeekRange,
+} from "@/lib/hrWeeklyApprovalService";
+import type { HrApprovalStatus, HrRoleCode } from "@/lib/hrStandaloneTypes";
+
+export const dynamic = "force-dynamic";
+
+const VALID_DECISIONS = new Set<HrApprovalStatus>([
+  "PENDING",
+  "APPROVED",
+  "REJECTED",
+]);
+
+async function loadWeeklyApprovalActor(
+  pool: ReturnType<typeof getErpPool>,
+  uid: number
+) {
+  const [meRes, ledDeptsRes, allWeeklyDeptsRes] = await Promise.all([
+    pool.query<{ id: number; name: string; role_code: string }>(
+      `SELECT id, name, role_code
+       FROM hr_sa_employees
+       WHERE id = $1::int AND employment_status <> 'RESIGNED'
+       LIMIT 1`,
+      [uid]
+    ),
+    pool.query<{ id: number }>(
+      `SELECT id
+       FROM hr_sa_departments
+       WHERE leader_employee_id = $1::int
+         AND COALESCE(attendance_mode, 'STANDARD') = 'WEEKLY_APPROVAL'`,
+      [uid]
+    ),
+    pool.query<{
+      id: number;
+      name: string;
+      company_id: number | null;
+      company_name: string;
+      leader_employee_id: number | null;
+      leader_name: string;
+    }>(
+      `SELECT d.id,
+              d.name,
+              d.company_id,
+              COALESCE(c.name, '') AS company_name,
+              d.leader_employee_id,
+              COALESCE(l.name, '') AS leader_name
+       FROM hr_sa_departments d
+       LEFT JOIN hr_sa_companies c ON c.id = d.company_id
+       LEFT JOIN hr_sa_employees l ON l.id = d.leader_employee_id
+       WHERE COALESCE(d.attendance_mode, 'STANDARD') = 'WEEKLY_APPROVAL'
+       ORDER BY c.sort_order ASC NULLS LAST, d.sort_order ASC, d.id ASC`
+    ),
+  ]);
+
+  const me = meRes.rows[0];
+  if (!me) return null;
+
+  const roleCode = String(me.role_code || "EMPLOYEE").toUpperCase() as HrRoleCode;
+  const isAdminOrManager = roleCode === "ADMIN" || roleCode === "MANAGER";
+  const ledDeptIds = new Set(ledDeptsRes.rows.map((d) => Number(d.id)));
+
+  const allowedDepartments = isAdminOrManager
+    ? allWeeklyDeptsRes.rows
+    : allWeeklyDeptsRes.rows.filter((d) => ledDeptIds.has(Number(d.id)));
+
+  return {
+    id: Number(me.id),
+    name: String(me.name || ""),
+    roleCode,
+    isAdminOrManager,
+    canManage: isAdminOrManager || ledDeptIds.size > 0,
+    allowedDepartments: allowedDepartments.map((d) => ({
+      id: Number(d.id),
+      name: d.name,
+      companyId: d.company_id !== null ? Number(d.company_id) : null,
+      companyName: d.company_name,
+      leaderEmployeeId:
+        d.leader_employee_id !== null ? Number(d.leader_employee_id) : null,
+      leaderName: d.leader_name,
+    })),
+  };
+}
+
+export async function GET(req: Request) {
+  try {
+    await ensureHrStandaloneSchema();
+
+    const session = await getHrSessionFromRequest(req);
+    if (!session) {
+      return NextResponse.json(
+        { success: false, error: "로그인이 필요합니다." },
+        { status: 401 }
+      );
+    }
+
+    const pool = getErpPool();
+    const actor = await loadWeeklyApprovalActor(pool, Number(session.uid));
+    if (!actor) {
+      return NextResponse.json(
+        { success: false, error: "유효하지 않은 사용자 계정입니다." },
+        { status: 401 }
+      );
+    }
+    if (!actor.canManage) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "주간 근태 승인은 해당 조직 팀장 또는 관리자 권한이 필요합니다.",
+        },
+        { status: 403 }
+      );
+    }
+
+    const url = new URL(req.url);
+    const weekStartParam = String(url.searchParams.get("weekStart") || "").trim();
+    const deptIdParam = Number(url.searchParams.get("departmentId") || 0);
+
+    const defaultPrev = getKstPreviousWeekRange();
+    const targetWeekStart = /^\d{4}-\d{2}-\d{2}$/.test(weekStartParam)
+      ? getKstWeekRange(weekStartParam).weekStart
+      : defaultPrev.weekStart;
+
+    const allowedIds = actor.allowedDepartments.map((d) => d.id);
+    const targetDeptIds =
+      deptIdParam > 0 && allowedIds.includes(deptIdParam)
+        ? [deptIdParam]
+        : allowedIds;
+
+    const { weekStart, weekEnd, rows } = await buildWeeklyApprovalRows(
+      pool,
+      targetWeekStart,
+      targetDeptIds
+    );
+
+    const summary = {
+      totalMembers: rows.length,
+      pendingCount: rows.filter((r) => r.status === "PENDING").length,
+      approvedCount: rows.filter((r) => r.status === "APPROVED").length,
+      rejectedCount: rows.filter((r) => r.status === "REJECTED").length,
+      overFiveDaysCount: rows.filter((r) => r.workDays > 5).length,
+      totalSubstituteEarned: rows.reduce((s, r) => s + r.substituteEarnedDays, 0),
+    };
+
+    return NextResponse.json({
+      success: true,
+      weekStart,
+      weekEnd,
+      weeklyDepartments: actor.allowedDepartments,
+      rows,
+      summary,
+    });
+  } catch (err) {
+    console.error("[GET /api/hr/weekly-approvals]", err);
+    return NextResponse.json(
+      {
+        success: false,
+        error:
+          err instanceof Error
+            ? err.message
+            : "주간 근태 승인 목록 조회에 실패했습니다.",
+      },
+      { status: 500 }
+    );
+  }
+}
+
+export async function POST(req: Request) {
+  try {
+    await ensureHrStandaloneSchema();
+
+    const session = await getHrSessionFromRequest(req);
+    if (!session) {
+      return NextResponse.json(
+        { success: false, error: "로그인이 필요합니다." },
+        { status: 401 }
+      );
+    }
+
+    const pool = getErpPool();
+    const actor = await loadWeeklyApprovalActor(pool, Number(session.uid));
+    if (!actor) {
+      return NextResponse.json(
+        { success: false, error: "유효하지 않은 사용자 계정입니다." },
+        { status: 401 }
+      );
+    }
+    if (!actor.canManage) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "주간 근태 승인은 해당 조직 팀장 또는 관리자 권한이 필요합니다.",
+        },
+        { status: 403 }
+      );
+    }
+
+    const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
+    const action = String(body.action || "").toUpperCase();
+    const rawWeekStart = String(body.weekStart || "").trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(rawWeekStart)) {
+      return NextResponse.json(
+        { success: false, error: "유효한 주간 시작일(YYYY-MM-DD)이 필요합니다." },
+        { status: 400 }
+      );
+    }
+
+    const { weekStart, weekEnd } = getKstWeekRange(rawWeekStart);
+    const allowedIds = actor.allowedDepartments.map((d) => d.id);
+
+    if (action === "DECIDE" || action === "BATCH_APPROVE") {
+      const targetEmpIds: number[] =
+        action === "DECIDE"
+          ? [Number(body.employeeId || 0)].filter((id) => id > 0)
+          : Array.isArray(body.employeeIds)
+          ? body.employeeIds.map((v) => Number(v || 0)).filter((id) => id > 0)
+          : [];
+
+      if (targetEmpIds.length === 0) {
+        return NextResponse.json(
+          { success: false, error: "처리할 대상 구성원을 선택해 주세요." },
+          { status: 400 }
+        );
+      }
+
+      const decision = (
+        action === "BATCH_APPROVE"
+          ? "APPROVED"
+          : String(body.decision || "APPROVED").toUpperCase()
+      ) as HrApprovalStatus;
+
+      if (!VALID_DECISIONS.has(decision)) {
+        return NextResponse.json(
+          { success: false, error: "유효하지 않은 승인 상태입니다." },
+          { status: 400 }
+        );
+      }
+
+      const note = String(body.note || "").trim().slice(0, 300);
+
+      // 현재 주간 집계 데이터 조회 (권한 범위 내 부서로 한정)
+      const { rows } = await buildWeeklyApprovalRows(pool, weekStart, allowedIds);
+      const rowByEmpId = new Map(rows.map((r) => [r.employeeId, r]));
+
+      const targetRows = targetEmpIds
+        .map((id) => rowByEmpId.get(id))
+        .filter((r): r is NonNullable<typeof r> => Boolean(r));
+
+      if (targetRows.length === 0) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: "승인 권한이 있는 주간 승인 조직 구성원이 아닙니다.",
+          },
+          { status: 403 }
+        );
+      }
+
+      const client = await pool.connect();
+      try {
+        await client.query("BEGIN");
+        for (const r of targetRows) {
+          await client.query(
+            `INSERT INTO hr_sa_weekly_approvals (
+               employee_id, department_id, week_start, week_end,
+               work_days, holiday_work_days, total_work_minutes, substitute_earned_days,
+               status, approved_by, approved_by_name, approved_at, note, updated_at
+             ) VALUES (
+               $1::int, $2::int, $3::text, $4::text,
+               $5::int, $6::int, $7::int, $8::numeric,
+               $9::text, $10::int, $11::text, CASE WHEN $9::text = 'PENDING' THEN NULL ELSE NOW() END, $12::text, NOW()
+             )
+             ON CONFLICT (employee_id, week_start)
+             DO UPDATE SET
+               department_id = EXCLUDED.department_id,
+               week_end = EXCLUDED.week_end,
+               work_days = EXCLUDED.work_days,
+               holiday_work_days = EXCLUDED.holiday_work_days,
+               total_work_minutes = EXCLUDED.total_work_minutes,
+               substitute_earned_days = EXCLUDED.substitute_earned_days,
+               status = EXCLUDED.status,
+               approved_by = EXCLUDED.approved_by,
+               approved_by_name = EXCLUDED.approved_by_name,
+               approved_at = EXCLUDED.approved_at,
+               note = CASE WHEN EXCLUDED.note <> '' THEN EXCLUDED.note ELSE hr_sa_weekly_approvals.note END,
+               updated_at = NOW()`,
+            [
+              r.employeeId,
+              r.departmentId,
+              weekStart,
+              weekEnd,
+              r.workDays,
+              r.holidayWorkDays,
+              r.totalWorkMinutes,
+              r.substituteEarnedDays,
+              decision,
+              decision === "PENDING" ? null : actor.id,
+              decision === "PENDING" ? "" : actor.name,
+              note,
+            ]
+          );
+        }
+        await client.query("COMMIT");
+      } catch (txErr) {
+        await client.query("ROLLBACK");
+        throw txErr;
+      } finally {
+        client.release();
+      }
+
+      return NextResponse.json({
+        success: true,
+        updatedCount: targetRows.length,
+        decision,
+      });
+    }
+
+    return NextResponse.json(
+      { success: false, error: "지원하지 않는 요청 구분입니다." },
+      { status: 400 }
+    );
+  } catch (err) {
+    console.error("[POST /api/hr/weekly-approvals]", err);
+    return NextResponse.json(
+      {
+        success: false,
+        error:
+          err instanceof Error
+            ? err.message
+            : "주간 근태 승인 처리 중 오류가 발생했습니다.",
+      },
+      { status: 500 }
+    );
+  }
+}

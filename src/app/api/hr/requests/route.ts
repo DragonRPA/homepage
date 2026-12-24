@@ -4,6 +4,10 @@ import { getErpPool } from "@/lib/supabaseErp";
 import { getHrSessionFromRequest } from "@/lib/hrStandaloneSession";
 import { calculateLeaveDeductDays } from "@/lib/hrStandaloneDomain";
 import {
+  computeSubstituteLeaveStatus,
+  countInclusiveCalendarDays,
+} from "@/lib/hrWeeklyApprovalService";
+import {
   isTemplateEligibleForSubmitter,
   loadSubmitterContext,
   parseApprovalLineSteps,
@@ -28,6 +32,7 @@ const VALID_REQUEST_TYPES = new Set<HrRequestType>([
   "ANNUAL",
   "HALF_AM",
   "HALF_PM",
+  "SUBSTITUTE_LEAVE",
   "EARLY_LEAVE_REQ",
   "FIELD_WORK",
   "REMOTE_WORK",
@@ -133,6 +138,66 @@ export async function POST(req: Request) {
           { success: false, error: "종료일은 시작일보다 이전일 수 없습니다." },
           { status: 400 }
         );
+      }
+
+      if (requestType === "SUBSTITUTE_LEAVE") {
+        const subStatus = await computeSubstituteLeaveStatus(pool, meId);
+        if (!subStatus.isWeeklyApprovalDept) {
+          return NextResponse.json(
+            {
+              success: false,
+              error: "주간 근태 승인 조직 구성원만 대체휴무를 신청할 수 있습니다.",
+            },
+            { status: 400 }
+          );
+        }
+        if (!subStatus.eligible) {
+          return NextResponse.json(
+            {
+              success: false,
+              error:
+                subStatus.ineligibleReason ||
+                "지난 1주간 근로일이 5일을 초과한 경우에만 대체휴무를 신청할 수 있습니다.",
+            },
+            { status: 400 }
+          );
+        }
+        const reqDays = countInclusiveCalendarDays(startDate, endDate);
+        if (reqDays > subStatus.availableDays) {
+          return NextResponse.json(
+            {
+              success: false,
+              error: `사용 가능 대체휴무(${subStatus.availableDays}일)를 초과하여 신청할 수 없습니다. (신청 ${reqDays}일)`,
+            },
+            { status: 400 }
+          );
+        }
+        const subDupRes = await pool.query<{
+          id: number;
+          start_date: string;
+          end_date: string;
+          status: string;
+        }>(
+          `SELECT id, start_date, end_date, status
+           FROM hr_sa_requests
+           WHERE employee_id = $1::int
+             AND status IN ('APPROVED', 'PENDING')
+             AND (deduct_days > 0 OR request_type = 'SUBSTITUTE_LEAVE')
+             AND start_date <= $3::text
+             AND end_date >= $2::text
+           LIMIT 1`,
+          [meId, startDate, endDate]
+        );
+        if (subDupRes.rows.length > 0) {
+          const dup = subDupRes.rows[0];
+          return NextResponse.json(
+            {
+              success: false,
+              error: `해당 기간(${dup.start_date}~${dup.end_date})에 이미 등록된 휴가/대체휴무(${dup.status === "APPROVED" ? "승인" : "결재대기"})가 있습니다.`,
+            },
+            { status: 409 }
+          );
+        }
       }
 
       const deductDays = calculateLeaveDeductDays(requestType, startDate, endDate);

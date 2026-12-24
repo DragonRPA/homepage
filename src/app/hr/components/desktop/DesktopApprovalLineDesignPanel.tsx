@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Edit3, GitBranch, Plus, Save, Trash2 } from "lucide-react";
+import { Database, Edit3, GitBranch, Plus, Save, Trash2 } from "lucide-react";
 import { hrApiFetch } from "@/lib/hrClientApi";
 import {
   HR_APPROVAL_SCOPE_LABELS,
@@ -275,6 +275,35 @@ export function DesktopApprovalLineDesignPanel({
     }
   };
 
+  const handleSeedSamples = async () => {
+    if (!isManagerOrAdmin) {
+      onError("결재선 설계는 관리자 권한이 필요합니다.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const res = await hrApiFetch<{
+        success: true;
+        insertedCount: number;
+        skippedCount: number;
+        totalCount: number;
+      }>("/api/hr/approval-lines", {
+        method: "POST",
+        body: JSON.stringify({ action: "SEED_SAMPLES" }),
+      });
+      if (res.insertedCount > 0) {
+        onNotify(`샘플 결재선 ${res.insertedCount}건이 생성되었습니다.`);
+      } else {
+        onNotify("모든 샘플 결재선이 이미 등록되어 있습니다.");
+      }
+      await loadTemplates();
+    } catch (err) {
+      onError(err instanceof Error ? err.message : "샘플 결재선 생성에 실패했습니다.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const renderStepEditor = (
     order: 1 | 2 | 3,
     draft: StepDraft,
@@ -393,14 +422,25 @@ export function DesktopApprovalLineDesignPanel({
               결재선 템플릿 ({templates.length}건)
             </span>
           </div>
-          <button
-            type="button"
-            onClick={resetForm}
-            className="hr-btn hr-btn-primary hr-btn-sm whitespace-nowrap"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            <span>신규 결재선</span>
-          </button>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              disabled={busy || !isManagerOrAdmin}
+              onClick={() => void handleSeedSamples()}
+              className="hr-btn hr-btn-sm whitespace-nowrap"
+            >
+              <Database className="w-3.5 h-3.5" />
+              <span>샘플 생성</span>
+            </button>
+            <button
+              type="button"
+              onClick={resetForm}
+              className="hr-btn hr-btn-primary hr-btn-sm whitespace-nowrap"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>신규 결재선</span>
+            </button>
+          </div>
         </div>
 
         <div className="hr-grid-wrap flex-1">
@@ -457,12 +497,12 @@ export function DesktopApprovalLineDesignPanel({
                           </button>
                           <button
                             type="button"
-                            disabled={busy}
+                            disabled={busy || !isManagerOrAdmin}
                             onClick={() => void handleDelete(tpl)}
-                            className="hr-btn hr-btn-sm"
-                            aria-label="삭제"
+                            className="hr-btn hr-btn-sm whitespace-nowrap"
                           >
                             <Trash2 className="w-3 h-3" />
+                            <span>삭제</span>
                           </button>
                         </div>
                       </td>
@@ -619,18 +659,36 @@ export function DesktopApprovalLineDesignPanel({
           </HrField>
         </div>
 
-        <div className="flex justify-end gap-2 pt-2 border-t border-[var(--hr-border)] mt-auto">
-          <button type="button" onClick={resetForm} className="hr-btn">
-            초기화
-          </button>
-          <button
-            type="submit"
-            disabled={busy || !isManagerOrAdmin}
-            className="hr-btn hr-btn-primary"
-          >
-            <Save className="w-3.5 h-3.5" />
-            <span>{editId > 0 ? "결재선 수정 저장" : "결재선 등록"}</span>
-          </button>
+        <div className="flex items-center justify-between gap-2 pt-2 border-t border-[var(--hr-border)] mt-auto">
+          <div>
+            {editId > 0 && isManagerOrAdmin ? (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => {
+                  const target = templates.find((t) => t.id === editId);
+                  if (target) void handleDelete(target);
+                }}
+                className="hr-btn whitespace-nowrap"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>삭제</span>
+              </button>
+            ) : null}
+          </div>
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={resetForm} className="hr-btn whitespace-nowrap">
+              초기화
+            </button>
+            <button
+              type="submit"
+              disabled={busy || !isManagerOrAdmin}
+              className="hr-btn hr-btn-primary whitespace-nowrap"
+            >
+              <Save className="w-3.5 h-3.5" />
+              <span>{editId > 0 ? "결재선 수정 저장" : "결재선 등록"}</span>
+            </button>
+          </div>
         </div>
       </form>
     </div>

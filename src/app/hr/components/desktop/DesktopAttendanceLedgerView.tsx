@@ -23,6 +23,7 @@ import {
 import { HrBadge, HrField } from "../shared/HrSharedUi";
 import { DesktopLeaveHistoryPanel } from "./DesktopLeaveHistoryPanel";
 import { DesktopLeavePromotionPanel } from "./DesktopLeavePromotionPanel";
+import { DesktopWeeklyApprovalView } from "./DesktopWeeklyApprovalView";
 
 export interface HrDesktopViewProps {
   data: HrBootstrapPayload;
@@ -45,9 +46,25 @@ export function DesktopAttendanceLedgerView({
 }: HrDesktopViewProps) {
   const isManagerOrAdmin =
     data.user.roleCode === "ADMIN" || data.user.roleCode === "MANAGER";
+  const canManageWeeklyApproval = useMemo(
+    () =>
+      isManagerOrAdmin ||
+      data.departments.some(
+        (d) =>
+          d.attendanceMode === "WEEKLY_APPROVAL" &&
+          d.leaderEmployeeId === data.user.id
+      ),
+    [isManagerOrAdmin, data.departments, data.user.id]
+  );
+  const weeklyApprovalDeptCount = useMemo(
+    () =>
+      data.departments.filter((d) => d.attendanceMode === "WEEKLY_APPROVAL")
+        .length,
+    [data.departments]
+  );
 
   const [attendanceSubTab, setAttendanceSubTab] = useState<
-    "LEDGER" | "LEAVE_HISTORY" | "PROMOTION"
+    "LEDGER" | "WEEKLY_APPROVAL" | "LEAVE_HISTORY" | "PROMOTION"
   >("LEDGER");
   const pendingPromoCount = useMemo(
     () =>
@@ -574,6 +591,21 @@ export function DesktopAttendanceLedgerView({
           <Clock className="w-3.5 h-3.5" />
           <span>출퇴근 현황</span>
         </button>
+        {canManageWeeklyApproval ? (
+          <button
+            type="button"
+            onClick={() => setAttendanceSubTab("WEEKLY_APPROVAL")}
+            className={`hr-btn whitespace-nowrap ${
+              attendanceSubTab === "WEEKLY_APPROVAL" ? "hr-btn-primary" : ""
+            }`}
+          >
+            <CheckCircle2 className="w-3.5 h-3.5" />
+            <span>주간 근태 승인</span>
+            {weeklyApprovalDeptCount > 0 ? (
+              <HrBadge label={`${weeklyApprovalDeptCount}개 조직`} tone="accent" />
+            ) : null}
+          </button>
+        ) : null}
         <button
           type="button"
           onClick={() => setAttendanceSubTab("LEAVE_HISTORY")}
@@ -599,7 +631,14 @@ export function DesktopAttendanceLedgerView({
         </button>
       </div>
 
-      {attendanceSubTab === "LEAVE_HISTORY" ? (
+      {attendanceSubTab === "WEEKLY_APPROVAL" && canManageWeeklyApproval ? (
+        <DesktopWeeklyApprovalView
+          data={data}
+          onRefresh={onRefresh}
+          onError={onError}
+          onNotify={onNotify}
+        />
+      ) : attendanceSubTab === "LEAVE_HISTORY" ? (
         <DesktopLeaveHistoryPanel
           data={data}
           onRefresh={onRefresh}

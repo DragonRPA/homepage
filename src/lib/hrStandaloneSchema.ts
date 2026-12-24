@@ -190,7 +190,29 @@ async function initSchemaAndSeedInternal(): Promise<void> {
       );
 
       ALTER TABLE hr_sa_departments ADD COLUMN IF NOT EXISTS company_id INTEGER REFERENCES hr_sa_companies(id) ON DELETE SET NULL;
+      ALTER TABLE hr_sa_departments ADD COLUMN IF NOT EXISTS attendance_mode VARCHAR(30) NOT NULL DEFAULT 'STANDARD';
       ALTER TABLE hr_sa_departments ADD COLUMN IF NOT EXISTS address VARCHAR(255) NOT NULL DEFAULT '';
+
+      CREATE TABLE IF NOT EXISTS hr_sa_weekly_approvals (
+        id SERIAL PRIMARY KEY,
+        employee_id INTEGER NOT NULL REFERENCES hr_sa_employees(id) ON DELETE CASCADE,
+        department_id INTEGER REFERENCES hr_sa_departments(id) ON DELETE SET NULL,
+        week_start VARCHAR(10) NOT NULL,
+        week_end VARCHAR(10) NOT NULL,
+        work_days INTEGER NOT NULL DEFAULT 0,
+        holiday_work_days INTEGER NOT NULL DEFAULT 0,
+        total_work_minutes INTEGER NOT NULL DEFAULT 0,
+        substitute_earned_days NUMERIC(4,1) NOT NULL DEFAULT 0,
+        status VARCHAR(20) NOT NULL DEFAULT 'PENDING',
+        approved_by INTEGER REFERENCES hr_sa_employees(id) ON DELETE SET NULL,
+        approved_by_name VARCHAR(80) NOT NULL DEFAULT '',
+        approved_at TIMESTAMPTZ,
+        note TEXT NOT NULL DEFAULT '',
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        UNIQUE(employee_id, week_start)
+      );
+      CREATE INDEX IF NOT EXISTS idx_hr_sa_weekly_approvals_week ON hr_sa_weekly_approvals(week_start, department_id);
       ALTER TABLE hr_sa_departments ADD COLUMN IF NOT EXISTS latitude DOUBLE PRECISION;
       ALTER TABLE hr_sa_departments ADD COLUMN IF NOT EXISTS longitude DOUBLE PRECISION;
       ALTER TABLE hr_sa_departments ADD COLUMN IF NOT EXISTS radius_meters INTEGER NOT NULL DEFAULT 30;

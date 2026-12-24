@@ -34,12 +34,20 @@ export type HrVerifyStatus = "VERIFIED" | "VERIFY_REQUIRED";
 
 export type HrVerifyMethod = "GPS" | "WIFI_IP" | "GPS_AND_IP" | "OUT_OF_RANGE" | "ADMIN_MANUAL";
 
+export type HrDeptAttendanceMode = "STANDARD" | "WEEKLY_APPROVAL";
+
+export const HR_DEPT_ATTENDANCE_MODE_LABELS: Record<HrDeptAttendanceMode, string> = {
+  STANDARD: "통상 근태 확정",
+  WEEKLY_APPROVAL: "주간 팀장 승인",
+};
+
 export type HrRequestCategory = "ATTENDANCE" | "GENERAL";
 
 export type HrRequestType =
   | "ANNUAL"
   | "HALF_AM"
   | "HALF_PM"
+  | "SUBSTITUTE_LEAVE"
   | "EARLY_LEAVE_REQ"
   | "FIELD_WORK"
   | "REMOTE_WORK"
@@ -226,6 +234,7 @@ export const HR_REQUEST_TYPE_LABELS: Record<HrRequestType, string> = {
   ANNUAL: "연차",
   HALF_AM: "오전반차",
   HALF_PM: "오후반차",
+  SUBSTITUTE_LEAVE: "대체휴무",
   EARLY_LEAVE_REQ: "조퇴신청",
   FIELD_WORK: "외근",
   REMOTE_WORK: "재택근무",
@@ -332,6 +341,7 @@ export interface HrDepartment {
   parentId: number | null;
   leaderEmployeeId: number | null;
   leaderName: string;
+  attendanceMode: HrDeptAttendanceMode;
   sortOrder: number;
   memberCount: number;
   address?: string;
@@ -838,6 +848,56 @@ export interface HrRoomBooking {
   createdAt: string;
 }
 
+export interface HrSubstituteLeaveStatus {
+  isWeeklyApprovalDept: boolean;
+  departmentName: string;
+  lastWeekStart: string;
+  lastWeekEnd: string;
+  lastWeekWorkDays: number;
+  lastWeekHolidayWorkDays: number;
+  lastWeekApprovalStatus: "NONE" | HrApprovalStatus;
+  earnedDays: number;
+  usedOrPendingDays: number;
+  availableDays: number;
+  eligible: boolean;
+  ineligibleReason: string;
+}
+
+export interface HrWeeklyApprovalDailyItem {
+  workDate: string;
+  dowLabel: string;
+  isWeekend: boolean;
+  worked: boolean;
+  clockInHm: string;
+  clockOutHm: string;
+  workMinutes: number;
+  verifyStatus: string;
+}
+
+export interface HrWeeklyApprovalRow {
+  employeeId: number;
+  employeeNo: string;
+  employeeName: string;
+  companyId: number | null;
+  companyName: string;
+  departmentId: number | null;
+  departmentName: string;
+  positionName: string;
+  dutyName: string;
+  weekStart: string;
+  weekEnd: string;
+  workDays: number;
+  holidayWorkDays: number;
+  totalWorkMinutes: number;
+  substituteEarnedDays: number;
+  dailyLogs: HrWeeklyApprovalDailyItem[];
+  approvalId: number | null;
+  status: HrApprovalStatus;
+  approvedByName: string;
+  approvedAt: string | null;
+  note: string;
+}
+
 export interface HrBootstrapPayload {
   success: true;
   yearMonth: string;
@@ -847,6 +907,7 @@ export interface HrBootstrapPayload {
   myCard: HrEmployeeCard;
   todayAttendance: HrAttendanceRecord | null;
   myWeeklyMinutes: number;
+  substituteLeaveStatus?: HrSubstituteLeaveStatus;
   companies: HrCompany[];
   permissionGroups: HrPermissionGroup[];
   myMenuPermissions: Record<HrPermissionMenuKey, HrMenuPermissionGrant>;

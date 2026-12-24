@@ -7,12 +7,14 @@ import { exportHrRowsToXlsx, hrApiFetch } from "@/lib/hrClientApi";
 import { getKstTodayYmd, resolveEffectiveWorkRule, toIpWildcardBand } from "@/lib/hrStandaloneDomain";
 import {
   HR_COMPANY_TYPE_LABELS,
+  HR_DEPT_ATTENDANCE_MODE_LABELS,
   HR_EMPLOYMENT_STATUS_LABELS,
   HR_EMPLOYMENT_TYPE_LABELS,
   HR_ROLE_LABELS,
   HR_RULE_SOURCE_LABELS,
   HR_WAGE_TYPE_LABELS,
   type HrDepartment,
+  type HrDeptAttendanceMode,
   type HrEmployeeCard,
   type HrEmploymentStatus,
   type HrEmploymentType,
@@ -126,6 +128,8 @@ export function DesktopOrgDirectoryView({
   const [deptCode, setDeptCode] = useState("");
   const [deptParentId, setDeptParentId] = useState<string>("");
   const [deptLeaderId, setDeptLeaderId] = useState<string>("");
+  const [deptAttendanceMode, setDeptAttendanceMode] =
+    useState<HrDeptAttendanceMode>("STANDARD");
   const [deptSortOrder, setDeptSortOrder] = useState<number>(10);
   const [deptAddress, setDeptAddress] = useState("");
   const [deptLat, setDeptLat] = useState<string>("");
@@ -446,6 +450,7 @@ export function DesktopOrgDirectoryView({
       setDeptLeaderId(
         dept.leaderEmployeeId !== null ? String(dept.leaderEmployeeId) : ""
       );
+      setDeptAttendanceMode(dept.attendanceMode || "STANDARD");
       setDeptSortOrder(dept.sortOrder);
       setDeptAddress(dept.address || "");
       setDeptLat(
@@ -476,6 +481,7 @@ export function DesktopOrgDirectoryView({
         selectedDeptId !== "ALL" ? String(selectedDeptId) : ""
       );
       setDeptLeaderId("");
+      setDeptAttendanceMode("STANDARD");
       setDeptSortOrder(20);
       setDeptAddress("");
       setDeptLat("");
@@ -592,6 +598,7 @@ export function DesktopOrgDirectoryView({
           code: deptCode.trim().toUpperCase(),
           parentId: deptParentId ? Number(deptParentId) : null,
           leaderEmployeeId: deptLeaderId ? Number(deptLeaderId) : null,
+          attendanceMode: deptAttendanceMode,
           sortOrder: Number(deptSortOrder || 10),
           address: deptAddress.trim(),
           latitude: deptLat.trim() !== "" ? Number(deptLat) : null,
@@ -796,6 +803,9 @@ export function DesktopOrgDirectoryView({
             className="flex items-center gap-1.5 min-w-0 text-left flex-1"
           >
             <span className="truncate">{node.name}</span>
+            {node.attendanceMode === "WEEKLY_APPROVAL" ? (
+              <HrBadge label="주간승인" tone="accent" />
+            ) : null}
             <span className="text-[11px] font-mono text-[var(--hr-ink-muted)] shrink-0">
               {node.memberCount}명
             </span>
@@ -1846,6 +1856,23 @@ export function DesktopOrgDirectoryView({
                       {emp.name} · {emp.positionName}
                     </option>
                   ))}
+                </select>
+              </HrField>
+
+              <HrField label="근태 확정 방식">
+                <select
+                  value={deptAttendanceMode}
+                  onChange={(e) =>
+                    setDeptAttendanceMode(e.target.value as HrDeptAttendanceMode)
+                  }
+                  className="hr-select w-full"
+                >
+                  <option value="STANDARD">
+                    {HR_DEPT_ATTENDANCE_MODE_LABELS.STANDARD}
+                  </option>
+                  <option value="WEEKLY_APPROVAL">
+                    {HR_DEPT_ATTENDANCE_MODE_LABELS.WEEKLY_APPROVAL}
+                  </option>
                 </select>
               </HrField>
 

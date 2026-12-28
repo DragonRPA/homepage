@@ -7,8 +7,9 @@ import {
   Building2,
   CheckCircle2,
   Download,
-  Plus,
+  Search,
   Trash2,
+  X,
 } from "lucide-react";
 import { exportHrRowsToXlsx, hrApiFetch } from "@/lib/hrClientApi";
 import { getKstTodayYmd } from "@/lib/hrStandaloneDomain";
@@ -129,6 +130,156 @@ export function DesktopPersonnelMovementPanel({
   ]);
   const [transferBusy, setTransferBusy] = useState(false);
 
+  // 임직원 조회·선택 모달 상태
+  const [pickerState, setPickerState] = useState<{
+    open: boolean;
+    target: "PROMO" | "TRANSFER";
+    mode: "SINGLE" | "MULTI";
+    rowKey: string | null;
+  }>({
+    open: false,
+    target: "PROMO",
+    mode: "MULTI",
+    rowKey: null,
+  });
+  const [pickerCompanyId, setPickerCompanyId] = useState<string>("ALL");
+  const [pickerDeptId, setPickerDeptId] = useState<string>("ALL");
+  const [pickerKeyword, setPickerKeyword] = useState<string>("");
+  const [pickerSelectedIds, setPickerSelectedIds] = useState<number[]>([]);
+
+  const pickerDeptOptions = useMemo(() => {
+    if (pickerCompanyId === "ALL") return data.departments;
+    return data.departments.filter(
+      (d) => String(d.companyId ?? "") === pickerCompanyId
+    );
+  }, [data.departments, pickerCompanyId]);
+
+  const pickerFilteredEmployees = useMemo(() => {
+    const q = pickerKeyword.trim().toLowerCase();
+    return activeEmployees.filter((emp) => {
+      if (
+        pickerCompanyId !== "ALL" &&
+        String(emp.companyId ?? "") !== pickerCompanyId
+      ) {
+        return false;
+      }
+      if (
+        pickerDeptId !== "ALL" &&
+        String(emp.departmentId ?? "") !== pickerDeptId
+      ) {
+        return false;
+      }
+      if (q) {
+        const hay = `${emp.employeeNo} ${emp.name} ${emp.companyName} ${emp.departmentName} ${emp.positionName} ${emp.dutyName}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [activeEmployees, pickerCompanyId, pickerDeptId, pickerKeyword]);
+
+  const existingIdsInPickerTarget = useMemo(() => {
+    const ids =
+      pickerState.target === "PROMO"
+        ? promoRows.map((r) => r.employeeId)
+        : transferRows.map((r) => r.employeeId);
+    return new Set(ids.filter((id) => id > 0));
+  }, [pickerState.target, promoRows, transferRows]);
+
+  const openEmployeePicker = (
+    target: "PROMO" | "TRANSFER",
+    mode: "SINGLE" | "MULTI",
+    rowKey: string | null = null
+  ) => {
+    setPickerCompanyId("ALL");
+    setPickerDeptId("ALL");
+    setPickerKeyword("");
+    setPickerSelectedIds([]);
+    setPickerState({ open: true, target, mode, rowKey });
+  };
+
+  const closeEmployeePicker = () => {
+    setPickerState((prev) => ({ ...prev, open: false }));
+  };
+
+  const handleSelectSingleEmployee = (empId: number) => {
+    const emp = empById.get(empId);
+    if (!emp) return;
+    if (pickerState.target === "PROMO") {
+      if (pickerState.rowKey) {
+        updatePromoRow(pickerState.rowKey, { employeeId: empId });
+      }
+    } else if (pickerState.rowKey) {
+      const defaultCompId = emp.companyId ?? data.companies[0]?.id ?? 0;
+      const nextDepts = deptsByCompanyId.get(defaultCompId) ?? [];
+      updateTransferRow(pickerState.rowKey, {
+        employeeId: empId,
+        newCompanyId: defaultCompId,
+        newDepartmentId: nextDepts[0]?.id ?? 0,
+      });
+    }
+    closeEmployeePicker();
+  };
+
+  const handleConfirmMultiEmployee = () => {
+    const picked = pickerSelectedIds.filter((id) => id > 0);
+    if (picked.length === 0) {
+      onError("추가할 대상자를 1명 이상 선택하십시오.");
+      return;
+    }
+    if (pickerState.target === "PROMO") {
+      setPromoRows((prev) => {
+        const existing = new Set(prev.map((r) => r.employeeId).filter((id) => id > 0));
+        const kept = prev.filter((r) => r.employeeId > 0);
+        const added: PromotionDraftRow[] = picked
+          .filter((id) => !existing.has(id))
+          .map((empId) => ({
+            key: makeRowKey("promo"),
+            employeeId: empId,
+            newPositionName: "",
+            note: "",
+          }));
+        const merged = [...kept, ...added];
+        return merged.length > 0
+          ? merged
+          : [{ key: makeRowKey("promo"), employeeId: 0, newPositionName: "", note: "" }];
+      });
+    } else {
+      const defaultCompId = data.companies[0]?.id ?? 0;
+      setTransferRows((prev) => {
+        const existing = new Set(prev.map((r) => r.employeeId).filter((id) => id > 0));
+        const kept = prev.filter((r) => r.employeeId > 0);
+        const added: TransferDraftRow[] = picked
+          .filter((id) => !existing.has(id))
+          .map((empId) => {
+            const emp = empById.get(empId);
+            const compId = emp?.companyId ?? defaultCompId;
+            const depts = deptsByCompanyId.get(compId) ?? [];
+            return {
+              key: makeRowKey("tr"),
+              employeeId: empId,
+              newCompanyId: compId,
+              newDepartmentId: depts[0]?.id ?? 0,
+              note: "",
+            };
+          });
+        const merged = [...kept, ...added];
+        const fallbackDeptId = deptsByCompanyId.get(defaultCompId)?.[0]?.id ?? 0;
+        return merged.length > 0
+          ? merged
+          : [
+              {
+                key: makeRowKey("tr"),
+                employeeId: 0,
+                newCompanyId: defaultCompId,
+                newDepartmentId: fallbackDeptId,
+                note: "",
+              },
+            ];
+      });
+    }
+    closeEmployeePicker();
+  };
+
   // 하단: 인사변동 이력
   const [historyLoading, setHistoryLoading] = useState(false);
   const [movements, setMovements] = useState<MovementHistoryRow[]>([]);
@@ -181,13 +332,6 @@ export function DesktopPersonnelMovementPanel({
   }, [filteredMovements]);
 
   // 승진 행 조작
-  const addPromoRow = () => {
-    setPromoRows((prev) => [
-      ...prev,
-      { key: makeRowKey("promo"), employeeId: 0, newPositionName: "", note: "" },
-    ]);
-  };
-
   const removePromoRow = (key: string) => {
     setPromoRows((prev) =>
       prev.length <= 1
@@ -206,21 +350,6 @@ export function DesktopPersonnelMovementPanel({
   };
 
   // 전보 행 조작
-  const addTransferRow = () => {
-    const defaultCompId = data.companies[0]?.id ?? 0;
-    const defaultDeptId = deptsByCompanyId.get(defaultCompId)?.[0]?.id ?? 0;
-    setTransferRows((prev) => [
-      ...prev,
-      {
-        key: makeRowKey("tr"),
-        employeeId: 0,
-        newCompanyId: defaultCompId,
-        newDepartmentId: defaultDeptId,
-        note: "",
-      },
-    ]);
-  };
-
   const removeTransferRow = (key: string) => {
     const defaultCompId = data.companies[0]?.id ?? 0;
     const defaultDeptId = deptsByCompanyId.get(defaultCompId)?.[0]?.id ?? 0;
@@ -432,26 +561,26 @@ export function DesktopPersonnelMovementPanel({
                   type="date"
                   value={promoDate}
                   onChange={(e) => setPromoDate(e.target.value)}
-                  className="hr-input !h-8 w-36"
+                  className="hr-input !h-8 !py-0 w-36"
                 />
               </HrField>
               <button
                 type="button"
                 disabled={!isManagerOrAdmin}
-                onClick={addPromoRow}
-                className="hr-btn hr-btn-sm whitespace-nowrap"
+                onClick={() => openEmployeePicker("PROMO", "MULTI")}
+                className="hr-btn hr-btn-primary hr-btn-sm whitespace-nowrap"
               >
-                <Plus className="w-3.5 h-3.5" />
-                <span>행추가</span>
+                <Search className="w-3.5 h-3.5" />
+                <span>대상자 조회</span>
               </button>
             </div>
           </div>
 
-          <div className="hr-grid-wrap max-h-[280px] overflow-auto">
+          <div className="hr-grid-wrap max-h-[300px] overflow-auto">
             <table className="hr-grid">
               <thead>
                 <tr>
-                  <th className="w-10">삭제</th>
+                  <th className="w-10 text-center">삭제</th>
                   <th>승진 대상자</th>
                   <th>현재직급</th>
                   <th>승진 후 직급</th>
@@ -463,7 +592,7 @@ export function DesktopPersonnelMovementPanel({
                   const selectedEmp = empById.get(row.employeeId);
                   return (
                     <tr key={row.key}>
-                      <td className="text-center">
+                      <td className="text-center !px-2">
                         <button
                           type="button"
                           onClick={() => removePromoRow(row.key)}
@@ -473,29 +602,49 @@ export function DesktopPersonnelMovementPanel({
                           <Trash2 className="w-3 h-3" />
                         </button>
                       </td>
-                      <td>
-                        <select
-                          value={row.employeeId}
-                          onChange={(e) =>
-                            updatePromoRow(row.key, {
-                              employeeId: Number(e.target.value),
-                            })
-                          }
-                          className="hr-select !h-7 text-xs w-52"
-                        >
-                          <option value={0}>대상자 선택</option>
-                          {activeEmployees.map((emp) => (
-                            <option key={emp.id} value={emp.id}>
-                              [{emp.employeeNo}] {emp.name} · {emp.companyName}{" "}
-                              {emp.departmentName} ({emp.positionName || "-"})
-                            </option>
-                          ))}
-                        </select>
+                      <td className="!px-2.5 !max-w-none">
+                        {selectedEmp ? (
+                          <div className="flex items-center justify-between gap-2 min-w-[180px]">
+                            <div className="min-w-0 leading-tight">
+                              <div className="font-bold text-xs text-[var(--hr-ink)] truncate">
+                                {selectedEmp.name}{" "}
+                                <span className="font-mono font-normal text-[11px] text-[var(--hr-ink-muted)]">
+                                  ({selectedEmp.employeeNo})
+                                </span>
+                              </div>
+                              <div className="text-[11px] text-[var(--hr-ink-muted)] truncate">
+                                {selectedEmp.companyName} · {selectedEmp.departmentName}
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              disabled={!isManagerOrAdmin}
+                              onClick={() =>
+                                openEmployeePicker("PROMO", "SINGLE", row.key)
+                              }
+                              className="hr-btn hr-btn-sm whitespace-nowrap shrink-0"
+                            >
+                              변경
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={!isManagerOrAdmin}
+                            onClick={() =>
+                              openEmployeePicker("PROMO", "SINGLE", row.key)
+                            }
+                            className="hr-btn hr-btn-sm whitespace-nowrap"
+                          >
+                            <Search className="w-3 h-3" />
+                            <span>대상자 조회</span>
+                          </button>
+                        )}
                       </td>
-                      <td className="font-medium text-[var(--hr-ink-sub)]">
+                      <td className="font-medium text-[var(--hr-ink-sub)] !px-2.5">
                         {selectedEmp?.positionName || "-"}
                       </td>
-                      <td>
+                      <td className="!px-2">
                         <input
                           type="text"
                           list="hr-position-suggestions"
@@ -506,10 +655,10 @@ export function DesktopPersonnelMovementPanel({
                             })
                           }
                           placeholder="직급 입력"
-                          className="hr-input !h-7 text-xs w-28"
+                          className="hr-input !h-8 !py-0 px-2 text-xs w-24"
                         />
                       </td>
-                      <td>
+                      <td className="!px-2">
                         <input
                           type="text"
                           value={row.note}
@@ -517,7 +666,7 @@ export function DesktopPersonnelMovementPanel({
                             updatePromoRow(row.key, { note: e.target.value })
                           }
                           placeholder="사유"
-                          className="hr-input !h-7 text-xs w-32"
+                          className="hr-input !h-8 !py-0 px-2 text-xs w-28"
                         />
                       </td>
                     </tr>
@@ -576,28 +725,27 @@ export function DesktopPersonnelMovementPanel({
                   type="date"
                   value={transferDate}
                   onChange={(e) => setTransferDate(e.target.value)}
-                  className="hr-input !h-8 w-36"
+                  className="hr-input !h-8 !py-0 w-36"
                 />
               </HrField>
               <button
                 type="button"
                 disabled={!isManagerOrAdmin}
-                onClick={addTransferRow}
-                className="hr-btn hr-btn-sm whitespace-nowrap"
+                onClick={() => openEmployeePicker("TRANSFER", "MULTI")}
+                className="hr-btn hr-btn-primary hr-btn-sm whitespace-nowrap"
               >
-                <Plus className="w-3.5 h-3.5" />
-                <span>행추가</span>
+                <Search className="w-3.5 h-3.5" />
+                <span>대상자 조회</span>
               </button>
             </div>
           </div>
 
-          <div className="hr-grid-wrap max-h-[280px] overflow-auto">
+          <div className="hr-grid-wrap max-h-[300px] overflow-auto">
             <table className="hr-grid">
               <thead>
                 <tr>
-                  <th className="w-10">삭제</th>
+                  <th className="w-10 text-center">삭제</th>
                   <th>전보 대상자</th>
-                  <th>현재 소속</th>
                   <th>전보 회사</th>
                   <th>전보 부서</th>
                   <th>비고</th>
@@ -609,7 +757,7 @@ export function DesktopPersonnelMovementPanel({
                   const targetDepts = deptsByCompanyId.get(row.newCompanyId) ?? [];
                   return (
                     <tr key={row.key}>
-                      <td className="text-center">
+                      <td className="text-center !px-2">
                         <button
                           type="button"
                           onClick={() => removeTransferRow(row.key)}
@@ -619,37 +767,46 @@ export function DesktopPersonnelMovementPanel({
                           <Trash2 className="w-3 h-3" />
                         </button>
                       </td>
-                      <td>
-                        <select
-                          value={row.employeeId}
-                          onChange={(e) => {
-                            const empId = Number(e.target.value);
-                            const emp = empById.get(empId);
-                            const nextCompId =
-                              emp?.companyId ?? row.newCompanyId ?? data.companies[0]?.id ?? 0;
-                            const nextDepts = deptsByCompanyId.get(nextCompId) ?? [];
-                            updateTransferRow(row.key, {
-                              employeeId: empId,
-                              newCompanyId: nextCompId,
-                              newDepartmentId: nextDepts[0]?.id ?? 0,
-                            });
-                          }}
-                          className="hr-select !h-7 text-xs w-48"
-                        >
-                          <option value={0}>대상자 선택</option>
-                          {activeEmployees.map((emp) => (
-                            <option key={emp.id} value={emp.id}>
-                              [{emp.employeeNo}] {emp.name} ({emp.positionName || "-"})
-                            </option>
-                          ))}
-                        </select>
+                      <td className="!px-2.5 !max-w-none">
+                        {selectedEmp ? (
+                          <div className="flex items-center justify-between gap-2 min-w-[170px]">
+                            <div className="min-w-0 leading-tight">
+                              <div className="font-bold text-xs text-[var(--hr-ink)] truncate">
+                                {selectedEmp.name}{" "}
+                                <span className="font-mono font-normal text-[11px] text-[var(--hr-ink-muted)]">
+                                  ({selectedEmp.positionName || "-"})
+                                </span>
+                              </div>
+                              <div className="text-[11px] text-[var(--hr-ink-muted)] truncate">
+                                {selectedEmp.companyName} · {selectedEmp.departmentName}
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              disabled={!isManagerOrAdmin}
+                              onClick={() =>
+                                openEmployeePicker("TRANSFER", "SINGLE", row.key)
+                              }
+                              className="hr-btn hr-btn-sm whitespace-nowrap shrink-0"
+                            >
+                              변경
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={!isManagerOrAdmin}
+                            onClick={() =>
+                              openEmployeePicker("TRANSFER", "SINGLE", row.key)
+                            }
+                            className="hr-btn hr-btn-sm whitespace-nowrap"
+                          >
+                            <Search className="w-3 h-3" />
+                            <span>대상자 조회</span>
+                          </button>
+                        )}
                       </td>
-                      <td className="text-xs text-[var(--hr-ink-sub)]">
-                        {selectedEmp
-                          ? `${selectedEmp.companyName} · ${selectedEmp.departmentName}`
-                          : "-"}
-                      </td>
-                      <td>
+                      <td className="!px-2">
                         <select
                           value={row.newCompanyId}
                           onChange={(e) => {
@@ -660,7 +817,7 @@ export function DesktopPersonnelMovementPanel({
                               newDepartmentId: nextDepts[0]?.id ?? 0,
                             });
                           }}
-                          className="hr-select !h-7 text-xs w-36"
+                          className="hr-select !h-8 !py-0 px-2 text-xs w-32"
                         >
                           <option value={0}>회사 선택</option>
                           {data.companies.map((c) => (
@@ -670,7 +827,7 @@ export function DesktopPersonnelMovementPanel({
                           ))}
                         </select>
                       </td>
-                      <td>
+                      <td className="!px-2">
                         <select
                           value={row.newDepartmentId}
                           onChange={(e) =>
@@ -678,7 +835,7 @@ export function DesktopPersonnelMovementPanel({
                               newDepartmentId: Number(e.target.value),
                             })
                           }
-                          className="hr-select !h-7 text-xs w-36"
+                          className="hr-select !h-8 !py-0 px-2 text-xs w-32"
                         >
                           <option value={0}>부서 선택</option>
                           {targetDepts.map((d) => (
@@ -688,7 +845,7 @@ export function DesktopPersonnelMovementPanel({
                           ))}
                         </select>
                       </td>
-                      <td>
+                      <td className="!px-2">
                         <input
                           type="text"
                           value={row.note}
@@ -696,7 +853,7 @@ export function DesktopPersonnelMovementPanel({
                             updateTransferRow(row.key, { note: e.target.value })
                           }
                           placeholder="사유"
-                          className="hr-input !h-7 text-xs w-28"
+                          className="hr-input !h-8 !py-0 px-2 text-xs w-24"
                         />
                       </td>
                     </tr>
@@ -842,6 +999,202 @@ export function DesktopPersonnelMovementPanel({
           {historyAudit.transfer}건
         </span>
       </div>
+
+      {/* 임직원 조회·선택 모달 */}
+      {pickerState.open ? (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          onClick={closeEmployeePicker}
+        >
+          <div
+            className="hr-panel w-full max-w-3xl max-h-[82vh] flex flex-col overflow-hidden shadow-lg"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-4 py-3 border-b border-[var(--hr-border)] flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Search className="w-4 h-4 text-[var(--hr-accent)]" />
+                <span className="text-sm font-bold">
+                  {pickerState.target === "PROMO"
+                    ? "승진 대상자 조회"
+                    : "전보 대상자 조회"}
+                </span>
+                <HrBadge
+                  label={pickerState.mode === "MULTI" ? "복수 선택" : "단건 선택"}
+                  tone="accent"
+                />
+              </div>
+              <button
+                type="button"
+                onClick={closeEmployeePicker}
+                className="hr-btn hr-btn-sm"
+                aria-label="닫기"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-3 border-b border-[var(--hr-border)] flex flex-wrap items-end gap-2.5 bg-[var(--hr-bg-subtle)]">
+              <HrField label="회사">
+                <select
+                  value={pickerCompanyId}
+                  onChange={(e) => {
+                    setPickerCompanyId(e.target.value);
+                    setPickerDeptId("ALL");
+                  }}
+                  className="hr-select !h-8 w-40 text-xs"
+                >
+                  <option value="ALL">전체 회사</option>
+                  {data.companies.map((c) => (
+                    <option key={c.id} value={String(c.id)}>
+                      [{HR_COMPANY_TYPE_LABELS[c.companyType]}] {c.name}
+                    </option>
+                  ))}
+                </select>
+              </HrField>
+
+              <HrField label="부서">
+                <select
+                  value={pickerDeptId}
+                  onChange={(e) => setPickerDeptId(e.target.value)}
+                  className="hr-select !h-8 w-40 text-xs"
+                >
+                  <option value="ALL">전체 부서</option>
+                  {pickerDeptOptions.map((d) => (
+                    <option key={d.id} value={String(d.id)}>
+                      {d.name}
+                    </option>
+                  ))}
+                </select>
+              </HrField>
+
+              <HrField label="성명·사번·직급 검색">
+                <input
+                  type="text"
+                  autoFocus
+                  value={pickerKeyword}
+                  onChange={(e) => setPickerKeyword(e.target.value)}
+                  placeholder="이름, 사번, 부서, 직급 입력"
+                  className="hr-input !h-8 !py-0 px-2.5 w-56 text-xs"
+                />
+              </HrField>
+            </div>
+
+            <div className="hr-grid-wrap flex-1 min-h-[260px] max-h-[420px] rounded-none border-x-0 border-t-0">
+              <table className="hr-grid">
+                <thead>
+                  <tr>
+                    <th className="w-16 text-center">
+                      {pickerState.mode === "MULTI" ? "선택" : "조치"}
+                    </th>
+                    <th>사번</th>
+                    <th>성명</th>
+                    <th>회사</th>
+                    <th>부서</th>
+                    <th>직급</th>
+                    <th>직책</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {pickerFilteredEmployees.length === 0 ? (
+                    <tr>
+                      <td
+                        colSpan={7}
+                        className="text-center text-[var(--hr-ink-muted)]"
+                      >
+                        조회된 임직원 없음
+                      </td>
+                    </tr>
+                  ) : (
+                    pickerFilteredEmployees.map((emp) => {
+                      const alreadyAdded = existingIdsInPickerTarget.has(emp.id);
+                      const checked = pickerSelectedIds.includes(emp.id);
+                      return (
+                        <tr
+                          key={emp.id}
+                          onClick={() => {
+                            if (pickerState.mode === "SINGLE") {
+                              handleSelectSingleEmployee(emp.id);
+                            } else if (!alreadyAdded) {
+                              setPickerSelectedIds((prev) =>
+                                prev.includes(emp.id)
+                                  ? prev.filter((id) => id !== emp.id)
+                                  : [...prev, emp.id]
+                              );
+                            }
+                          }}
+                          className={`cursor-pointer ${
+                            checked ? "bg-[var(--hr-accent-soft)]" : ""
+                          }`}
+                        >
+                          <td className="text-center">
+                            {pickerState.mode === "SINGLE" ? (
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleSelectSingleEmployee(emp.id);
+                                }}
+                                className="hr-btn hr-btn-primary hr-btn-sm whitespace-nowrap"
+                              >
+                                선택
+                              </button>
+                            ) : alreadyAdded ? (
+                              <HrBadge label="추가됨" tone="neutral" />
+                            ) : (
+                              <input
+                                type="checkbox"
+                                checked={checked}
+                                onChange={() => {}}
+                              />
+                            )}
+                          </td>
+                          <td className="font-mono text-xs text-[var(--hr-ink-sub)]">
+                            {emp.employeeNo}
+                          </td>
+                          <td className="font-bold">{emp.name}</td>
+                          <td>{emp.companyName || "-"}</td>
+                          <td>{emp.departmentName || "-"}</td>
+                          <td>{emp.positionName || "-"}</td>
+                          <td>{emp.dutyName || "-"}</td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="px-4 py-2.5 border-t border-[var(--hr-border)] flex items-center justify-between gap-2 bg-[var(--hr-surface)]">
+              <span className="text-xs text-[var(--hr-ink-muted)]">
+                조회 {pickerFilteredEmployees.length}명
+                {pickerState.mode === "MULTI"
+                  ? ` · 선택 ${pickerSelectedIds.length}명`
+                  : ""}
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={closeEmployeePicker}
+                  className="hr-btn hr-btn-sm whitespace-nowrap"
+                >
+                  닫기
+                </button>
+                {pickerState.mode === "MULTI" ? (
+                  <button
+                    type="button"
+                    disabled={pickerSelectedIds.length === 0}
+                    onClick={handleConfirmMultiEmployee}
+                    className="hr-btn hr-btn-primary hr-btn-sm whitespace-nowrap"
+                  >
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <span>선택 추가 ({pickerSelectedIds.length}명)</span>
+                  </button>
+                ) : null}
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

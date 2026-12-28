@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0.0",
   "targetRoute": "https://www.dragonrpa.co.kr/erp",
-  "specFingerprint": "a1db9b3259b5598d",
+  "specFingerprint": "feaa0123fbecf99d",
   "summary": {
     "totalErpFiles": 395,
-    "totalLines": 228204,
-    "totalKB": 11855.1,
+    "totalLines": 228563,
+    "totalKB": 11869.6,
     "godFileCount": 5,
     "largeStaticDataCount": 3,
     "highCouplingHubCount": 34,
@@ -19,8 +19,8 @@
       "key": "L1_SHELL_SECURITY",
       "label": "진입 셸 및 보안 가드 계층",
       "fileCount": 18,
-      "totalLines": 5422,
-      "totalKB": 174.3
+      "totalLines": 5428,
+      "totalKB": 174.4
     },
     {
       "key": "L2_UI_SHARED",
@@ -33,8 +33,8 @@
       "key": "L3_UI_TABS",
       "label": "메뉴 탭 화면 계층",
       "fileCount": 57,
-      "totalLines": 50141,
-      "totalKB": 2023.8
+      "totalLines": 50494,
+      "totalKB": 2038.2
     },
     {
       "key": "L4_UI_SUBMODULES",
@@ -8662,9 +8662,9 @@
     },
     {
       "path": "src/app/hr/components/desktop/DesktopPersonnelMovementPanel.tsx",
-      "lines": 848,
-      "sizeBytes": 30278,
-      "sizeKB": 29.6,
+      "lines": 1201,
+      "sizeBytes": 45033,
+      "sizeKB": 44,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
       "menuId": "HR_ORG_DIRECTORY",
@@ -9275,9 +9275,9 @@
     },
     {
       "path": "src/app/hr/hr-theme.css",
-      "lines": 298,
-      "sizeBytes": 6737,
-      "sizeKB": 6.6,
+      "lines": 304,
+      "sizeBytes": 6813,
+      "sizeKB": 6.7,
       "layer": "L1_SHELL_SECURITY",
       "layerLabel": "진입 셸 및 보안 가드 계층",
       "menuId": "HR_SHELL",

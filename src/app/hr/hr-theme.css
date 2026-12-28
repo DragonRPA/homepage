@@ -136,7 +136,13 @@
   color: var(--hr-ink);
   font-size: 13px;
   padding: 6px 10px;
+  line-height: 1.35;
   transition: border-color 150ms ease-out;
+}
+
+.hr-select {
+  padding-top: 0;
+  padding-bottom: 0;
 }
 
 .hr-input,

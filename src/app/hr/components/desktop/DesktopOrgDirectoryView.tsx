@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
-import { ArrowLeftRight, Building2, Download, Edit3, FolderTree, MapPin, Plus, Save, Search, Trash2, UserCheck, UserPlus, Users, Wifi, X } from "lucide-react";
+import { ArrowLeftRight, Building2, Download, Edit3, FolderTree, MapPin, Plus, Save, Search, Trash2, UserPlus, Users, Wifi, X } from "lucide-react";
 import { exportHrRowsToXlsx, hrApiFetch } from "@/lib/hrClientApi";
 import { getKstTodayYmd, resolveEffectiveWorkRule, toIpWildcardBand } from "@/lib/hrStandaloneDomain";
 import {
@@ -24,7 +24,6 @@ import {
 import { HrBadge, HrField } from "../shared/HrSharedUi";
 import { DesktopCompanyManagePanel } from "./DesktopCompanyManagePanel";
 import { DesktopPersonnelMovementPanel } from "./DesktopPersonnelMovementPanel";
-import { DesktopDepartmentApproverPanel } from "./DesktopDepartmentApproverPanel";
 import type { HrDesktopViewProps } from "./DesktopAttendanceLedgerView";
 
 const HrLocationMap = dynamic(() => import("../shared/HrLocationMap"), {
@@ -66,7 +65,7 @@ export function DesktopOrgDirectoryView({
     data.user.roleCode === "ADMIN" || data.user.roleCode === "MANAGER";
 
   const [subTab, setSubTab] = useState<
-    "COMPANIES" | "ORG_CARD" | "MOVEMENTS" | "APPROVERS" | "DIRECTORY"
+    "COMPANIES" | "ORG_CARD" | "MOVEMENTS" | "DIRECTORY"
   >("ORG_CARD");
   const [busy, setBusy] = useState(false);
 
@@ -874,16 +873,6 @@ export function DesktopOrgDirectoryView({
         </button>
         <button
           type="button"
-          onClick={() => setSubTab("APPROVERS")}
-          className={`hr-btn whitespace-nowrap ${
-            subTab === "APPROVERS" ? "hr-btn-primary" : ""
-          }`}
-        >
-          <UserCheck className="w-3.5 h-3.5" />
-          <span>조직별 결재자 지정</span>
-        </button>
-        <button
-          type="button"
           onClick={() => setSubTab("DIRECTORY")}
           className={`hr-btn whitespace-nowrap ${
             subTab === "DIRECTORY" ? "hr-btn-primary" : ""
@@ -903,13 +892,6 @@ export function DesktopOrgDirectoryView({
         />
       ) : subTab === "MOVEMENTS" ? (
         <DesktopPersonnelMovementPanel
-          data={data}
-          onRefresh={onRefresh}
-          onError={onError}
-          onNotify={onNotify}
-        />
-      ) : subTab === "APPROVERS" ? (
-        <DesktopDepartmentApproverPanel
           data={data}
           onRefresh={onRefresh}
           onError={onError}

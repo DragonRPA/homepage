@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { CheckCircle2, Download, FilePlus2, FileText, GitBranch, Trash2, X, XCircle } from "lucide-react";
+import { CheckCircle2, Download, FilePlus2, FileText, GitBranch, Trash2, UserCheck, X, XCircle } from "lucide-react";
 import { exportHrRowsToXlsx, hrApiFetch } from "@/lib/hrClientApi";
 import {
   calculateLeaveDeductDays,
@@ -20,6 +20,7 @@ import {
 import { HrBadge, HrField } from "../shared/HrSharedUi";
 import type { HrDesktopViewProps } from "./DesktopAttendanceLedgerView";
 import { DesktopApprovalLineDesignPanel } from "./DesktopApprovalLineDesignPanel";
+import { DesktopDepartmentApproverPanel } from "./DesktopDepartmentApproverPanel";
 
 interface AvailableApprovalLine extends HrApprovalLineTemplate {
   resolvedSteps: HrRequestApprovalStep[];
@@ -34,7 +35,9 @@ export function DesktopApprovalInboxView({
   const isApprover =
     data.user.roleCode === "ADMIN" || data.user.roleCode === "MANAGER";
 
-  const [inboxSubTab, setInboxSubTab] = useState<"APPROVAL" | "LINES">("APPROVAL");
+  const [inboxSubTab, setInboxSubTab] = useState<
+    "APPROVAL" | "LINES" | "APPROVERS"
+  >("APPROVAL");
   const [availableLines, setAvailableLines] = useState<AvailableApprovalLine[]>([]);
   const [selectedLineId, setSelectedLineId] = useState<number>(0);
 
@@ -429,11 +432,28 @@ export function DesktopApprovalInboxView({
             <GitBranch className="w-3.5 h-3.5" />
             <span>결재선 설계</span>
           </button>
+          <button
+            type="button"
+            onClick={() => setInboxSubTab("APPROVERS")}
+            className={`hr-btn whitespace-nowrap ${
+              inboxSubTab === "APPROVERS" ? "hr-btn-primary" : ""
+            }`}
+          >
+            <UserCheck className="w-3.5 h-3.5" />
+            <span>조직별 결재자 지정</span>
+          </button>
         </div>
       ) : null}
 
       {isApprover && inboxSubTab === "LINES" ? (
         <DesktopApprovalLineDesignPanel
+          data={data}
+          onRefresh={onRefresh}
+          onError={onError}
+          onNotify={onNotify}
+        />
+      ) : isApprover && inboxSubTab === "APPROVERS" ? (
+        <DesktopDepartmentApproverPanel
           data={data}
           onRefresh={onRefresh}
           onError={onError}

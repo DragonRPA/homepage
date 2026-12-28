@@ -340,7 +340,7 @@ export function DesktopWeeklyApprovalView({
       {/* 3. 중앙 고밀도 주간 근태 승인 그리드 */}
       {weeklyDepartments.length === 0 && !loading ? (
         <div className="hr-panel p-6 text-center text-sm text-[var(--hr-ink-muted)]">
-          주간 팀장 승인 조직으로 지정된 부서가 없습니다. [조직·구성원 &gt; 조직별 결재자]에서 부서 근태 확정 방식을 &apos;주간 팀장 승인&apos;으로 지정하십시오.
+          주간 팀장 승인 조직으로 지정된 부서가 없습니다. [결재함 &gt; 조직별 결재자 지정]에서 부서 근태 확정 방식을 &apos;주간 팀장 승인&apos;으로 지정하십시오.
         </div>
       ) : (
         <div className="hr-grid-wrap flex-1 min-h-[380px]">

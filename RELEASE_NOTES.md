@@ -1,5 +1,14 @@
 # Release Notes
 
+## [v0.7.7.Build.14] - 2026-12-28 13:50
+
+### 🔀 `/hr` 총괄·인사관리자 테스트 계정 전환 및 전환 시 메뉴 노출 구조 즉시 반영
+- **테스트 계정 전환 보안 세션·API (`hrStandaloneSession.ts`, `/api/hr/auth/switch`, `/api/hr/bootstrap`)**:
+  - `HttpOnly` 서명 쿠키에 `impersonatorUid`·`impersonatorName` 보존, 총괄관리자(`ADMIN`/`SYS_ADMIN`)·인사관리자(`HR_MANAGER`/인사 직책) 전용 재직 구성원 계정 전환(`SWITCH`) 및 원래 계정 복귀(`RESTORE`) API 구현
+- **PC·모바일 공용 전환 UI 및 메뉴 노출 구조 즉시 동기화 (`HrAccountSwitchModal.tsx`, `page.tsx`, `HrMobileAppShell.tsx`)**:
+  - PC·모바일 헤더에 `계정 전환` 버튼 및 전환 중 상단 복귀 배너 추가 (회사·역할·검색 필터 1클릭 전환)
+  - 계정 전환 완료 시 대상 사용자의 `myMenuPermissions` 기준 PC 사이드 메뉴·모바일 하단 탭·활성 화면을 동일 렌더 프레임에서 즉시 재마운트(`key={user.id}`)하여 이전 관리자 화면 잔존 없이 즉시 반영
+
 ## [v0.7.7.Build.13] - 2026-12-28 13:22
 
 ### 📱 `/hr` 모바일 기종 무관 능동 적응 레이아웃 적용 및 엑셀 내보내기 3개 메뉴 누락 컬럼 보완

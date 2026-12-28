@@ -30,6 +30,8 @@ export interface HrMobileAppShellProps {
   onError: (m: string) => void;
   onNotify: (m: string) => void;
   onOpenChangePassword?: () => void;
+  onOpenAccountSwitch?: () => void;
+  onRestoreAccount?: () => Promise<void>;
   canInstallPwa?: boolean;
   onInstallPwa?: () => void;
 }
@@ -54,6 +56,8 @@ export function HrMobileAppShell({
   onError,
   onNotify,
   onOpenChangePassword,
+  onOpenAccountSwitch,
+  onRestoreAccount,
   canInstallPwa,
   onInstallPwa,
 }: HrMobileAppShellProps) {
@@ -199,6 +203,17 @@ export function HrMobileAppShell({
                 근무지
               </button>
             ) : null}
+            {onOpenAccountSwitch ? (
+              <button
+                type="button"
+                onClick={onOpenAccountSwitch}
+                className={`h-9 whitespace-nowrap text-[var(--hr-accent)] font-bold ${
+                  isCompactPhone ? "px-1 text-[11px]" : "px-2 text-xs"
+                }`}
+              >
+                전환
+              </button>
+            ) : null}
             {onOpenChangePassword ? (
               <button
                 type="button"
@@ -223,6 +238,36 @@ export function HrMobileAppShell({
           </div>
         </div>
 
+        {data.impersonator ? (
+          <div className="bg-[#1D4ED8] text-white border-t border-[#3B82F6]">
+            <div className="max-w-xl mx-auto px-3 py-1.5 flex items-center justify-between gap-2">
+              <span className="text-[11px] font-bold truncate">
+                전환 중: {data.user.name} (원래: {data.impersonator.name})
+              </span>
+              <div className="flex items-center gap-1.5 shrink-0">
+                {onOpenAccountSwitch ? (
+                  <button
+                    type="button"
+                    onClick={onOpenAccountSwitch}
+                    className="h-7 px-2 rounded border border-white/60 text-white text-[11px] whitespace-nowrap"
+                  >
+                    변경
+                  </button>
+                ) : null}
+                {onRestoreAccount ? (
+                  <button
+                    type="button"
+                    onClick={() => void onRestoreAccount()}
+                    className="h-7 px-2.5 rounded bg-white text-[#1D4ED8] text-[11px] font-bold whitespace-nowrap"
+                  >
+                    복귀
+                  </button>
+                ) : null}
+              </div>
+            </div>
+          </div>
+        ) : null}
+
         {data.myCard.mustChangePassword && !pwdBannerDismissed ? (
           <div className="bg-[#D97706] text-white border-t border-[#F59E0B]">
             <div className="max-w-xl mx-auto px-3 py-1.5 flex items-center justify-between gap-2">
@@ -230,7 +275,18 @@ export function HrMobileAppShell({
                 초기 비밀번호(1111) 사용 중 · 변경 권장
               </span>
               <div className="flex items-center gap-1.5 shrink-0">
-                {onOpenChangePassword ? (
+                {onOpenAccountSwitch ? (
+              <button
+                type="button"
+                onClick={onOpenAccountSwitch}
+                className={`h-9 whitespace-nowrap text-[var(--hr-accent)] font-bold ${
+                  isCompactPhone ? "px-1 text-[11px]" : "px-2 text-xs"
+                }`}
+              >
+                전환
+              </button>
+            ) : null}
+            {onOpenChangePassword ? (
                   <button
                     type="button"
                     onClick={onOpenChangePassword}

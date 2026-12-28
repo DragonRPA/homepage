@@ -1426,6 +1426,15 @@ export async function GET(req: Request) {
       selectedDate,
       clientIp,
       user,
+      canSwitchAccount:
+        isAllCompanyApprovalsReader || Boolean(session.impersonatorUid),
+      impersonator:
+        session.impersonatorUid && Number(session.impersonatorUid) > 0
+          ? {
+              id: Number(session.impersonatorUid),
+              name: String(session.impersonatorName || "관리자"),
+            }
+          : null,
       myCard,
       todayAttendance,
       myWeeklyMinutes,

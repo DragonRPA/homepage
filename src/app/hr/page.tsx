@@ -4,16 +4,19 @@ import React, { useCallback, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import {
   HR_DESKTOP_MENUS,
+  HR_MOBILE_TABS,
   HR_ROLE_LABELS,
   type HrBootstrapPayload,
   type HrDesktopMenuKey,
   type HrMobileTabKey,
+  type HrPermissionMenuKey,
   type HrSessionUser,
 } from "@/lib/hrStandaloneTypes";
 import { getKstCurrentYm, getKstTodayYmd } from "@/lib/hrStandaloneDomain";
 import { hrApiFetch } from "@/lib/hrClientApi";
 import { HrErrorModal } from "./components/shared/HrSharedUi";
 import { HrChangePasswordModal } from "./components/shared/HrChangePasswordModal";
+import { HrAccountSwitchModal } from "./components/shared/HrAccountSwitchModal";
 
 const ViewLoadingFallback = () => (
   <div className="p-6 text-sm text-[var(--hr-muted)]">
@@ -127,6 +130,8 @@ export default function HrStandalonePage() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [pwdModalOpen, setPwdModalOpen] = useState(false);
   const [pwdBannerDismissed, setPwdBannerDismissed] = useState(false);
+  const [switchModalOpen, setSwitchModalOpen] = useState(false);
+  const [restoringAccount, setRestoringAccount] = useState(false);
   const [deferredPwaPrompt, setDeferredPwaPrompt] =
     useState<BeforeInstallPromptEvent | null>(null);
 
@@ -195,6 +200,30 @@ export default function HrStandalonePage() {
         );
         setBootstrapData(res);
         setSessionUser(res.user);
+        setPwdBannerDismissed(false);
+
+        const nextDesktopMenus = HR_DESKTOP_MENUS.filter(
+          (item) => res.myMenuPermissions?.[item.key]?.canView !== false
+        );
+        if (nextDesktopMenus.length > 0) {
+          setDesktopMenu((prev) =>
+            nextDesktopMenus.some((m) => m.key === prev)
+              ? prev
+              : nextDesktopMenus[0].key
+          );
+        }
+
+        const nextMobileTabs = HR_MOBILE_TABS.filter((tab) => {
+          const permKey = `MOBILE_${tab.key}` as HrPermissionMenuKey;
+          return res.myMenuPermissions?.[permKey]?.canView !== false;
+        });
+        if (nextMobileTabs.length > 0) {
+          setMobileTab((prev) =>
+            nextMobileTabs.some((t) => t.key === prev)
+              ? prev
+              : nextMobileTabs[0].key
+          );
+        }
       } catch (err) {
         const msg = err instanceof Error ? err.message : "데이터 조회 실패";
         if (msg.includes("인증") || msg.includes("401")) {
@@ -321,6 +350,28 @@ export default function HrStandalonePage() {
     }
   };
 
+  const handleRestoreAccount = async () => {
+    if (restoringAccount) return;
+    setRestoringAccount(true);
+    try {
+      const res = await hrApiFetch<{ success: true; targetName: string }>(
+        "/api/hr/auth/switch",
+        {
+          method: "POST",
+          body: JSON.stringify({ action: "RESTORE" }),
+        }
+      );
+      showToast(`원래 계정(${res.targetName})으로 복귀했습니다.`);
+      await loadBootstrap();
+    } catch (err) {
+      setErrorMessage(
+        err instanceof Error ? err.message : "원래 계정 복귀에 실패했습니다."
+      );
+    } finally {
+      setRestoringAccount(false);
+    }
+  };
+
   const isAppSurface =
     surfaceMode === "MOBILE" || (!sessionUser && isMobileViewport);
 
@@ -346,6 +397,19 @@ export default function HrStandalonePage() {
         onError={setErrorMessage}
         onNotify={showToast}
       />
+
+      {bootstrapData ? (
+        <HrAccountSwitchModal
+          open={switchModalOpen}
+          currentUid={bootstrapData.user.id}
+          companies={bootstrapData.companies}
+          impersonator={bootstrapData.impersonator ?? null}
+          onClose={() => setSwitchModalOpen(false)}
+          onSwitched={() => loadBootstrap()}
+          onError={setErrorMessage}
+          onNotify={showToast}
+        />
+      ) : null}
 
       {toastMessage ? (
         <div
@@ -380,6 +444,7 @@ export default function HrStandalonePage() {
       ) : surfaceMode === "MOBILE" ? (
         <div className="flex-1 flex flex-col w-full max-w-[480px] mx-auto lg:border-x lg:border-[var(--hr-line)]">
           <HrMobileAppShell
+            key={bootstrapData.user.id}
             data={bootstrapData}
             activeTab={mobileTab}
             onChangeTab={setMobileTab}
@@ -388,6 +453,14 @@ export default function HrStandalonePage() {
             onError={setErrorMessage}
             onNotify={showToast}
             onOpenChangePassword={() => setPwdModalOpen(true)}
+            onOpenAccountSwitch={
+              bootstrapData.canSwitchAccount
+                ? () => setSwitchModalOpen(true)
+                : undefined
+            }
+            onRestoreAccount={
+              bootstrapData.impersonator ? handleRestoreAccount : undefined
+            }
             canInstallPwa={Boolean(deferredPwaPrompt)}
             onInstallPwa={handleInstallPwa}
           />
@@ -420,6 +493,15 @@ export default function HrStandalonePage() {
               <span className="hidden md:inline px-3 text-sm text-[var(--hr-muted)] whitespace-nowrap">
                 {sessionUser.name} · {HR_ROLE_LABELS[sessionUser.roleCode]}
               </span>
+              {bootstrapData.canSwitchAccount ? (
+                <button
+                  type="button"
+                  onClick={() => setSwitchModalOpen(true)}
+                  className="hr-btn hr-btn-primary hr-btn-sm whitespace-nowrap"
+                >
+                  계정 전환
+                </button>
+              ) : null}
               <button
                 type="button"
                 onClick={() => setPwdModalOpen(true)}
@@ -436,6 +518,31 @@ export default function HrStandalonePage() {
               </button>
             </div>
           </header>
+
+          {bootstrapData.impersonator ? (
+            <div className="hr-no-print shrink-0 px-6 py-2 bg-blue-50 border-b border-blue-300 text-blue-950 flex items-center justify-between gap-3 text-xs">
+              <span className="font-bold">
+                테스트 계정 전환 중: {sessionUser.name} ({bootstrapData.myCard.companyName ? `${bootstrapData.myCard.companyName} · ` : ""}{sessionUser.departmentName} · {HR_ROLE_LABELS[sessionUser.roleCode]}) — 원래 계정: {bootstrapData.impersonator.name}
+              </span>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setSwitchModalOpen(true)}
+                  className="hr-btn hr-btn-sm whitespace-nowrap"
+                >
+                  다른 계정 전환
+                </button>
+                <button
+                  type="button"
+                  disabled={restoringAccount}
+                  onClick={() => void handleRestoreAccount()}
+                  className="hr-btn hr-btn-primary hr-btn-sm whitespace-nowrap"
+                >
+                  원래 계정 복귀
+                </button>
+              </div>
+            </div>
+          ) : null}
 
           {bootstrapData.myCard.mustChangePassword && !pwdBannerDismissed ? (
             <div className="hr-no-print shrink-0 px-6 py-2 bg-amber-50 border-b border-amber-300 text-amber-900 flex items-center justify-between gap-3 text-xs">
@@ -498,7 +605,10 @@ export default function HrStandalonePage() {
               </nav>
             </aside>
 
-            <main className="flex-1 min-w-0 min-h-0 p-6 overflow-y-auto overflow-x-hidden print:overflow-visible">
+            <main
+              key={`${bootstrapData.user.id}:${desktopMenu}`}
+              className="flex-1 min-w-0 min-h-0 p-6 overflow-y-auto overflow-x-hidden print:overflow-visible"
+            >
               {renderDesktopContent(bootstrapData)}
             </main>
           </div>

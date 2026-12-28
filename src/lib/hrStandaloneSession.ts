@@ -16,6 +16,8 @@ export interface HrSessionPayload {
   departmentName: string;
   positionName: string;
   roleCode: HrRoleCode;
+  impersonatorUid?: number;
+  impersonatorName?: string;
   iat: number;
   exp: number;
 }
@@ -73,6 +75,12 @@ export async function signHrSessionToken(
     departmentName: String(data.departmentName || ""),
     positionName: String(data.positionName || ""),
     roleCode: (String(data.roleCode || "EMPLOYEE").toUpperCase() as HrRoleCode),
+    ...(data.impersonatorUid && Number(data.impersonatorUid) > 0
+      ? {
+          impersonatorUid: Number(data.impersonatorUid),
+          impersonatorName: String(data.impersonatorName || ""),
+        }
+      : {}),
     iat: now,
     exp: now + ttlSeconds,
   };

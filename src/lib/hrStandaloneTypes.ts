@@ -917,6 +917,8 @@ export interface HrBootstrapPayload {
   selectedDate: string;
   clientIp: string;
   user: HrSessionUser;
+  canSwitchAccount?: boolean;
+  impersonator?: { id: number; name: string } | null;
   myCard: HrEmployeeCard;
   todayAttendance: HrAttendanceRecord | null;
   myWeeklyMinutes: number;

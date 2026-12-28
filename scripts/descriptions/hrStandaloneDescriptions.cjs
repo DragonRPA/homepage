@@ -255,6 +255,13 @@ const HR_STANDALONE_DESCRIPTIONS = {
     description:
       "GET으로 dragonrpa_hr_session 쿠키 서명 및 hr_sa_employees 재직 상태를 검증하고 접속 공인IP와 사용자 세션을 반환하는 API 라우트",
   },
+  "src/app/api/hr/auth/switch/route.ts": {
+    layer: "L6_API_ROUTES",
+    menuId: "HR_AUTH",
+    counterpart: "src/app/hr/components/shared/HrAccountSwitchModal.tsx",
+    description:
+      "GET으로 전환 대상 재직 구성원 목록을 조회하고, POST로 총괄관리자·인사관리자의 테스트 계정 전환(SWITCH) 및 원래 계정 복귀(RESTORE)를 서명 쿠키(impersonatorUid)로 처리하는 API 라우트",
+  },
   "src/app/api/hr/bootstrap/route.ts": {
     layer: "L6_API_ROUTES",
     menuId: "HR_SHELL",
@@ -475,6 +482,13 @@ const HR_STANDALONE_DESCRIPTIONS = {
     counterpart: "src/app/api/hr/auth/change-password/route.ts",
     description:
       "PC와 모바일 공통으로 사용하는 임직원 비밀번호 변경 모달 컴포넌트",
+  },
+  "src/app/hr/components/shared/HrAccountSwitchModal.tsx": {
+    layer: "L2_UI_SHARED",
+    menuId: "HR_AUTH",
+    counterpart: "src/app/api/hr/auth/switch/route.ts",
+    description:
+      "PC·모바일 공용 테스트 계정 전환 모달. 총괄관리자·인사관리자가 회사·역할·검색으로 재직 구성원을 선택해 해당 계정으로 전환하거나 원래 계정으로 복귀할 수 있게 한다.",
   },
   "src/app/api/hr/leave-promotions/route.ts": {
     layer: "L6_API_ROUTES",

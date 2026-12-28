@@ -141,7 +141,11 @@ export default function HrStandalonePage() {
     }
 
     const handleResize = () => {
-      const mobileNow = window.innerWidth < 1024;
+      const vvWidth = window.visualViewport?.width || window.innerWidth;
+      const isTouchPhone =
+        window.matchMedia("(pointer: coarse)").matches &&
+        Math.min(window.screen.width, window.screen.height) <= 900;
+      const mobileNow = vvWidth < 1024 || isTouchPhone;
       setIsMobileViewport(mobileNow);
       if (mobileNow && modeParam !== "pc" && modeParam !== "desktop") {
         setSurfaceMode("MOBILE");
@@ -149,6 +153,7 @@ export default function HrStandalonePage() {
     };
     handleResize();
     window.addEventListener("resize", handleResize);
+    window.visualViewport?.addEventListener("resize", handleResize);
 
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("/hr-sw.js", { scope: "/hr" }).catch(() => {});
@@ -162,6 +167,7 @@ export default function HrStandalonePage() {
 
     return () => {
       window.removeEventListener("resize", handleResize);
+      window.visualViewport?.removeEventListener("resize", handleResize);
       window.removeEventListener("beforeinstallprompt", handleBeforeInstall);
     };
   }, []);

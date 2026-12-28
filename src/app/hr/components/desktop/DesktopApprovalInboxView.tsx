@@ -402,25 +402,56 @@ export function DesktopApprovalInboxView({
   };
 
   const handleExportExcel = () => {
-    const rows = filteredRequests.map((r) => ({
-      문서번호: r.id,
-      문서구분: r.category === "ATTENDANCE" ? "근태신청" : "일반기안",
-      신청유형: HR_REQUEST_TYPE_LABELS[r.requestType],
-      결재상태: HR_APPROVAL_STATUS_LABELS[r.status],
-      사번: r.employeeNo,
-      기안자: r.employeeName,
-      부서: r.departmentName,
-      직급: r.positionName,
-      제목: r.title,
-      시작일: r.startDate,
-      종료일: r.endDate,
-      연차차감일수: r.deductDays,
-      시간: r.hours,
-      사유: r.reason,
-      결재자: r.approverName || "-",
-      결재의견: r.approverComment || "-",
-    }));
-    exportHrRowsToXlsx(`전자결재목록_${data.yearMonth}`, "전자결재함", rows);
+    const rows = filteredRequests.map((r) => {
+      const steps = r.approvalSteps || [];
+      const stepSummary =
+        steps.length > 0
+          ? steps
+              .map(
+                (st) =>
+                  `${st.stepOrder}차 ${st.approverName}(${st.roleLabel}:${
+                    st.status === "APPROVED"
+                      ? "승인"
+                      : st.status === "REJECTED"
+                      ? "반려"
+                      : st.status === "PENDING"
+                      ? "대기"
+                      : "예정"
+                  })`
+              )
+              .join(" → ")
+          : "-";
+      return {
+        문서번호: r.id,
+        문서구분: r.category === "ATTENDANCE" ? "근태신청" : "일반기안",
+        신청유형: HR_REQUEST_TYPE_LABELS[r.requestType],
+        결재상태: HR_APPROVAL_STATUS_LABELS[r.status],
+        회사: r.companyName || "-",
+        사번: r.employeeNo,
+        기안자: r.employeeName,
+        부서: r.departmentName,
+        직급: r.positionName,
+        제목: r.title,
+        시작일: r.startDate,
+        종료일: r.endDate,
+        연차차감일수: r.deductDays,
+        시간: r.hours,
+        사유: r.reason,
+        결재선: r.approvalLineName || "-",
+        결재단계:
+          steps.length > 0
+            ? `${r.currentStep || 1}/${r.totalSteps || steps.length}단계`
+            : "-",
+        단계별결재내역: stepSummary,
+        결재자: r.approverName || "-",
+        결재의견: r.approverComment || "-",
+      };
+    });
+    const periodSuffix =
+      dateFromFilter || dateToFilter
+        ? `${dateFromFilter || "전체"}_${dateToFilter || "전체"}`
+        : data.yearMonth;
+    exportHrRowsToXlsx(`전자결재목록_${periodSuffix}`, "전자결재함", rows);
     onNotify("엑셀 파일이 생성되었습니다.");
   };
 

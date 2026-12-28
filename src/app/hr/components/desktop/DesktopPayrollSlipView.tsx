@@ -171,8 +171,12 @@ export function DesktopPayrollSlipView({
   };
 
   const handleExportExcel = () => {
+    const companyNameByEmpId = new Map(
+      data.directory.map((e) => [e.id, e.companyName || "-"])
+    );
     const rows = filteredPayrolls.map((r) => ({
       귀속연월: r.yearMonth,
+      회사: companyNameByEmpId.get(r.employeeId) || "-",
       사번: r.employeeNo,
       성명: r.employeeName,
       부서: r.departmentName,

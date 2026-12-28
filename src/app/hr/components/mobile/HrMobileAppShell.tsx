@@ -61,6 +61,25 @@ export function HrMobileAppShell({
   const [loggingOut, setLoggingOut] = useState(false);
   const [locationOpenNonce, setLocationOpenNonce] = useState(0);
   const [pwdBannerDismissed, setPwdBannerDismissed] = useState(false);
+  const [viewportWidth, setViewportWidth] = useState<number>(390);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const syncViewport = () => {
+      const vv = window.visualViewport;
+      const w = Math.round(vv?.width || window.innerWidth || 390);
+      setViewportWidth(w);
+    };
+    syncViewport();
+    window.addEventListener("resize", syncViewport);
+    window.visualViewport?.addEventListener("resize", syncViewport);
+    return () => {
+      window.removeEventListener("resize", syncViewport);
+      window.visualViewport?.removeEventListener("resize", syncViewport);
+    };
+  }, []);
+
+  const isCompactPhone = viewportWidth < 385;
   const isManagerOrAdmin =
     data.user.roleCode === "ADMIN" || data.user.roleCode === "MANAGER";
   const canViewMobileLocation =
@@ -122,25 +141,35 @@ export function HrMobileAppShell({
   };
 
   return (
-    <div className="flex-1 min-h-screen lg:min-h-full flex flex-col">
-      <header className="hr-no-print sticky top-0 z-30 border-b border-[var(--hr-line)] bg-[var(--hr-paper)]">
-        <div className="max-w-xl mx-auto px-3 h-11 flex items-center justify-between gap-2">
-          <span className="flex items-center gap-2 min-w-0 whitespace-nowrap">
-            <span className="text-sm font-bold text-[var(--hr-ink)] shrink-0">
+    <div className="flex-1 min-h-[100dvh] lg:min-h-full w-full max-w-full overflow-x-hidden flex flex-col">
+      <header className="hr-no-print hr-safe-top sticky top-0 z-30 w-full overflow-x-hidden border-b border-[var(--hr-line)] bg-[var(--hr-paper)]">
+        <div
+          className={`max-w-xl mx-auto h-11 flex items-center justify-between gap-1.5 min-w-0 ${
+            isCompactPhone ? "px-2" : "px-3"
+          }`}
+        >
+          <span className="flex items-center gap-1.5 min-w-0 whitespace-nowrap overflow-hidden">
+            <span
+              className={`font-bold text-[var(--hr-ink)] shrink-0 ${
+                isCompactPhone ? "text-[13px]" : "text-sm"
+              }`}
+            >
               인사·근태
             </span>
             <span className="text-xs text-[var(--hr-muted)] truncate">
               {data.user.name}
             </span>
           </span>
-          <div className="flex items-center gap-1 shrink-0">
+          <div className="flex items-center gap-0.5 shrink-0">
             {canInstallPwa && onInstallPwa ? (
               <button
                 type="button"
                 onClick={onInstallPwa}
-                className="h-9 px-2 text-xs whitespace-nowrap text-[var(--hr-accent)]"
+                className={`h-9 whitespace-nowrap text-[var(--hr-accent)] ${
+                  isCompactPhone ? "px-1 text-[11px]" : "px-2 text-xs"
+                }`}
               >
-                앱 설치
+                설치
               </button>
             ) : null}
             <button
@@ -148,7 +177,9 @@ export function HrMobileAppShell({
               aria-label="새로고침"
               disabled={refreshing}
               onClick={handleManualRefresh}
-              className="h-9 w-9 inline-flex items-center justify-center text-[var(--hr-ink)]"
+              className={`h-9 inline-flex items-center justify-center text-[var(--hr-ink)] ${
+                isCompactPhone ? "w-7" : "w-9"
+              }`}
             >
               <RefreshCw
                 className={`w-4 h-4 shrink-0 ${refreshing ? "animate-spin" : ""}`}
@@ -161,7 +192,9 @@ export function HrMobileAppShell({
                   setLocationOpenNonce((n) => n + 1);
                   onChangeTab("DOCS");
                 }}
-                className="h-9 px-2 text-xs whitespace-nowrap text-[var(--hr-accent)] font-bold"
+                className={`h-9 whitespace-nowrap text-[var(--hr-accent)] font-bold ${
+                  isCompactPhone ? "px-1 text-[11px]" : "px-2 text-xs"
+                }`}
               >
                 근무지
               </button>
@@ -170,16 +203,20 @@ export function HrMobileAppShell({
               <button
                 type="button"
                 onClick={onOpenChangePassword}
-                className="h-9 px-2 text-xs whitespace-nowrap text-[var(--hr-ink)]"
+                className={`h-9 whitespace-nowrap text-[var(--hr-ink)] ${
+                  isCompactPhone ? "px-1 text-[11px]" : "px-2 text-xs"
+                }`}
               >
-                비번변경
+                {isCompactPhone ? "비번" : "비번변경"}
               </button>
             ) : null}
             <button
               type="button"
               disabled={loggingOut}
               onClick={handleLogoutClick}
-              className="h-9 px-2 text-xs whitespace-nowrap text-[var(--hr-ink)]"
+              className={`h-9 whitespace-nowrap text-[var(--hr-ink)] ${
+                isCompactPhone ? "px-1 text-[11px]" : "px-2 text-xs"
+              }`}
             >
               로그아웃
             </button>
@@ -215,7 +252,11 @@ export function HrMobileAppShell({
         ) : null}
       </header>
 
-      <main className="flex-1 w-full max-w-xl mx-auto px-3 pt-3 pb-20 lg:pb-6">
+      <main
+        className={`flex-1 w-full max-w-xl mx-auto min-w-0 overflow-x-hidden pt-3 pb-[calc(4.75rem+env(safe-area-inset-bottom,0px))] lg:pb-6 ${
+          isCompactPhone ? "px-2.5" : "px-3"
+        }`}
+      >
         {activeTab === "PUNCH" ? (
           <MobilePunchTab
             data={data}
@@ -266,7 +307,7 @@ export function HrMobileAppShell({
 
       <nav
         aria-label="하단 메뉴"
-        className="hr-no-print fixed bottom-0 inset-x-0 lg:sticky lg:inset-x-auto lg:w-full z-30 border-t border-[var(--hr-line)] bg-[var(--hr-paper)]"
+        className="hr-no-print hr-safe-bottom fixed bottom-0 inset-x-0 lg:sticky lg:inset-x-auto lg:w-full z-30 border-t border-[var(--hr-line)] bg-[var(--hr-paper)]"
       >
         <div
           className="max-w-xl mx-auto grid"

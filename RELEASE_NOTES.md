@@ -1,5 +1,17 @@
 # Release Notes
 
+## [v0.7.7.Build.13] - 2026-12-28 13:22
+
+### 📱 `/hr` 모바일 기종 무관 능동 적응 레이아웃 적용 및 엑셀 내보내기 3개 메뉴 누락 컬럼 보완
+- **모바일 기종·화면 크기 무관 능동 적응 레이아웃 (`hr-theme.css`, `HrMobileAppShell.tsx`, `page.tsx`)**:
+  - `window.visualViewport` 실시간 감지로 385px 미만 소형·큰글꼴 단말에서 상단 헤더 여백·버튼 표기 자동 압축 및 `overflow-x-hidden`·`100dvh`·`text-size-adjust: 100%` 적용
+  - 모바일 입력창(`input`/`select`/`textarea`) `font-size: 16px` 고정으로 iOS Safari 터치 자동 확대(zoom-in) 원천 차단
+  - 상·하단 `env(safe-area-inset-top/bottom)` 패딩 적용 및 터치 모바일 단말 감지 보완
+- **엑셀 내보내기 3개 메뉴 누락 컬럼 보완 (`DesktopApprovalInboxView.tsx`, `DesktopOrgDirectoryView.tsx`, `DesktopPayrollSlipView.tsx`)**:
+  - `전자결재함`: `회사`, `결재선`, `결재단계`, `단계별결재내역` 컬럼 추가 및 기간 필터 연동 파일명 반영
+  - `전사 구성원 디렉토리`: `회사`, `재직상태`, `권한그룹`, `배정근무지` 컬럼 추가
+  - `급여관리`: `회사` 컬럼 추가
+
 ## [v0.7.7.Build.12] - 2026-12-28 11:50
 
 ### 🗂️ `/hr` 전자결재함 권한별 조회 스코프·기간필터·미결재 기본값 적용 및 좌측 주메뉴 포괄명칭 개편

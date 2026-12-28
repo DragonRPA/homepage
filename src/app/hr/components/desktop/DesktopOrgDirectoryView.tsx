@@ -768,11 +768,18 @@ export function DesktopOrgDirectoryView({
 
   const handleExportDirectoryExcel = () => {
     const rows = filteredDirectory.map((e) => ({
+      회사: e.companyName || "-",
       성명: e.name,
       사번: e.employeeNo,
       부서: e.departmentName,
       직급: e.positionName,
       직책: e.dutyName,
+      재직상태: HR_EMPLOYMENT_STATUS_LABELS[e.employmentStatus],
+      권한그룹: e.permissionGroupName || "-",
+      배정근무지:
+        (e.workLocationNames || []).join(", ") ||
+        e.workLocationName ||
+        "근무지 없음",
       금일근태: e.todayStatus,
       근무스케줄: e.scheduleName,
       휴대전화: e.phone || "-",

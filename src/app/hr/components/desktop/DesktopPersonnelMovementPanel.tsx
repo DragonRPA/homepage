@@ -2,11 +2,11 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  ArrowRight,
   ArrowUpCircle,
   Building2,
   CheckCircle2,
   Download,
+  Plus,
   Search,
   Trash2,
   X,
@@ -377,31 +377,6 @@ export function DesktopPersonnelMovementPanel({
     );
   };
 
-  // 승진 대상자를 우측 부서전보로 복사 (승진+전보 동시 발생 시 승진 먼저 -> 전보 연계)
-  const copyPromoTargetsToTransfer = (targetEmpIds: number[]) => {
-    const validIds = Array.from(new Set(targetEmpIds.filter((id) => id > 0)));
-    if (validIds.length === 0) {
-      onError("부서전보로 복사할 승진 대상자가 없습니다.");
-      return;
-    }
-    const defaultCompId = data.companies[0]?.id ?? 0;
-    const nextRows: TransferDraftRow[] = validIds.map((empId) => {
-      const emp = empById.get(empId);
-      const compId = emp?.companyId ?? defaultCompId;
-      const depts = deptsByCompanyId.get(compId) ?? [];
-      return {
-        key: makeRowKey("tr"),
-        employeeId: empId,
-        newCompanyId: compId,
-        newDepartmentId: depts[0]?.id ?? 0,
-        note: "승진 연계 부서전보",
-      };
-    });
-    setTransferDate(promoDate);
-    setTransferRows(nextRows);
-    onNotify(`${validIds.length}명을 우측 부서전보 대상자로 복사했습니다.`);
-  };
-
   const handleSubmitPromotion = async () => {
     if (!isManagerOrAdmin) {
       onError("승진 처리는 인사담당자 또는 관리자 권한이 필요합니다.");
@@ -570,8 +545,8 @@ export function DesktopPersonnelMovementPanel({
                 onClick={() => openEmployeePicker("PROMO", "MULTI")}
                 className="hr-btn hr-btn-primary hr-btn-sm whitespace-nowrap"
               >
-                <Search className="w-3.5 h-3.5" />
-                <span>대상자 조회</span>
+                <Plus className="w-3.5 h-3.5" />
+                <span>대상자 추가</span>
               </button>
             </div>
           </div>
@@ -679,17 +654,12 @@ export function DesktopPersonnelMovementPanel({
           <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--hr-border)]">
             <button
               type="button"
-              disabled={
-                !isManagerOrAdmin ||
-                promoRows.every((r) => r.employeeId === 0)
-              }
-              onClick={() =>
-                copyPromoTargetsToTransfer(promoRows.map((r) => r.employeeId))
-              }
+              disabled={!isManagerOrAdmin}
+              onClick={() => openEmployeePicker("PROMO", "MULTI")}
               className="hr-btn hr-btn-sm whitespace-nowrap"
             >
-              <span>전보 대상자로 복사</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <Plus className="w-3.5 h-3.5" />
+              <span>대상자 추가</span>
             </button>
 
             <button
@@ -734,8 +704,8 @@ export function DesktopPersonnelMovementPanel({
                 onClick={() => openEmployeePicker("TRANSFER", "MULTI")}
                 className="hr-btn hr-btn-primary hr-btn-sm whitespace-nowrap"
               >
-                <Search className="w-3.5 h-3.5" />
-                <span>대상자 조회</span>
+                <Plus className="w-3.5 h-3.5" />
+                <span>대상자 추가</span>
               </button>
             </div>
           </div>
@@ -864,9 +834,15 @@ export function DesktopPersonnelMovementPanel({
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--hr-border)]">
-            <span className="text-[11px] text-[var(--hr-ink-muted)]">
-              승진·전보 동시 발생 시 좌측 승진 확정 후 우측 전보 처리
-            </span>
+            <button
+              type="button"
+              disabled={!isManagerOrAdmin}
+              onClick={() => openEmployeePicker("TRANSFER", "MULTI")}
+              className="hr-btn hr-btn-sm whitespace-nowrap"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>대상자 추가</span>
+            </button>
 
             <button
               type="button"

@@ -114,14 +114,14 @@ export const HR_PERMISSION_MENU_ITEMS: Array<{
   surface: "PC" | "MOBILE";
   label: string;
 }> = [
-  { key: "NOTICE_BOARD_ROOM", surface: "PC", label: "공지·게시판·사내규정" },
-  { key: "ORG_DIRECTORY", surface: "PC", label: "조직·구성원" },
-  { key: "SCHEDULE_LOCATION", surface: "PC", label: "근무 일정·근무지" },
-  { key: "ATTENDANCE_LEDGER", surface: "PC", label: "근태 현황" },
-  { key: "APPROVAL_INBOX", surface: "PC", label: "결재함" },
-  { key: "CONTRACT_CERT", surface: "PC", label: "계약·증명서" },
-  { key: "PAYROLL_SLIP", surface: "PC", label: "급여" },
-  { key: "REGULATION", surface: "PC", label: "규정관리" },
+  { key: "NOTICE_BOARD_ROOM", surface: "PC", label: "사내소통·규정" },
+  { key: "ORG_DIRECTORY", surface: "PC", label: "조직·인사관리" },
+  { key: "SCHEDULE_LOCATION", surface: "PC", label: "근무기준·근무지" },
+  { key: "ATTENDANCE_LEDGER", surface: "PC", label: "근태·연차관리" },
+  { key: "APPROVAL_INBOX", surface: "PC", label: "전자결재관리" },
+  { key: "CONTRACT_CERT", surface: "PC", label: "계약·제증명" },
+  { key: "PAYROLL_SLIP", surface: "PC", label: "급여관리" },
+  { key: "REGULATION", surface: "PC", label: "규정개정관리" },
   { key: "PERMISSION_ADMIN", surface: "PC", label: "권한관리" },
   { key: "MOBILE_PUNCH", surface: "MOBILE", label: "모바일 출퇴근" },
   { key: "MOBILE_REQUEST", surface: "MOBILE", label: "모바일 근태신청" },
@@ -287,14 +287,14 @@ export const HR_DESKTOP_MENUS: Array<{
   group: string;
   label: string;
 }> = [
-  { key: "NOTICE_BOARD_ROOM", group: "사내소통", label: "공지·게시판·사내규정" },
-  { key: "ORG_DIRECTORY", group: "조직관리", label: "조직·구성원" },
-  { key: "SCHEDULE_LOCATION", group: "근태관리", label: "근무 일정·근무지" },
-  { key: "ATTENDANCE_LEDGER", group: "근태관리", label: "근태 현황" },
-  { key: "APPROVAL_INBOX", group: "전자결재", label: "결재함" },
-  { key: "CONTRACT_CERT", group: "계약·증명", label: "계약·증명서" },
-  { key: "PAYROLL_SLIP", group: "급여관리", label: "급여" },
-  { key: "REGULATION", group: "규정", label: "규정관리" },
+  { key: "NOTICE_BOARD_ROOM", group: "사내소통", label: "사내소통·규정" },
+  { key: "ORG_DIRECTORY", group: "조직관리", label: "조직·인사관리" },
+  { key: "SCHEDULE_LOCATION", group: "근태관리", label: "근무기준·근무지" },
+  { key: "ATTENDANCE_LEDGER", group: "근태관리", label: "근태·연차관리" },
+  { key: "APPROVAL_INBOX", group: "전자결재", label: "전자결재관리" },
+  { key: "CONTRACT_CERT", group: "계약·증명", label: "계약·제증명" },
+  { key: "PAYROLL_SLIP", group: "급여관리", label: "급여관리" },
+  { key: "REGULATION", group: "규정", label: "규정개정관리" },
   { key: "PERMISSION_ADMIN", group: "시스템", label: "권한관리" },
 ];
 
@@ -648,6 +648,8 @@ export interface HrApprovalRequest {
   employeeId: number;
   employeeNo: string;
   employeeName: string;
+  companyId?: number | null;
+  companyName?: string;
   departmentName: string;
   positionName: string;
   category: HrRequestCategory;

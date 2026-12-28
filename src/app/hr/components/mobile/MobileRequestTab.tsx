@@ -153,7 +153,7 @@ export function MobileRequestTab({
     [availableLines, selectedLineId]
   );
 
-  const [statusFilter, setStatusFilter] = useState<"ALL" | HrApprovalStatus>("ALL");
+  const [statusFilter, setStatusFilter] = useState<"ALL" | HrApprovalStatus>("PENDING");
   const [busyId, setBusyId] = useState<number | null>(null);
   const [commentById, setCommentById] = useState<Record<number, string>>({});
 

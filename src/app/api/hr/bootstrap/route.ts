@@ -280,6 +280,41 @@ export async function GET(req: Request) {
     const isManagerOrAdmin = meRole === "ADMIN" || meRole === "MANAGER";
     const meBreakMinutes = Number(meRaw.schedule_break_minutes || 60);
 
+    // 전자결재함 권한별 조회 스코프:
+    // 1) 총괄관리자(ADMIN/SYS_ADMIN) · 인사관리자(HR_MANAGER/인사 직책): 본사 및 자회사 전체
+    // 2) 부서장(조직 결재자 또는 일반 MANAGER): 본인 조직(부서) + 본인 상신 + 본인 결재 지정 건
+    // 3) 기안자(일반 임직원): 본인 상신(+ 타부서 특정인 결재 지정 건)
+    const myPermGroupRow =
+      meRaw.permission_group_id !== null && meRaw.permission_group_id !== undefined
+        ? permGroupRes.rows.find(
+            (g) => Number(g.id) === Number(meRaw.permission_group_id)
+          )
+        : null;
+    const myPermGroupCode = String(myPermGroupRow?.code || "").toUpperCase();
+    const myDutyName = String(meRaw.duty_name || "");
+    const isAllCompanyApprovalsReader =
+      meRole === "ADMIN" ||
+      myPermGroupCode === "SYS_ADMIN" ||
+      myPermGroupCode === "HR_MANAGER" ||
+      myDutyName.includes("인사");
+
+    const ledDeptIds = deptRes.rows
+      .filter(
+        (d) =>
+          d.leader_employee_id !== null && Number(d.leader_employee_id) === meId
+      )
+      .map((d) => Number(d.id));
+    if (
+      meRole === "MANAGER" &&
+      meRaw.department_id !== null &&
+      meRaw.department_id !== undefined
+    ) {
+      const myDeptId = Number(meRaw.department_id);
+      if (!ledDeptIds.includes(myDeptId)) ledDeptIds.push(myDeptId);
+    }
+    const isDeptLeaderForApprovals =
+      !isAllCompanyApprovalsReader && ledDeptIds.length > 0;
+
     const [
       myWeekAttRes,
       attLogsRes,
@@ -334,30 +369,56 @@ export async function GET(req: Request) {
              ORDER BY a.work_date DESC, a.clock_in_at DESC NULLS LAST, a.id DESC`,
             [`${yearMonth}%`, selectedDate, meId]
           ),
-      isManagerOrAdmin
+      isAllCompanyApprovalsReader
         ? pool.query(
             `SELECT
                r.*,
                e.employee_no,
                e.name AS employee_name,
+               e.company_id,
+               COALESCE(c.name, '') AS company_name,
                e.position_name,
                COALESCE(d.name, '미배정') AS department_name
              FROM hr_sa_requests r
              JOIN hr_sa_employees e ON e.id = r.employee_id
+             LEFT JOIN hr_sa_companies c ON c.id = e.company_id
              LEFT JOIN hr_sa_departments d ON d.id = e.department_id
              ORDER BY CASE WHEN r.status = 'PENDING' THEN 0 ELSE 1 END, r.created_at DESC, r.id DESC`
+          )
+        : isDeptLeaderForApprovals
+        ? pool.query(
+            `SELECT
+               r.*,
+               e.employee_no,
+               e.name AS employee_name,
+               e.company_id,
+               COALESCE(c.name, '') AS company_name,
+               e.position_name,
+               COALESCE(d.name, '미배정') AS department_name
+             FROM hr_sa_requests r
+             JOIN hr_sa_employees e ON e.id = r.employee_id
+             LEFT JOIN hr_sa_companies c ON c.id = e.company_id
+             LEFT JOIN hr_sa_departments d ON d.id = e.department_id
+             WHERE e.department_id = ANY($1::int[])
+                OR r.employee_id = $2::int
+                OR r.approver_id = $2::int
+             ORDER BY CASE WHEN r.status = 'PENDING' THEN 0 ELSE 1 END, r.created_at DESC, r.id DESC`,
+            [ledDeptIds, meId]
           )
         : pool.query(
             `SELECT
                r.*,
                e.employee_no,
                e.name AS employee_name,
+               e.company_id,
+               COALESCE(c.name, '') AS company_name,
                e.position_name,
                COALESCE(d.name, '미배정') AS department_name
              FROM hr_sa_requests r
              JOIN hr_sa_employees e ON e.id = r.employee_id
+             LEFT JOIN hr_sa_companies c ON c.id = e.company_id
              LEFT JOIN hr_sa_departments d ON d.id = e.department_id
-             WHERE r.employee_id = $1 OR r.approver_id = $1
+             WHERE r.employee_id = $1::int OR r.approver_id = $1::int
              ORDER BY CASE WHEN r.status = 'PENDING' THEN 0 ELSE 1 END, r.created_at DESC, r.id DESC`,
             [meId]
           ),
@@ -1068,6 +1129,11 @@ export async function GET(req: Request) {
       employeeId: Number(r.employee_id),
       employeeNo: String(r.employee_no || ""),
       employeeName: String(r.employee_name || ""),
+      companyId:
+        r.company_id !== null && r.company_id !== undefined
+          ? Number(r.company_id)
+          : null,
+      companyName: String(r.company_name || ""),
       departmentName: String(r.department_name || "미배정"),
       positionName: String(r.position_name || ""),
       category: String(r.category || "ATTENDANCE") as HrRequestCategory,

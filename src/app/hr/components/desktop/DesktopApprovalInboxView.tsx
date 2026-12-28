@@ -9,6 +9,7 @@ import {
 } from "@/lib/hrStandaloneDomain";
 import {
   HR_APPROVAL_STATUS_LABELS,
+  HR_COMPANY_TYPE_LABELS,
   HR_REQUEST_TYPE_LABELS,
   type HrApprovalLineTemplate,
   type HrApprovalRequest,
@@ -34,6 +35,11 @@ export function DesktopApprovalInboxView({
 }: HrDesktopViewProps) {
   const isApprover =
     data.user.roleCode === "ADMIN" || data.user.roleCode === "MANAGER";
+  const isAllCompanyReader =
+    data.user.roleCode === "ADMIN" ||
+    String(data.myCard.permissionGroupName || "").includes("인사") ||
+    String(data.myCard.permissionGroupName || "").includes("총괄") ||
+    String(data.myCard.dutyName || "").includes("인사");
 
   const [inboxSubTab, setInboxSubTab] = useState<
     "APPROVAL" | "LINES" | "APPROVERS"
@@ -67,8 +73,12 @@ export function DesktopApprovalInboxView({
     [availableLines, selectedLineId]
   );
 
+  const [companyFilter, setCompanyFilter] = useState<string>("ALL");
   const [categoryFilter, setCategoryFilter] = useState<"ALL" | HrRequestCategory>("ALL");
-  const [statusFilter, setStatusFilter] = useState<"ALL" | HrApprovalStatus>("ALL");
+  const [statusFilter, setStatusFilter] = useState<"ALL" | HrApprovalStatus>("PENDING");
+  const [includeApproved, setIncludeApproved] = useState<boolean>(false);
+  const [dateFromFilter, setDateFromFilter] = useState<string>("");
+  const [dateToFilter, setDateToFilter] = useState<string>("");
   const [keyword, setKeyword] = useState("");
   const [selectedId, setSelectedId] = useState<number | null>(
     data.requests[0]?.id ?? null
@@ -133,19 +143,48 @@ export function DesktopApprovalInboxView({
   const filteredRequests = useMemo(() => {
     const kw = keyword.trim().toLowerCase();
     return data.requests.filter((r) => {
+      if (
+        isAllCompanyReader &&
+        companyFilter !== "ALL" &&
+        String(r.companyId || "") !== companyFilter
+      ) {
+        return false;
+      }
       if (categoryFilter !== "ALL" && r.category !== categoryFilter) {
         return false;
       }
-      if (statusFilter !== "ALL" && r.status !== statusFilter) {
+      if (statusFilter === "PENDING") {
+        if (includeApproved) {
+          if (r.status !== "PENDING" && r.status !== "APPROVED") return false;
+        } else {
+          if (r.status !== "PENDING") return false;
+        }
+      } else if (statusFilter !== "ALL" && r.status !== statusFilter) {
+        return false;
+      }
+      if (dateFromFilter && r.endDate < dateFromFilter) {
+        return false;
+      }
+      if (dateToFilter && r.startDate > dateToFilter) {
         return false;
       }
       if (kw) {
-        const hay = `${r.title} ${r.employeeName} ${r.departmentName} ${r.reason}`.toLowerCase();
+        const hay = `${r.title} ${r.employeeName} ${r.companyName || ""} ${r.departmentName} ${r.reason}`.toLowerCase();
         if (!hay.includes(kw)) return false;
       }
       return true;
     });
-  }, [data.requests, categoryFilter, statusFilter, keyword]);
+  }, [
+    data.requests,
+    isAllCompanyReader,
+    companyFilter,
+    categoryFilter,
+    statusFilter,
+    includeApproved,
+    dateFromFilter,
+    dateToFilter,
+    keyword,
+  ]);
 
   const selectedRequest: HrApprovalRequest | null = useMemo(() => {
     if (filteredRequests.length === 0) return null;
@@ -464,13 +503,49 @@ export function DesktopApprovalInboxView({
       {/* 1. 좌상단 Scope 필터 + 2. 우상단 입력·내보내기 버튼 */}
       <div className="hr-panel p-3 flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-wrap items-end gap-2.5">
+          {isAllCompanyReader ? (
+            <HrField label="회사">
+              <select
+                value={companyFilter}
+                onChange={(e) => setCompanyFilter(e.target.value)}
+                className="hr-select w-40"
+              >
+                <option value="ALL">전체 ({data.companies.length}개사)</option>
+                {data.companies.map((c) => (
+                  <option key={c.id} value={String(c.id)}>
+                    [{HR_COMPANY_TYPE_LABELS[c.companyType]}] {c.name}
+                  </option>
+                ))}
+              </select>
+            </HrField>
+          ) : null}
+
+          <HrField label="기간 시작일">
+            <input
+              type="date"
+              value={dateFromFilter}
+              onChange={(e) => setDateFromFilter(e.target.value)}
+              className="hr-input w-36"
+            />
+          </HrField>
+
+          <HrField label="기간 종료일">
+            <input
+              type="date"
+              value={dateToFilter}
+              min={dateFromFilter || undefined}
+              onChange={(e) => setDateToFilter(e.target.value)}
+              className="hr-input w-36"
+            />
+          </HrField>
+
           <HrField label="문서구분">
             <select
               value={categoryFilter}
               onChange={(e) =>
                 setCategoryFilter(e.target.value as "ALL" | HrRequestCategory)
               }
-              className="hr-select w-36"
+              className="hr-select w-28"
             >
               <option value="ALL">전체</option>
               <option value="ATTENDANCE">근태신청</option>
@@ -481,26 +556,55 @@ export function DesktopApprovalInboxView({
           <HrField label="결재상태">
             <select
               value={statusFilter}
-              onChange={(e) =>
-                setStatusFilter(e.target.value as "ALL" | HrApprovalStatus)
-              }
+              onChange={(e) => {
+                const next = e.target.value as "ALL" | HrApprovalStatus;
+                setStatusFilter(next);
+                if (next !== "PENDING") {
+                  setIncludeApproved(false);
+                }
+              }}
               className="hr-select w-32"
             >
-              <option value="ALL">전체</option>
-              <option value="PENDING">대기</option>
+              <option value="PENDING">미결재 (대기)</option>
               <option value="APPROVED">승인</option>
               <option value="REJECTED">반려</option>
+              <option value="ALL">전체</option>
             </select>
           </HrField>
+
+          {statusFilter === "PENDING" ? (
+            <label className="h-9 px-2.5 rounded border border-[var(--hr-border-strong)] bg-[var(--hr-bg-panel)] inline-flex items-center gap-1.5 text-xs font-medium cursor-pointer whitespace-nowrap">
+              <input
+                type="checkbox"
+                checked={includeApproved}
+                onChange={(e) => setIncludeApproved(e.target.checked)}
+              />
+              <span>승인 포함</span>
+            </label>
+          ) : null}
 
           <HrField label="검색어">
             <input
               type="text"
               value={keyword}
               onChange={(e) => setKeyword(e.target.value)}
-              className="hr-input w-48"
+              placeholder="기안자·부서·제목"
+              className="hr-input w-40"
             />
           </HrField>
+
+          {dateFromFilter || dateToFilter ? (
+            <button
+              type="button"
+              onClick={() => {
+                setDateFromFilter("");
+                setDateToFilter("");
+              }}
+              className="hr-btn h-9 whitespace-nowrap"
+            >
+              기간 초기화
+            </button>
+          ) : null}
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -533,6 +637,7 @@ export function DesktopApprovalInboxView({
                 <th>선택</th>
                 <th>결재상태</th>
                 <th>신청유형</th>
+                {isAllCompanyReader ? <th>회사</th> : null}
                 <th>기안자</th>
                 <th>부서</th>
                 <th>신청기간</th>
@@ -543,7 +648,10 @@ export function DesktopApprovalInboxView({
             <tbody>
               {filteredRequests.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="text-center text-[var(--hr-ink-muted)]">
+                  <td
+                    colSpan={isAllCompanyReader ? 9 : 8}
+                    className="text-center text-[var(--hr-ink-muted)]"
+                  >
                     내용 없음
                   </td>
                 </tr>
@@ -581,6 +689,9 @@ export function DesktopApprovalInboxView({
                       <td className="font-bold">
                         {HR_REQUEST_TYPE_LABELS[req.requestType]}
                       </td>
+                      {isAllCompanyReader ? (
+                        <td>{req.companyName || "-"}</td>
+                      ) : null}
                       <td className="font-bold">{req.employeeName}</td>
                       <td>{req.departmentName}</td>
                       <td className="font-mono">

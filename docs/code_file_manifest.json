@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0.0",
   "targetRoute": "https://www.dragonrpa.co.kr/erp",
-  "specFingerprint": "feaa0123fbecf99d",
+  "specFingerprint": "dcb00b60c14fa0bf",
   "summary": {
     "totalErpFiles": 395,
-    "totalLines": 228563,
-    "totalKB": 11869.6,
+    "totalLines": 228616,
+    "totalKB": 11871.3,
     "godFileCount": 5,
     "largeStaticDataCount": 3,
     "highCouplingHubCount": 34,
@@ -33,8 +33,8 @@
       "key": "L3_UI_TABS",
       "label": "메뉴 탭 화면 계층",
       "fileCount": 57,
-      "totalLines": 50494,
-      "totalKB": 2038.2
+      "totalLines": 50510,
+      "totalKB": 2038.4
     },
     {
       "key": "L4_UI_SUBMODULES",
@@ -54,8 +54,8 @@
       "key": "L6_API_ROUTES",
       "label": "백엔드 API 라우트 및 집계 엔진 계층",
       "fileCount": 100,
-      "totalLines": 72971,
-      "totalKB": 5465.3
+      "totalLines": 73008,
+      "totalKB": 5466.8
     },
     {
       "key": "L7_LINKED_ROUTES",
@@ -3207,9 +3207,9 @@
     },
     {
       "path": "src/app/api/hr/organization/route.ts",
-      "lines": 1281,
-      "sizeBytes": 43902,
-      "sizeKB": 42.9,
+      "lines": 1318,
+      "sizeBytes": 45418,
+      "sizeKB": 44.4,
       "layer": "L6_API_ROUTES",
       "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
       "menuId": "HR_ORG_DIRECTORY",
@@ -8440,9 +8440,9 @@
     },
     {
       "path": "src/app/hr/components/desktop/DesktopDepartmentApproverPanel.tsx",
-      "lines": 465,
-      "sizeBytes": 17312,
-      "sizeKB": 16.9,
+      "lines": 481,
+      "sizeBytes": 17512,
+      "sizeKB": 17.1,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
       "menuId": "HR_ORG_DIRECTORY",

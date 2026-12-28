@@ -46,21 +46,36 @@ export function DesktopDepartmentApproverPanel({
     [activeEmployees]
   );
 
+  const sortedCompanies = useMemo(
+    () =>
+      [...data.companies].sort((a, b) => a.name.localeCompare(b.name, "ko")),
+    [data.companies]
+  );
+
   const filteredDepartments = useMemo(() => {
     const q = keyword.trim().toLowerCase();
-    return data.departments.filter((dept) => {
-      if (companyFilter !== "ALL" && String(dept.companyId || "") !== companyFilter) {
-        return false;
-      }
-      const hasApprover = dept.leaderEmployeeId !== null;
-      if (statusFilter === "ASSIGNED" && !hasApprover) return false;
-      if (statusFilter === "UNASSIGNED" && hasApprover) return false;
-      if (q) {
-        const hay = `${dept.companyName} ${dept.name} ${dept.code} ${dept.leaderName}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
+    return data.departments
+      .filter((dept) => {
+        if (companyFilter !== "ALL" && String(dept.companyId || "") !== companyFilter) {
+          return false;
+        }
+        const hasApprover = dept.leaderEmployeeId !== null;
+        if (statusFilter === "ASSIGNED" && !hasApprover) return false;
+        if (statusFilter === "UNASSIGNED" && hasApprover) return false;
+        if (q) {
+          const hay = `${dept.companyName} ${dept.name} ${dept.code} ${dept.leaderName}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      })
+      .sort((a, b) => {
+        const compCmp = (a.companyName || "").localeCompare(
+          b.companyName || "",
+          "ko"
+        );
+        if (compCmp !== 0) return compCmp;
+        return (a.name || "").localeCompare(b.name || "", "ko");
+      });
   }, [data.departments, companyFilter, statusFilter, keyword]);
 
   const audit = useMemo(() => {
@@ -106,19 +121,19 @@ export function DesktopDepartmentApproverPanel({
 
   const totalDirtyCount = dirtyItems.length + dirtyModeItems.length;
 
-  const getSortedCandidates = (deptId: number, companyId: number | null) => {
-    return [...activeEmployees].sort((a, b) => {
-      const aSameDept = a.departmentId === deptId ? 0 : 1;
-      const bSameDept = b.departmentId === deptId ? 0 : 1;
-      if (aSameDept !== bSameDept) return aSameDept - bSameDept;
-      const aSameComp = a.companyId === companyId ? 0 : 1;
-      const bSameComp = b.companyId === companyId ? 0 : 1;
-      if (aSameComp !== bSameComp) return aSameComp - bSameComp;
-      const aRank = a.roleCode === "ADMIN" ? 0 : a.roleCode === "MANAGER" ? 1 : 2;
-      const bRank = b.roleCode === "ADMIN" ? 0 : b.roleCode === "MANAGER" ? 1 : 2;
-      if (aRank !== bRank) return aRank - bRank;
-      return a.name.localeCompare(b.name, "ko");
-    });
+  const getDepartmentMembers = (deptId: number, companyId: number | null) => {
+    return activeEmployees
+      .filter(
+        (e) =>
+          e.departmentId === deptId &&
+          (companyId === null || e.companyId === companyId)
+      )
+      .sort((a, b) => {
+        const aRank = a.roleCode === "ADMIN" ? 0 : a.roleCode === "MANAGER" ? 1 : 2;
+        const bRank = b.roleCode === "ADMIN" ? 0 : b.roleCode === "MANAGER" ? 1 : 2;
+        if (aRank !== bRank) return aRank - bRank;
+        return a.name.localeCompare(b.name, "ko");
+      });
   };
 
   const handleSaveSingle = async (
@@ -245,8 +260,8 @@ export function DesktopDepartmentApproverPanel({
               onChange={(e) => setCompanyFilter(e.target.value)}
               className="hr-select w-44"
             >
-              <option value="ALL">전체 ({data.companies.length}개사)</option>
-              {data.companies.map((c) => (
+              <option value="ALL">전체 ({sortedCompanies.length}개사)</option>
+              {sortedCompanies.map((c) => (
                 <option key={c.id} value={String(c.id)}>
                   [{HR_COMPANY_TYPE_LABELS[c.companyType]}] {c.name}
                 </option>
@@ -335,7 +350,7 @@ export function DesktopDepartmentApproverPanel({
                 const currentEmp = currentApproverId
                   ? empById.get(currentApproverId)
                   : null;
-                const candidates = getSortedCandidates(dept.id, dept.companyId);
+                const candidates = getDepartmentMembers(dept.id, dept.companyId);
 
                 return (
                   <tr
@@ -377,7 +392,7 @@ export function DesktopDepartmentApproverPanel({
                             [dept.id]: nextMode,
                           }));
                         }}
-                        className="hr-select !h-7 text-xs w-40"
+                        className="hr-select !h-8 text-xs w-40"
                       >
                         <option value="STANDARD">
                           {HR_DEPT_ATTENDANCE_MODE_LABELS.STANDARD}
@@ -415,15 +430,16 @@ export function DesktopDepartmentApproverPanel({
                             [dept.id]: v > 0 ? v : null,
                           }));
                         }}
-                        className="hr-select !h-7 text-xs w-72"
+                        className="hr-select !h-8 text-xs w-64"
                       >
-                        <option value={0}>미지정 (결재자 해제)</option>
+                        <option value={0}>
+                          {candidates.length === 0
+                            ? "소속 직원 없음"
+                            : "미지정 (결재자 해제)"}
+                        </option>
                         {candidates.map((emp) => (
                           <option key={emp.id} value={emp.id}>
-                            {emp.departmentId === dept.id ? "[소속] " : ""}
-                            {emp.name} ({emp.positionName || "-"} ·{" "}
-                            {emp.companyName ? `${emp.companyName} ` : ""}
-                            {emp.departmentName})
+                            {emp.name} ({emp.positionName || "-"} · {emp.employeeNo})
                           </option>
                         ))}
                       </select>

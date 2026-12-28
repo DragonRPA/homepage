@@ -1147,14 +1147,37 @@ export async function POST(req: Request) {
 
         for (const item of validItems) {
           if (item.approverEmployeeId !== null) {
-            const empRes = await client.query<{ id: number; role_code: string }>(
-              `SELECT id, role_code
-               FROM hr_sa_employees
-               WHERE id = $1::int AND employment_status <> 'RESIGNED'
-               LIMIT 1`,
-              [item.approverEmployeeId]
-            );
+            const [deptRes, empRes] = await Promise.all([
+              client.query<{ id: number; company_id: number | null; name: string }>(
+                `SELECT id, company_id, name FROM hr_sa_departments WHERE id = $1::int LIMIT 1`,
+                [item.departmentId]
+              ),
+              client.query<{
+                id: number;
+                name: string;
+                company_id: number | null;
+                department_id: number | null;
+                role_code: string;
+              }>(
+                `SELECT id, name, company_id, department_id, role_code
+                 FROM hr_sa_employees
+                 WHERE id = $1::int AND employment_status <> 'RESIGNED'
+                 LIMIT 1`,
+                [item.approverEmployeeId]
+              ),
+            ]);
+            const dept = deptRes.rows[0];
             const emp = empRes.rows[0];
+            if (!dept) {
+              await client.query("ROLLBACK");
+              return NextResponse.json(
+                {
+                  success: false,
+                  error: `대상 조직을 찾을 수 없습니다. (부서 ID #${item.departmentId})`,
+                },
+                { status: 404 }
+              );
+            }
             if (!emp) {
               await client.query("ROLLBACK");
               return NextResponse.json(
@@ -1163,6 +1186,20 @@ export async function POST(req: Request) {
                   error: `지정한 결재권자를 찾을 수 없습니다. (직원 ID #${item.approverEmployeeId})`,
                 },
                 { status: 404 }
+              );
+            }
+            if (
+              Number(emp.department_id || 0) !== Number(dept.id) ||
+              (dept.company_id !== null &&
+                Number(emp.company_id || 0) !== Number(dept.company_id))
+            ) {
+              await client.query("ROLLBACK");
+              return NextResponse.json(
+                {
+                  success: false,
+                  error: `'${dept.name}' 결재권자는 해당 회사·부서 소속 직원 중에서만 지정할 수 있습니다. (${emp.name})`,
+                },
+                { status: 400 }
               );
             }
             // 일반 구성원이 조직 결재자로 지정되면 결재승인자(MANAGER) 권한 자동 부여

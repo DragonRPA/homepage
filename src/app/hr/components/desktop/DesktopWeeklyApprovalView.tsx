@@ -53,7 +53,6 @@ function addDaysYmd(ymd: string, deltaDays: number): string {
 }
 
 export function DesktopWeeklyApprovalView({
-  onRefresh,
   onError,
   onNotify,
 }: HrDesktopViewProps) {
@@ -190,7 +189,6 @@ export function DesktopWeeklyApprovalView({
         `${row.employeeName} 주간 근태가 '${HR_APPROVAL_STATUS_LABELS[decision]}' 처리되었습니다.`
       );
       await loadData(weekStart);
-      await onRefresh();
     } catch (err) {
       onError(err instanceof Error ? err.message : "주간 근태 승인 처리에 실패했습니다.");
     } finally {
@@ -225,7 +223,6 @@ export function DesktopWeeklyApprovalView({
       );
       onNotify(`${res.updatedCount}명의 주간 근태가 일괄 승인되었습니다.`);
       await loadData(weekStart);
-      await onRefresh();
     } catch (err) {
       onError(err instanceof Error ? err.message : "일괄 승인에 실패했습니다.");
     } finally {
@@ -457,18 +454,23 @@ export function DesktopWeeklyApprovalView({
                     {row.dailyLogs.map((d) => (
                       <td
                         key={d.workDate}
-                        className={`text-center font-mono text-[11px] ${
+                        className={`text-center font-mono text-[11px] !py-1.5 !px-1.5 ${
                           d.isWeekend ? "bg-[var(--hr-bg-subtle)]" : ""
                         }`}
                       >
                         {d.worked ? (
-                          <div className="flex flex-col items-center leading-tight">
-                            <span className="font-bold text-[var(--hr-ink)]">
-                              {d.clockInHm}~{d.clockOutHm}
+                          <div className="flex flex-col items-center gap-0.5 leading-tight">
+                            <span className="font-bold text-[var(--hr-accent)]">
+                              출 {d.clockInHm}
                             </span>
-                            <span className="text-[10px] text-[var(--hr-ink-muted)]">
-                              {formatMinutesAsHoursText(d.workMinutes)}
+                            <span className="font-semibold text-[var(--hr-ink)]">
+                              {d.clockOutHm !== "-" ? `퇴 ${d.clockOutHm}` : "미퇴근"}
                             </span>
+                            {d.workMinutes > 0 ? (
+                              <span className="text-[10px] text-[var(--hr-ink-muted)]">
+                                ({formatMinutesAsHoursText(d.workMinutes)})
+                              </span>
+                            ) : null}
                           </div>
                         ) : (
                           <span className="text-[var(--hr-ink-muted)]">휴무</span>

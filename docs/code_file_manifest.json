@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0.0",
   "targetRoute": "https://www.dragonrpa.co.kr/erp",
-  "specFingerprint": "dcb00b60c14fa0bf",
+  "specFingerprint": "7066279eabd13301",
   "summary": {
     "totalErpFiles": 395,
-    "totalLines": 228616,
-    "totalKB": 11871.3,
+    "totalLines": 228666,
+    "totalKB": 11873.5,
     "godFileCount": 5,
     "largeStaticDataCount": 3,
     "highCouplingHubCount": 34,
@@ -33,8 +33,8 @@
       "key": "L3_UI_TABS",
       "label": "메뉴 탭 화면 계층",
       "fileCount": 57,
-      "totalLines": 50510,
-      "totalKB": 2038.4
+      "totalLines": 50512,
+      "totalKB": 2038.6
     },
     {
       "key": "L4_UI_SUBMODULES",
@@ -54,8 +54,8 @@
       "key": "L6_API_ROUTES",
       "label": "백엔드 API 라우트 및 집계 엔진 계층",
       "fileCount": 100,
-      "totalLines": 73008,
-      "totalKB": 5466.8
+      "totalLines": 73055,
+      "totalKB": 5468.4
     },
     {
       "key": "L7_LINKED_ROUTES",
@@ -68,8 +68,8 @@
       "key": "L8_DOMAIN_LIBS",
       "label": "공통 도메인·보안·연동 라이브러리 계층",
       "fileCount": 68,
-      "totalLines": 26083,
-      "totalKB": 930.1
+      "totalLines": 26084,
+      "totalKB": 930.3
     },
     {
       "key": "L9_DB_RPA_SCRIPTS",
@@ -3500,9 +3500,9 @@
     },
     {
       "path": "src/app/api/hr/weekly-approvals/route.ts",
-      "lines": 341,
-      "sizeBytes": 11097,
-      "sizeKB": 10.8,
+      "lines": 388,
+      "sizeBytes": 12790,
+      "sizeKB": 12.5,
       "layer": "L6_API_ROUTES",
       "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
       "menuId": "HR_ATTENDANCE_LEDGER",
@@ -3513,7 +3513,6 @@
         "POST"
       ],
       "internalImports": [
-        "src/lib/hrStandaloneSchema.ts",
         "src/lib/hrStandaloneSession.ts",
         "src/lib/hrStandaloneTypes.ts",
         "src/lib/hrWeeklyApprovalService.ts",
@@ -8798,9 +8797,9 @@
     },
     {
       "path": "src/app/hr/components/desktop/DesktopWeeklyApprovalView.tsx",
-      "lines": 553,
-      "sizeBytes": 20329,
-      "sizeKB": 19.9,
+      "lines": 555,
+      "sizeBytes": 20588,
+      "sizeKB": 20.1,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
       "menuId": "HR_ATTENDANCE_LEDGER",
@@ -11807,10 +11806,9 @@
         "src/app/api/hr/rooms/route.ts",
         "src/app/api/hr/schedules/route.ts",
         "src/app/api/hr/settings/route.ts",
-        "src/app/api/hr/webauthn/route.ts",
-        "src/app/api/hr/weekly-approvals/route.ts"
+        "src/app/api/hr/webauthn/route.ts"
       ],
-      "fanIn": 22,
+      "fanIn": 21,
       "apiEndpointsCalled": [],
       "dbTables": [
         "hr_sa_approval_line_templates",
@@ -12102,9 +12100,9 @@
     },
     {
       "path": "src/lib/hrWeeklyApprovalService.ts",
-      "lines": 413,
-      "sizeBytes": 13243,
-      "sizeKB": 12.9,
+      "lines": 414,
+      "sizeBytes": 13491,
+      "sizeKB": 13.2,
       "layer": "L8_DOMAIN_LIBS",
       "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
       "menuId": "HR_ATTENDANCE_LEDGER",

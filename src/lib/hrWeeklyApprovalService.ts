@@ -258,42 +258,35 @@ export async function buildWeeklyApprovalRows(
     return { weekStart, weekEnd, rows: [] };
   }
 
-  const empRes = await pool.query<{
-    id: number;
-    employee_no: string;
-    name: string;
-    company_id: number | null;
-    company_name: string;
-    department_id: number | null;
-    department_name: string;
-    position_name: string;
-    duty_name: string;
-  }>(
-    `SELECT e.id,
-            e.employee_no,
-            e.name,
-            e.company_id,
-            COALESCE(c.name, '') AS company_name,
-            e.department_id,
-            COALESCE(d.name, '') AS department_name,
-            COALESCE(e.position_name, '') AS position_name,
-            COALESCE(e.duty_name, '') AS duty_name
-     FROM hr_sa_employees e
-     LEFT JOIN hr_sa_companies c ON c.id = e.company_id
-     LEFT JOIN hr_sa_departments d ON d.id = e.department_id
-     WHERE e.employment_status <> 'RESIGNED'
-       AND e.department_id = ANY($1::int[])
-     ORDER BY c.sort_order ASC NULLS LAST, d.sort_order ASC NULLS LAST, e.name ASC`,
-    [departmentIds]
-  );
-
-  if (empRes.rows.length === 0) {
-    return { weekStart, weekEnd, rows: [] };
-  }
-
-  const empIds = empRes.rows.map((e) => Number(e.id));
-
-  const [logsRes, approvalsRes] = await Promise.all([
+  const [empRes, logsRes, approvalsRes] = await Promise.all([
+    pool.query<{
+      id: number;
+      employee_no: string;
+      name: string;
+      company_id: number | null;
+      company_name: string;
+      department_id: number | null;
+      department_name: string;
+      position_name: string;
+      duty_name: string;
+    }>(
+      `SELECT e.id,
+              e.employee_no,
+              e.name,
+              e.company_id,
+              COALESCE(c.name, '') AS company_name,
+              e.department_id,
+              COALESCE(d.name, '') AS department_name,
+              COALESCE(e.position_name, '') AS position_name,
+              COALESCE(e.duty_name, '') AS duty_name
+       FROM hr_sa_employees e
+       LEFT JOIN hr_sa_companies c ON c.id = e.company_id
+       LEFT JOIN hr_sa_departments d ON d.id = e.department_id
+       WHERE e.employment_status <> 'RESIGNED'
+         AND e.department_id = ANY($1::int[])
+       ORDER BY c.name ASC NULLS LAST, d.name ASC NULLS LAST, e.name ASC`,
+      [departmentIds]
+    ),
     pool.query<{
       employee_id: number;
       work_date: string;
@@ -304,19 +297,21 @@ export async function buildWeeklyApprovalRows(
       is_holiday_work: boolean;
       verify_status: string;
     }>(
-      `SELECT employee_id,
-              work_date,
-              clock_in_at,
-              clock_out_at,
-              early_leave_at,
-              COALESCE(work_minutes, 0) AS work_minutes,
-              COALESCE(is_holiday_work, FALSE) AS is_holiday_work,
-              COALESCE(verify_status, 'VERIFIED') AS verify_status
-       FROM hr_sa_attendance_logs
-       WHERE employee_id = ANY($1::int[])
-         AND work_date >= $2::text
-         AND work_date <= $3::text`,
-      [empIds, weekStart, weekEnd]
+      `SELECT l.employee_id,
+              l.work_date,
+              l.clock_in_at,
+              l.clock_out_at,
+              l.early_leave_at,
+              COALESCE(l.work_minutes, 0) AS work_minutes,
+              COALESCE(l.is_holiday_work, FALSE) AS is_holiday_work,
+              COALESCE(l.verify_status, 'VERIFIED') AS verify_status
+       FROM hr_sa_attendance_logs l
+       INNER JOIN hr_sa_employees e ON e.id = l.employee_id
+       WHERE e.employment_status <> 'RESIGNED'
+         AND e.department_id = ANY($1::int[])
+         AND l.work_date >= $2::text
+         AND l.work_date <= $3::text`,
+      [departmentIds, weekStart, weekEnd]
     ),
     pool.query<{
       id: number;
@@ -326,13 +321,19 @@ export async function buildWeeklyApprovalRows(
       approved_at: string | null;
       note: string;
     }>(
-      `SELECT id, employee_id, status, approved_by_name, approved_at, note
-       FROM hr_sa_weekly_approvals
-       WHERE employee_id = ANY($1::int[])
-         AND week_start = $2::text`,
-      [empIds, weekStart]
+      `SELECT a.id, a.employee_id, a.status, a.approved_by_name, a.approved_at, a.note
+       FROM hr_sa_weekly_approvals a
+       INNER JOIN hr_sa_employees e ON e.id = a.employee_id
+       WHERE e.employment_status <> 'RESIGNED'
+         AND e.department_id = ANY($1::int[])
+         AND a.week_start = $2::text`,
+      [departmentIds, weekStart]
     ),
   ]);
+
+  if (empRes.rows.length === 0) {
+    return { weekStart, weekEnd, rows: [] };
+  }
 
   const logMap = new Map<string, (typeof logsRes.rows)[number]>();
   for (const log of logsRes.rows) {

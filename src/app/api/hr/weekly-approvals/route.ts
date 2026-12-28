@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { ensureHrStandaloneSchema } from "@/lib/hrStandaloneSchema";
 import { getErpPool } from "@/lib/supabaseErp";
 import { getHrSessionFromRequest } from "@/lib/hrStandaloneSession";
 import {
@@ -16,6 +15,38 @@ const VALID_DECISIONS = new Set<HrApprovalStatus>([
   "APPROVED",
   "REJECTED",
 ]);
+
+async function ensureWeeklyApprovalTableOnly(
+  pool: ReturnType<typeof getErpPool>
+): Promise<void> {
+  await pool.query(`
+    ALTER TABLE hr_sa_departments ADD COLUMN IF NOT EXISTS attendance_mode VARCHAR(30) NOT NULL DEFAULT 'STANDARD';
+    CREATE TABLE IF NOT EXISTS hr_sa_weekly_approvals (
+      id SERIAL PRIMARY KEY,
+      employee_id INTEGER NOT NULL REFERENCES hr_sa_employees(id) ON DELETE CASCADE,
+      department_id INTEGER REFERENCES hr_sa_departments(id) ON DELETE SET NULL,
+      week_start VARCHAR(10) NOT NULL,
+      week_end VARCHAR(10) NOT NULL,
+      work_days INTEGER NOT NULL DEFAULT 0,
+      holiday_work_days INTEGER NOT NULL DEFAULT 0,
+      total_work_minutes INTEGER NOT NULL DEFAULT 0,
+      substitute_earned_days NUMERIC(4,1) NOT NULL DEFAULT 0,
+      status VARCHAR(20) NOT NULL DEFAULT 'PENDING',
+      approved_by INTEGER REFERENCES hr_sa_employees(id) ON DELETE SET NULL,
+      approved_by_name VARCHAR(80) NOT NULL DEFAULT '',
+      approved_at TIMESTAMPTZ,
+      note TEXT NOT NULL DEFAULT '',
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      UNIQUE(employee_id, week_start)
+    );
+  `);
+}
+
+function isMissingSchemaError(err: unknown): boolean {
+  const code = (err as { code?: string })?.code;
+  return code === "42P01" || code === "42703";
+}
 
 async function loadWeeklyApprovalActor(
   pool: ReturnType<typeof getErpPool>,
@@ -54,7 +85,7 @@ async function loadWeeklyApprovalActor(
        LEFT JOIN hr_sa_companies c ON c.id = d.company_id
        LEFT JOIN hr_sa_employees l ON l.id = d.leader_employee_id
        WHERE COALESCE(d.attendance_mode, 'STANDARD') = 'WEEKLY_APPROVAL'
-       ORDER BY c.sort_order ASC NULLS LAST, d.sort_order ASC, d.id ASC`
+       ORDER BY c.name ASC NULLS LAST, d.name ASC, d.id ASC`
     ),
   ]);
 
@@ -89,8 +120,6 @@ async function loadWeeklyApprovalActor(
 
 export async function GET(req: Request) {
   try {
-    await ensureHrStandaloneSchema();
-
     const session = await getHrSessionFromRequest(req);
     if (!session) {
       return NextResponse.json(
@@ -100,7 +129,17 @@ export async function GET(req: Request) {
     }
 
     const pool = getErpPool();
-    const actor = await loadWeeklyApprovalActor(pool, Number(session.uid));
+    let actor;
+    try {
+      actor = await loadWeeklyApprovalActor(pool, Number(session.uid));
+    } catch (err) {
+      if (isMissingSchemaError(err)) {
+        await ensureWeeklyApprovalTableOnly(pool);
+        actor = await loadWeeklyApprovalActor(pool, Number(session.uid));
+      } else {
+        throw err;
+      }
+    }
     if (!actor) {
       return NextResponse.json(
         { success: false, error: "유효하지 않은 사용자 계정입니다." },
@@ -172,8 +211,6 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   try {
-    await ensureHrStandaloneSchema();
-
     const session = await getHrSessionFromRequest(req);
     if (!session) {
       return NextResponse.json(
@@ -183,7 +220,17 @@ export async function POST(req: Request) {
     }
 
     const pool = getErpPool();
-    const actor = await loadWeeklyApprovalActor(pool, Number(session.uid));
+    let actor;
+    try {
+      actor = await loadWeeklyApprovalActor(pool, Number(session.uid));
+    } catch (err) {
+      if (isMissingSchemaError(err)) {
+        await ensureWeeklyApprovalTableOnly(pool);
+        actor = await loadWeeklyApprovalActor(pool, Number(session.uid));
+      } else {
+        throw err;
+      }
+    }
     if (!actor) {
       return NextResponse.json(
         { success: false, error: "유효하지 않은 사용자 계정입니다." },

@@ -780,16 +780,16 @@ const filteredRequests = useMemo(() => {
                   {HR_REQUEST_TYPE_LABELS[opt]}
                 </option>
               ))}
-              {data.substituteLeaveStatus?.isWeeklyApprovalDept ? (
-                <option
-                  value="SUBSTITUTE_LEAVE"
-                  disabled={!data.substituteLeaveStatus.eligible}
-                >
-                  {data.substituteLeaveStatus.eligible
-                    ? `대체휴무 (가용 ${data.substituteLeaveStatus.availableDays}일)`
-                    : `대체휴무 (선택 불가 · 지난 1주 ${data.substituteLeaveStatus.lastWeekWorkDays}일)`}
-                </option>
-              ) : null}
+              <option
+                value="SUBSTITUTE_LEAVE"
+                disabled={!data.substituteLeaveStatus?.eligible}
+              >
+                {!data.substituteLeaveStatus?.isWeeklyApprovalDept
+                  ? "대체휴무 (불가 · 주간승인 조직 전용)"
+                  : data.substituteLeaveStatus.eligible
+                  ? `대체휴무 (가능 · 가용 ${data.substituteLeaveStatus.availableDays}일)`
+                  : `대체휴무 (불가 · 지난 1주 ${data.substituteLeaveStatus.lastWeekWorkDays}일)`}
+              </option>
             </select>
           </HrField>
 
@@ -807,25 +807,51 @@ const filteredRequests = useMemo(() => {
           </HrField>
         </div>
 
-        {data.substituteLeaveStatus?.isWeeklyApprovalDept ? (
-          <div className="px-2.5 py-1.5 rounded border border-[var(--hr-border)] bg-[var(--hr-bg-subtle)] text-[11px] flex flex-col gap-0.5">
-            <div>
-              지난 1주({data.substituteLeaveStatus.lastWeekStart}~
-              {data.substituteLeaveStatus.lastWeekEnd}) 근로일{" "}
-              <strong>{data.substituteLeaveStatus.lastWeekWorkDays}일</strong> · 대체휴무 가용{" "}
-              <strong>{data.substituteLeaveStatus.availableDays}일</strong>
+        {data.substituteLeaveStatus ? (
+          <div className="px-2.5 py-2 rounded border border-[var(--hr-border)] bg-[var(--hr-bg-subtle)] text-[11px] flex flex-col gap-1">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 font-bold text-[var(--hr-ink)]">
+                <span>대체휴무 가능여부 판단</span>
+                <HrBadge
+                  label={
+                    data.substituteLeaveStatus.eligible ? "신청 가능" : "신청 불가"
+                  }
+                  tone={data.substituteLeaveStatus.eligible ? "accent" : "alert"}
+                />
+              </div>
+              <span className="text-[10px] text-[var(--hr-ink-muted)]">
+                {data.substituteLeaveStatus.isWeeklyApprovalDept
+                  ? "주간 팀장 승인"
+                  : "통상 근태 확정"}
+              </span>
             </div>
-            <div
-              className={
-                data.substituteLeaveStatus.eligible
-                  ? "font-bold text-[var(--hr-accent)]"
-                  : "text-[var(--hr-ink-muted)]"
-              }
-            >
-              {data.substituteLeaveStatus.eligible
-                ? "대체휴무 신청 가능 (결재 필요)"
-                : data.substituteLeaveStatus.ineligibleReason}
-            </div>
+            {data.substituteLeaveStatus.isWeeklyApprovalDept ? (
+              <>
+                <div>
+                  지난 1주({data.substituteLeaveStatus.lastWeekStart}~
+                  {data.substituteLeaveStatus.lastWeekEnd}) 근로일{" "}
+                  <strong>{data.substituteLeaveStatus.lastWeekWorkDays}일</strong> · 발생{" "}
+                  <strong>{data.substituteLeaveStatus.earnedDays}일</strong> · 사용/대기{" "}
+                  <strong>{data.substituteLeaveStatus.usedOrPendingDays}일</strong> · 가용{" "}
+                  <strong>{data.substituteLeaveStatus.availableDays}일</strong>
+                </div>
+                <div
+                  className={
+                    data.substituteLeaveStatus.eligible
+                      ? "font-bold text-[var(--hr-accent)]"
+                      : "font-semibold text-[var(--hr-danger)]"
+                  }
+                >
+                  {data.substituteLeaveStatus.eligible
+                    ? "5일 초과 충족 · 결재 상신 가능"
+                    : data.substituteLeaveStatus.ineligibleReason}
+                </div>
+              </>
+            ) : (
+              <div className="text-[var(--hr-ink-muted)]">
+                {data.substituteLeaveStatus.ineligibleReason}
+              </div>
+            )}
           </div>
         ) : null}
 

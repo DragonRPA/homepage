@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0.0",
   "targetRoute": "https://www.dragonrpa.co.kr/erp",
-  "specFingerprint": "e9f21198dd1f4682",
+  "specFingerprint": "31cbe340133946c6",
   "summary": {
     "totalErpFiles": 395,
-    "totalLines": 228763,
-    "totalKB": 11877.2,
+    "totalLines": 228816,
+    "totalKB": 11880.1,
     "godFileCount": 5,
     "largeStaticDataCount": 3,
     "highCouplingHubCount": 34,
@@ -33,15 +33,15 @@
       "key": "L3_UI_TABS",
       "label": "메뉴 탭 화면 계층",
       "fileCount": 57,
-      "totalLines": 50534,
-      "totalKB": 2039.9
+      "totalLines": 50561,
+      "totalKB": 2041.5
     },
     {
       "key": "L4_UI_SUBMODULES",
       "label": "도메인 하위 패널·모달·타입 계층",
       "fileCount": 111,
-      "totalLines": 59691,
-      "totalKB": 2641.1
+      "totalLines": 59717,
+      "totalKB": 2642.4
     },
     {
       "key": "L5_STATIC_DATA",
@@ -8263,9 +8263,9 @@
     },
     {
       "path": "src/app/hr/components/desktop/DesktopApprovalInboxView.tsx",
-      "lines": 1145,
-      "sizeBytes": 44300,
-      "sizeKB": 43.3,
+      "lines": 1172,
+      "sizeBytes": 46010,
+      "sizeKB": 44.9,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
       "menuId": "HR_APPROVAL_INBOX",
@@ -9101,9 +9101,9 @@
     },
     {
       "path": "src/app/hr/components/mobile/MobileRequestTab.tsx",
-      "lines": 1166,
-      "sizeBytes": 45877,
-      "sizeKB": 44.8,
+      "lines": 1192,
+      "sizeBytes": 47203,
+      "sizeKB": 46.1,
       "layer": "L4_UI_SUBMODULES",
       "layerLabel": "도메인 하위 패널·모달·타입 계층",
       "menuId": "HR_MOBILE_PWA",

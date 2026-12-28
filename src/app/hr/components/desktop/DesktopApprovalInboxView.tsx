@@ -868,16 +868,16 @@ export function DesktopApprovalInboxView({
                       <option value="ANNUAL">연차</option>
                       <option value="HALF_AM">오전반차</option>
                       <option value="HALF_PM">오후반차</option>
-                      {data.substituteLeaveStatus?.isWeeklyApprovalDept ? (
-                        <option
-                          value="SUBSTITUTE_LEAVE"
-                          disabled={!data.substituteLeaveStatus.eligible}
-                        >
-                          {data.substituteLeaveStatus.eligible
-                            ? `대체휴무 (가용 ${data.substituteLeaveStatus.availableDays}일)`
-                            : `대체휴무 (선택 불가 · 지난 1주 ${data.substituteLeaveStatus.lastWeekWorkDays}일 근무)`}
-                        </option>
-                      ) : null}
+                      <option
+                        value="SUBSTITUTE_LEAVE"
+                        disabled={!data.substituteLeaveStatus?.eligible}
+                      >
+                        {!data.substituteLeaveStatus?.isWeeklyApprovalDept
+                          ? "대체휴무 (불가 · 주간승인 조직 전용)"
+                          : data.substituteLeaveStatus.eligible
+                          ? `대체휴무 (가능 · 가용 ${data.substituteLeaveStatus.availableDays}일)`
+                          : `대체휴무 (불가 · 지난 1주 ${data.substituteLeaveStatus.lastWeekWorkDays}일 근무)`}
+                      </option>
                       <option value="EARLY_LEAVE_REQ">조퇴신청</option>
                       <option value="FIELD_WORK">외근</option>
                       <option value="REMOTE_WORK">재택근무</option>
@@ -888,26 +888,53 @@ export function DesktopApprovalInboxView({
                   )}
                 </select>
               </HrField>
-              {newCategory === "ATTENDANCE" &&
-              data.substituteLeaveStatus?.isWeeklyApprovalDept ? (
-                <div className="col-span-2 px-2.5 py-1.5 rounded border border-[var(--hr-border)] bg-[var(--hr-bg-subtle)] text-[11px] flex flex-wrap items-center justify-between gap-2">
-                  <span>
-                    지난 1주({data.substituteLeaveStatus.lastWeekStart}~
-                    {data.substituteLeaveStatus.lastWeekEnd}) 근로일{" "}
-                    <strong>{data.substituteLeaveStatus.lastWeekWorkDays}일</strong> · 대체휴무 가용{" "}
-                    <strong>{data.substituteLeaveStatus.availableDays}일</strong>
-                  </span>
-                  <span
-                    className={
-                      data.substituteLeaveStatus.eligible
-                        ? "font-bold text-[var(--hr-accent)]"
-                        : "text-[var(--hr-ink-muted)]"
-                    }
-                  >
-                    {data.substituteLeaveStatus.eligible
-                      ? "대체휴무 신청 가능 (결재 필요)"
-                      : data.substituteLeaveStatus.ineligibleReason}
-                  </span>
+              {newCategory === "ATTENDANCE" && data.substituteLeaveStatus ? (
+                <div className="col-span-2 px-3 py-2 rounded border border-[var(--hr-border)] bg-[var(--hr-bg-subtle)] text-xs flex flex-col gap-1">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5 font-bold text-[var(--hr-ink)]">
+                      <span>대체휴무 가능여부 판단</span>
+                      <HrBadge
+                        label={
+                          data.substituteLeaveStatus.eligible ? "신청 가능" : "신청 불가"
+                        }
+                        tone={
+                          data.substituteLeaveStatus.eligible ? "accent" : "alert"
+                        }
+                      />
+                    </div>
+                    <span className="text-[11px] text-[var(--hr-ink-muted)]">
+                      {data.substituteLeaveStatus.isWeeklyApprovalDept
+                        ? `주간 팀장 승인 조직 (${data.substituteLeaveStatus.departmentName || "-"})`
+                        : `통상 근태 확정 조직 (${data.substituteLeaveStatus.departmentName || "-"})`}
+                    </span>
+                  </div>
+                  {data.substituteLeaveStatus.isWeeklyApprovalDept ? (
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                      <span>
+                        지난 1주({data.substituteLeaveStatus.lastWeekStart}~
+                        {data.substituteLeaveStatus.lastWeekEnd}) 근로일{" "}
+                        <strong>{data.substituteLeaveStatus.lastWeekWorkDays}일</strong>{" "}
+                        · 발생 <strong>{data.substituteLeaveStatus.earnedDays}일</strong> · 사용/대기{" "}
+                        <strong>{data.substituteLeaveStatus.usedOrPendingDays}일</strong> · 가용{" "}
+                        <strong>{data.substituteLeaveStatus.availableDays}일</strong>
+                      </span>
+                      <span
+                        className={
+                          data.substituteLeaveStatus.eligible
+                            ? "font-bold text-[var(--hr-accent)]"
+                            : "text-[var(--hr-danger)] font-semibold"
+                        }
+                      >
+                        {data.substituteLeaveStatus.eligible
+                          ? "5일 초과 충족 · 결재 상신 가능"
+                          : data.substituteLeaveStatus.ineligibleReason}
+                      </span>
+                    </div>
+                  ) : (
+                    <div className="text-[11px] text-[var(--hr-ink-muted)]">
+                      {data.substituteLeaveStatus.ineligibleReason}
+                    </div>
+                  )}
                 </div>
               ) : null}
 

@@ -41,6 +41,8 @@ interface LeaveSummaryRow {
   usedDays: number;
   pendingDays: number;
   remainingDays: number;
+  familyEventDays: number;
+  substituteUsedDays: number;
   usageCount: number;
   lastUsedDate: string;
   lastResetAt: string | null;
@@ -58,6 +60,7 @@ interface LeaveUsageRow {
   startDate: string;
   endDate: string;
   deductDays: number;
+  days?: number;
   status: HrApprovalStatus;
   reason: string;
   approverName: string;
@@ -234,11 +237,15 @@ export function DesktopLeaveHistoryPanel({
     let used = 0;
     let pending = 0;
     let remaining = 0;
+    let familyEvent = 0;
+    let substituteUsed = 0;
     for (const s of filteredSummaries) {
       granted += s.grantedDays;
       used += s.usedDays;
       pending += s.pendingDays;
       remaining += s.remainingDays;
+      familyEvent += s.familyEventDays || 0;
+      substituteUsed += s.substituteUsedDays || 0;
     }
     return {
       count: filteredSummaries.length,
@@ -246,6 +253,8 @@ export function DesktopLeaveHistoryPanel({
       used: Math.round(used * 10) / 10,
       pending: Math.round(pending * 10) / 10,
       remaining: Math.round(remaining * 10) / 10,
+      familyEvent: Math.round(familyEvent * 10) / 10,
+      substituteUsed: Math.round(substituteUsed * 10) / 10,
     };
   }, [filteredSummaries]);
 
@@ -393,9 +402,11 @@ export function DesktopLeaveHistoryPanel({
       직급: s.positionName || "-",
       입사일: s.hireDate || "-",
       부여연차: s.grantedDays,
-      사용연차: s.usedDays,
+      총사용연차: s.usedDays,
       결재대기: s.pendingDays,
       잔여연차: s.remainingDays,
+      경조휴가: s.familyEventDays || 0,
+      대체휴무사용일수: s.substituteUsedDays || 0,
       사용건수: s.usageCount,
       최근사용일: s.lastUsedDate || "-",
     }));
@@ -535,22 +546,24 @@ export function DesktopLeaveHistoryPanel({
                 <th>부서</th>
                 <th>입사일</th>
                 <th className="text-right">부여</th>
-                <th className="text-right">사용</th>
+                <th className="text-right">총 사용연차</th>
                 <th className="text-right">대기</th>
                 <th className="text-right">잔여</th>
+                <th className="text-right">경조휴가</th>
+                <th className="text-right">대체휴무</th>
                 <th className="text-right">건수</th>
               </tr>
             </thead>
             <tbody>
               {loading && filteredSummaries.length === 0 ? (
                 <tr>
-                  <td colSpan={11} className="text-center text-[var(--hr-ink-muted)]">
+                  <td colSpan={13} className="text-center text-[var(--hr-ink-muted)]">
                     불러오는 중
                   </td>
                 </tr>
               ) : filteredSummaries.length === 0 ? (
                 <tr>
-                  <td colSpan={11} className="text-center text-[var(--hr-ink-muted)]">
+                  <td colSpan={13} className="text-center text-[var(--hr-ink-muted)]">
                     내용 없음
                   </td>
                 </tr>
@@ -599,12 +612,18 @@ export function DesktopLeaveHistoryPanel({
                         {emp.hireDate || "-"}
                       </td>
                       <td className="text-right font-mono">{emp.grantedDays}일</td>
-                      <td className="text-right font-mono">{emp.usedDays}일</td>
+                      <td className="text-right font-mono font-bold">{emp.usedDays}일</td>
                       <td className="text-right font-mono text-[var(--hr-ink-muted)]">
                         {emp.pendingDays > 0 ? `${emp.pendingDays}일` : "-"}
                       </td>
                       <td className="text-right font-mono font-bold text-[var(--hr-accent)]">
                         {emp.remainingDays}일
+                      </td>
+                      <td className="text-right font-mono">
+                        {emp.familyEventDays > 0 ? `${emp.familyEventDays}일` : "-"}
+                      </td>
+                      <td className="text-right font-mono">
+                        {emp.substituteUsedDays > 0 ? `${emp.substituteUsedDays}일` : "-"}
                       </td>
                       <td className="text-right font-mono">{emp.usageCount}건</td>
                     </tr>
@@ -657,30 +676,42 @@ export function DesktopLeaveHistoryPanel({
                 ) : null}
               </div>
 
-              {/* 4지표 요약 */}
-              <div className="grid grid-cols-4 gap-2">
+              {/* 6지표 요약 */}
+              <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
                 <div className="px-2.5 py-2 rounded border border-[var(--hr-border)] bg-[var(--hr-bg-subtle)]">
-                  <div className="text-[11px] text-[var(--hr-ink-muted)]">부여</div>
+                  <div className="text-[11px] text-[var(--hr-ink-muted)] whitespace-nowrap">부여</div>
                   <div className="text-sm font-bold font-mono">
                     {selectedSummary.grantedDays}일
                   </div>
                 </div>
                 <div className="px-2.5 py-2 rounded border border-[var(--hr-border)] bg-[var(--hr-bg-subtle)]">
-                  <div className="text-[11px] text-[var(--hr-ink-muted)]">사용</div>
+                  <div className="text-[11px] text-[var(--hr-ink-muted)] whitespace-nowrap">총 사용연차</div>
                   <div className="text-sm font-bold font-mono">
                     {selectedSummary.usedDays}일
                   </div>
                 </div>
                 <div className="px-2.5 py-2 rounded border border-[var(--hr-border)] bg-[var(--hr-bg-subtle)]">
-                  <div className="text-[11px] text-[var(--hr-ink-muted)]">대기</div>
+                  <div className="text-[11px] text-[var(--hr-ink-muted)] whitespace-nowrap">대기</div>
                   <div className="text-sm font-bold font-mono">
                     {selectedSummary.pendingDays}일
                   </div>
                 </div>
                 <div className="px-2.5 py-2 rounded border border-[var(--hr-accent)] bg-[var(--hr-accent-soft)]">
-                  <div className="text-[11px] text-[var(--hr-accent)]">잔여</div>
+                  <div className="text-[11px] text-[var(--hr-accent)] whitespace-nowrap">잔여</div>
                   <div className="text-sm font-bold font-mono text-[var(--hr-accent)]">
                     {selectedSummary.remainingDays}일
+                  </div>
+                </div>
+                <div className="px-2.5 py-2 rounded border border-[var(--hr-border)] bg-[var(--hr-bg-subtle)]">
+                  <div className="text-[11px] text-[var(--hr-ink-muted)] whitespace-nowrap">경조휴가</div>
+                  <div className="text-sm font-bold font-mono">
+                    {selectedSummary.familyEventDays || 0}일
+                  </div>
+                </div>
+                <div className="px-2.5 py-2 rounded border border-[var(--hr-border)] bg-[var(--hr-bg-subtle)]">
+                  <div className="text-[11px] text-[var(--hr-ink-muted)] whitespace-nowrap">대체휴무</div>
+                  <div className="text-sm font-bold font-mono">
+                    {selectedSummary.substituteUsedDays || 0}일
                   </div>
                 </div>
               </div>
@@ -774,7 +805,7 @@ export function DesktopLeaveHistoryPanel({
                                 : `${u.startDate}~${u.endDate}`}
                             </td>
                             <td className="text-right font-mono font-bold">
-                              {u.deductDays}일
+                              {u.days ?? u.deductDays}일
                             </td>
                             <td className="max-w-[180px] truncate" title={`${u.reason}${u.approverComment ? ` (${u.approverComment})` : ""}`}>
                               {u.reason}
@@ -846,10 +877,11 @@ export function DesktopLeaveHistoryPanel({
 
       {/* 4. 최하단 대차대조 감사 바 */}
       <div className="hr-audit-bar">
-        <div className="flex items-center gap-2 whitespace-nowrap">
+        <div className="flex flex-wrap items-center gap-2 whitespace-nowrap">
           <span>
             {targetYear}년 대상 {auditTotals.count}명 | 총 부여 {auditTotals.granted}일 =
-            총 사용 {auditTotals.used}일 + 총 잔여 {auditTotals.remaining}일
+            총 사용연차 {auditTotals.used}일 + 총 잔여 {auditTotals.remaining}일 |
+            경조휴가 {auditTotals.familyEvent}일 · 대체휴무 사용 {auditTotals.substituteUsed}일
           </span>
           {auditTotals.pending > 0 ? (
             <HrBadge label={`결재대기 ${auditTotals.pending}일`} tone="alert" />

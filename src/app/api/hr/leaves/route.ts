@@ -6,6 +6,7 @@ import {
   calculateLeaveDeductDays,
   getKstTodayYmd,
 } from "@/lib/hrStandaloneDomain";
+import { countInclusiveCalendarDays } from "@/lib/hrWeeklyApprovalService";
 import {
   HR_REQUEST_TYPE_LABELS,
   type HrApprovalStatus,
@@ -116,7 +117,7 @@ export async function GET(req: Request) {
          LEFT JOIN hr_sa_companies c ON c.id = e.company_id
          LEFT JOIN hr_sa_departments d ON d.id = e.department_id
          LEFT JOIN hr_sa_employees a ON a.id = r.approver_id
-         WHERE r.deduct_days > 0
+         WHERE (r.deduct_days > 0 OR r.request_type IN ('SUBSTITUTE_LEAVE', 'FAMILY_EVENT'))
            AND r.start_date >= $1
            AND r.start_date <= $2
          ORDER BY r.start_date DESC, r.id DESC`
@@ -143,7 +144,7 @@ export async function GET(req: Request) {
          LEFT JOIN hr_sa_departments d ON d.id = e.department_id
          LEFT JOIN hr_sa_employees a ON a.id = r.approver_id
          WHERE r.employee_id = $3
-           AND r.deduct_days > 0
+           AND (r.deduct_days > 0 OR r.request_type IN ('SUBSTITUTE_LEAVE', 'FAMILY_EVENT'))
            AND r.start_date >= $1
            AND r.start_date <= $2
          ORDER BY r.start_date DESC, r.id DESC`;
@@ -204,25 +205,36 @@ export async function GET(req: Request) {
         : pool.query(resetLogSql, [targetYear, meId]),
     ]);
 
-    const usages = usageRes.rows.map((r) => ({
-      id: Number(r.id),
-      employeeId: Number(r.employee_id),
-      employeeNo: String(r.employee_no || ""),
-      employeeName: String(r.employee_name || ""),
-      companyName: String(r.company_name || ""),
-      departmentName: String(r.department_name || "미배정"),
-      requestType: String(r.request_type || "ANNUAL").toUpperCase() as HrRequestType,
-      title: String(r.title || ""),
-      startDate: String(r.start_date || ""),
-      endDate: String(r.end_date || ""),
-      deductDays: Number(r.deduct_days || 0),
-      status: String(r.status || "PENDING").toUpperCase() as HrApprovalStatus,
-      reason: String(r.reason || ""),
-      approverName: String(r.approver_name || ""),
-      approverComment: String(r.approver_comment || ""),
-      decidedAt: toIsoOrNull(r.decided_at),
-      createdAt: toIsoOrNull(r.created_at) || new Date().toISOString(),
-    }));
+    const usages = usageRes.rows.map((r) => {
+      const requestType = String(r.request_type || "ANNUAL").toUpperCase() as HrRequestType;
+      const startDate = String(r.start_date || "");
+      const endDate = String(r.end_date || "");
+      const deductDays = Number(r.deduct_days || 0);
+      const days =
+        deductDays > 0
+          ? deductDays
+          : countInclusiveCalendarDays(startDate, endDate);
+      return {
+        id: Number(r.id),
+        employeeId: Number(r.employee_id),
+        employeeNo: String(r.employee_no || ""),
+        employeeName: String(r.employee_name || ""),
+        companyName: String(r.company_name || ""),
+        departmentName: String(r.department_name || "미배정"),
+        requestType,
+        title: String(r.title || ""),
+        startDate,
+        endDate,
+        deductDays,
+        days,
+        status: String(r.status || "PENDING").toUpperCase() as HrApprovalStatus,
+        reason: String(r.reason || ""),
+        approverName: String(r.approver_name || ""),
+        approverComment: String(r.approver_comment || ""),
+        decidedAt: toIsoOrNull(r.decided_at),
+        createdAt: toIsoOrNull(r.created_at) || new Date().toISOString(),
+      };
+    });
 
     const resetLogs = resetLogRes.rows.map((r) => ({
       id: Number(r.id),
@@ -244,21 +256,35 @@ export async function GET(req: Request) {
 
     const usedByEmp = new Map<number, number>();
     const pendingByEmp = new Map<number, number>();
+    const familyEventByEmp = new Map<number, number>();
+    const substituteByEmp = new Map<number, number>();
     const countByEmp = new Map<number, number>();
     const lastUsedByEmp = new Map<number, string>();
 
     for (const u of usages) {
       if (u.status === "APPROVED") {
-        usedByEmp.set(
-          u.employeeId,
-          Math.round(((usedByEmp.get(u.employeeId) || 0) + u.deductDays) * 10) / 10
-        );
+        if (u.deductDays > 0) {
+          usedByEmp.set(
+            u.employeeId,
+            Math.round(((usedByEmp.get(u.employeeId) || 0) + u.deductDays) * 10) / 10
+          );
+        } else if (u.requestType === "FAMILY_EVENT") {
+          familyEventByEmp.set(
+            u.employeeId,
+            Math.round(((familyEventByEmp.get(u.employeeId) || 0) + u.days) * 10) / 10
+          );
+        } else if (u.requestType === "SUBSTITUTE_LEAVE") {
+          substituteByEmp.set(
+            u.employeeId,
+            Math.round(((substituteByEmp.get(u.employeeId) || 0) + u.days) * 10) / 10
+          );
+        }
         countByEmp.set(u.employeeId, (countByEmp.get(u.employeeId) || 0) + 1);
         const prevDate = lastUsedByEmp.get(u.employeeId) || "";
         if (!prevDate || u.startDate > prevDate) {
           lastUsedByEmp.set(u.employeeId, u.startDate);
         }
-      } else if (u.status === "PENDING") {
+      } else if (u.status === "PENDING" && u.deductDays > 0) {
         pendingByEmp.set(
           u.employeeId,
           Math.round(((pendingByEmp.get(u.employeeId) || 0) + u.deductDays) * 10) / 10
@@ -295,6 +321,8 @@ export async function GET(req: Request) {
         usedDays,
         pendingDays,
         remainingDays,
+        familyEventDays: familyEventByEmp.get(empId) || 0,
+        substituteUsedDays: substituteByEmp.get(empId) || 0,
         usageCount: countByEmp.get(empId) || 0,
         lastUsedDate: lastUsedByEmp.get(empId) || "",
         lastResetAt: lastResetByEmp.get(empId) || null,

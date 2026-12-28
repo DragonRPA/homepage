@@ -868,6 +868,7 @@ export function DesktopApprovalInboxView({
                       <option value="ANNUAL">연차</option>
                       <option value="HALF_AM">오전반차</option>
                       <option value="HALF_PM">오후반차</option>
+                      <option value="FAMILY_EVENT">경조휴가</option>
                       <option
                         value="SUBSTITUTE_LEAVE"
                         disabled={!data.substituteLeaveStatus?.eligible}

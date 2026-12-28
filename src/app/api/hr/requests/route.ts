@@ -32,6 +32,7 @@ const VALID_REQUEST_TYPES = new Set<HrRequestType>([
   "ANNUAL",
   "HALF_AM",
   "HALF_PM",
+  "FAMILY_EVENT",
   "SUBSTITUTE_LEAVE",
   "EARLY_LEAVE_REQ",
   "FIELD_WORK",

@@ -35,6 +35,7 @@ const REQUEST_TYPE_OPTIONS: HrRequestType[] = [
   "ANNUAL",
   "HALF_AM",
   "HALF_PM",
+  "FAMILY_EVENT",
   "OVERTIME",
   "GENERAL_DOC",
 ];

@@ -47,6 +47,7 @@ export type HrRequestType =
   | "ANNUAL"
   | "HALF_AM"
   | "HALF_PM"
+  | "FAMILY_EVENT"
   | "SUBSTITUTE_LEAVE"
   | "EARLY_LEAVE_REQ"
   | "FIELD_WORK"
@@ -234,6 +235,7 @@ export const HR_REQUEST_TYPE_LABELS: Record<HrRequestType, string> = {
   ANNUAL: "연차",
   HALF_AM: "오전반차",
   HALF_PM: "오후반차",
+  FAMILY_EVENT: "경조휴가",
   SUBSTITUTE_LEAVE: "대체휴무",
   EARLY_LEAVE_REQ: "조퇴신청",
   FIELD_WORK: "외근",

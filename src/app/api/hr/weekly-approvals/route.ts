@@ -53,10 +53,21 @@ async function loadWeeklyApprovalActor(
   uid: number
 ) {
   const [meRes, ledDeptsRes, allWeeklyDeptsRes] = await Promise.all([
-    pool.query<{ id: number; name: string; role_code: string }>(
-      `SELECT id, name, role_code
-       FROM hr_sa_employees
-       WHERE id = $1::int AND employment_status <> 'RESIGNED'
+    pool.query<{
+      id: number;
+      name: string;
+      role_code: string;
+      duty_name: string;
+      perm_group_code: string;
+    }>(
+      `SELECT e.id,
+              e.name,
+              e.role_code,
+              COALESCE(e.duty_name, '') AS duty_name,
+              COALESCE(pg.code, '') AS perm_group_code
+       FROM hr_sa_employees e
+       LEFT JOIN hr_sa_permission_groups pg ON pg.id = e.permission_group_id
+       WHERE e.id = $1::int AND e.employment_status <> 'RESIGNED'
        LIMIT 1`,
       [uid]
     ),
@@ -93,10 +104,18 @@ async function loadWeeklyApprovalActor(
   if (!me) return null;
 
   const roleCode = String(me.role_code || "EMPLOYEE").toUpperCase() as HrRoleCode;
-  const isAdminOrManager = roleCode === "ADMIN" || roleCode === "MANAGER";
+  const permGroupCode = String(me.perm_group_code || "").toUpperCase();
+  const dutyName = String(me.duty_name || "");
+  const isFullScopeAdmin =
+    roleCode === "ADMIN" ||
+    permGroupCode === "SYS_ADMIN" ||
+    permGroupCode === "HR_MANAGER" ||
+    dutyName.includes("인사");
+
   const ledDeptIds = new Set(ledDeptsRes.rows.map((d) => Number(d.id)));
 
-  const allowedDepartments = isAdminOrManager
+  // 총괄관리자·인사관리자는 전체 주간 승인 조직 노출, 부서장은 본인이 지정된 소속 조직만 노출
+  const allowedDepartments = isFullScopeAdmin
     ? allWeeklyDeptsRes.rows
     : allWeeklyDeptsRes.rows.filter((d) => ledDeptIds.has(Number(d.id)));
 
@@ -104,8 +123,8 @@ async function loadWeeklyApprovalActor(
     id: Number(me.id),
     name: String(me.name || ""),
     roleCode,
-    isAdminOrManager,
-    canManage: isAdminOrManager || ledDeptIds.size > 0,
+    isFullScopeAdmin,
+    canManage: isFullScopeAdmin || ledDeptIds.size > 0,
     allowedDepartments: allowedDepartments.map((d) => ({
       id: Number(d.id),
       name: d.name,
@@ -150,7 +169,7 @@ export async function GET(req: Request) {
       return NextResponse.json(
         {
           success: false,
-          error: "주간 근태 승인은 해당 조직 팀장 또는 관리자 권한이 필요합니다.",
+          error: "주간 근태 승인은 해당 조직의 지정 결재자만 접근할 수 있습니다.",
         },
         { status: 403 }
       );
@@ -241,7 +260,7 @@ export async function POST(req: Request) {
       return NextResponse.json(
         {
           success: false,
-          error: "주간 근태 승인은 해당 조직 팀장 또는 관리자 권한이 필요합니다.",
+          error: "주간 근태 승인은 해당 조직의 지정 결재자만 접근할 수 있습니다.",
         },
         { status: 403 }
       );

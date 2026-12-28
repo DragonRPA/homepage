@@ -46,22 +46,31 @@ export function DesktopAttendanceLedgerView({
 }: HrDesktopViewProps) {
   const isManagerOrAdmin =
     data.user.roleCode === "ADMIN" || data.user.roleCode === "MANAGER";
-  const canManageWeeklyApproval = useMemo(
-    () =>
-      isManagerOrAdmin ||
-      data.departments.some(
-        (d) =>
-          d.attendanceMode === "WEEKLY_APPROVAL" &&
-          d.leaderEmployeeId === data.user.id
-      ),
-    [isManagerOrAdmin, data.departments, data.user.id]
-  );
-  const weeklyApprovalDeptCount = useMemo(
-    () =>
-      data.departments.filter((d) => d.attendanceMode === "WEEKLY_APPROVAL")
-        .length,
-    [data.departments]
-  );
+  const isFullScopeWeeklyAdmin = useMemo(() => {
+    if (data.user.roleCode === "ADMIN") return true;
+    const permGroup = data.permissionGroups.find(
+      (g) => g.id === data.myCard?.permissionGroupId
+    );
+    if (permGroup?.code === "SYS_ADMIN" || permGroup?.code === "HR_MANAGER") {
+      return true;
+    }
+    if (String(data.user.dutyName || "").includes("인사")) {
+      return true;
+    }
+    return false;
+  }, [data.user.roleCode, data.user.dutyName, data.myCard?.permissionGroupId, data.permissionGroups]);
+
+  const visibleWeeklyApprovalDepts = useMemo(() => {
+    const allWeekly = data.departments.filter(
+      (d) => d.attendanceMode === "WEEKLY_APPROVAL"
+    );
+    if (isFullScopeWeeklyAdmin) return allWeekly;
+    return allWeekly.filter((d) => d.leaderEmployeeId === data.user.id);
+  }, [data.departments, isFullScopeWeeklyAdmin, data.user.id]);
+
+  const canManageWeeklyApproval =
+    isFullScopeWeeklyAdmin || visibleWeeklyApprovalDepts.length > 0;
+  const weeklyApprovalDeptCount = visibleWeeklyApprovalDepts.length;
 
   const [attendanceSubTab, setAttendanceSubTab] = useState<
     "LEDGER" | "WEEKLY_APPROVAL" | "LEAVE_HISTORY" | "PROMOTION"

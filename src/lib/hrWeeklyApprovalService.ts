@@ -7,6 +7,7 @@ import type {
   HrSubstituteLeaveStatus,
   HrWeeklyApprovalDailyItem,
   HrWeeklyApprovalRow,
+  HrWeeklyDayOffType,
 } from "./hrStandaloneTypes";
 
 const KOR_DOW = ["일", "월", "화", "수", "목", "금", "토"];
@@ -258,7 +259,7 @@ export async function buildWeeklyApprovalRows(
     return { weekStart, weekEnd, rows: [] };
   }
 
-  const [empRes, logsRes, approvalsRes] = await Promise.all([
+  const [empRes, logsRes, approvalsRes, reqsRes] = await Promise.all([
     pool.query<{
       id: number;
       employee_no: string;
@@ -329,6 +330,24 @@ export async function buildWeeklyApprovalRows(
          AND a.week_start = $2::text`,
       [departmentIds, weekStart]
     ),
+    pool.query<{
+      employee_id: number;
+      request_type: string;
+      start_date: string;
+      end_date: string;
+      status: string;
+    }>(
+      `SELECT r.employee_id, r.request_type, r.start_date, r.end_date, r.status
+       FROM hr_sa_requests r
+       INNER JOIN hr_sa_employees e ON e.id = r.employee_id
+       WHERE e.employment_status <> 'RESIGNED'
+         AND e.department_id = ANY($1::int[])
+         AND r.request_type IN ('ANNUAL', 'HALF_AM', 'HALF_PM', 'SUBSTITUTE_LEAVE')
+         AND r.status IN ('APPROVED', 'PENDING')
+         AND r.start_date <= $3::text
+         AND r.end_date >= $2::text`,
+      [departmentIds, weekStart, weekEnd]
+    ),
   ]);
 
   if (empRes.rows.length === 0) {
@@ -343,12 +362,21 @@ export async function buildWeeklyApprovalRows(
   for (const a of approvalsRes.rows) {
     approvalMap.set(Number(a.employee_id), a);
   }
+  const reqsByEmp = new Map<number, (typeof reqsRes.rows)>();
+  for (const rq of reqsRes.rows) {
+    const eid = Number(rq.employee_id);
+    const list = reqsByEmp.get(eid) ?? [];
+    list.push(rq);
+    reqsByEmp.set(eid, list);
+  }
 
   const rows: HrWeeklyApprovalRow[] = empRes.rows.map((emp) => {
     const empId = Number(emp.id);
     let workDays = 0;
     let holidayWorkDays = 0;
     let totalWorkMinutes = 0;
+
+    const empReqs = reqsByEmp.get(empId) ?? [];
 
     const dailyLogs: HrWeeklyApprovalDailyItem[] = dates.map((ymd) => {
       const dt = new Date(`${ymd}T00:00:00Z`);
@@ -363,6 +391,23 @@ export async function buildWeeklyApprovalRows(
         }
         totalWorkMinutes += Number(log?.work_minutes || 0);
       }
+
+      const matchedReqs = empReqs.filter(
+        (rq) => rq.start_date <= ymd && ymd <= rq.end_date
+      );
+      matchedReqs.sort((a, b) => {
+        const stA = String(a.status || "").toUpperCase() === "APPROVED" ? 0 : 1;
+        const stB = String(b.status || "").toUpperCase() === "APPROVED" ? 0 : 1;
+        return stA - stB;
+      });
+      const topReq = matchedReqs[0];
+      const dayOffType: HrWeeklyDayOffType = topReq
+        ? (String(topReq.request_type || "NONE").toUpperCase() as HrWeeklyDayOffType)
+        : "NONE";
+      const dayOffStatus: "" | HrApprovalStatus = topReq
+        ? (String(topReq.status || "PENDING").toUpperCase() as HrApprovalStatus)
+        : "";
+
       return {
         workDate: ymd,
         dowLabel: KOR_DOW[dow],
@@ -376,6 +421,8 @@ export async function buildWeeklyApprovalRows(
           : "-",
         workMinutes: Number(log?.work_minutes || 0),
         verifyStatus: String(log?.verify_status || ""),
+        dayOffType,
+        dayOffStatus,
       };
     });
 

@@ -451,32 +451,67 @@ export function DesktopWeeklyApprovalView({
                         {row.positionName || "-"} · {row.employeeNo}
                       </div>
                     </td>
-                    {row.dailyLogs.map((d) => (
-                      <td
-                        key={d.workDate}
-                        className={`text-center font-mono text-[11px] !py-1.5 !px-1.5 ${
-                          d.isWeekend ? "bg-[var(--hr-bg-subtle)]" : ""
-                        }`}
-                      >
-                        {d.worked ? (
-                          <div className="flex flex-col items-center gap-0.5 leading-tight">
-                            <span className="font-bold text-[var(--hr-accent)]">
-                              출 {d.clockInHm}
-                            </span>
-                            <span className="font-semibold text-[var(--hr-ink)]">
-                              {d.clockOutHm !== "-" ? `퇴 ${d.clockOutHm}` : "미퇴근"}
-                            </span>
-                            {d.workMinutes > 0 ? (
-                              <span className="text-[10px] text-[var(--hr-ink-muted)]">
-                                ({formatMinutesAsHoursText(d.workMinutes)})
+                    {row.dailyLogs.map((d) => {
+                      const isPendingOff = d.dayOffStatus === "PENDING";
+                      const offLabel =
+                        d.dayOffType === "SUBSTITUTE_LEAVE"
+                          ? isPendingOff
+                            ? "대체휴무(대기)"
+                            : "대체휴무"
+                          : d.dayOffType === "ANNUAL"
+                          ? isPendingOff
+                            ? "연차(대기)"
+                            : "연차"
+                          : d.dayOffType === "HALF_AM"
+                          ? isPendingOff
+                            ? "오전반차(대기)"
+                            : "오전반차"
+                          : d.dayOffType === "HALF_PM"
+                          ? isPendingOff
+                            ? "오후반차(대기)"
+                            : "오후반차"
+                          : "";
+                      return (
+                        <td
+                          key={d.workDate}
+                          className={`text-center font-mono text-[11px] !py-1.5 !px-1.5 ${
+                            d.isWeekend ? "bg-[var(--hr-bg-subtle)]" : ""
+                          }`}
+                        >
+                          {d.worked ? (
+                            <div className="flex flex-col items-center gap-0.5 leading-tight">
+                              <span className="font-bold text-[var(--hr-accent)]">
+                                출 {d.clockInHm}
                               </span>
-                            ) : null}
-                          </div>
-                        ) : (
-                          <span className="text-[var(--hr-ink-muted)]">휴무</span>
-                        )}
-                      </td>
-                    ))}
+                              <span className="font-semibold text-[var(--hr-ink)]">
+                                {d.clockOutHm !== "-" ? `퇴 ${d.clockOutHm}` : "미퇴근"}
+                              </span>
+                              {d.workMinutes > 0 ? (
+                                <span className="text-[10px] text-[var(--hr-ink-muted)]">
+                                  ({formatMinutesAsHoursText(d.workMinutes)})
+                                </span>
+                              ) : null}
+                              {offLabel ? (
+                                <HrBadge label={offLabel} tone="neutral" />
+                              ) : null}
+                            </div>
+                          ) : offLabel ? (
+                            <HrBadge
+                              label={offLabel}
+                              tone={
+                                isPendingOff
+                                  ? "neutral"
+                                  : d.dayOffType === "SUBSTITUTE_LEAVE"
+                                  ? "accent"
+                                  : "primary"
+                              }
+                            />
+                          ) : (
+                            <span className="text-[var(--hr-ink-muted)]">휴무</span>
+                          )}
+                        </td>
+                      );
+                    })}
                     <td className="text-right font-mono font-bold">
                       {row.workDays > 5 ? (
                         <HrBadge label={`${row.workDays}일`} tone="alert" />

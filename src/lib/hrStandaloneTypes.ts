@@ -863,6 +863,13 @@ export interface HrSubstituteLeaveStatus {
   ineligibleReason: string;
 }
 
+export type HrWeeklyDayOffType =
+  | "NONE"
+  | "ANNUAL"
+  | "HALF_AM"
+  | "HALF_PM"
+  | "SUBSTITUTE_LEAVE";
+
 export interface HrWeeklyApprovalDailyItem {
   workDate: string;
   dowLabel: string;
@@ -872,6 +879,8 @@ export interface HrWeeklyApprovalDailyItem {
   clockOutHm: string;
   workMinutes: number;
   verifyStatus: string;
+  dayOffType: HrWeeklyDayOffType;
+  dayOffStatus: "" | HrApprovalStatus;
 }
 
 export interface HrWeeklyApprovalRow {

@@ -49,6 +49,12 @@ export type HrRequestType =
   | "HALF_PM"
   | "FAMILY_EVENT"
   | "SUBSTITUTE_LEAVE"
+  | "MATERNITY_LEAVE"
+  | "SICK_LEAVE"
+  | "MILITARY_TRAINING"
+  | "PARENTAL_LEAVE"
+  | "MILITARY_LOA"
+  | "SICK_LOA"
   | "EARLY_LEAVE_REQ"
   | "FIELD_WORK"
   | "REMOTE_WORK"
@@ -237,6 +243,12 @@ export const HR_REQUEST_TYPE_LABELS: Record<HrRequestType, string> = {
   HALF_PM: "오후반차",
   FAMILY_EVENT: "경조휴가",
   SUBSTITUTE_LEAVE: "대체휴무",
+  MATERNITY_LEAVE: "출산휴가",
+  SICK_LEAVE: "병가",
+  MILITARY_TRAINING: "병역(예비군)",
+  PARENTAL_LEAVE: "육아휴직",
+  MILITARY_LOA: "병역휴직",
+  SICK_LOA: "병가휴직",
   EARLY_LEAVE_REQ: "조퇴신청",
   FIELD_WORK: "외근",
   REMOTE_WORK: "재택근무",

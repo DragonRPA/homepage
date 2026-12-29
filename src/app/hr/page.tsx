@@ -426,6 +426,7 @@ export default function HrStandalonePage() {
         </div>
       ) : !sessionUser || !bootstrapData ? (
         <HrLoginScreen
+          isMobileMode={isAppSurface}
           onLoginSuccess={async () => {
             if (typeof window !== "undefined") {
               const mp = new URLSearchParams(window.location.search).get("mode")?.toLowerCase();

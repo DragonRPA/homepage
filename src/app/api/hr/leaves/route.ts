@@ -117,7 +117,7 @@ export async function GET(req: Request) {
          LEFT JOIN hr_sa_companies c ON c.id = e.company_id
          LEFT JOIN hr_sa_departments d ON d.id = e.department_id
          LEFT JOIN hr_sa_employees a ON a.id = r.approver_id
-         WHERE (r.deduct_days > 0 OR r.request_type IN ('SUBSTITUTE_LEAVE', 'FAMILY_EVENT'))
+         WHERE (r.deduct_days > 0 OR r.request_type IN ('SUBSTITUTE_LEAVE', 'FAMILY_EVENT', 'MATERNITY_LEAVE', 'SICK_LEAVE', 'MILITARY_TRAINING', 'PARENTAL_LEAVE', 'MILITARY_LOA', 'SICK_LOA'))
            AND r.start_date >= $1
            AND r.start_date <= $2
          ORDER BY r.start_date DESC, r.id DESC`
@@ -144,7 +144,7 @@ export async function GET(req: Request) {
          LEFT JOIN hr_sa_departments d ON d.id = e.department_id
          LEFT JOIN hr_sa_employees a ON a.id = r.approver_id
          WHERE r.employee_id = $3
-           AND (r.deduct_days > 0 OR r.request_type IN ('SUBSTITUTE_LEAVE', 'FAMILY_EVENT'))
+           AND (r.deduct_days > 0 OR r.request_type IN ('SUBSTITUTE_LEAVE', 'FAMILY_EVENT', 'MATERNITY_LEAVE', 'SICK_LEAVE', 'MILITARY_TRAINING', 'PARENTAL_LEAVE', 'MILITARY_LOA', 'SICK_LOA'))
            AND r.start_date >= $1
            AND r.start_date <= $2
          ORDER BY r.start_date DESC, r.id DESC`;

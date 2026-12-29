@@ -70,7 +70,7 @@ const HR_STANDALONE_DESCRIPTIONS = {
     menuId: "HR_AUTH",
     counterpart: "src/app/api/hr/auth/login/route.ts",
     description:
-      "독립 인사·근태 로그인 화면. /api/hr/auth/login 인증 요청 처리 및 권한별 독립 테스트 계정 즉시 로그인 선택 기능을 제공한다.",
+      "독립 인사·근태 로그인 화면. PC 아이디 로그인과 모바일 휴대전화번호 로그인(번호 입력 시 소속회사·부서·성명 사전 확인) 및 모바일 사용안내·부정방지 고지 표시를 제공한다.",
   },
   "src/app/hr/components/desktop/DesktopAttendanceLedgerView.tsx": {
     layer: "L3_UI_TABS",
@@ -141,6 +141,13 @@ const HR_STANDALONE_DESCRIPTIONS = {
     counterpart: "src/app/api/hr/schedules/route.ts",
     description:
       "PC 구성원 근무지 배정 서브패널. 회사·부서·출근유형(고정/순환/미지정)·근무지별 필터 조회 및 임직원 개별·일괄 고정(1곳)·순환(복수)·미지정 근무지 매핑을 제공한다.",
+  },
+  "src/app/hr/components/desktop/DesktopLeaveCalendarDashboard.tsx": {
+    layer: "L3_UI_TABS",
+    menuId: "HR_ATTENDANCE_LEDGER",
+    counterpart: "src/app/api/hr/requests/route.ts",
+    description:
+      "PC 근태·연차관리 휴가·휴직 캘린더 대시보드. 전체·회사·부서·유형·결재상태 필터, 오늘 휴가·반차·휴직·주간 KPI, 월·주·일 캘린더와 장기 휴직 가로 바, 우측 표시안내·선택일·주간 현황 패널 및 휴가·휴직 신청 모달을 제공한다.",
   },
   "src/app/hr/components/desktop/DesktopLeaveHistoryPanel.tsx": {
     layer: "L3_UI_TABS",
@@ -239,7 +246,7 @@ const HR_STANDALONE_DESCRIPTIONS = {
     menuId: "HR_AUTH",
     counterpart: "src/app/hr/components/desktop/HrLoginScreen.tsx",
     description:
-      "POST로 hr_sa_employees 자격증명을 검증하고 독립 세션 쿠키(dragonrpa_hr_session)를 발급하는 로그인 API 라우트",
+      "GET으로 모바일 휴대전화번호 입력 시 소속회사·부서·성명을 사전 조회하고, POST로 PC 아이디 또는 모바일 휴대전화번호 자격증명을 검증해 독립 세션 쿠키(dragonrpa_hr_session)를 발급하는 로그인 API 라우트",
   },
   "src/app/api/hr/auth/logout/route.ts": {
     layer: "L6_API_ROUTES",

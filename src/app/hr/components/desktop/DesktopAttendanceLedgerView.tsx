@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { CalendarCheck2, CalendarDays, CheckCircle2, Clock, Download, Edit3, PlusSquare, SearchCheck, ShieldAlert, X, XCircle } from "lucide-react";
+import { CalendarCheck2, CalendarDays, CalendarRange, CheckCircle2, Clock, Download, Edit3, PlusSquare, SearchCheck, ShieldAlert, X, XCircle } from "lucide-react";
 import { exportHrRowsToXlsx, hrApiFetch } from "@/lib/hrClientApi";
 import {
   formatKstTimeHm,
@@ -21,6 +21,7 @@ import {
   type HrVerifyStatus,
 } from "@/lib/hrStandaloneTypes";
 import { HrBadge, HrField } from "../shared/HrSharedUi";
+import { DesktopLeaveCalendarDashboard } from "./DesktopLeaveCalendarDashboard";
 import { DesktopLeaveHistoryPanel } from "./DesktopLeaveHistoryPanel";
 import { DesktopLeavePromotionPanel } from "./DesktopLeavePromotionPanel";
 import { DesktopWeeklyApprovalView } from "./DesktopWeeklyApprovalView";
@@ -73,7 +74,7 @@ export function DesktopAttendanceLedgerView({
   const weeklyApprovalDeptCount = visibleWeeklyApprovalDepts.length;
 
   const [attendanceSubTab, setAttendanceSubTab] = useState<
-    "LEDGER" | "WEEKLY_APPROVAL" | "LEAVE_HISTORY" | "PROMOTION"
+    "LEDGER" | "WEEKLY_APPROVAL" | "CALENDAR" | "LEAVE_HISTORY" | "PROMOTION"
   >("LEDGER");
   const pendingPromoCount = useMemo(
     () =>
@@ -617,6 +618,16 @@ export function DesktopAttendanceLedgerView({
         ) : null}
         <button
           type="button"
+          onClick={() => setAttendanceSubTab("CALENDAR")}
+          className={`hr-btn whitespace-nowrap ${
+            attendanceSubTab === "CALENDAR" ? "hr-btn-primary" : ""
+          }`}
+        >
+          <CalendarRange className="w-3.5 h-3.5" />
+          <span>휴가·휴직 캘린더</span>
+        </button>
+        <button
+          type="button"
           onClick={() => setAttendanceSubTab("LEAVE_HISTORY")}
           className={`hr-btn whitespace-nowrap ${
             attendanceSubTab === "LEAVE_HISTORY" ? "hr-btn-primary" : ""
@@ -642,6 +653,13 @@ export function DesktopAttendanceLedgerView({
 
       {attendanceSubTab === "WEEKLY_APPROVAL" && canManageWeeklyApproval ? (
         <DesktopWeeklyApprovalView
+          data={data}
+          onRefresh={onRefresh}
+          onError={onError}
+          onNotify={onNotify}
+        />
+      ) : attendanceSubTab === "CALENDAR" ? (
+        <DesktopLeaveCalendarDashboard
           data={data}
           onRefresh={onRefresh}
           onError={onError}

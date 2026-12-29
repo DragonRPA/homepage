@@ -1011,6 +1011,12 @@ export function DesktopApprovalInboxView({
                       <option value="HALF_AM">오전반차</option>
                       <option value="HALF_PM">오후반차</option>
                       <option value="FAMILY_EVENT">경조휴가</option>
+                      <option value="MATERNITY_LEAVE">출산휴가</option>
+                      <option value="SICK_LEAVE">병가</option>
+                      <option value="MILITARY_TRAINING">병역(예비군)</option>
+                      <option value="PARENTAL_LEAVE">육아휴직</option>
+                      <option value="MILITARY_LOA">병역휴직</option>
+                      <option value="SICK_LOA">병가휴직</option>
                       <option
                         value="SUBSTITUTE_LEAVE"
                         disabled={!data.substituteLeaveStatus?.eligible}

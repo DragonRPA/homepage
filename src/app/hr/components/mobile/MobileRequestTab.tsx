@@ -1042,21 +1042,30 @@ const filteredRequests = useMemo(() => {
           )}
         </div>
 
-        <button
-          type="submit"
-          disabled={submitting}
-          className="hr-btn hr-btn-primary w-full"
+        <div className="h-16" aria-hidden="true" />
+
+        <div
+          className="hr-no-print fixed inset-x-0 z-20 border-t border-[var(--hr-line)] bg-[var(--hr-paper)]"
+          style={{ bottom: "calc(3.5rem + env(safe-area-inset-bottom, 0px))" }}
         >
-          <span>
-            {submitting
-              ? "처리중"
-              : selectedAvailableLine &&
-                selectedAvailableLine.resolvedSteps.length === 1 &&
-                selectedAvailableLine.resolvedSteps[0]?.approverId === data.user.id
-              ? "전결 승인 등록"
-              : "결재 상신"}
-          </span>
-        </button>
+          <div className="max-w-xl mx-auto px-3 py-2">
+            <button
+              type="submit"
+              disabled={submitting}
+              className="hr-btn hr-btn-primary w-full !h-11 !text-[15px]"
+            >
+              <span>
+                {submitting
+                  ? "처리중"
+                  : selectedAvailableLine &&
+                    selectedAvailableLine.resolvedSteps.length === 1 &&
+                    selectedAvailableLine.resolvedSteps[0]?.approverId === data.user.id
+                  ? "전결 승인 등록"
+                  : "결재 상신"}
+              </span>
+            </button>
+          </div>
+        </div>
       </form>
 
       <section className="py-3 border-b border-[var(--hr-line)] flex flex-col gap-2.5">

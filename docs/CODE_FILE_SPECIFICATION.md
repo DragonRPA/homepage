@@ -4,8 +4,8 @@
 > 본 문서는 전사 시스템 개발 표준 헌장 **1.5조** 및 **카테고리 XV(15.1~15.5조)**에 따라 TypeScript AST 분석 엔진(`scripts/generate_code_file_spec.cjs`)과 기능 설명 사전(`scripts/code_file_descriptions.cjs`)으로 생성되는 단일 진실의 원천(SSOT)이다.
 
 - **대상 서비스**: `https://www.dragonrpa.co.kr/erp` (드래곤알피에이 통합 ERP & 그룹웨어 웹앱)
-- **스키마 버전 / 무결성 지문**: `v1.0.0` / `a071896d86130f52`
-- **총 구성 코드 파일**: **398개** (231,715줄, 11,982.6 KB)
+- **스키마 버전 / 무결성 지문**: `v1.0.0` / `5035d4785b5457cb`
+- **총 구성 코드 파일**: **398개** (231,625줄, 11,979.7 KB)
 - **기계 판독 매니페스트**: [code_file_manifest.json](file:///D:/01.AntiGravity/www.dragonrpa.co.kr/docs/code_file_manifest.json)
 - **비대상 경계**: 동일 저장소 내 공식 홈페이지·스토어·스케치 릴레이·배포 정리 파일(47개)은 부록 B에 분리 명시한다.
 
@@ -19,14 +19,14 @@
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: |
 | `L1_SHELL_SECURITY` | 진입 셸 및 보안 가드 계층 | src/app/erp/ · src/middleware.ts · ClientSecurityGuard | 18 | 5,566 | 179.3 | L298 |
 | `L2_UI_SHARED` | 공통 UI 컴포넌트 계층 | src/app/erp/components/* | 16 | 4,338 | 152.9 | L446 |
-| `L3_UI_TABS` | 메뉴 탭 화면 계층 | src/app/erp/components/*Tab.tsx | 58 | 52,297 | 2,105.1 | L578 |
+| `L3_UI_TABS` | 메뉴 탭 화면 계층 | src/app/erp/components/*Tab.tsx | 58 | 52,262 | 2,103.8 | L578 |
 | `L4_UI_SUBMODULES` | 도메인 하위 패널·모달·타입 계층 | src/app/erp/components/<domain>/* | 111 | 59,821 | 2,646.1 | L1046 |
 | `L5_STATIC_DATA` | 회계기준 정적 데이터 계층 | src/app/erp/data/* | 6 | 2,170 | 140.1 | L1938 |
-| `L6_API_ROUTES` | 백엔드 API 라우트 및 집계 엔진 계층 | src/app/api/erp/** | 101 | 73,648 | 5,487 | L1990 |
+| `L6_API_ROUTES` | 백엔드 API 라우트 및 집계 엔진 계층 | src/app/api/erp/** | 101 | 73,593 | 5,485.3 | L1990 |
 | `L7_LINKED_ROUTES` | 외부 공유·주주명부 연계 라우트 계층 | src/app/share/** · src/app/shareholder-registry/** | 6 | 1,650 | 65 | L2802 |
 | `L8_DOMAIN_LIBS` | 공통 도메인·보안·연동 라이브러리 계층 | src/lib/* · src/types/* | 68 | 26,166 | 933 | L2854 |
 | `L9_DB_RPA_SCRIPTS` | DB 스키마·마이그레이션·RPA·명세 스크립트 계층 | schema.sql · scripts/*.cjs | 14 | 6,059 | 274.1 | L3402 |
-| **합계** | **전체 9개 계층** | **`/erp` 종단 의존성 범위 전수** | **398** | **231,715** | **11,982.6** | **L296** |
+| **합계** | **전체 9개 계층** | **`/erp` 종단 의존성 범위 전수** | **398** | **231,625** | **11,979.7** | **L296** |
 
 ### 1.2 전체 목차 및 시작 라인 색인
 
@@ -996,12 +996,12 @@
 - **핵심 기능 명세**: PC 구성원 근무지 배정 서브패널. 회사·부서·출근유형(고정/순환/미지정)·근무지별 필터 조회 및 임직원 개별·일괄 고정(1곳)·순환(복수)·미지정 근무지 매핑을 제공한다.
 
 #### 4.3.53 `src/app/hr/components/desktop/HrLoginScreen.tsx`
-- **규모 / 계층 / 메뉴ID**: 426줄 (15.8 KB) / `L3_UI_TABS` / `HR_AUTH` / 대칭·연관 쌍: `src/app/api/hr/auth/login/route.ts`
+- **규모 / 계층 / 메뉴ID**: 391줄 (14.5 KB) / `L3_UI_TABS` / `HR_AUTH` / 대칭·연관 쌍: `src/app/api/hr/auth/login/route.ts`
 - **주요 Export 심볼**: `HrLoginScreenProps`, `HrLoginScreen`, `default (HrLoginScreen)`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/hr/components/shared/HrSharedUi.tsx`, `src/lib/hrClientApi.ts` · 호출 API `/api/hr/auth/login`, `/api/hr/settings`
 - **역방향 피참조 (`In`, `Fan-In: 1`)**: `src/app/hr/page.tsx`
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
-- **핵심 기능 명세**: 독립 인사·근태 로그인 화면. PC 아이디 로그인과 모바일 휴대전화번호 로그인(번호 입력 시 소속회사·부서·성명 사전 확인) 및 모바일 사용안내·부정방지 고지 표시를 제공한다.
+- **핵심 기능 명세**: 독립 인사·근태 로그인 화면. PC·모바일 공통 개인 휴대전화번호 로그인(번호 입력 시 소속회사·부서·성명 사전 확인) 및 모바일 사용안내·부정방지 고지 표시를 제공한다.
 
 #### 4.3.54 `src/app/scm/components/hq/HqDashboardAndApproval.tsx`
 - **규모 / 계층 / 메뉴ID**: 1391줄 (62.4 KB) / `L3_UI_TABS` / `SCM_HQ_APPROVAL` / 대칭·연관 쌍: `src/app/scm/components/orderer/OrdererWorkspace.tsx`
@@ -2616,12 +2616,12 @@
 - **핵심 기능 명세**: 로그인된 임직원의 현재 비밀번호를 검증하고 새 비밀번호로 변경하며 초기 비밀번호 변경 플래그를 해제하는 API 라우트
 
 #### 4.6.79 `src/app/api/hr/auth/login/route.ts`
-- **규모 / 계층 / 메뉴ID**: 318줄 (8.6 KB) / `L6_API_ROUTES` / `HR_AUTH` / 대칭·연관 쌍: `src/app/hr/components/desktop/HrLoginScreen.tsx`
+- **규모 / 계층 / 메뉴ID**: 263줄 (6.9 KB) / `L6_API_ROUTES` / `HR_AUTH` / 대칭·연관 쌍: `src/app/hr/components/desktop/HrLoginScreen.tsx`
 - **주요 Export 심볼**: `dynamic`, `GET`, `POST`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/hrStandaloneSchema.ts`, `src/lib/hrStandaloneSession.ts`, `src/lib/hrStandaloneTypes.ts`, `src/lib/piiCrypto.ts`, `src/lib/supabaseErp.ts` · 호출 API 없음
 - **역방향 피참조 (`In`, `Fan-In: 0`)**: 없음
 - **접근 DB 테이블 / 최적화 시그널**: DB `hr_sa_companies`, `hr_sa_departments`, `hr_sa_employees` · 시그널 없음
-- **핵심 기능 명세**: GET으로 모바일 휴대전화번호 입력 시 소속회사·부서·성명을 사전 조회하고, POST로 PC 아이디 또는 모바일 휴대전화번호 자격증명을 검증해 독립 세션 쿠키(dragonrpa_hr_session)를 발급하는 로그인 API 라우트
+- **핵심 기능 명세**: GET으로 PC·모바일 휴대전화번호 입력 시 소속회사·부서·성명을 사전 조회하고, POST로 휴대전화번호·비밀번호 자격증명을 검증해 독립 세션 쿠키(dragonrpa_hr_session)를 발급하는 로그인 API 라우트
 
 #### 4.6.80 `src/app/api/hr/auth/logout/route.ts`
 - **규모 / 계층 / 메뉴ID**: 31줄 (0.8 KB) / `L6_API_ROUTES` / `HR_AUTH` / 대칭·연관 쌍: 없음

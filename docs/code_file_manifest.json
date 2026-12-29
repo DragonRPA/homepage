@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0.0",
   "targetRoute": "https://www.dragonrpa.co.kr/erp",
-  "specFingerprint": "a071896d86130f52",
+  "specFingerprint": "5035d4785b5457cb",
   "summary": {
     "totalErpFiles": 398,
-    "totalLines": 231715,
-    "totalKB": 11982.6,
+    "totalLines": 231625,
+    "totalKB": 11979.7,
     "godFileCount": 6,
     "largeStaticDataCount": 3,
     "highCouplingHubCount": 34,
@@ -33,8 +33,8 @@
       "key": "L3_UI_TABS",
       "label": "메뉴 탭 화면 계층",
       "fileCount": 58,
-      "totalLines": 52297,
-      "totalKB": 2105.1
+      "totalLines": 52262,
+      "totalKB": 2103.8
     },
     {
       "key": "L4_UI_SUBMODULES",
@@ -54,8 +54,8 @@
       "key": "L6_API_ROUTES",
       "label": "백엔드 API 라우트 및 집계 엔진 계층",
       "fileCount": 101,
-      "totalLines": 73648,
-      "totalKB": 5487
+      "totalLines": 73593,
+      "totalKB": 5485.3
     },
     {
       "key": "L7_LINKED_ROUTES",
@@ -202,7 +202,7 @@
     {
       "path": "scripts/descriptions/hrStandaloneDescriptions.cjs",
       "lines": 584,
-      "sizeBytes": 33513,
+      "sizeBytes": 33493,
       "sizeKB": 32.7,
       "layer": "L9_DB_RPA_SCRIPTS",
       "layerLabel": "DB 스키마·마이그레이션·RPA·명세 스크립트 계층",
@@ -2902,9 +2902,9 @@
     },
     {
       "path": "src/app/api/hr/auth/login/route.ts",
-      "lines": 318,
-      "sizeBytes": 8761,
-      "sizeKB": 8.6,
+      "lines": 263,
+      "sizeBytes": 7090,
+      "sizeKB": 6.9,
       "layer": "L6_API_ROUTES",
       "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
       "menuId": "HR_AUTH",
@@ -2930,7 +2930,7 @@
         "hr_sa_employees"
       ],
       "optimizationSignals": [],
-      "description": "GET으로 모바일 휴대전화번호 입력 시 소속회사·부서·성명을 사전 조회하고, POST로 PC 아이디 또는 모바일 휴대전화번호 자격증명을 검증해 독립 세션 쿠키(dragonrpa_hr_session)를 발급하는 로그인 API 라우트"
+      "description": "GET으로 PC·모바일 휴대전화번호 입력 시 소속회사·부서·성명을 사전 조회하고, POST로 휴대전화번호·비밀번호 자격증명을 검증해 독립 세션 쿠키(dragonrpa_hr_session)를 발급하는 로그인 API 라우트"
     },
     {
       "path": "src/app/api/hr/auth/logout/route.ts",
@@ -8927,9 +8927,9 @@
     },
     {
       "path": "src/app/hr/components/desktop/HrLoginScreen.tsx",
-      "lines": 426,
-      "sizeBytes": 16192,
-      "sizeKB": 15.8,
+      "lines": 391,
+      "sizeBytes": 14895,
+      "sizeKB": 14.5,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
       "menuId": "HR_AUTH",
@@ -8953,7 +8953,7 @@
       ],
       "dbTables": [],
       "optimizationSignals": [],
-      "description": "독립 인사·근태 로그인 화면. PC 아이디 로그인과 모바일 휴대전화번호 로그인(번호 입력 시 소속회사·부서·성명 사전 확인) 및 모바일 사용안내·부정방지 고지 표시를 제공한다."
+      "description": "독립 인사·근태 로그인 화면. PC·모바일 공통 개인 휴대전화번호 로그인(번호 입력 시 소속회사·부서·성명 사전 확인) 및 모바일 사용안내·부정방지 고지 표시를 제공한다."
     },
     {
       "path": "src/app/hr/components/mobile/HrMobileAppShell.tsx",

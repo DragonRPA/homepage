@@ -40,7 +40,7 @@ function normalizePhoneDigits(raw: string): string {
 
 /**
  * GET /api/hr/auth/login?phone=01012345678
- * 모바일 로그인 시 휴대전화번호 오입력 방지를 위해 소속회사·부서·성명을 사전 조회한다.
+ * PC·모바일 로그인 시 휴대전화번호 오입력 방지를 위해 소속회사·부서·성명을 사전 조회한다.
  */
 export async function GET(req: Request) {
   try {
@@ -128,31 +128,35 @@ export async function POST(req: Request) {
     const body = (await req.json().catch(() => ({}))) as {
       loginId?: string;
       password?: string;
-      loginMode?: "MOBILE" | "DESKTOP";
     };
 
     const loginId = String(body.loginId || "").trim();
     const password = String(body.password || "").trim();
-    const loginMode = body.loginMode === "MOBILE" ? "MOBILE" : "DESKTOP";
 
     if (!loginId || !password) {
       return NextResponse.json(
         {
           success: false,
-          error:
-            loginMode === "MOBILE"
-              ? "휴대전화번호와 비밀번호를 모두 입력해 주세요."
-              : "아이디와 비밀번호를 모두 입력해 주세요.",
+          error: "휴대전화번호와 비밀번호를 모두 입력해 주세요.",
+        },
+        { status: 400 }
+      );
+    }
+
+    const phoneDigits = normalizePhoneDigits(loginId);
+    if (phoneDigits.length < 10 || phoneDigits.length > 11) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "올바른 휴대전화번호(10~11자리)를 입력해 주세요.",
         },
         { status: 400 }
       );
     }
 
     const pool = getErpPool();
-    const phoneDigits = normalizePhoneDigits(loginId);
-
-    const baseSelect = `
-       SELECT
+    const phoneRes = await pool.query<LoginRow>(
+      `SELECT
          e.id,
          e.employee_no,
          e.login_id,
@@ -167,89 +171,33 @@ export async function POST(req: Request) {
          e.email,
          e.phone
        FROM hr_sa_employees e
-       LEFT JOIN hr_sa_departments d ON d.id = e.department_id`;
+       LEFT JOIN hr_sa_departments d ON d.id = e.department_id
+       WHERE e.employment_status <> 'RESIGNED'
+         AND regexp_replace(COALESCE(e.phone, ''), '[^0-9]', '', 'g') = $1
+       ORDER BY e.id ASC
+       LIMIT 2`,
+      [phoneDigits]
+    );
 
-    let row: LoginRow | undefined;
-
-    if (loginMode === "MOBILE") {
-      if (phoneDigits.length < 10 || phoneDigits.length > 11) {
-        return NextResponse.json(
-          {
-            success: false,
-            error: "올바른 휴대전화번호(10~11자리)를 입력해 주세요.",
-          },
-          { status: 400 }
-        );
-      }
-
-      const phoneRes = await pool.query<LoginRow>(
-        `${baseSelect}
-         WHERE e.employment_status <> 'RESIGNED'
-           AND regexp_replace(COALESCE(e.phone, ''), '[^0-9]', '', 'g') = $1
-         ORDER BY e.id ASC
-         LIMIT 2`,
-        [phoneDigits]
-      );
-
-      if (phoneRes.rows.length > 1) {
-        return NextResponse.json(
-          {
-            success: false,
-            error:
-              "동일한 휴대전화번호가 복수 계정에 등록되어 있습니다. 인사담당자에게 문의해 주세요.",
-          },
-          { status: 409 }
-        );
-      }
-
-      row = phoneRes.rows[0];
-      if (!row) {
-        return NextResponse.json(
-          {
-            success: false,
-            error: "휴대전화번호 또는 비밀번호가 일치하지 않습니다.",
-          },
-          { status: 401 }
-        );
-      }
-    } else {
-      const idRes = await pool.query<LoginRow>(
-        `${baseSelect}
-         WHERE e.login_id = $1
-         LIMIT 1`,
-        [loginId]
-      );
-      row = idRes.rows[0];
-
-      if (!row && phoneDigits.length >= 10 && phoneDigits.length <= 11) {
-        const phoneRes = await pool.query<LoginRow>(
-          `${baseSelect}
-           WHERE e.employment_status <> 'RESIGNED'
-             AND regexp_replace(COALESCE(e.phone, ''), '[^0-9]', '', 'g') = $1
-           ORDER BY e.id ASC
-           LIMIT 2`,
-          [phoneDigits]
-        );
-        if (phoneRes.rows.length === 1) {
-          row = phoneRes.rows[0];
-        }
-      }
-
-      if (!row) {
-        return NextResponse.json(
-          { success: false, error: "아이디 또는 비밀번호가 일치하지 않습니다." },
-          { status: 401 }
-        );
-      }
-    }
-
-    if (row.employment_status === "RESIGNED") {
+    if (phoneRes.rows.length > 1) {
       return NextResponse.json(
         {
           success: false,
-          error: "퇴직 처리된 계정입니다. 인사담당자에게 문의해 주세요.",
+          error:
+            "동일한 휴대전화번호가 복수 계정에 등록되어 있습니다. 인사담당자에게 문의해 주세요.",
         },
-        { status: 403 }
+        { status: 409 }
+      );
+    }
+
+    const row = phoneRes.rows[0];
+    if (!row) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "휴대전화번호 또는 비밀번호가 일치하지 않습니다.",
+        },
+        { status: 401 }
       );
     }
 
@@ -258,10 +206,7 @@ export async function POST(req: Request) {
       return NextResponse.json(
         {
           success: false,
-          error:
-            loginMode === "MOBILE"
-              ? "휴대전화번호 또는 비밀번호가 일치하지 않습니다."
-              : "아이디 또는 비밀번호가 일치하지 않습니다.",
+          error: "휴대전화번호 또는 비밀번호가 일치하지 않습니다.",
         },
         { status: 401 }
       );

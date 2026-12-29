@@ -70,7 +70,7 @@ const HR_STANDALONE_DESCRIPTIONS = {
     menuId: "HR_AUTH",
     counterpart: "src/app/api/hr/auth/login/route.ts",
     description:
-      "독립 인사·근태 로그인 화면. PC 아이디 로그인과 모바일 휴대전화번호 로그인(번호 입력 시 소속회사·부서·성명 사전 확인) 및 모바일 사용안내·부정방지 고지 표시를 제공한다.",
+      "독립 인사·근태 로그인 화면. PC·모바일 공통 개인 휴대전화번호 로그인(번호 입력 시 소속회사·부서·성명 사전 확인) 및 모바일 사용안내·부정방지 고지 표시를 제공한다.",
   },
   "src/app/hr/components/desktop/DesktopAttendanceLedgerView.tsx": {
     layer: "L3_UI_TABS",
@@ -246,7 +246,7 @@ const HR_STANDALONE_DESCRIPTIONS = {
     menuId: "HR_AUTH",
     counterpart: "src/app/hr/components/desktop/HrLoginScreen.tsx",
     description:
-      "GET으로 모바일 휴대전화번호 입력 시 소속회사·부서·성명을 사전 조회하고, POST로 PC 아이디 또는 모바일 휴대전화번호 자격증명을 검증해 독립 세션 쿠키(dragonrpa_hr_session)를 발급하는 로그인 API 라우트",
+      "GET으로 PC·모바일 휴대전화번호 입력 시 소속회사·부서·성명을 사전 조회하고, POST로 휴대전화번호·비밀번호 자격증명을 검증해 독립 세션 쿠키(dragonrpa_hr_session)를 발급하는 로그인 API 라우트",
   },
   "src/app/api/hr/auth/logout/route.ts": {
     layer: "L6_API_ROUTES",

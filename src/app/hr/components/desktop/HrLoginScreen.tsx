@@ -25,12 +25,7 @@ interface PhoneLookupEmployee {
   positionName: string;
 }
 
-const HR_SAVED_LOGIN_PC_KEY = "hr_sa_saved_login_v1";
-const HR_SAVED_LOGIN_MOBILE_KEY = "hr_sa_saved_login_mobile_v1";
-
-function getStorageKey(isMobileMode: boolean): string {
-  return isMobileMode ? HR_SAVED_LOGIN_MOBILE_KEY : HR_SAVED_LOGIN_PC_KEY;
-}
+const HR_SAVED_LOGIN_PHONE_KEY = "hr_sa_saved_login_phone_v1";
 
 function normalizeDigits(raw: string): string {
   return String(raw || "").replace(/[^0-9]/g, "").slice(0, 11);
@@ -46,10 +41,10 @@ function formatKoreanPhone(raw: string): string {
   return `${digits.slice(0, 3)}-${digits.slice(3, 7)}-${digits.slice(7)}`;
 }
 
-function loadSavedLogin(isMobileMode: boolean): { id: string; pw: string } | null {
+function loadSavedLogin(): { id: string; pw: string } | null {
   if (typeof window === "undefined") return null;
   try {
-    const raw = window.localStorage.getItem(getStorageKey(isMobileMode));
+    const raw = window.localStorage.getItem(HR_SAVED_LOGIN_PHONE_KEY);
     if (!raw) return null;
     const decoded = decodeURIComponent(escape(window.atob(raw)));
     const parsed = JSON.parse(decoded) as { id?: unknown; pw?: unknown };
@@ -62,20 +57,20 @@ function loadSavedLogin(isMobileMode: boolean): { id: string; pw: string } | nul
   }
 }
 
-function persistSavedLogin(isMobileMode: boolean, id: string, pw: string): void {
+function persistSavedLogin(id: string, pw: string): void {
   if (typeof window === "undefined") return;
   try {
     const encoded = window.btoa(unescape(encodeURIComponent(JSON.stringify({ id, pw }))));
-    window.localStorage.setItem(getStorageKey(isMobileMode), encoded);
+    window.localStorage.setItem(HR_SAVED_LOGIN_PHONE_KEY, encoded);
   } catch {
     // ignore storage quota errors
   }
 }
 
-function clearSavedLogin(isMobileMode: boolean): void {
+function clearSavedLogin(): void {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.removeItem(getStorageKey(isMobileMode));
+    window.localStorage.removeItem(HR_SAVED_LOGIN_PHONE_KEY);
   } catch {
     // ignore
   }
@@ -86,13 +81,13 @@ export function HrLoginScreen({
   onLoginSuccess,
   onError,
 }: HrLoginScreenProps) {
-  const [loginId, setLoginId] = useState("");
+  const [phoneInput, setPhoneInput] = useState("");
   const [password, setPassword] = useState("");
   const [rememberCreds, setRememberCreds] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [guideOpen, setGuideOpen] = useState(true);
 
-  // 모바일 휴대전화번호 입력 시 소속회사·부서·성명 확인 상태
+  // PC·모바일 공통: 휴대전화번호 입력 시 소속회사·부서·성명 사전 확인
   const [lookupStatus, setLookupStatus] = useState<
     "IDLE" | "LOADING" | "MATCHED" | "NOT_FOUND" | "MULTIPLE"
   >("IDLE");
@@ -109,17 +104,13 @@ export function HrLoginScreen({
   );
 
   useEffect(() => {
-    const saved = loadSavedLogin(isMobileMode);
+    const saved = loadSavedLogin();
     if (saved) {
-      setLoginId(isMobileMode ? formatKoreanPhone(saved.id) : saved.id);
+      setPhoneInput(formatKoreanPhone(saved.id));
       setPassword(saved.pw);
       setRememberCreds(true);
-    } else {
-      setLoginId("");
-      setPassword("");
-      setRememberCreds(false);
     }
-  }, [isMobileMode]);
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -142,15 +133,9 @@ export function HrLoginScreen({
     };
   }, []);
 
-  // 모바일 휴대전화번호 실시간(디바운스) 본인 확인 조회
+  // 휴대전화번호 입력 시 소속회사·부서·성명 사전 조회 (PC·모바일 공통)
   useEffect(() => {
-    if (!isMobileMode) {
-      setLookupStatus("IDLE");
-      setMatchedEmployee(null);
-      return;
-    }
-
-    const digits = normalizeDigits(loginId);
+    const digits = normalizeDigits(phoneInput);
     if (digits.length < 10) {
       setLookupStatus("IDLE");
       setMatchedEmployee(null);
@@ -196,17 +181,13 @@ export function HrLoginScreen({
       alive = false;
       window.clearTimeout(timer);
     };
-  }, [isMobileMode, loginId]);
+  }, [phoneInput]);
 
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const trimmedId = loginId.trim();
-    if (!trimmedId || !password) {
-      onError(
-        isMobileMode
-          ? "휴대전화번호와 비밀번호를 모두 입력하십시오."
-          : "아이디와 비밀번호를 모두 입력하십시오."
-      );
+    const trimmedPhone = phoneInput.trim();
+    if (!trimmedPhone || !password) {
+      onError("휴대전화번호와 비밀번호를 모두 입력하십시오.");
       return;
     }
 
@@ -215,15 +196,14 @@ export function HrLoginScreen({
       await hrApiFetch<{ success: true }>("/api/hr/auth/login", {
         method: "POST",
         body: JSON.stringify({
-          loginId: trimmedId,
+          loginId: trimmedPhone,
           password,
-          loginMode: isMobileMode ? "MOBILE" : "DESKTOP",
         }),
       });
       if (rememberCreds) {
-        persistSavedLogin(isMobileMode, trimmedId, password);
+        persistSavedLogin(trimmedPhone, password);
       } else {
-        clearSavedLogin(isMobileMode);
+        clearSavedLogin();
       }
       await onLoginSuccess();
     } catch (err) {
@@ -248,72 +228,59 @@ export function HrLoginScreen({
         </div>
 
         <form onSubmit={handleFormSubmit} className="flex flex-col gap-3.5">
-          {isMobileMode ? (
-            <div className="flex flex-col gap-1.5">
-              <HrField label="휴대전화번호" required>
-                <input
-                  type="tel"
-                  inputMode="tel"
-                  autoComplete="tel"
-                  placeholder="010-0000-0000"
-                  value={loginId}
-                  onChange={(e) => setLoginId(formatKoreanPhone(e.target.value))}
-                  className="hr-input w-full tabular-nums"
-                />
-              </HrField>
-
-              {lookupStatus === "LOADING" ? (
-                <div className="px-2.5 py-2 rounded border border-[var(--hr-line)] bg-[var(--hr-surface-alt)] text-[11px] text-[var(--hr-muted)]">
-                  소속 정보 확인 중
-                </div>
-              ) : null}
-
-              {lookupStatus === "MATCHED" && matchedEmployee ? (
-                <div className="px-3 py-2.5 rounded border border-[#93c5fd] bg-[#eff6ff] flex items-start gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#2563eb] shrink-0 mt-0.5" />
-                  <div className="flex flex-col gap-0.5 min-w-0">
-                    <div className="text-[12px] font-bold text-[#1e3a8a] truncate">
-                      {matchedEmployee.companyName || "소속 미지정"} ·{" "}
-                      {matchedEmployee.departmentName}
-                    </div>
-                    <div className="text-[13px] font-bold text-[#1e40af]">
-                      {matchedEmployee.name}
-                      {matchedEmployee.positionName
-                        ? ` ${matchedEmployee.positionName}`
-                        : ""}
-                    </div>
-                  </div>
-                </div>
-              ) : null}
-
-              {lookupStatus === "NOT_FOUND" ? (
-                <div className="px-2.5 py-2 rounded border border-[#fca5a5] bg-[#fef2f2] flex items-center gap-1.5 text-[11px] text-[#b91c1c]">
-                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                  <span>등록된 휴대전화번호가 없습니다. 번호를 확인하십시오.</span>
-                </div>
-              ) : null}
-
-              {lookupStatus === "MULTIPLE" ? (
-                <div className="px-2.5 py-2 rounded border border-[#fca5a5] bg-[#fef2f2] flex items-center gap-1.5 text-[11px] text-[#b91c1c]">
-                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                  <span>
-                    동일 번호 계정이 복수 존재합니다. 인사담당자에게 문의하십시오.
-                  </span>
-                </div>
-              ) : null}
-            </div>
-          ) : (
-            <HrField label="아이디" required>
+          <div className="flex flex-col gap-1.5">
+            <HrField label="휴대전화번호" required>
               <input
-                type="text"
-                autoComplete="username"
-                placeholder="아이디 입력"
-                value={loginId}
-                onChange={(e) => setLoginId(e.target.value)}
-                className="hr-input w-full"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                placeholder="010-0000-0000"
+                value={phoneInput}
+                onChange={(e) => setPhoneInput(formatKoreanPhone(e.target.value))}
+                className="hr-input w-full tabular-nums"
               />
             </HrField>
-          )}
+
+            {lookupStatus === "LOADING" ? (
+              <div className="px-2.5 py-2 rounded border border-[var(--hr-line)] bg-[var(--hr-surface-alt)] text-[11px] text-[var(--hr-muted)]">
+                소속 정보 확인 중
+              </div>
+            ) : null}
+
+            {lookupStatus === "MATCHED" && matchedEmployee ? (
+              <div className="px-3 py-2.5 rounded border border-[#93c5fd] bg-[#eff6ff] flex items-start gap-2">
+                <CheckCircle2 className="w-4 h-4 text-[#2563eb] shrink-0 mt-0.5" />
+                <div className="flex flex-col gap-0.5 min-w-0">
+                  <div className="text-[12px] font-bold text-[#1e3a8a] truncate">
+                    {matchedEmployee.companyName || "소속 미지정"} ·{" "}
+                    {matchedEmployee.departmentName}
+                  </div>
+                  <div className="text-[13px] font-bold text-[#1e40af]">
+                    {matchedEmployee.name}
+                    {matchedEmployee.positionName
+                      ? ` ${matchedEmployee.positionName}`
+                      : ""}
+                  </div>
+                </div>
+              </div>
+            ) : null}
+
+            {lookupStatus === "NOT_FOUND" ? (
+              <div className="px-2.5 py-2 rounded border border-[#fca5a5] bg-[#fef2f2] flex items-center gap-1.5 text-[11px] text-[#b91c1c]">
+                <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                <span>등록된 휴대전화번호가 없습니다. 번호를 확인하십시오.</span>
+              </div>
+            ) : null}
+
+            {lookupStatus === "MULTIPLE" ? (
+              <div className="px-2.5 py-2 rounded border border-[#fca5a5] bg-[#fef2f2] flex items-center gap-1.5 text-[11px] text-[#b91c1c]">
+                <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                <span>
+                  동일 번호 계정이 복수 존재합니다. 인사담당자에게 문의하십시오.
+                </span>
+              </div>
+            ) : null}
+          </div>
 
           <HrField label="비밀번호" required>
             <input
@@ -334,13 +301,11 @@ export function HrLoginScreen({
                 const checked = e.target.checked;
                 setRememberCreds(checked);
                 if (!checked) {
-                  clearSavedLogin(isMobileMode);
+                  clearSavedLogin();
                 }
               }}
             />
-            <span className="whitespace-nowrap">
-              {isMobileMode ? "휴대전화번호·비밀번호 저장" : "아이디·비밀번호 저장"}
-            </span>
+            <span className="whitespace-nowrap">휴대전화번호·비밀번호 저장</span>
           </label>
 
           <button

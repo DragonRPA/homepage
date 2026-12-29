@@ -781,7 +781,7 @@ export function DesktopOrgDirectoryView({
         e.workLocationName ||
         "근무지 없음",
       금일근태: e.todayStatus,
-      근무스케줄: e.scheduleName,
+      근무지: e.workLocationName || "-",
       휴대전화: e.phone || "-",
       내선번호: e.officeExt || "-",
       이메일: e.email || "-",
@@ -1274,21 +1274,6 @@ export function DesktopOrgDirectoryView({
                   </select>
                 </HrField>
 
-                <HrField label="근무스케줄" className="sm:col-span-2">
-                  <select
-                    value={empScheduleId}
-                    onChange={(e) => setEmpScheduleId(e.target.value)}
-                    disabled={!isManagerOrAdmin}
-                    className="hr-select w-full"
-                  >
-                    {data.schedules.map((s) => (
-                      <option key={s.id} value={String(s.id)}>
-                        {s.name}
-                      </option>
-                    ))}
-                  </select>
-                </HrField>
-
                 <HrField label="부여연차 일수">
                   <input
                     type="number"
@@ -1646,7 +1631,6 @@ export function DesktopOrgDirectoryView({
                   <option value="ALL">전체</option>
                   <option value="출근중">출근중</option>
                   <option value="퇴근">퇴근</option>
-                  <option value="조퇴">조퇴</option>
                   <option value="연차">연차</option>
                   <option value="외근">외근</option>
                   <option value="재택근무">재택근무</option>
@@ -1684,7 +1668,6 @@ export function DesktopOrgDirectoryView({
                   <th>직급</th>
                   <th>직책</th>
                   <th>금일근태</th>
-                  <th>근무스케줄</th>
                   <th>휴대전화</th>
                   <th>내선번호</th>
                   <th>이메일</th>
@@ -1695,7 +1678,7 @@ export function DesktopOrgDirectoryView({
                 {filteredDirectory.length === 0 ? (
                   <tr>
                     <td
-                      colSpan={11}
+                      colSpan={10}
                       className="text-center text-[var(--hr-ink-muted)]"
                     >
                       내용 없음
@@ -1725,7 +1708,6 @@ export function DesktopOrgDirectoryView({
                         <td>
                           <HrBadge label={emp.todayStatus} tone={tone} />
                         </td>
-                        <td>{emp.scheduleName}</td>
                         <td className="font-mono">{emp.phone || "-"}</td>
                         <td className="font-mono">{emp.officeExt || "-"}</td>
                         <td>{emp.email || "-"}</td>

@@ -141,12 +141,9 @@ export function MobilePunchTab({
   const today = data.todayAttendance;
   const hasClockIn = Boolean(today?.clockInAt);
   const hasClockOut = Boolean(today?.clockOutAt);
-  const hasEarlyLeave = Boolean(today?.earlyLeaveAt);
 
   const statusText = !hasClockIn
     ? "출근전"
-    : hasEarlyLeave
-    ? "조퇴"
     : hasClockOut
     ? "퇴근"
     : "근무중";
@@ -208,13 +205,7 @@ export function MobilePunchTab({
         }
       );
       await onRefresh();
-      onNotify(
-        punchType === "CLOCK_IN"
-          ? "출근 완료"
-          : res.isEarlyLeave
-          ? "조퇴 처리 완료"
-          : "퇴근 완료"
-      );
+      onNotify(punchType === "CLOCK_IN" ? "출근 완료" : "퇴근 완료");
     } catch (err) {
       onError(err instanceof Error ? err.message : "요청 처리 실패");
     } finally {
@@ -264,14 +255,6 @@ export function MobilePunchTab({
           </div>
           <span className="text-sm font-bold text-[var(--hr-ink)] whitespace-nowrap shrink-0">
             {statusText}
-          </span>
-        </div>
-        <div className="flex items-center justify-between gap-2 text-xs">
-          <span className="text-[var(--hr-muted)] truncate">
-            {data.myCard.scheduleName}
-          </span>
-          <span className="text-[var(--hr-ink)] whitespace-nowrap shrink-0">
-            {data.myCard.scheduledStart} ~ {data.myCard.scheduledEnd}
           </span>
         </div>
       </section>
@@ -406,47 +389,32 @@ export function MobilePunchTab({
           </span>
         </div>
 
-        <div className="grid grid-cols-2 gap-x-4 gap-y-2">
+        <div className="grid grid-cols-3 gap-x-3 gap-y-2">
           {[
-            { label: "출근", value: formatKstTimeHm(today?.clockInAt), alert: false },
-            {
-              label: "조퇴",
-              value: formatKstTimeHm(today?.earlyLeaveAt),
-              alert: Boolean(today?.earlyLeaveAt),
-            },
-            { label: "퇴근", value: formatKstTimeHm(today?.clockOutAt), alert: false },
+            { label: "출근", value: formatKstTimeHm(today?.clockInAt) },
+            { label: "퇴근", value: formatKstTimeHm(today?.clockOutAt) },
             {
               label: "근무시간",
               value: today ? formatMinutesAsHoursText(today.workMinutes) : "-",
-              alert: false,
             },
-          ].map(({ label, value, alert }) => (
+          ].map(({ label, value }) => (
             <div
               key={label}
-              className="flex items-center justify-between gap-2 border-b border-[var(--hr-line)] pb-1 text-xs"
+              className="flex items-center justify-between gap-1.5 border-b border-[var(--hr-line)] pb-1 text-xs"
             >
               <span className="text-[var(--hr-muted)] whitespace-nowrap shrink-0">
                 {label}
               </span>
-              <span
-                className={`whitespace-nowrap ${
-                  alert ? "font-bold text-[var(--hr-alert)]" : "text-[var(--hr-ink)]"
-                }`}
-              >
+              <span className="whitespace-nowrap text-[var(--hr-ink)]">
                 {value}
               </span>
             </div>
           ))}
         </div>
 
-        {today && (today.outOfRangeReason || today.earlyLeaveReason) ? (
+        {today && today.outOfRangeReason ? (
           <div className="text-xs text-[var(--hr-muted)] flex flex-col gap-0.5">
-            {today.outOfRangeReason ? (
-              <div className="truncate">사유: {today.outOfRangeReason}</div>
-            ) : null}
-            {today.earlyLeaveReason ? (
-              <div className="truncate">조퇴사유: {today.earlyLeaveReason}</div>
-            ) : null}
+            <div className="truncate">사유: {today.outOfRangeReason}</div>
           </div>
         ) : null}
       </section>

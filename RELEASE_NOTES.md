@@ -1,5 +1,17 @@
 # Release Notes
 
+## [v0.7.7.Build.17] - 2026-12-29 15:59
+
+### 🧹 `/hr` 개인별 근무스케줄 제거 개편 및 전체 시스템 조퇴 UI·로직 전면 제거
+- **개인별 근무스케줄 표시·배정 UI 제거 및 3계층 근로조건 엔진 개편 (`MobilePunchTab.tsx`, `DesktopScheduleLocationView.tsx`, `DesktopOrgDirectoryView.tsx`, `DesktopAttendanceLedgerView.tsx`, `hrStandaloneDomain.ts`)**:
+  - 모바일 출퇴근 화면의 개인별 근무스케줄 시간 표시 제거
+  - PC `근무기준·근무지`의 `구성원 근무스케줄 배정` 서브탭 제거 (`구성원 근무지 배정` 기본 탭으로 전환), 인사카드 편집 드롭다운 및 구성원 디렉토리·근태 엑셀의 `근무스케줄` 컬럼 제거
+  - `resolveEffectiveWorkRule`을 `1.개별계약 → 2.사업장 기준 → 3.채용유형 정책 → 4.기본표준` 3계층으로 단순화하여 수시 교대·변동 지점에서도 오류 없이 동작하도록 개편
+- **전체 시스템 `조퇴` 전면 제거 (`attendance/route.ts`, `bootstrap/route.ts`, `MobilePunchTab.tsx`, `MobileRecordsTab.tsx`, `DesktopAttendanceLedgerView.tsx`, `DesktopApprovalInboxView.tsx`, `DesktopOrgDirectoryView.tsx`, `HrLoginScreen.tsx`, `layout.tsx`)**:
+  - 반차 신청 후 정상 퇴근 처리 정책에 따라 퇴근 시 자동 조퇴 판정 제거 및 PC·모바일 전 화면의 조퇴 상태·버튼·컬럼·신청 옵션·사유 표시 일괄 제거
+- **운영 DB 테스트 임시 계정 정비**:
+  - 테스트용 임시 계정 6명(`TEST-HR-001`, `TEST-APR-001`, `TEST-EMP-001~004`) 삭제 (개발자 `이정용` 계정 유지, 실 재직 114명 정비)
+
 ## [v0.7.7.Build.16] - 2026-12-29 15:45
 
 ### 📱 `/hr` PC·모바일 공통 휴대전화번호 로그인 통일 및 소속회사·부서·성명 사전 표시

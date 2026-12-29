@@ -346,7 +346,7 @@ export function HrLoginScreen({
                     <li>
                       <strong className="text-[var(--hr-ink)]">1. 출퇴근</strong> :
                       지정 근무지 GPS 반경(30m) 또는 사내 Wi-Fi에서 위치 확인 후
-                      출근·퇴근 처리 (소정 퇴근시각 이전 퇴근 시 조퇴 자동 기록)
+                      출근·퇴근 처리
                     </li>
                     <li>
                       <strong className="text-[var(--hr-ink)]">2. 근태신청</strong> :

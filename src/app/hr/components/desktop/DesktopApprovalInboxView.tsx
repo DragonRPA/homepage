@@ -1027,7 +1027,6 @@ export function DesktopApprovalInboxView({
                           ? `대체휴무 (가능 · 가용 ${data.substituteLeaveStatus.availableDays}일)`
                           : `대체휴무 (불가 · 지난 1주 ${data.substituteLeaveStatus.lastWeekWorkDays}일 근무)`}
                       </option>
-                      <option value="EARLY_LEAVE_REQ">조퇴신청</option>
                       <option value="FIELD_WORK">외근</option>
                       <option value="REMOTE_WORK">재택근무</option>
                       <option value="OVERTIME">초과근무</option>

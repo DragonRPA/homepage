@@ -257,14 +257,14 @@ export interface EffectiveWorkRule {
 }
 
 /**
- * 4계층 근로조건 결정 엔진 (우선순위: 1.임직원 개별계약 -> 2.근무스케줄 -> 3.사업장 개점/폐점 -> 4.채용유형 정책 -> 5.기본표준)
+ * 3계층 근로조건 결정 엔진 (우선순위: 1.임직원 개별계약 -> 2.사업장 개점/폐점 -> 3.채용유형 정책 -> 4.기본표준)
+ * - 수시 교대·변동 지점 실무 적용성을 위해 개인별 고정 근무스케줄 계층을 비활성화한다.
  */
 export function resolveEffectiveWorkRule(
   input: EffectiveWorkRuleInput
 ): EffectiveWorkRule {
   const pol = input.policy || null;
   const loc = input.location || null;
-  const sch = input.schedule || null;
 
   const baseOtMult = Number(pol?.overtimeMultiplier ?? 1.5) || 1.5;
   const baseNightMult = Number(pol?.nightMultiplier ?? 0.5) || 0.5;
@@ -288,18 +288,16 @@ export function resolveEffectiveWorkRule(
   if (hasIndivTime || hasIndivDaily) {
     const startTime =
       (hasIndivTime ? String(input.contractStartTime).trim() : "") ||
-      sch?.startTime ||
       loc?.openTime ||
       "09:00";
     const endTime =
       (hasIndivTime ? String(input.contractEndTime).trim() : "") ||
-      sch?.endTime ||
       loc?.closeTime ||
       "18:00";
     const breakMinutes =
       input.contractBreakMinutes !== null && input.contractBreakMinutes !== undefined
         ? Math.max(0, Math.round(Number(input.contractBreakMinutes)))
-        : sch?.breakMinutes ?? loc?.defaultBreakMinutes ?? pol?.breakMinutes ?? 60;
+        : loc?.defaultBreakMinutes ?? pol?.breakMinutes ?? 60;
     const spanMin = computeSpanNetMinutes(startTime, endTime, breakMinutes);
     const dailyMinutes = hasIndivDaily
       ? Math.max(60, Math.round(Number(input.contractDailyMinutes)))
@@ -310,7 +308,7 @@ export function resolveEffectiveWorkRule(
       Number(input.contractWeeklyHours) > 0
         ? Number(input.contractWeeklyHours)
         : pol?.weeklyHours ?? Number(((dailyMinutes / 60) * 5).toFixed(1));
-    const workDays = sch?.workDays || loc?.workDays || "월,화,수,목,금";
+    const workDays = loc?.workDays || "월,화,수,목,금";
     return {
       ruleSource: "INDIVIDUAL",
       ruleLabel: `개별계약 (${startTime}~${endTime}, 일 ${(dailyMinutes / 60).toFixed(1).replace(/\.0$/, "")}h)`,
@@ -320,29 +318,6 @@ export function resolveEffectiveWorkRule(
       dailyMinutes,
       weeklyHours,
       workDays,
-      overtimeMultiplier: baseOtMult,
-      nightMultiplier: baseNightMult,
-      holidayMultiplier: baseHolMult,
-      weeklyHolidayPayYn: baseWeeklyHolPay,
-      otApprovalRequired: baseOtReq,
-    };
-  }
-
-  if (sch) {
-    const startTime = sch.startTime || "09:00";
-    const endTime = sch.endTime || "18:00";
-    const breakMinutes = Math.max(0, Math.round(Number(sch.breakMinutes ?? 60)));
-    const spanMin = computeSpanNetMinutes(startTime, endTime, breakMinutes);
-    const dailyMinutes = spanMin ?? pol?.dailyMinutes ?? 480;
-    return {
-      ruleSource: "SCHEDULE",
-      ruleLabel: sch.name,
-      startTime,
-      endTime,
-      breakMinutes,
-      dailyMinutes,
-      weeklyHours: Number(sch.weeklyHours || pol?.weeklyHours || 40),
-      workDays: sch.workDays || "월,화,수,목,금",
       overtimeMultiplier: baseOtMult,
       nightMultiplier: baseNightMult,
       holidayMultiplier: baseHolMult,

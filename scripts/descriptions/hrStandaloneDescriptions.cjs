@@ -84,7 +84,7 @@ const HR_STANDALONE_DESCRIPTIONS = {
     menuId: "HR_SCHEDULE_LOCATION",
     counterpart: "src/app/api/hr/schedules/route.ts",
     description:
-      "PC 근무스케줄·근무지 설정 메뉴 뷰. 고정·시차·선택적근로 스케줄 생성 및 구성원 일괄 배정, 근무지 GPS 좌표·허용반경·사내 공인IP 허용 목록 관리를 제공한다.",
+      "PC 근무기준·근무지 설정 메뉴 뷰. 구성원 고정·순환 근무지 배정, 사업장 GPS 좌표·허용반경·사내 공인IP 관리 및 채용유형별 근로정책 설정을 제공한다.",
   },
   "src/app/hr/components/desktop/DesktopApprovalInboxView.tsx": {
     layer: "L3_UI_TABS",

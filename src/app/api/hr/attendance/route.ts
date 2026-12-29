@@ -750,19 +750,9 @@ export async function POST(req: Request) {
       const overtimeStatus: HrOvertimeStatus =
         overtimeMinutes > 0 || nightMinutes > 0 || isHolidayWork ? "PENDING" : "NONE";
 
-      const effectiveScheduledStart = String(
-        existing.scheduled_start || me.rule.startTime || "09:00"
-      );
-      const effectiveScheduledEnd = String(
-        existing.scheduled_end || me.rule.endTime || "18:00"
-      );
-      const isEarlyLeave = isEarlyLeaveClockOut(
-        nowIso,
-        todayYmd,
-        effectiveScheduledStart,
-        effectiveScheduledEnd
-      );
-      const finalPunchType: HrPunchType = isEarlyLeave ? "EARLY_LEAVE" : "CLOCK_OUT";
+      // 조퇴 구분 미사용: 반차 신청 후 정상 퇴근 처리 정책에 따라 퇴근은 항상 CLOCK_OUT으로 기록
+      const isEarlyLeave = false;
+      const finalPunchType: HrPunchType = "CLOCK_OUT";
 
       const prevOutReason = String(existing.out_of_range_reason || "").trim();
       let nextOutReason = prevOutReason;

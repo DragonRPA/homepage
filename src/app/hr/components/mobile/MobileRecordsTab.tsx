@@ -197,21 +197,13 @@ export function MobileRecordsTab({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 border-t border-l border-[var(--hr-border)] text-center">
+        <div className="grid grid-cols-3 border-t border-l border-[var(--hr-border)] text-center">
           <div className="p-2 border-r border-b border-[var(--hr-border)] flex flex-col gap-0.5">
             <span className="text-[10px] font-bold text-[var(--hr-ink-muted)] whitespace-nowrap">
               출근일수
             </span>
             <span className="text-xs font-bold text-[var(--hr-ink)] whitespace-nowrap">
               {summary.workDays}일
-            </span>
-          </div>
-          <div className="p-2 border-r border-b border-[var(--hr-border)] flex flex-col gap-0.5">
-            <span className="text-[10px] font-bold text-[var(--hr-ink-muted)] whitespace-nowrap">
-              조퇴건수
-            </span>
-            <span className="text-xs font-bold text-[var(--hr-alert)] whitespace-nowrap">
-              {summary.earlyLeaveCount}건
             </span>
           </div>
           <div className="p-2 border-r border-b border-[var(--hr-border)] flex flex-col gap-0.5">
@@ -245,13 +237,6 @@ export function MobileRecordsTab({
                 style={{ backgroundColor: "var(--hr-accent)" }}
               />
               출근
-            </span>
-            <span className="inline-flex items-center gap-1 whitespace-nowrap">
-              <span
-                className="w-2 h-2 rounded-full inline-block shrink-0"
-                style={{ backgroundColor: "var(--hr-muted)" }}
-              />
-              조퇴
             </span>
             <span className="inline-flex items-center gap-1 whitespace-nowrap">
               <span
@@ -297,9 +282,6 @@ export function MobileRecordsTab({
             const log = logByDate.get(cell.ymd);
             const isLeave = leaveDates.has(cell.ymd);
             const hasVerifyReq = log?.verifyStatus === "VERIFY_REQUIRED";
-            const hasEarly = Boolean(
-              log?.earlyLeaveAt || log?.lastPunchType === "EARLY_LEAVE"
-            );
             const hasAttend = Boolean(log?.clockInAt);
 
             return (
@@ -315,12 +297,6 @@ export function MobileRecordsTab({
                     <span
                       className="w-1.5 h-1.5 rounded-full shrink-0"
                       style={{ backgroundColor: "var(--hr-accent)" }}
-                    />
-                  ) : null}
-                  {hasEarly ? (
-                    <span
-                      className="w-1.5 h-1.5 rounded-full shrink-0"
-                      style={{ backgroundColor: "var(--hr-muted)" }}
                     />
                   ) : null}
                   {isLeave ? (
@@ -367,7 +343,6 @@ export function MobileRecordsTab({
                 <tr>
                   <th>일자</th>
                   <th>출근</th>
-                  <th>조퇴</th>
                   <th>퇴근</th>
                   <th>근로시간</th>
                   <th>근무지·거리</th>
@@ -378,7 +353,7 @@ export function MobileRecordsTab({
               <tbody>
                 {sortedLogs.map((log) => {
                   const reasonText =
-                    [log.outOfRangeReason, log.earlyLeaveReason, log.note]
+                    [log.outOfRangeReason, log.note]
                       .filter(Boolean)
                       .join(" / ") || "-";
                   const locDistance = log.locationName
@@ -392,7 +367,6 @@ export function MobileRecordsTab({
                     <tr key={log.id}>
                       <td className="font-bold">{log.workDate}</td>
                       <td>{formatKstTimeHm(log.clockInAt)}</td>
-                      <td>{formatKstTimeHm(log.earlyLeaveAt)}</td>
                       <td>{formatKstTimeHm(log.clockOutAt)}</td>
                       <td>{formatMinutesAsHoursText(log.workMinutes)}</td>
                       <td>{locDistance}</td>

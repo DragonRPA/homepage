@@ -660,8 +660,7 @@ export async function GET(req: Request) {
     const resolveTodayStatus = (empId: number): string => {
       const att = todayAttByEmpId.get(empId);
       if (att) {
-        if (att.lastPunchType === "EARLY_LEAVE" || att.earlyLeaveAt) return "조퇴";
-        if (att.clockOutAt || att.lastPunchType === "CLOCK_OUT") return "퇴근";
+        if (att.clockOutAt || att.earlyLeaveAt || att.lastPunchType === "CLOCK_OUT") return "퇴근";
         if (att.clockInAt) return "출근중";
       }
       const reqLabel = todayReqStatusByEmpId.get(empId);

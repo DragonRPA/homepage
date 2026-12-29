@@ -535,12 +535,11 @@ export function DesktopAttendanceLedgerView({
       사번: r.employeeNo,
       성명: r.employeeName,
       부서: r.departmentName,
-      근무스케줄: r.scheduleName,
+      근무기준: HR_RULE_SOURCE_LABELS[r.ruleSource] || "기본기준",
       적용기준: `${HR_RULE_SOURCE_LABELS[r.ruleSource]} · 일 ${Number(
         ((r.scheduledMinutes || 480) / 60).toFixed(1)
       )}h`,
       출근시각: formatKstTimeHm(r.clockInAt),
-      조퇴시각: formatKstTimeHm(r.earlyLeaveAt),
       퇴근시각: formatKstTimeHm(r.clockOutAt),
       근로시간: formatMinutesAsHoursText(r.workMinutes),
       발생초과: formatMinutesAsHoursText(r.overtimeMinutes),
@@ -557,7 +556,7 @@ export function DesktopAttendanceLedgerView({
       인증상태: HR_VERIFY_STATUS_LABELS[r.verifyStatus],
       인증방식: HR_VERIFY_METHOD_LABELS[r.verifyMethod],
       사유비고:
-        [r.earlyLeaveReason, r.outOfRangeReason, r.overtimeDecisionNote, r.note]
+        [r.outOfRangeReason, r.overtimeDecisionNote, r.note]
           .filter(Boolean)
           .join(" / ") || "-",
     }));
@@ -866,7 +865,6 @@ export function DesktopAttendanceLedgerView({
               <th className="whitespace-nowrap">부서</th>
               <th className="whitespace-nowrap">적용기준</th>
               <th className="whitespace-nowrap">출근시각</th>
-              <th className="whitespace-nowrap">조퇴시각</th>
               <th className="whitespace-nowrap">퇴근시각</th>
               <th className="whitespace-nowrap">근로시간</th>
               <th className="whitespace-nowrap">발생초과</th>
@@ -883,7 +881,7 @@ export function DesktopAttendanceLedgerView({
             {filteredLogs.length === 0 ? (
               <tr>
                 <td
-                  colSpan={19}
+                  colSpan={18}
                   className="text-center text-[var(--hr-ink-muted)] whitespace-nowrap"
                 >
                   내용 없음
@@ -892,7 +890,6 @@ export function DesktopAttendanceLedgerView({
             ) : (
               filteredLogs.map((row) => {
                 const reasonSummary = [
-                  row.earlyLeaveReason ? `조퇴: ${row.earlyLeaveReason}` : "",
                   row.outOfRangeReason ? `위치사유: ${row.outOfRangeReason}` : "",
                   row.overtimeDecisionNote
                     ? `초과결정: ${row.overtimeDecisionNote}`
@@ -991,7 +988,10 @@ export function DesktopAttendanceLedgerView({
                       {row.employeeName}
                     </td>
                     <td className="whitespace-nowrap">{row.departmentName}</td>
-                    <td className="whitespace-nowrap" title={row.scheduleName}>
+                    <td
+                      className="whitespace-nowrap"
+                      title={HR_RULE_SOURCE_LABELS[row.ruleSource] || "기본기준"}
+                    >
                       <span className="text-xs font-semibold">
                         {HR_RULE_SOURCE_LABELS[row.ruleSource]}
                       </span>
@@ -1001,9 +1001,6 @@ export function DesktopAttendanceLedgerView({
                     </td>
                     <td className="font-mono font-bold whitespace-nowrap">
                       {formatKstTimeHm(row.clockInAt)}
-                    </td>
-                    <td className="font-mono text-[var(--hr-warning)] whitespace-nowrap">
-                      {formatKstTimeHm(row.earlyLeaveAt)}
                     </td>
                     <td className="font-mono font-bold whitespace-nowrap">
                       {formatKstTimeHm(row.clockOutAt)}
@@ -1596,15 +1593,6 @@ export function DesktopAttendanceLedgerView({
                   type="time"
                   value={upsertClockInHm}
                   onChange={(e) => setUpsertClockInHm(e.target.value)}
-                  className="hr-input w-full"
-                />
-              </HrField>
-
-              <HrField label="조퇴시각">
-                <input
-                  type="time"
-                  value={upsertEarlyLeaveHm}
-                  onChange={(e) => setUpsertEarlyLeaveHm(e.target.value)}
                   className="hr-input w-full"
                 />
               </HrField>

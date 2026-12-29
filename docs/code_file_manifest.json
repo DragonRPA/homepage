@@ -1,12 +1,12 @@
 {
   "schemaVersion": "1.0.0",
   "targetRoute": "https://www.dragonrpa.co.kr/erp",
-  "specFingerprint": "5035d4785b5457cb",
+  "specFingerprint": "d5628b6b4b9abc81",
   "summary": {
     "totalErpFiles": 398,
-    "totalLines": 231625,
-    "totalKB": 11979.7,
-    "godFileCount": 6,
+    "totalLines": 231231,
+    "totalKB": 11964.2,
+    "godFileCount": 5,
     "largeStaticDataCount": 3,
     "highCouplingHubCount": 34,
     "eagerRouteImportCount": 2,
@@ -33,15 +33,15 @@
       "key": "L3_UI_TABS",
       "label": "메뉴 탭 화면 계층",
       "fileCount": 58,
-      "totalLines": 52262,
-      "totalKB": 2103.8
+      "totalLines": 51962,
+      "totalKB": 2091.8
     },
     {
       "key": "L4_UI_SUBMODULES",
       "label": "도메인 하위 패널·모달·타입 계층",
       "fileCount": 111,
-      "totalLines": 59821,
-      "totalKB": 2646.1
+      "totalLines": 59763,
+      "totalKB": 2643.8
     },
     {
       "key": "L5_STATIC_DATA",
@@ -54,8 +54,8 @@
       "key": "L6_API_ROUTES",
       "label": "백엔드 API 라우트 및 집계 엔진 계층",
       "fileCount": 101,
-      "totalLines": 73593,
-      "totalKB": 5485.3
+      "totalLines": 73582,
+      "totalKB": 5485
     },
     {
       "key": "L7_LINKED_ROUTES",
@@ -68,8 +68,8 @@
       "key": "L8_DOMAIN_LIBS",
       "label": "공통 도메인·보안·연동 라이브러리 계층",
       "fileCount": 68,
-      "totalLines": 26166,
-      "totalKB": 933
+      "totalLines": 26141,
+      "totalKB": 932.2
     },
     {
       "key": "L9_DB_RPA_SCRIPTS",
@@ -202,7 +202,7 @@
     {
       "path": "scripts/descriptions/hrStandaloneDescriptions.cjs",
       "lines": 584,
-      "sizeBytes": 33493,
+      "sizeBytes": 33481,
       "sizeKB": 32.7,
       "layer": "L9_DB_RPA_SCRIPTS",
       "layerLabel": "DB 스키마·마이그레이션·RPA·명세 스크립트 계층",
@@ -2836,9 +2836,9 @@
     },
     {
       "path": "src/app/api/hr/attendance/route.ts",
-      "lines": 1541,
-      "sizeBytes": 54938,
-      "sizeKB": 53.7,
+      "lines": 1531,
+      "sizeBytes": 54682,
+      "sizeKB": 53.4,
       "layer": "L6_API_ROUTES",
       "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
       "menuId": "HR_ATTENDANCE_LEDGER",
@@ -3049,9 +3049,9 @@
     },
     {
       "path": "src/app/api/hr/bootstrap/route.ts",
-      "lines": 1477,
-      "sizeBytes": 57726,
-      "sizeKB": 56.4,
+      "lines": 1476,
+      "sizeBytes": 57660,
+      "sizeKB": 56.3,
       "layer": "L6_API_ROUTES",
       "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
       "menuId": "HR_SHELL",
@@ -8298,9 +8298,9 @@
     },
     {
       "path": "src/app/hr/components/desktop/DesktopApprovalInboxView.tsx",
-      "lines": 1321,
-      "sizeBytes": 51473,
-      "sizeKB": 50.3,
+      "lines": 1320,
+      "sizeBytes": 51397,
+      "sizeKB": 50.2,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
       "menuId": "HR_APPROVAL_INBOX",
@@ -8361,9 +8361,9 @@
     },
     {
       "path": "src/app/hr/components/desktop/DesktopAttendanceLedgerView.tsx",
-      "lines": 1670,
-      "sizeBytes": 64606,
-      "sizeKB": 63.1,
+      "lines": 1658,
+      "sizeBytes": 64044,
+      "sizeKB": 62.5,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
       "menuId": "HR_ATTENDANCE_LEDGER",
@@ -8636,9 +8636,9 @@
     },
     {
       "path": "src/app/hr/components/desktop/DesktopOrgDirectoryView.tsx",
-      "lines": 2014,
-      "sizeBytes": 79731,
-      "sizeKB": 77.9,
+      "lines": 1996,
+      "sizeBytes": 78994,
+      "sizeKB": 77.1,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
       "menuId": "HR_ORG_DIRECTORY",
@@ -8833,9 +8833,9 @@
     },
     {
       "path": "src/app/hr/components/desktop/DesktopScheduleLocationView.tsx",
-      "lines": 1531,
-      "sizeBytes": 61377,
-      "sizeKB": 59.9,
+      "lines": 1262,
+      "sizeBytes": 50502,
+      "sizeKB": 49.3,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
       "menuId": "HR_SCHEDULE_LOCATION",
@@ -8861,10 +8861,8 @@
         "/api/hr/schedules"
       ],
       "dbTables": [],
-      "optimizationSignals": [
-        "GOD_FILE"
-      ],
-      "description": "PC 근무스케줄·근무지 설정 메뉴 뷰. 고정·시차·선택적근로 스케줄 생성 및 구성원 일괄 배정, 근무지 GPS 좌표·허용반경·사내 공인IP 허용 목록 관리를 제공한다."
+      "optimizationSignals": [],
+      "description": "PC 근무기준·근무지 설정 메뉴 뷰. 구성원 고정·순환 근무지 배정, 사업장 GPS 좌표·허용반경·사내 공인IP 관리 및 채용유형별 근로정책 설정을 제공한다."
     },
     {
       "path": "src/app/hr/components/desktop/DesktopWeeklyApprovalView.tsx",
@@ -8928,7 +8926,7 @@
     {
       "path": "src/app/hr/components/desktop/HrLoginScreen.tsx",
       "lines": 391,
-      "sizeBytes": 14895,
+      "sizeBytes": 14834,
       "sizeKB": 14.5,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
@@ -9081,9 +9079,9 @@
     },
     {
       "path": "src/app/hr/components/mobile/MobilePunchTab.tsx",
-      "lines": 456,
-      "sizeBytes": 16002,
-      "sizeKB": 15.6,
+      "lines": 424,
+      "sizeBytes": 14852,
+      "sizeKB": 14.5,
       "layer": "L4_UI_SUBMODULES",
       "layerLabel": "도메인 하위 패널·모달·타입 계층",
       "menuId": "HR_MOBILE_PWA",
@@ -9113,9 +9111,9 @@
     },
     {
       "path": "src/app/hr/components/mobile/MobileRecordsTab.tsx",
-      "lines": 421,
-      "sizeBytes": 15744,
-      "sizeKB": 15.4,
+      "lines": 395,
+      "sizeBytes": 14504,
+      "sizeKB": 14.2,
       "layer": "L4_UI_SUBMODULES",
       "layerLabel": "도메인 하위 패널·모달·타입 계층",
       "menuId": "HR_MOBILE_PWA",
@@ -9396,7 +9394,7 @@
     {
       "path": "src/app/hr/layout.tsx",
       "lines": 30,
-      "sizeBytes": 695,
+      "sizeBytes": 687,
       "sizeKB": 0.7,
       "layer": "L1_SHELL_SECURITY",
       "layerLabel": "진입 셸 및 보안 가드 계층",
@@ -11796,9 +11794,9 @@
     },
     {
       "path": "src/lib/hrStandaloneDomain.ts",
-      "lines": 866,
-      "sizeBytes": 27941,
-      "sizeKB": 27.3,
+      "lines": 841,
+      "sizeBytes": 27122,
+      "sizeKB": 26.5,
       "layer": "L8_DOMAIN_LIBS",
       "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
       "menuId": "HR_SHARED",

@@ -1,5 +1,11 @@
 # Release Notes
 
+## [v0.7.7.Build.23] - 2026-12-30 08:33
+
+### 📅 `/hr` 주간 근태 승인 기본 조회 주간을 오늘이 포함된 주(이번 주)로 변경
+- **주간 근태 승인 기본 주간 전환 (`/api/hr/weekly-approvals`, `DesktopWeeklyApprovalView.tsx`)**:
+  - `GET /api/hr/weekly-approvals` 기본 주간을 지난 주(`getKstPreviousWeekRange`)에서 오늘이 포함된 **이번 주(`getKstWeekRange`)**로 변경하고, 상단 단축 버튼 레이블을 **`이번 주`**로 변경
+
 ## [v0.7.7.Build.22] - 2026-12-30 08:26
 
 ### 🛠️ `/hr` 근무지 설정 목록 테이블과 하단 요약 바 UI 겹침 수정

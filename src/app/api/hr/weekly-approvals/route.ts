@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { getErpPool } from "@/lib/supabaseErp";
 import { getHrSessionFromRequest } from "@/lib/hrStandaloneSession";
+import { getKstTodayYmd } from "@/lib/hrStandaloneDomain";
 import {
   buildWeeklyApprovalRows,
-  getKstPreviousWeekRange,
   getKstWeekRange,
 } from "@/lib/hrWeeklyApprovalService";
 import type { HrApprovalStatus, HrRoleCode } from "@/lib/hrStandaloneTypes";
@@ -179,10 +179,10 @@ export async function GET(req: Request) {
     const weekStartParam = String(url.searchParams.get("weekStart") || "").trim();
     const deptIdParam = Number(url.searchParams.get("departmentId") || 0);
 
-    const defaultPrev = getKstPreviousWeekRange();
+    const defaultCurrent = getKstWeekRange(getKstTodayYmd());
     const targetWeekStart = /^\d{4}-\d{2}-\d{2}$/.test(weekStartParam)
       ? getKstWeekRange(weekStartParam).weekStart
-      : defaultPrev.weekStart;
+      : defaultCurrent.weekStart;
 
     const allowedIds = actor.allowedDepartments.map((d) => d.id);
     const targetDeptIds =

@@ -264,7 +264,7 @@ export function DesktopWeeklyApprovalView({
                 onClick={() => void loadData("")}
                 className="hr-btn hr-btn-sm whitespace-nowrap"
               >
-                지난 1주
+                이번 주
               </button>
             </div>
           </HrField>

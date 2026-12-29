@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "targetRoute": "https://www.dragonrpa.co.kr/erp",
-  "specFingerprint": "3c011dec367c5e45",
+  "specFingerprint": "123b5cc646b9d327",
   "summary": {
     "totalErpFiles": 398,
     "totalLines": 231897,
@@ -55,7 +55,7 @@
       "label": "백엔드 API 라우트 및 집계 엔진 계층",
       "fileCount": 101,
       "totalLines": 73693,
-      "totalKB": 5489.4
+      "totalKB": 5489.5
     },
     {
       "key": "L7_LINKED_ROUTES",
@@ -3538,8 +3538,8 @@
     {
       "path": "src/app/api/hr/weekly-approvals/route.ts",
       "lines": 407,
-      "sizeBytes": 13438,
-      "sizeKB": 13.1,
+      "sizeBytes": 13484,
+      "sizeKB": 13.2,
       "layer": "L6_API_ROUTES",
       "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
       "menuId": "HR_ATTENDANCE_LEDGER",
@@ -3550,6 +3550,7 @@
         "POST"
       ],
       "internalImports": [
+        "src/lib/hrStandaloneDomain.ts",
         "src/lib/hrStandaloneSession.ts",
         "src/lib/hrStandaloneTypes.ts",
         "src/lib/hrWeeklyApprovalService.ts",
@@ -8869,7 +8870,7 @@
     {
       "path": "src/app/hr/components/desktop/DesktopWeeklyApprovalView.tsx",
       "lines": 590,
-      "sizeBytes": 22244,
+      "sizeBytes": 22243,
       "sizeKB": 21.7,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
@@ -11846,6 +11847,7 @@
         "src/app/api/hr/organization/route.ts",
         "src/app/api/hr/payroll/route.ts",
         "src/app/api/hr/requests/route.ts",
+        "src/app/api/hr/weekly-approvals/route.ts",
         "src/app/hr/components/desktop/DesktopAnnualLeaveRenewModal.tsx",
         "src/app/hr/components/desktop/DesktopApprovalInboxView.tsx",
         "src/app/hr/components/desktop/DesktopAttendanceLedgerView.tsx",
@@ -11866,7 +11868,7 @@
         "src/lib/hrStandaloneSchema.ts",
         "src/lib/hrWeeklyApprovalService.ts"
       ],
-      "fanIn": 27,
+      "fanIn": 28,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [

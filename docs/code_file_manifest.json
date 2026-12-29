@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0.0",
   "targetRoute": "https://www.dragonrpa.co.kr/erp",
-  "specFingerprint": "597d3ceb60023dff",
+  "specFingerprint": "3c011dec367c5e45",
   "summary": {
     "totalErpFiles": 398,
     "totalLines": 231897,
-    "totalKB": 11990.7,
+    "totalKB": 11990.9,
     "godFileCount": 6,
     "largeStaticDataCount": 3,
     "highCouplingHubCount": 34,
@@ -34,7 +34,7 @@
       "label": "메뉴 탭 화면 계층",
       "fileCount": 58,
       "totalLines": 52147,
-      "totalKB": 2099.1
+      "totalKB": 2099.2
     },
     {
       "key": "L4_UI_SUBMODULES",
@@ -8836,8 +8836,8 @@
     {
       "path": "src/app/hr/components/desktop/DesktopScheduleLocationView.tsx",
       "lines": 1262,
-      "sizeBytes": 50502,
-      "sizeKB": 49.3,
+      "sizeBytes": 50663,
+      "sizeKB": 49.5,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
       "menuId": "HR_SCHEDULE_LOCATION",

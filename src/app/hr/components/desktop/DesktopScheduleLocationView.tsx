@@ -533,7 +533,7 @@ export function DesktopScheduleLocationView({
     allFilteredEmpIds.every((id) => selectedEmpIds.includes(id));
 
   return (
-    <div className="flex flex-col gap-3 h-full">
+    <div className="flex flex-col gap-3 h-full min-h-0">
       {/* 상단 서브탭 전환 바 */}
       <div className="hr-subbar p-1.5 flex items-center gap-1.5">
         <button
@@ -622,8 +622,8 @@ export function DesktopScheduleLocationView({
             </button>
           </div>
 
-          <div className="grid grid-cols-1 xl:grid-cols-12 gap-3 flex-1 min-h-[400px]">
-            <div className="xl:col-span-6 hr-grid-wrap">
+          <div className="grid grid-cols-1 xl:grid-cols-12 gap-3 flex-1 min-h-0 overflow-hidden">
+            <div className="xl:col-span-6 hr-grid-wrap h-full min-h-0 overflow-auto">
               <table className="hr-grid">
                 <thead>
                   <tr>
@@ -723,7 +723,7 @@ export function DesktopScheduleLocationView({
             </div>
 
             {/* 우측 근무지 상세 편집 상세 */}
-            <div className="xl:col-span-6 hr-panel p-4 flex flex-col justify-between gap-3">
+            <div className="xl:col-span-6 hr-panel p-4 h-full min-h-0 overflow-y-auto flex flex-col justify-between gap-3">
               <div className="flex flex-col gap-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[var(--hr-border)]">
                   <span className="text-sm font-bold whitespace-nowrap">
@@ -935,7 +935,7 @@ export function DesktopScheduleLocationView({
             </div>
           </div>
 
-          <div className="hr-audit-bar">
+          <div className="hr-audit-bar shrink-0 relative z-10 bg-[var(--hr-paper)]">
             <div className="whitespace-nowrap">
               등록 근무지 {locationAudit.total}개소 = 사용중{" "}
               {locationAudit.active}개소 + 미사용 {locationAudit.inactive}개소
@@ -955,8 +955,8 @@ export function DesktopScheduleLocationView({
       ) : (
         <>
           {/* 탭 3: 채용유형 근로정책 */}
-          <div className="grid grid-cols-1 xl:grid-cols-12 gap-3 flex-1 min-h-[420px]">
-            <div className="xl:col-span-7 hr-grid-wrap">
+          <div className="grid grid-cols-1 xl:grid-cols-12 gap-3 flex-1 min-h-0 overflow-hidden">
+            <div className="xl:col-span-7 hr-grid-wrap h-full min-h-0 overflow-auto">
               <table className="hr-grid">
                 <thead>
                   <tr>

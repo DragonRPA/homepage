@@ -28,7 +28,12 @@ import { DesktopWeeklyApprovalView } from "./DesktopWeeklyApprovalView";
 
 export interface HrDesktopViewProps {
   data: HrBootstrapPayload;
-  onRefresh: (override?: { ym?: string; date?: string }) => Promise<void>;
+  onRefresh: (override?: {
+    ym?: string;
+    date?: string;
+    startDate?: string;
+    endDate?: string;
+  }) => Promise<void>;
   onError: (msg: string) => void;
   onNotify: (msg: string) => void;
 }
@@ -147,6 +152,8 @@ export function DesktopAttendanceLedgerView({
   const [otDecisionNote, setOtDecisionNote] = useState<string>("");
 
   const todayYmd = useMemo(() => getKstTodayYmd(), []);
+  const [startDate, setStartDate] = useState<string>(() => getKstTodayYmd());
+  const [endDate, setEndDate] = useState<string>(() => getKstTodayYmd());
 
   const empCompanyIdMap = useMemo(() => {
     const map = new Map<number, number | null>();
@@ -179,6 +186,12 @@ export function DesktopAttendanceLedgerView({
   const filteredLogs = useMemo(() => {
     const kw = keyword.trim().toLowerCase();
     return data.attendanceLogs.filter((row) => {
+      if (startDate && row.workDate < startDate) {
+        return false;
+      }
+      if (endDate && row.workDate > endDate) {
+        return false;
+      }
       if (companyFilter !== "ALL") {
         const empCompanyId = empCompanyIdMap.get(row.employeeId);
         if (String(empCompanyId ?? "") !== companyFilter) {
@@ -206,6 +219,8 @@ export function DesktopAttendanceLedgerView({
     });
   }, [
     data.attendanceLogs,
+    startDate,
+    endDate,
     companyFilter,
     empCompanyIdMap,
     deptFilter,
@@ -560,7 +575,7 @@ export function DesktopAttendanceLedgerView({
           .filter(Boolean)
           .join(" / ") || "-",
     }));
-    exportHrRowsToXlsx(`근태목록_${data.yearMonth}`, "근태목록", rows);
+    exportHrRowsToXlsx(`근태목록_${startDate}_${endDate}`, "근태목록", rows);
     onNotify("엑셀 파일이 생성되었습니다.");
   };
 
@@ -683,14 +698,34 @@ export function DesktopAttendanceLedgerView({
       {/* 1. 좌상단 Scope 필터 + 2. 우상단 Pipeline 버튼 */}
       <div className="hr-panel p-3 flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-wrap items-end gap-2.5">
-          <HrField label="조회연월">
+          <HrField label="시작일">
             <input
-              type="month"
-              value={data.yearMonth}
+              type="date"
+              value={startDate}
               onChange={(e) => {
-                if (e.target.value) {
-                  void onRefresh({ ym: e.target.value });
-                }
+                const nextStart = e.target.value;
+                if (!nextStart) return;
+                const nextEnd = endDate && endDate < nextStart ? nextStart : endDate;
+                setStartDate(nextStart);
+                if (nextEnd !== endDate) setEndDate(nextEnd);
+                void onRefresh({ startDate: nextStart, endDate: nextEnd });
+              }}
+              className="hr-input w-36"
+            />
+          </HrField>
+
+          <HrField label="종료일">
+            <input
+              type="date"
+              value={endDate}
+              min={startDate}
+              onChange={(e) => {
+                const nextEnd = e.target.value;
+                if (!nextEnd) return;
+                const nextStart = startDate && startDate > nextEnd ? nextEnd : startDate;
+                setEndDate(nextEnd);
+                if (nextStart !== startDate) setStartDate(nextStart);
+                void onRefresh({ startDate: nextStart, endDate: nextEnd });
               }}
               className="hr-input w-36"
             />

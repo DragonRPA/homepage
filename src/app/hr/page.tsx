@@ -122,6 +122,12 @@ export default function HrStandalonePage() {
 
   const [yearMonth, setYearMonth] = useState<string>(() => getKstCurrentYm());
   const [selectedDate, setSelectedDate] = useState<string>(() => getKstTodayYmd());
+  const [attendanceStartDate, setAttendanceStartDate] = useState<string>(() =>
+    getKstTodayYmd()
+  );
+  const [attendanceEndDate, setAttendanceEndDate] = useState<string>(() =>
+    getKstTodayYmd()
+  );
 
   const [desktopMenu, setDesktopMenu] = useState<HrDesktopMenuKey>("NOTICE_BOARD_ROOM");
   const [mobileTab, setMobileTab] = useState<HrMobileTabKey>("PUNCH");
@@ -185,18 +191,38 @@ export default function HrStandalonePage() {
   }, []);
 
   const loadBootstrap = useCallback(
-    async (override?: { ym?: string; date?: string }) => {
+    async (override?: {
+      ym?: string;
+      date?: string;
+      startDate?: string;
+      endDate?: string;
+    }) => {
       const targetYm = override?.ym || yearMonth;
       const targetDate = override?.date || selectedDate;
+      const targetStart = override?.startDate || attendanceStartDate;
+      const targetEnd = override?.endDate || attendanceEndDate;
       if (override?.ym) setYearMonth(override.ym);
       if (override?.date) setSelectedDate(override.date);
+      if (override?.startDate) setAttendanceStartDate(override.startDate);
+      if (override?.endDate) setAttendanceEndDate(override.endDate);
+
+      const useDateRange =
+        Boolean(override?.startDate || override?.endDate) ||
+        (surfaceMode !== "MOBILE" && !override?.ym);
+
+      const qs = new URLSearchParams({
+        ym: targetYm,
+        date: targetDate,
+      });
+      if (useDateRange && targetStart && targetEnd) {
+        qs.set("startDate", targetStart);
+        qs.set("endDate", targetEnd);
+      }
 
       setLoadingData(true);
       try {
         const res = await hrApiFetch<HrBootstrapPayload>(
-          `/api/hr/bootstrap?ym=${encodeURIComponent(targetYm)}&date=${encodeURIComponent(
-            targetDate
-          )}`
+          `/api/hr/bootstrap?${qs.toString()}`
         );
         setBootstrapData(res);
         setSessionUser(res.user);
@@ -237,7 +263,7 @@ export default function HrStandalonePage() {
         setAuthChecked(true);
       }
     },
-    [yearMonth, selectedDate]
+    [yearMonth, selectedDate, attendanceStartDate, attendanceEndDate, surfaceMode]
   );
 
   useEffect(() => {

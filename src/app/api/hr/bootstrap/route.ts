@@ -168,10 +168,25 @@ export async function GET(req: Request) {
     const url = new URL(req.url);
     const rawYm = url.searchParams.get("ym") || "";
     const rawDate = url.searchParams.get("date") || "";
+    const rawStartDate = url.searchParams.get("startDate") || "";
+    const rawEndDate = url.searchParams.get("endDate") || "";
 
     const todayYmd = getKstTodayYmd();
     const yearMonth = /^\d{4}-\d{2}$/.test(rawYm) ? rawYm : getKstCurrentYm();
     const selectedDate = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : todayYmd;
+    const hasExplicitRange =
+      /^\d{4}-\d{2}-\d{2}$/.test(rawStartDate) &&
+      /^\d{4}-\d{2}-\d{2}$/.test(rawEndDate);
+    const rangeStart = hasExplicitRange
+      ? rawStartDate <= rawEndDate
+        ? rawStartDate
+        : rawEndDate
+      : "";
+    const rangeEnd = hasExplicitRange
+      ? rawStartDate <= rawEndDate
+        ? rawEndDate
+        : rawStartDate
+      : "";
     const currentYear = todayYmd.slice(0, 4);
     const { weekStart, weekEnd } = computeWeekRangeKst(todayYmd);
     const clientIp = extractHrRequestClientIp(req);
@@ -336,6 +351,40 @@ export async function GET(req: Request) {
         [meId, weekStart, weekEnd]
       ),
       isManagerOrAdmin
+        ? hasExplicitRange
+          ? pool.query(
+              `SELECT
+                 a.*,
+                 e.employee_no,
+                 e.name AS employee_name,
+                 e.position_name,
+                 e.employment_type,
+                 e.wage_type,
+                 COALESCE(d.name, '미배정') AS department_name
+               FROM hr_sa_attendance_logs a
+               JOIN hr_sa_employees e ON e.id = a.employee_id
+               LEFT JOIN hr_sa_departments d ON d.id = e.department_id
+               WHERE a.work_date >= $1 AND a.work_date <= $2
+               ORDER BY a.work_date DESC, a.clock_in_at DESC NULLS LAST, a.id DESC`,
+              [rangeStart, rangeEnd]
+            )
+          : pool.query(
+              `SELECT
+                 a.*,
+                 e.employee_no,
+                 e.name AS employee_name,
+                 e.position_name,
+                 e.employment_type,
+                 e.wage_type,
+                 COALESCE(d.name, '미배정') AS department_name
+               FROM hr_sa_attendance_logs a
+               JOIN hr_sa_employees e ON e.id = a.employee_id
+               LEFT JOIN hr_sa_departments d ON d.id = e.department_id
+               WHERE (a.work_date LIKE $1 OR a.work_date = $2)
+               ORDER BY a.work_date DESC, a.clock_in_at DESC NULLS LAST, a.id DESC`,
+              [`${yearMonth}%`, selectedDate]
+            )
+        : hasExplicitRange
         ? pool.query(
             `SELECT
                a.*,
@@ -348,9 +397,10 @@ export async function GET(req: Request) {
              FROM hr_sa_attendance_logs a
              JOIN hr_sa_employees e ON e.id = a.employee_id
              LEFT JOIN hr_sa_departments d ON d.id = e.department_id
-             WHERE (a.work_date LIKE $1 OR a.work_date = $2)
+             WHERE a.employee_id = $3
+               AND a.work_date >= $1 AND a.work_date <= $2
              ORDER BY a.work_date DESC, a.clock_in_at DESC NULLS LAST, a.id DESC`,
-            [`${yearMonth}%`, selectedDate]
+            [rangeStart, rangeEnd, meId]
           )
         : pool.query(
             `SELECT

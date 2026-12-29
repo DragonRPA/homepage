@@ -1,12 +1,12 @@
 {
   "schemaVersion": "1.0.0",
   "targetRoute": "https://www.dragonrpa.co.kr/erp",
-  "specFingerprint": "2d79f647d5a5fc49",
+  "specFingerprint": "117158684f82ab3e",
   "summary": {
     "totalErpFiles": 398,
-    "totalLines": 231684,
-    "totalKB": 11982.4,
-    "godFileCount": 5,
+    "totalLines": 231795,
+    "totalKB": 11986.5,
+    "godFileCount": 6,
     "largeStaticDataCount": 3,
     "highCouplingHubCount": 34,
     "eagerRouteImportCount": 2,
@@ -19,8 +19,8 @@
       "key": "L1_SHELL_SECURITY",
       "label": "진입 셸 및 보안 가드 계층",
       "fileCount": 18,
-      "totalLines": 5586,
-      "totalKB": 180.1
+      "totalLines": 5612,
+      "totalKB": 181
     },
     {
       "key": "L2_UI_SHARED",
@@ -33,8 +33,8 @@
       "key": "L3_UI_TABS",
       "label": "메뉴 탭 화면 계층",
       "fileCount": 58,
-      "totalLines": 52112,
-      "totalKB": 2097.8
+      "totalLines": 52147,
+      "totalKB": 2099.1
     },
     {
       "key": "L4_UI_SUBMODULES",
@@ -54,8 +54,8 @@
       "key": "L6_API_ROUTES",
       "label": "백엔드 API 라우트 및 집계 엔진 계층",
       "fileCount": 101,
-      "totalLines": 73643,
-      "totalKB": 5487.5
+      "totalLines": 73693,
+      "totalKB": 5489.4
     },
     {
       "key": "L7_LINKED_ROUTES",
@@ -3049,9 +3049,9 @@
     },
     {
       "path": "src/app/api/hr/bootstrap/route.ts",
-      "lines": 1477,
-      "sizeBytes": 57719,
-      "sizeKB": 56.4,
+      "lines": 1527,
+      "sizeBytes": 59694,
+      "sizeKB": 58.3,
       "layer": "L6_API_ROUTES",
       "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
       "menuId": "HR_SHELL",
@@ -3095,7 +3095,9 @@
         "hr_sa_work_locations",
         "hr_sa_work_schedules"
       ],
-      "optimizationSignals": [],
+      "optimizationSignals": [
+        "GOD_FILE"
+      ],
       "description": "GET으로 권한 스코프별 조직·구성원·출퇴근·결재·스케줄·근무지·공지·전자계약·증명서·급여·회의실 초기 데이터를 병렬 조회하고 비공개 필드를 분리 반환하는 API 라우트"
     },
     {
@@ -8361,9 +8363,9 @@
     },
     {
       "path": "src/app/hr/components/desktop/DesktopAttendanceLedgerView.tsx",
-      "lines": 1658,
-      "sizeBytes": 64044,
-      "sizeKB": 62.5,
+      "lines": 1693,
+      "sizeBytes": 65306,
+      "sizeKB": 63.8,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
       "menuId": "HR_ATTENDANCE_LEDGER",
@@ -9420,9 +9422,9 @@
     },
     {
       "path": "src/app/hr/page.tsx",
-      "lines": 641,
-      "sizeBytes": 23207,
-      "sizeKB": 22.7,
+      "lines": 667,
+      "sizeBytes": 24112,
+      "sizeKB": 23.5,
       "layer": "L1_SHELL_SECURITY",
       "layerLabel": "진입 셸 및 보안 가드 계층",
       "menuId": "HR_SHELL",

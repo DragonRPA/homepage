@@ -342,6 +342,7 @@ export interface HrCompany {
   address: string;
   isActive: boolean;
   sortOrder: number;
+  ciImageDataUrl?: string;
   locationCount: number;
   employeeCount: number;
 }

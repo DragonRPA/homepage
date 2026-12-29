@@ -30,6 +30,7 @@ interface PhoneLookupRow {
   id: number;
   name: string;
   company_name: string | null;
+  company_ci_url: string | null;
   department_name: string | null;
   position_name: string;
 }
@@ -64,6 +65,7 @@ export async function GET(req: Request) {
          e.id,
          e.name,
          COALESCE(c.name, '') AS company_name,
+         COALESCE(c.ci_image_data_url, '') AS company_ci_url,
          COALESCE(d.name, '미배정') AS department_name,
          COALESCE(e.position_name, '') AS position_name
        FROM hr_sa_employees e
@@ -101,6 +103,7 @@ export async function GET(req: Request) {
       multiple: false,
       employee: {
         companyName: String(row.company_name || ""),
+        companyCiUrl: String(row.company_ci_url || ""),
         departmentName: String(row.department_name || "미배정"),
         name: String(row.name || ""),
         positionName: String(row.position_name || ""),

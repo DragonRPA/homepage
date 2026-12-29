@@ -153,13 +153,31 @@ export function HrMobileAppShell({
           }`}
         >
           <span className="flex items-center gap-1.5 min-w-0 whitespace-nowrap overflow-hidden">
-            <span
-              className={`font-bold text-[var(--hr-ink)] shrink-0 ${
-                isCompactPhone ? "text-[13px]" : "text-sm"
-              }`}
-            >
-              인사·근태
-            </span>
+            {(() => {
+              const myComp = data.companies.find(
+                (c) => c.id === data.myCard?.companyId
+              );
+              const ciUrl = myComp?.ciImageDataUrl || "";
+              return ciUrl ? (
+                <span className="rounded bg-white/95 px-1.5 py-0.5 inline-flex items-center shrink-0">
+                  <img
+                    src={ciUrl}
+                    alt={myComp?.name || "회사 CI"}
+                    className={`object-contain ${
+                      isCompactPhone ? "h-4 max-w-[72px]" : "h-5 max-w-[92px]"
+                    }`}
+                  />
+                </span>
+              ) : (
+                <span
+                  className={`font-bold text-[var(--hr-ink)] shrink-0 ${
+                    isCompactPhone ? "text-[13px]" : "text-sm"
+                  }`}
+                >
+                  인사·근태
+                </span>
+              );
+            })()}
             <span className="text-xs text-[var(--hr-muted)] truncate">
               {data.user.name}
             </span>

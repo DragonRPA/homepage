@@ -4,8 +4,8 @@
 > 본 문서는 전사 시스템 개발 표준 헌장 **1.5조** 및 **카테고리 XV(15.1~15.5조)**에 따라 TypeScript AST 분석 엔진(`scripts/generate_code_file_spec.cjs`)과 기능 설명 사전(`scripts/code_file_descriptions.cjs`)으로 생성되는 단일 진실의 원천(SSOT)이다.
 
 - **대상 서비스**: `https://www.dragonrpa.co.kr/erp` (드래곤알피에이 통합 ERP & 그룹웨어 웹앱)
-- **스키마 버전 / 무결성 지문**: `v1.0.0` / `97defb7aadf1c8d9`
-- **총 구성 코드 파일**: **398개** (231,431줄, 11,972.2 KB)
+- **스키마 버전 / 무결성 지문**: `v1.0.0` / `2d79f647d5a5fc49`
+- **총 구성 코드 파일**: **398개** (231,684줄, 11,982.4 KB)
 - **기계 판독 매니페스트**: [code_file_manifest.json](file:///D:/01.AntiGravity/www.dragonrpa.co.kr/docs/code_file_manifest.json)
 - **비대상 경계**: 동일 저장소 내 공식 홈페이지·스토어·스케치 릴레이·배포 정리 파일(47개)은 부록 B에 분리 명시한다.
 
@@ -17,16 +17,16 @@
 
 | 계층 코드 | 계층명 | 대상 경로 범위 | 파일 수 | 총 라인 수 | 총 용량(KB) | 명세 시작 라인 |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: |
-| `L1_SHELL_SECURITY` | 진입 셸 및 보안 가드 계층 | src/app/erp/ · src/middleware.ts · ClientSecurityGuard | 18 | 5,566 | 179.3 | L297 |
+| `L1_SHELL_SECURITY` | 진입 셸 및 보안 가드 계층 | src/app/erp/ · src/middleware.ts · ClientSecurityGuard | 18 | 5,586 | 180.1 | L297 |
 | `L2_UI_SHARED` | 공통 UI 컴포넌트 계층 | src/app/erp/components/* | 16 | 4,513 | 159.4 | L445 |
-| `L3_UI_TABS` | 메뉴 탭 화면 계층 | src/app/erp/components/*Tab.tsx | 58 | 51,962 | 2,091.8 | L577 |
-| `L4_UI_SUBMODULES` | 도메인 하위 패널·모달·타입 계층 | src/app/erp/components/<domain>/* | 111 | 59,788 | 2,645.3 | L1045 |
+| `L3_UI_TABS` | 메뉴 탭 화면 계층 | src/app/erp/components/*Tab.tsx | 58 | 52,112 | 2,097.8 | L577 |
+| `L4_UI_SUBMODULES` | 도메인 하위 패널·모달·타입 계층 | src/app/erp/components/<domain>/* | 111 | 59,806 | 2,646 | L1045 |
 | `L5_STATIC_DATA` | 회계기준 정적 데이터 계층 | src/app/erp/data/* | 6 | 2,170 | 140.1 | L1937 |
-| `L6_API_ROUTES` | 백엔드 API 라우트 및 집계 엔진 계층 | src/app/api/erp/** | 101 | 73,582 | 5,485 | L1989 |
+| `L6_API_ROUTES` | 백엔드 API 라우트 및 집계 엔진 계층 | src/app/api/erp/** | 101 | 73,643 | 5,487.5 | L1989 |
 | `L7_LINKED_ROUTES` | 외부 공유·주주명부 연계 라우트 계층 | src/app/share/** · src/app/shareholder-registry/** | 6 | 1,650 | 65 | L2801 |
-| `L8_DOMAIN_LIBS` | 공통 도메인·보안·연동 라이브러리 계층 | src/lib/* · src/types/* | 68 | 26,141 | 932.2 | L2853 |
-| `L9_DB_RPA_SCRIPTS` | DB 스키마·마이그레이션·RPA·명세 스크립트 계층 | schema.sql · scripts/*.cjs | 14 | 6,059 | 274.1 | L3401 |
-| **합계** | **전체 9개 계층** | **`/erp` 종단 의존성 범위 전수** | **398** | **231,431** | **11,972.2** | **L295** |
+| `L8_DOMAIN_LIBS` | 공통 도메인·보안·연동 라이브러리 계층 | src/lib/* · src/types/* | 68 | 26,145 | 932.4 | L2853 |
+| `L9_DB_RPA_SCRIPTS` | DB 스키마·마이그레이션·RPA·명세 스크립트 계층 | schema.sql · scripts/*.cjs | 14 | 6,059 | 274.2 | L3401 |
+| **합계** | **전체 9개 계층** | **`/erp` 종단 의존성 범위 전수** | **398** | **231,684** | **11,982.4** | **L295** |
 
 ### 1.2 전체 목차 및 시작 라인 색인
 
@@ -86,7 +86,7 @@
 | :---: | :--- | :--- | :---: | :---: | :--- |
 | 1 | `src/lib/supabaseErp.ts` | `L8_DOMAIN_LIBS` | 92 | 35L / 1.1KB | Supabase 서비스 클라이언트(supabaseErp)와 전역 싱글턴 pg Pool 연결 풀(getErpPool)을 생성·관리하는 서버 전용 DB 접속 모듈 |
 | 2 | `src/lib/erpFormat.ts` | `L8_DOMAIN_LIBS` | 81 | 215L / 7.2KB | 숫자·통화·수량 포맷팅, 정수 입력 정제 및 3단계 테이블 정렬(cycleErpSort, sortErpItems)을 제공하는 전사 공용 포맷·정렬 SSOT 모듈 |
-| 3 | `src/lib/hrStandaloneTypes.ts` | `L8_DOMAIN_LIBS` | 52 | 961L / 24.2KB | 독립 인사·근태 웹앱 전 계층 공용 타입·상수·한글 레이블 매핑 및 부트스트랩 응답 인터페이스(HrBootstrapPayload)를 정의하는 SSOT 모듈 |
+| 3 | `src/lib/hrStandaloneTypes.ts` | `L8_DOMAIN_LIBS` | 52 | 962L / 24.2KB | 독립 인사·근태 웹앱 전 계층 공용 타입·상수·한글 레이블 매핑 및 부트스트랩 응답 인터페이스(HrBootstrapPayload)를 정의하는 SSOT 모듈 |
 | 4 | `src/lib/forkliftDomain.ts` | `L8_DOMAIN_LIBS` | 43 | 360L / 12KB | 지게차 완제품·옵션·부품 분류 상수, 제원 JSON 파싱·요약, 장착 옵션 금액 집계 및 보증 만료일·가동시간 기준 보증 상태 판정 함수를 제공 |
 | 5 | `src/app/erp/components/SortableTh.tsx` | `L2_UI_SHARED` | 41 | 104L / 3KB | 테이블 3단계 정렬 훅(useErpTableSort) 및 헤더 컴포넌트(SortableTh). 컬럼 클릭 시 오름차순·내림차순·정렬안함 순환 및 aria-sort 속성 반영. |
 | 6 | `src/app/hr/components/shared/HrSharedUi.tsx` | `L2_UI_SHARED` | 31 | 396L / 12.2KB | 독립 인사·근태 공용 UI 모듈. 상태 배지(HrBadge), 세로 스택 입력 필드(HrField), 오류 표시 모달(HrErrorModal), 캔버스 자필 전자서명 패드(HrSignatureCanvas) 및 모바일 전용 바텀시트 선택기(HrMobileSelect)를 제공한다. |
@@ -96,7 +96,7 @@
 | 10 | `src/app/erp/components/SearchSelectCombobox.tsx` | `L2_UI_SHARED` | 23 | 813L / 25.1KB | 한글 초성 검색·포탈 드롭다운 지원 콤보박스. 자유 입력(allowFreeText), 초성 필터 바, 배지 색상 표시, 키보드 탐색 및 뷰포트 기준 상하 위치 계산. |
 | 11 | `src/lib/erpHrLaborDomain.ts` | `L8_DOMAIN_LIBS` | 23 | 1133L / 38.4KB | 연차 휴가 유형·비례연차 부여·평일수 산출, 공휴일 판별, 초과근무 가산수당 및 209시간 주휴 입퇴사 일할계산을 제공하는 인사·노무 도메인 SSOT 모듈 |
 | 12 | `src/lib/hangulSearch.ts` | `L8_DOMAIN_LIBS` | 22 | 307L / 9.6KB | 복자음 분해, 초성 추출, 정규식 매처 캐싱, 다중 토큰 AND 통합검색, 거래처명 정제 및 가나다순 정렬을 수행하는 한글 초성 검색 유틸 |
-| 13 | `src/lib/hrStandaloneSchema.ts` | `L8_DOMAIN_LIBS` | 22 | 1119L / 66.3KB | 기존 erp_* 테이블과 분리된 hr_sa_* 14개 PostgreSQL 테이블·인덱스 멱등 생성 및 부서·스케줄·근무지·테스트 계정·근태·공지·계약·급여 초기 시드를 초기화하는 서버 모듈 |
+| 13 | `src/lib/hrStandaloneSchema.ts` | `L8_DOMAIN_LIBS` | 22 | 1122L / 66.4KB | 기존 erp_* 테이블과 분리된 hr_sa_* 14개 PostgreSQL 테이블·인덱스 멱등 생성 및 부서·스케줄·근무지·테스트 계정·근태·공지·계약·급여 초기 시드를 초기화하는 서버 모듈 |
 | 14 | `src/lib/rentalFeeUtils.ts` | `L8_DOMAIN_LIBS` | 21 | 176L / 6KB | 월단가·직접입력 일단가·월단가 30분할 천원 반올림 일단가 산출, 레거시 일단가 판별, 과금 기준 추론 및 가동일수 기반 공급가액 계산을 수행 |
 | 15 | `src/lib/scmDemoTypes.ts` | `L8_DOMAIN_LIBS` | 21 | 460L / 9.9KB | 식자재 구매관리 데모 전 계층 공용 타입·10단계 진행상태 상수·역할 코드 및 부트스트랩 페이로드 인터페이스를 정의하는 SSOT 모듈 |
 | 16 | `src/lib/erpSchemaCache.ts` | `L8_DOMAIN_LIBS` | 20 | 61L / 2.5KB | 프로세스 수명 동안 스키마 DDL 초기화를 키별 1회 실행으로 캐싱하고 erp_* 핵심 조회 테이블의 성능 인덱스를 멱등 생성하는 서버 유틸 |
@@ -387,7 +387,7 @@
 - **핵심 기능 명세**: 독립 인사·근태 라우트 레이아웃. /hr-manifest.json 연결, 모바일 뷰포트 메타데이터 및 Apple 웹앱 속성을 설정한다.
 
 #### 4.1.12 `src/app/hr/page.tsx`
-- **규모 / 계층 / 메뉴ID**: 621줄 (21.9 KB) / `L1_SHELL_SECURITY` / `HR_SHELL` / 대칭·연관 쌍: `src/app/hr/components/mobile/HrMobileAppShell.tsx`
+- **규모 / 계층 / 메뉴ID**: 641줄 (22.7 KB) / `L1_SHELL_SECURITY` / `HR_SHELL` / 대칭·연관 쌍: `src/app/hr/components/mobile/HrMobileAppShell.tsx`
 - **주요 Export 심볼**: `default (HrStandalonePage)`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/hr/components/desktop/DesktopApprovalInboxView.tsx`, `src/app/hr/components/desktop/DesktopAttendanceLedgerView.tsx`, `src/app/hr/components/desktop/DesktopContractCertView.tsx`, `src/app/hr/components/desktop/DesktopNoticeBoardRoomView.tsx`, `src/app/hr/components/desktop/DesktopOrgDirectoryView.tsx`, `src/app/hr/components/desktop/DesktopPayrollSlipView.tsx`, `src/app/hr/components/desktop/DesktopPermissionAdminView.tsx`, `src/app/hr/components/desktop/DesktopRegulationView.tsx`, `src/app/hr/components/desktop/DesktopScheduleLocationView.tsx`, `src/app/hr/components/desktop/HrLoginScreen.tsx`, `src/app/hr/components/mobile/HrMobileAppShell.tsx`, `src/app/hr/components/shared/HrAccountSwitchModal.tsx`, `src/app/hr/components/shared/HrChangePasswordModal.tsx`, `src/app/hr/components/shared/HrSharedUi.tsx`, `src/lib/hrClientApi.ts`, `src/lib/hrStandaloneDomain.ts`, `src/lib/hrStandaloneTypes.ts` · 호출 API `/api/hr/auth/logout`, `/api/hr/auth/session`, `/api/hr/auth/switch`, `/api/hr/bootstrap`
 - **역방향 피참조 (`In`, `Fan-In: 0`)**: 없음
@@ -875,12 +875,12 @@
 - **핵심 기능 명세**: PC 근태 대시보드·대장 메뉴 뷰. 월별 출근·조퇴·퇴근 고밀도 그리드 조회, 확인필요 건 인라인 정상 확정, 수기 기록 보정, 엑셀 내보내기 및 대차 검증식을 제공한다.
 
 #### 4.3.38 `src/app/hr/components/desktop/DesktopCompanyManagePanel.tsx`
-- **규모 / 계층 / 메뉴ID**: 495줄 (17.6 KB) / `L3_UI_TABS` / `HR_ORG_DIRECTORY` / 대칭·연관 쌍: `src/app/api/hr/organization/route.ts`
+- **규모 / 계층 / 메뉴ID**: 635줄 (23.1 KB) / `L3_UI_TABS` / `HR_ORG_DIRECTORY` / 대칭·연관 쌍: `src/app/api/hr/organization/route.ts`
 - **주요 Export 심볼**: `DesktopCompanyManagePanelProps`, `DesktopCompanyManagePanel`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/hr/components/shared/HrSharedUi.tsx`, `src/lib/hrClientApi.ts`, `src/lib/hrStandaloneTypes.ts` · 호출 API `/api/hr/organization`
 - **역방향 피참조 (`In`, `Fan-In: 1`)**: `src/app/hr/components/desktop/DesktopOrgDirectoryView.tsx`
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
-- **핵심 기능 명세**: PC 본사·자회사 법인 관리 패널. 본사·자회사 등록·편집·삭제, 소속 사업장·임직원 수 집계 및 선택 회사별 엑셀(.xlsx) 임직원 일괄 업로드를 제공한다.
+- **핵심 기능 명세**: PC 본사·자회사 법인 관리 패널. 본사·자회사 등록·편집·삭제, 회사별 CI 이미지 등록·미리보기·삭제, 소속 사업장·임직원 수 집계 및 선택 회사별 엑셀(.xlsx) 임직원 일괄 업로드를 제공한다.
 
 #### 4.3.39 `src/app/hr/components/desktop/DesktopContractCertView.tsx`
 - **규모 / 계층 / 메뉴ID**: 1672줄 (66.5 KB) / `L3_UI_TABS` / `HR_CONTRACT_CERT` / 대칭·연관 쌍: `src/app/hr/components/mobile/MobileDocsAndOrgTab.tsx`
@@ -995,7 +995,7 @@
 - **핵심 기능 명세**: PC 구성원 근무지 배정 서브패널. 회사·부서·출근유형(고정/순환/미지정)·근무지별 필터 조회 및 임직원 개별·일괄 고정(1곳)·순환(복수)·미지정 근무지 매핑을 제공한다.
 
 #### 4.3.53 `src/app/hr/components/desktop/HrLoginScreen.tsx`
-- **규모 / 계층 / 메뉴ID**: 391줄 (14.5 KB) / `L3_UI_TABS` / `HR_AUTH` / 대칭·연관 쌍: `src/app/api/hr/auth/login/route.ts`
+- **규모 / 계층 / 메뉴ID**: 401줄 (15 KB) / `L3_UI_TABS` / `HR_AUTH` / 대칭·연관 쌍: `src/app/api/hr/auth/login/route.ts`
 - **주요 Export 심볼**: `HrLoginScreenProps`, `HrLoginScreen`, `default (HrLoginScreen)`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/hr/components/shared/HrSharedUi.tsx`, `src/lib/hrClientApi.ts` · 호출 API `/api/hr/auth/login`, `/api/hr/settings`
 - **역방향 피참조 (`In`, `Fan-In: 1`)**: `src/app/hr/page.tsx`
@@ -1799,7 +1799,7 @@
 - **핵심 기능 명세**: PC 규정 개정 편집 화면. 좌측 현행 조문과 우측 개정안을 나란히 배치하고 조·항 추가, 번호 변경, 삭제, 수정, 변경 행 배경색 표시, 초안 저장 및 개정 시행을 제공한다.
 
 #### 4.4.95 `src/app/hr/components/mobile/HrMobileAppShell.tsx`
-- **규모 / 계층 / 메뉴ID**: 414줄 (13.6 KB) / `L4_UI_SUBMODULES` / `HR_MOBILE_PWA` / 대칭·연관 쌍: `src/app/hr/page.tsx`
+- **규모 / 계층 / 메뉴ID**: 432줄 (14.4 KB) / `L4_UI_SUBMODULES` / `HR_MOBILE_PWA` / 대칭·연관 쌍: `src/app/hr/page.tsx`
 - **주요 Export 심볼**: `HrMobileAppShellProps`, `HrMobileAppShell`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/hr/components/mobile/MobileBoardTab.tsx`, `src/app/hr/components/mobile/MobileDocsAndOrgTab.tsx`, `src/app/hr/components/mobile/MobilePunchTab.tsx`, `src/app/hr/components/mobile/MobileRecordsTab.tsx`, `src/app/hr/components/mobile/MobileRequestTab.tsx`, `src/lib/hrStandaloneTypes.ts` · 호출 API 없음
 - **역방향 피참조 (`In`, `Fan-In: 1`)**: `src/app/hr/page.tsx`
@@ -2615,7 +2615,7 @@
 - **핵심 기능 명세**: 로그인된 임직원의 현재 비밀번호를 검증하고 새 비밀번호로 변경하며 초기 비밀번호 변경 플래그를 해제하는 API 라우트
 
 #### 4.6.79 `src/app/api/hr/auth/login/route.ts`
-- **규모 / 계층 / 메뉴ID**: 263줄 (6.9 KB) / `L6_API_ROUTES` / `HR_AUTH` / 대칭·연관 쌍: `src/app/hr/components/desktop/HrLoginScreen.tsx`
+- **규모 / 계층 / 메뉴ID**: 266줄 (7.1 KB) / `L6_API_ROUTES` / `HR_AUTH` / 대칭·연관 쌍: `src/app/hr/components/desktop/HrLoginScreen.tsx`
 - **주요 Export 심볼**: `dynamic`, `GET`, `POST`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/hrStandaloneSchema.ts`, `src/lib/hrStandaloneSession.ts`, `src/lib/hrStandaloneTypes.ts`, `src/lib/piiCrypto.ts`, `src/lib/supabaseErp.ts` · 호출 API 없음
 - **역방향 피참조 (`In`, `Fan-In: 0`)**: 없음
@@ -2655,7 +2655,7 @@
 - **핵심 기능 명세**: POST로 독립 사내공지 및 자유·부서 게시판 게시글 작성, 공지 열람확인(hr_sa_board_reads) 기록 및 게시글 삭제를 처리하는 API 라우트
 
 #### 4.6.84 `src/app/api/hr/bootstrap/route.ts`
-- **규모 / 계층 / 메뉴ID**: 1476줄 (56.3 KB) / `L6_API_ROUTES` / `HR_SHELL` / 대칭·연관 쌍: `src/app/hr/page.tsx`
+- **규모 / 계층 / 메뉴ID**: 1477줄 (56.4 KB) / `L6_API_ROUTES` / `HR_SHELL` / 대칭·연관 쌍: `src/app/hr/page.tsx`
 - **주요 Export 심볼**: `dynamic`, `GET`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/hrStandaloneDomain.ts`, `src/lib/hrStandaloneSchema.ts`, `src/lib/hrStandaloneSession.ts`, `src/lib/hrStandaloneTypes.ts`, `src/lib/hrWeeklyApprovalService.ts`, `src/lib/supabaseErp.ts` · 호출 API 없음
 - **역방향 피참조 (`In`, `Fan-In: 0`)**: 없음
@@ -2695,7 +2695,7 @@
 - **핵심 기능 명세**: GET으로 hr_sa_personnel_movements 승진·부서전보 발령이력을 조회하고, POST로 다수 대상자 승진인사(PROMOTE_BATCH) 및 본사·자회사 간 부서전보(TRANSFER_BATCH)를 트랜잭션 처리하는 API 라우트
 
 #### 4.6.89 `src/app/api/hr/organization/route.ts`
-- **규모 / 계층 / 메뉴ID**: 1318줄 (44.4 KB) / `L6_API_ROUTES` / `HR_ORG_DIRECTORY` / 대칭·연관 쌍: `src/app/hr/components/desktop/DesktopOrgDirectoryView.tsx`
+- **규모 / 계층 / 메뉴ID**: 1375줄 (46.6 KB) / `L6_API_ROUTES` / `HR_ORG_DIRECTORY` / 대칭·연관 쌍: `src/app/hr/components/desktop/DesktopOrgDirectoryView.tsx`
 - **주요 Export 심볼**: `dynamic`, `POST`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/hrEmployeeImportService.ts`, `src/lib/hrStandaloneDomain.ts`, `src/lib/hrStandaloneSchema.ts`, `src/lib/hrStandaloneSession.ts`, `src/lib/hrStandaloneTypes.ts`, `src/lib/piiCrypto.ts`, `src/lib/supabaseErp.ts` · 호출 API 없음
 - **역방향 피참조 (`In`, `Fan-In: 0`)**: 없음
@@ -3191,7 +3191,7 @@
 - **핵심 기능 명세**: Haversine GPS 거리 계산, 공인IP 패턴 매칭, 출퇴근 인증 판정, 근로시간·연차 차감일수 산출, 4대보험·원천세 급여 계산 및 계약서 변수 치환을 수행하는 순수 도메인 모듈
 
 #### 4.8.43 `src/lib/hrStandaloneSchema.ts`
-- **규모 / 계층 / 메뉴ID**: 1119줄 (66.3 KB) / `L8_DOMAIN_LIBS` / `HR_SHARED` / 대칭·연관 쌍: 없음
+- **규모 / 계층 / 메뉴ID**: 1122줄 (66.4 KB) / `L8_DOMAIN_LIBS` / `HR_SHARED` / 대칭·연관 쌍: 없음
 - **주요 Export 심볼**: `HR_WORKPLACE_ROOT_CODE`, `syncWorkLocationDepartments`, `ensureHrStandaloneSchema`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/hrContractTemplates.ts`, `src/lib/hrStandaloneDomain.ts`, `src/lib/piiCrypto.ts`, `src/lib/supabaseErp.ts` · 호출 API 없음
 - **역방향 피참조 (`In`, `Fan-In: 22`)**: `src/app/api/hr/approval-lines/route.ts`, `src/app/api/hr/attendance/route.ts`, `src/app/api/hr/auth/change-password/route.ts`, `src/app/api/hr/auth/login/route.ts`, `src/app/api/hr/auth/logout/route.ts`, `src/app/api/hr/auth/session/route.ts`, `src/app/api/hr/auth/switch/route.ts`, `src/app/api/hr/board/route.ts`, `src/app/api/hr/bootstrap/route.ts`, `src/app/api/hr/contracts/route.ts`, `src/app/api/hr/leave-promotions/route.ts`, `src/app/api/hr/leaves/route.ts`, `src/app/api/hr/movements/route.ts`, `src/app/api/hr/organization/route.ts`, `src/app/api/hr/payroll/route.ts`, `src/app/api/hr/permissions/route.ts`, `src/app/api/hr/regulations/route.ts`, `src/app/api/hr/requests/route.ts`, `src/app/api/hr/rooms/route.ts`, `src/app/api/hr/schedules/route.ts`, `src/app/api/hr/settings/route.ts`, `src/app/api/hr/webauthn/route.ts`
@@ -3207,7 +3207,7 @@
 - **핵심 기능 명세**: 독립 인사·근태 웹앱 전용 HMAC-SHA256 세션 토큰(dragonrpa_hr_session) 서명·검증, 쿠키 헤더 생성 및 클라이언트 공인IP 추출을 제공하는 보안 모듈
 
 #### 4.8.45 `src/lib/hrStandaloneTypes.ts`
-- **규모 / 계층 / 메뉴ID**: 961줄 (24.2 KB) / `L8_DOMAIN_LIBS` / `HR_SHARED` / 대칭·연관 쌍: `src/lib/hrStandaloneDomain.ts`
+- **규모 / 계층 / 메뉴ID**: 962줄 (24.2 KB) / `L8_DOMAIN_LIBS` / `HR_SHARED` / 대칭·연관 쌍: `src/lib/hrStandaloneDomain.ts`
 - **주요 Export 심볼**: `HrRoleCode`, `HrEmploymentStatus`, `HrEmploymentType`, `HrWageType`, `HrOvertimeStatus`, `HrRuleSource`, `HrScheduleType`, `HrPunchType`, `HrVerifyStatus`, `HrVerifyMethod`, `HrDeptAttendanceMode`, `HR_DEPT_ATTENDANCE_MODE_LABELS` 외 79개
 - **정방향 의존 (`Out`)**: 내부 import 없음 · 호출 API 없음
 - **역방향 피참조 (`In`, `Fan-In: 52`)**: `src/app/api/hr/approval-lines/route.ts`, `src/app/api/hr/attendance/route.ts`, `src/app/api/hr/auth/login/route.ts`, `src/app/api/hr/auth/session/route.ts`, `src/app/api/hr/auth/switch/route.ts`, `src/app/api/hr/board/route.ts`, `src/app/api/hr/bootstrap/route.ts`, `src/app/api/hr/contracts/route.ts`, `src/app/api/hr/leave-promotions/route.ts`, `src/app/api/hr/leaves/route.ts`, `src/app/api/hr/movements/route.ts`, `src/app/api/hr/organization/route.ts`, `src/app/api/hr/payroll/route.ts`, `src/app/api/hr/permissions/route.ts`, `src/app/api/hr/requests/route.ts`, `src/app/api/hr/rooms/route.ts`, `src/app/api/hr/schedules/route.ts`, `src/app/api/hr/settings/route.ts`, `src/app/api/hr/webauthn/route.ts`, `src/app/api/hr/weekly-approvals/route.ts`, `src/app/hr/components/desktop/DesktopAnnualLeaveRenewModal.tsx`, `src/app/hr/components/desktop/DesktopApprovalInboxView.tsx`, `src/app/hr/components/desktop/DesktopApprovalLineDesignPanel.tsx`, `src/app/hr/components/desktop/DesktopAttendanceLedgerView.tsx`, `src/app/hr/components/desktop/DesktopCompanyManagePanel.tsx`, `src/app/hr/components/desktop/DesktopContractCertView.tsx`, `src/app/hr/components/desktop/DesktopDepartmentApproverPanel.tsx`, `src/app/hr/components/desktop/DesktopLeaveCalendarDashboard.tsx`, `src/app/hr/components/desktop/DesktopLeaveHistoryPanel.tsx`, `src/app/hr/components/desktop/DesktopLeavePromotionPanel.tsx`, `src/app/hr/components/desktop/DesktopNoticeBoardRoomView.tsx`, `src/app/hr/components/desktop/DesktopOrgDirectoryView.tsx`, `src/app/hr/components/desktop/DesktopPayrollSlipView.tsx`, `src/app/hr/components/desktop/DesktopPermissionAdminView.tsx`, `src/app/hr/components/desktop/DesktopPersonnelMovementPanel.tsx`, `src/app/hr/components/desktop/DesktopScheduleLocationView.tsx`, `src/app/hr/components/desktop/DesktopWeeklyApprovalView.tsx`, `src/app/hr/components/desktop/DesktopWorkLocationAssignPanel.tsx`, `src/app/hr/components/mobile/HrMobileAppShell.tsx`, `src/app/hr/components/mobile/MobileBoardTab.tsx`, `src/app/hr/components/mobile/MobileDocsAndOrgTab.tsx`, `src/app/hr/components/mobile/MobileLocationManageSection.tsx`, `src/app/hr/components/mobile/MobilePunchTab.tsx`, `src/app/hr/components/mobile/MobileRecordsTab.tsx`, `src/app/hr/components/mobile/MobileRequestTab.tsx`, `src/app/hr/components/shared/HrAccountSwitchModal.tsx`, `src/app/hr/page.tsx`, `src/lib/hrAnnualLeaveExcel.ts`, `src/lib/hrApprovalLineResolver.ts`, `src/lib/hrStandaloneDomain.ts`, `src/lib/hrStandaloneSession.ts`, `src/lib/hrWeeklyApprovalService.ts`

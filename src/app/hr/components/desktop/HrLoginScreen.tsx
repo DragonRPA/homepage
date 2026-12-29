@@ -20,6 +20,7 @@ export interface HrLoginScreenProps {
 
 interface PhoneLookupEmployee {
   companyName: string;
+  companyCiUrl?: string;
   departmentName: string;
   name: string;
   positionName: string;
@@ -248,20 +249,29 @@ export function HrLoginScreen({
             ) : null}
 
             {lookupStatus === "MATCHED" && matchedEmployee ? (
-              <div className="px-3 py-2.5 rounded border border-[#93c5fd] bg-[#eff6ff] flex items-start gap-2">
-                <CheckCircle2 className="w-4 h-4 text-[#2563eb] shrink-0 mt-0.5" />
-                <div className="flex flex-col gap-0.5 min-w-0">
-                  <div className="text-[12px] font-bold text-[#1e3a8a] truncate">
-                    {matchedEmployee.companyName || "소속 미지정"} ·{" "}
-                    {matchedEmployee.departmentName}
-                  </div>
-                  <div className="text-[13px] font-bold text-[#1e40af]">
-                    {matchedEmployee.name}
-                    {matchedEmployee.positionName
-                      ? ` ${matchedEmployee.positionName}`
-                      : ""}
+              <div className="px-3 py-2.5 rounded border border-[#93c5fd] bg-[#eff6ff] flex items-center justify-between gap-2.5">
+                <div className="flex items-start gap-2 min-w-0">
+                  <CheckCircle2 className="w-4 h-4 text-[#2563eb] shrink-0 mt-0.5" />
+                  <div className="flex flex-col gap-0.5 min-w-0">
+                    <div className="text-[12px] font-bold text-[#1e3a8a] truncate">
+                      {matchedEmployee.companyName || "소속 미지정"} ·{" "}
+                      {matchedEmployee.departmentName}
+                    </div>
+                    <div className="text-[13px] font-bold text-[#1e40af]">
+                      {matchedEmployee.name}
+                      {matchedEmployee.positionName
+                        ? ` ${matchedEmployee.positionName}`
+                        : ""}
+                    </div>
                   </div>
                 </div>
+                {matchedEmployee.companyCiUrl ? (
+                  <img
+                    src={matchedEmployee.companyCiUrl}
+                    alt={matchedEmployee.companyName || "회사 CI"}
+                    className="h-7 max-w-[96px] object-contain shrink-0"
+                  />
+                ) : null}
               </div>
             ) : null}
 

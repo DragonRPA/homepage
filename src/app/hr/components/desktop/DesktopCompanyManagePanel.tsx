@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { Building2, Plus, Save, Trash2, Upload } from "lucide-react";
+import { Building2, ImageIcon, Plus, Save, Trash2, Upload } from "lucide-react";
 import { hrApiFetch } from "@/lib/hrClientApi";
 import {
   HR_COMPANY_TYPE_LABELS,
@@ -37,9 +37,11 @@ export function DesktopCompanyManagePanel({
   const [address, setAddress] = useState("");
   const [isActive, setIsActive] = useState(true);
   const [sortOrder, setSortOrder] = useState<number>(10);
+  const [ciImageDataUrl, setCiImageDataUrl] = useState<string>("");
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const ciInputRef = useRef<HTMLInputElement | null>(null);
 
   const hqCompanies = data.companies.filter((c) => c.companyType === "HQ");
 
@@ -55,6 +57,7 @@ export function DesktopCompanyManagePanel({
       setAddress("");
       setIsActive(true);
       setSortOrder((data.companies.length + 1) * 10);
+      setCiImageDataUrl("");
       return;
     }
     setSelectedId(comp.id);
@@ -67,6 +70,7 @@ export function DesktopCompanyManagePanel({
     setAddress(comp.address);
     setIsActive(comp.isActive);
     setSortOrder(comp.sortOrder);
+    setCiImageDataUrl(comp.ciImageDataUrl || "");
   };
 
   useEffect(() => {
@@ -107,6 +111,7 @@ export function DesktopCompanyManagePanel({
             address: address.trim(),
             isActive,
             sortOrder: Number(sortOrder || 10),
+            ciImageDataUrl,
           }),
         }
       );
@@ -117,6 +122,69 @@ export function DesktopCompanyManagePanel({
       onError(err instanceof Error ? err.message : "회사 저장에 실패했습니다.");
     } finally {
       setBusy(false);
+    }
+  };
+
+  const handleCiFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      onError("이미지 파일(PNG·JPG·WebP·SVG)만 등록할 수 있습니다.");
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      onError("CI 이미지 용량은 2MB 이하로 등록해 주십시오.");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = async () => {
+      const dataUrl = typeof reader.result === "string" ? reader.result : "";
+      if (!dataUrl) return;
+      setCiImageDataUrl(dataUrl);
+      if (selectedId > 0 && isManagerOrAdmin) {
+        setBusy(true);
+        try {
+          await hrApiFetch("/api/hr/organization", {
+            method: "POST",
+            body: JSON.stringify({
+              action: "SAVE_COMPANY_CI",
+              id: selectedId,
+              ciImageDataUrl: dataUrl,
+            }),
+          });
+          onNotify(`${compName || "회사"} CI 이미지가 등록되었습니다.`);
+          await onRefresh();
+        } catch (err) {
+          onError(err instanceof Error ? err.message : "CI 저장에 실패했습니다.");
+        } finally {
+          setBusy(false);
+        }
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleClearCi = async () => {
+    setCiImageDataUrl("");
+    if (selectedId > 0 && isManagerOrAdmin) {
+      setBusy(true);
+      try {
+        await hrApiFetch("/api/hr/organization", {
+          method: "POST",
+          body: JSON.stringify({
+            action: "SAVE_COMPANY_CI",
+            id: selectedId,
+            ciImageDataUrl: "",
+          }),
+        });
+        onNotify(`${compName || "회사"} CI 이미지가 삭제되었습니다.`);
+        await onRefresh();
+      } catch (err) {
+        onError(err instanceof Error ? err.message : "CI 삭제에 실패했습니다.");
+      } finally {
+        setBusy(false);
+      }
     }
   };
 
@@ -342,7 +410,18 @@ export function DesktopCompanyManagePanel({
                         />
                       </td>
                       <td className="font-mono">{comp.code}</td>
-                      <td className="font-bold">{comp.name}</td>
+                      <td className="font-bold">
+                        <div className="flex items-center gap-2">
+                          {comp.ciImageDataUrl ? (
+                            <img
+                              src={comp.ciImageDataUrl}
+                              alt={comp.name}
+                              className="h-5 max-w-[72px] object-contain shrink-0"
+                            />
+                          ) : null}
+                          <span>{comp.name}</span>
+                        </div>
+                      </td>
                       <td>{comp.ceoName || "-"}</td>
                       <td className="font-mono text-right">{comp.locationCount}개소</td>
                       <td className="font-mono text-right">{comp.employeeCount}명</td>
@@ -464,6 +543,67 @@ export function DesktopCompanyManagePanel({
                   className="hr-input w-full font-mono"
                 />
               </HrField>
+            </div>
+
+            <div className="pt-2 border-t border-[var(--hr-border)] flex flex-col gap-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="hr-label">회사 CI 이미지</span>
+                <div className="flex items-center gap-1.5">
+                  <input
+                    ref={ciInputRef}
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                    onChange={(e) => void handleCiFileChange(e)}
+                    className="hidden"
+                  />
+                  <button
+                    type="button"
+                    disabled={busy || !isManagerOrAdmin}
+                    onClick={() => ciInputRef.current?.click()}
+                    className="hr-btn hr-btn-sm"
+                  >
+                    <Upload className="w-3 h-3" />
+                    <span>{ciImageDataUrl ? "CI 변경" : "CI 등록"}</span>
+                  </button>
+                  {ciImageDataUrl ? (
+                    <button
+                      type="button"
+                      disabled={busy || !isManagerOrAdmin}
+                      onClick={() => void handleClearCi()}
+                      className="hr-btn hr-btn-danger hr-btn-sm"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                      <span>삭제</span>
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+
+              {ciImageDataUrl ? (
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="h-14 rounded border border-[var(--hr-border)] bg-white px-3 flex items-center justify-center overflow-hidden">
+                    <img
+                      src={ciImageDataUrl}
+                      alt={`${compName || "회사"} CI`}
+                      className="max-h-10 max-w-full object-contain"
+                    />
+                  </div>
+                  <div className="h-14 rounded border border-[var(--hr-border)] bg-[#141414] px-3 flex items-center justify-center overflow-hidden">
+                    <div className="rounded bg-white/95 px-2 py-1 flex items-center justify-center">
+                      <img
+                        src={ciImageDataUrl}
+                        alt={`${compName || "회사"} 모바일 CI`}
+                        className="max-h-8 max-w-full object-contain"
+                      />
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="h-14 rounded border border-dashed border-[var(--hr-border-strong)] flex items-center justify-center gap-1.5 text-xs text-[var(--hr-ink-muted)]">
+                  <ImageIcon className="w-4 h-4" />
+                  <span>등록된 CI 없음 (PNG·JPG·WebP·SVG, 2MB 이하)</span>
+                </div>
+              )}
             </div>
           </div>
 

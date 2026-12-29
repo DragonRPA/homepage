@@ -92,6 +92,23 @@ export async function POST(req: Request) {
       const sortOrder = Number.isFinite(Number(body.sortOrder))
         ? Math.round(Number(body.sortOrder))
         : 10;
+      const hasCiField = Object.prototype.hasOwnProperty.call(body, "ciImageDataUrl");
+      const ciImageDataUrl = hasCiField ? String(body.ciImageDataUrl || "").trim() : "";
+
+      if (hasCiField && ciImageDataUrl) {
+        if (!ciImageDataUrl.startsWith("data:image/")) {
+          return NextResponse.json(
+            { success: false, error: "CI 파일은 이미지(PNG·JPG·WebP·SVG) 형식만 등록할 수 있습니다." },
+            { status: 400 }
+          );
+        }
+        if (ciImageDataUrl.length > 2_800_000) {
+          return NextResponse.json(
+            { success: false, error: "CI 이미지 용량은 2MB 이하로 등록해 주세요." },
+            { status: 400 }
+          );
+        }
+      }
 
       if (!name || !code) {
         return NextResponse.json(
@@ -122,7 +139,8 @@ export async function POST(req: Request) {
                ceo_name = $7,
                address = $8,
                is_active = $9,
-               sort_order = $10
+               sort_order = $10,
+               ci_image_data_url = CASE WHEN $11::boolean THEN $12::text ELSE ci_image_data_url END
            WHERE id = $1
            RETURNING id`,
           [
@@ -136,6 +154,8 @@ export async function POST(req: Request) {
             address,
             isActive,
             sortOrder,
+            hasCiField,
+            ciImageDataUrl,
           ]
         );
         if ((upd.rowCount ?? 0) === 0) {
@@ -149,8 +169,8 @@ export async function POST(req: Request) {
 
       const ins = await pool.query<{ id: number }>(
         `INSERT INTO hr_sa_companies (
-           code, name, company_type, parent_company_id, biz_reg_no, ceo_name, address, is_active, sort_order
-         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+           code, name, company_type, parent_company_id, biz_reg_no, ceo_name, address, is_active, sort_order, ci_image_data_url
+         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
          RETURNING id`,
         [
           code,
@@ -162,9 +182,46 @@ export async function POST(req: Request) {
           address,
           isActive,
           sortOrder,
+          ciImageDataUrl,
         ]
       );
       return NextResponse.json({ success: true, id: Number(ins.rows[0].id) });
+    }
+
+    if (action === "SAVE_COMPANY_CI") {
+      const id = Number(body.id ?? body.companyId ?? 0);
+      const ciImageDataUrl = String(body.ciImageDataUrl || "").trim();
+      if (!id) {
+        return NextResponse.json(
+          { success: false, error: "CI를 저장할 회사를 선택해 주세요." },
+          { status: 400 }
+        );
+      }
+      if (ciImageDataUrl) {
+        if (!ciImageDataUrl.startsWith("data:image/")) {
+          return NextResponse.json(
+            { success: false, error: "CI 파일은 이미지(PNG·JPG·WebP·SVG) 형식만 등록할 수 있습니다." },
+            { status: 400 }
+          );
+        }
+        if (ciImageDataUrl.length > 2_800_000) {
+          return NextResponse.json(
+            { success: false, error: "CI 이미지 용량은 2MB 이하로 등록해 주세요." },
+            { status: 400 }
+          );
+        }
+      }
+      const upd = await pool.query<{ id: number }>(
+        `UPDATE hr_sa_companies SET ci_image_data_url = $2 WHERE id = $1 RETURNING id`,
+        [id, ciImageDataUrl]
+      );
+      if ((upd.rowCount ?? 0) === 0) {
+        return NextResponse.json(
+          { success: false, error: "대상 회사를 찾을 수 없습니다." },
+          { status: 404 }
+        );
+      }
+      return NextResponse.json({ success: true, id });
     }
 
     if (action === "DELETE_COMPANY") {

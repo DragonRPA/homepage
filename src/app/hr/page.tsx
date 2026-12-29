@@ -469,9 +469,29 @@ export default function HrStandalonePage() {
       ) : (
         <div className="flex-1 flex flex-col h-full min-h-0 overflow-hidden print:h-auto print:overflow-visible">
           <header className="hr-no-print h-14 shrink-0 px-6 flex items-center justify-between border-b border-[var(--hr-line)] bg-[var(--hr-paper)]">
-            <span className="text-base font-bold text-[var(--hr-ink)] whitespace-nowrap">
-              인사·근태
-            </span>
+            {(() => {
+              const myComp = bootstrapData.companies.find(
+                (c) => c.id === bootstrapData.myCard?.companyId
+              );
+              const ciUrl = myComp?.ciImageDataUrl || "";
+              return (
+                <div className="flex items-center gap-2.5 min-w-0">
+                  {ciUrl ? (
+                    <img
+                      src={ciUrl}
+                      alt={myComp?.name || "회사 CI"}
+                      className="h-7 max-w-[140px] object-contain shrink-0"
+                    />
+                  ) : null}
+                  {ciUrl ? (
+                    <span className="h-4 w-px bg-[var(--hr-line-strong)] shrink-0" />
+                  ) : null}
+                  <span className="text-base font-bold text-[var(--hr-ink)] whitespace-nowrap">
+                    인사·근태
+                  </span>
+                </div>
+              );
+            })()}
 
             <div className="flex items-center gap-2">
               {deferredPwaPrompt ? (

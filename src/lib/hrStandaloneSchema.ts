@@ -62,8 +62,11 @@ async function initSchemaAndSeedInternal(): Promise<void> {
         address VARCHAR(255) NOT NULL DEFAULT '',
         is_active BOOLEAN NOT NULL DEFAULT TRUE,
         sort_order INTEGER NOT NULL DEFAULT 10,
+        ci_image_data_url TEXT NOT NULL DEFAULT '',
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       );
+
+      ALTER TABLE hr_sa_companies ADD COLUMN IF NOT EXISTS ci_image_data_url TEXT NOT NULL DEFAULT '';
 
       INSERT INTO hr_sa_companies (code, name, company_type, ceo_name, address, is_active, sort_order)
       SELECT v.code, v.name, v.company_type, v.ceo_name, v.address, v.is_active, v.sort_order

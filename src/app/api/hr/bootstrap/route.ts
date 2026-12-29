@@ -792,6 +792,7 @@ export async function GET(req: Request) {
         address: String(r.address || ""),
         isActive: Boolean(r.is_active),
         sortOrder: Number(r.sort_order || 10),
+        ciImageDataUrl: String(r.ci_image_data_url || ""),
         locationCount: compLocCountMap.get(id) || 0,
         employeeCount: compEmpCountMap.get(id) || 0,
       };

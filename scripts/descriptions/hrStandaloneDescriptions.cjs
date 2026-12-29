@@ -105,7 +105,7 @@ const HR_STANDALONE_DESCRIPTIONS = {
     menuId: "HR_ORG_DIRECTORY",
     counterpart: "src/app/api/hr/organization/route.ts",
     description:
-      "PC 본사·자회사 법인 관리 패널. 본사·자회사 등록·편집·삭제, 소속 사업장·임직원 수 집계 및 선택 회사별 엑셀(.xlsx) 임직원 일괄 업로드를 제공한다.",
+      "PC 본사·자회사 법인 관리 패널. 본사·자회사 등록·편집·삭제, 회사별 CI 이미지 등록·미리보기·삭제, 소속 사업장·임직원 수 집계 및 선택 회사별 엑셀(.xlsx) 임직원 일괄 업로드를 제공한다.",
   },
   "src/app/hr/components/desktop/DesktopContractCertView.tsx": {
     layer: "L3_UI_TABS",

@@ -1,5 +1,15 @@
 # Release Notes
 
+## [v0.7.7.Build.19] - 2026-12-29 16:49
+
+### 🖼️ `/hr` 회사별 CI 이미지 등록 및 PC·모바일·로그인 화면 표시 개편
+- **DB·API 회사별 CI 저장 지원 (`hrStandaloneSchema.ts`, `/api/hr/organization`, `/api/hr/bootstrap`, `/api/hr/auth/login`, `hrStandaloneTypes.ts`)**:
+  - `hr_sa_companies.ci_image_data_url` 컬럼 신설 및 `SAVE_COMPANY`·`SAVE_COMPANY_CI` 저장·삭제 API 구현 (`PNG·JPG·WebP·SVG`, 2MB 이하)
+- **조직관리 CI 등록 UI (`DesktopCompanyManagePanel.tsx`)**:
+  - `조직·인사관리` → `본사·자회사 관리`에서 회사별 CI 파일 직접 업로드·변경·삭제, 밝은/어두운 배경 2분할 미리보기 및 회사 목록 썸네일 지원
+- **PC·모바일·로그인 화면 CI 표시 (`page.tsx`, `HrMobileAppShell.tsx`, `HrLoginScreen.tsx`)**:
+  - PC 상단 헤더, 모바일 상단 헤더(다크 배경 가독성 배지 적용), 로그인 휴대전화번호 확인 카드에 소속 회사 CI 자동 표시
+
 ## [v0.7.7.Build.18] - 2026-12-29 16:12
 
 ### 📱 `/hr` 모바일 전용 바텀시트 선택기(`HrMobileSelect`) 전면 적용

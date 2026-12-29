@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
+import { MapPin } from "lucide-react";
 import type {
   HrBootstrapPayload,
   HrMobileTabKey,
@@ -257,6 +258,38 @@ export function MobilePunchTab({
             {statusText}
           </span>
         </div>
+
+        {!hasClockIn ? (
+          <div className="rounded-xl border border-[var(--hr-accent)]/50 bg-[var(--hr-accent)]/10 px-3 py-3 flex items-center gap-3">
+            <div className="flex items-center gap-2.5 shrink-0">
+              <span className="w-9 h-9 rounded-full bg-[var(--hr-accent)] text-[var(--hr-on-accent)] inline-flex items-center justify-center shrink-0">
+                <MapPin className="w-[18px] h-[18px]" />
+              </span>
+              <span className="text-[13px] font-bold text-[var(--hr-ink)] leading-snug whitespace-nowrap">
+                출근 체크 순서
+              </span>
+            </div>
+            <span className="self-stretch w-px bg-[var(--hr-line-strong)] shrink-0" />
+            <ol className="flex flex-col gap-1.5 min-w-0 text-[12px] text-[var(--hr-ink)]">
+              <li className="flex items-start gap-2">
+                <span className="w-[18px] h-[18px] rounded-full bg-[#fbd24d] text-[#3d2c06] text-[11px] font-bold inline-flex items-center justify-center shrink-0 mt-px">
+                  1
+                </span>
+                <span className="leading-snug">
+                  위치 확인 버튼을 눌러 근무지 여부를 확인
+                </span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="w-[18px] h-[18px] rounded-full bg-[#fbd24d] text-[#3d2c06] text-[11px] font-bold inline-flex items-center justify-center shrink-0 mt-px">
+                  2
+                </span>
+                <span className="leading-snug">
+                  근무지 확인 후 &lsquo;출근&rsquo;을 클릭
+                </span>
+              </li>
+            </ol>
+          </div>
+        ) : null}
       </section>
 
       <section className="py-3 border-b border-[var(--hr-line)] flex flex-col gap-3">

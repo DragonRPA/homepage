@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./hr-theme.css";
 
 export const viewport: Viewport = {
-  themeColor: "#000000",
+  themeColor: "#0b1220",
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,

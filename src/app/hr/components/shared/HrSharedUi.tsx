@@ -375,7 +375,7 @@ export function HrMobileSelect({
                           ) : null}
                         </div>
                         {isSelected ? (
-                          <span className="w-5 h-5 rounded-full bg-[var(--hr-accent)] text-[var(--hr-paper)] inline-flex items-center justify-center shrink-0">
+                          <span className="w-5 h-5 rounded-full bg-[var(--hr-accent)] text-[var(--hr-on-accent)] inline-flex items-center justify-center shrink-0">
                             <Check className="w-3.5 h-3.5" />
                           </span>
                         ) : (

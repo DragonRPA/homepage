@@ -17,12 +17,17 @@
 }
 
 .hr-root[data-hr-surface="app"] {
-  --hr-paper: #000000;
-  --hr-ink: #f2f2f2;
-  --hr-muted: #8b8f98;
-  --hr-accent: #4d8dff;
-  --hr-alert: #ff6b6b;
-  --hr-on-accent: #000000;
+  --hr-paper: #0b1220;
+  --hr-ink: #e8edf7;
+  --hr-muted: #8d99b0;
+  --hr-accent: #3b82f6;
+  --hr-alert: #ff7b7b;
+  --hr-on-accent: #ffffff;
+  --hr-line: #25324b;
+  --hr-line-strong: #34456a;
+  --hr-tint: #121c30;
+  --hr-hover: #1a2742;
+  --hr-field-bg: #0f1a2e;
 }
 
 .hr-root {
@@ -75,6 +80,52 @@
   font-size: 16px;
   max-width: 100%;
   min-width: 0;
+  background-color: var(--hr-field-bg);
+  border-color: var(--hr-line-strong);
+  border-radius: 10px;
+}
+
+.hr-root[data-hr-surface="app"] .hr-input,
+.hr-root[data-hr-surface="app"] .hr-select {
+  height: 44px;
+}
+
+.hr-root[data-hr-surface="app"] .hr-panel {
+  background-color: var(--hr-tint);
+  border-radius: 12px;
+}
+
+.hr-root[data-hr-surface="app"] .hr-subbar {
+  border-radius: 12px;
+}
+
+.hr-root[data-hr-surface="app"] .hr-btn {
+  height: 40px;
+  border-radius: 10px;
+  background-color: var(--hr-tint);
+}
+
+.hr-root[data-hr-surface="app"] .hr-btn-sm {
+  height: 32px;
+  border-radius: 8px;
+}
+
+.hr-root[data-hr-surface="app"] .hr-btn-primary,
+.hr-root[data-hr-surface="app"] .hr-btn-success {
+  background-color: var(--hr-accent);
+}
+
+.hr-root[data-hr-surface="app"] .hr-btn-danger {
+  background-color: transparent;
+}
+
+.hr-root[data-hr-surface="app"] .hr-grid-wrap {
+  border-radius: 12px;
+  background-color: var(--hr-tint);
+}
+
+.hr-root[data-hr-surface="app"] .hr-grid thead th {
+  background-color: var(--hr-hover);
 }
 
 .hr-safe-top {

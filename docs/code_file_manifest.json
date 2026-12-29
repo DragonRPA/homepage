@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0.0",
   "targetRoute": "https://www.dragonrpa.co.kr/erp",
-  "specFingerprint": "123b5cc646b9d327",
+  "specFingerprint": "404d4c842b38ce06",
   "summary": {
     "totalErpFiles": 398,
-    "totalLines": 231897,
-    "totalKB": 11990.9,
+    "totalLines": 232105,
+    "totalKB": 11997.8,
     "godFileCount": 6,
     "largeStaticDataCount": 3,
     "highCouplingHubCount": 34,
@@ -19,8 +19,8 @@
       "key": "L1_SHELL_SECURITY",
       "label": "진입 셸 및 보안 가드 계층",
       "fileCount": 18,
-      "totalLines": 5714,
-      "totalKB": 185.3
+      "totalLines": 5765,
+      "totalKB": 186.4
     },
     {
       "key": "L2_UI_SHARED",
@@ -33,15 +33,15 @@
       "key": "L3_UI_TABS",
       "label": "메뉴 탭 화면 계층",
       "fileCount": 58,
-      "totalLines": 52147,
-      "totalKB": 2099.2
+      "totalLines": 52271,
+      "totalKB": 2103.2
     },
     {
       "key": "L4_UI_SUBMODULES",
       "label": "도메인 하위 패널·모달·타입 계층",
       "fileCount": 111,
-      "totalLines": 59806,
-      "totalKB": 2646
+      "totalLines": 59839,
+      "totalKB": 2647.7
     },
     {
       "key": "L5_STATIC_DATA",
@@ -8928,9 +8928,9 @@
     },
     {
       "path": "src/app/hr/components/desktop/HrLoginScreen.tsx",
-      "lines": 401,
-      "sizeBytes": 15319,
-      "sizeKB": 15,
+      "lines": 525,
+      "sizeBytes": 19402,
+      "sizeKB": 18.9,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
       "menuId": "HR_AUTH",
@@ -9082,9 +9082,9 @@
     },
     {
       "path": "src/app/hr/components/mobile/MobilePunchTab.tsx",
-      "lines": 423,
-      "sizeBytes": 14909,
-      "sizeKB": 14.6,
+      "lines": 456,
+      "sizeBytes": 16689,
+      "sizeKB": 16.3,
       "layer": "L4_UI_SUBMODULES",
       "layerLabel": "도메인 하위 패널·모달·타입 계층",
       "menuId": "HR_MOBILE_PWA",
@@ -9319,7 +9319,7 @@
     {
       "path": "src/app/hr/components/shared/HrSharedUi.tsx",
       "lines": 396,
-      "sizeBytes": 12504,
+      "sizeBytes": 12508,
       "sizeKB": 12.2,
       "layer": "L2_UI_SHARED",
       "layerLabel": "공통 UI 컴포넌트 계층",
@@ -9379,9 +9379,9 @@
     },
     {
       "path": "src/app/hr/hr-theme.css",
-      "lines": 325,
-      "sizeBytes": 7265,
-      "sizeKB": 7.1,
+      "lines": 376,
+      "sizeBytes": 8406,
+      "sizeKB": 8.2,
       "layer": "L1_SHELL_SECURITY",
       "layerLabel": "진입 셸 및 보안 가드 계층",
       "menuId": "HR_SHELL",

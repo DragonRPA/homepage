@@ -140,6 +140,9 @@ export default function HrStandalonePage() {
   const [restoringAccount, setRestoringAccount] = useState(false);
   const [deferredPwaPrompt, setDeferredPwaPrompt] =
     useState<BeforeInstallPromptEvent | null>(null);
+  const [isStandalonePwa, setIsStandalonePwa] = useState(false);
+  const [pwaGuideOpen, setPwaGuideOpen] = useState(false);
+  const [mobileEnvKind, setMobileEnvKind] = useState<"IOS" | "INAPP" | "ANDROID">("ANDROID");
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -170,16 +173,37 @@ export default function HrStandalonePage() {
       navigator.serviceWorker.register("/hr-sw.js", { scope: "/hr" }).catch(() => {});
     }
 
+    const standaloneNow =
+      window.matchMedia("(display-mode: standalone)").matches ||
+      Boolean((window.navigator as { standalone?: boolean }).standalone);
+    setIsStandalonePwa(standaloneNow);
+
+    const ua = window.navigator.userAgent || "";
+    if (/KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i.test(ua)) {
+      setMobileEnvKind("INAPP");
+    } else if (/iPhone|iPad|iPod/i.test(ua)) {
+      setMobileEnvKind("IOS");
+    } else {
+      setMobileEnvKind("ANDROID");
+    }
+
     const handleBeforeInstall = (e: Event) => {
       e.preventDefault();
       setDeferredPwaPrompt(e as BeforeInstallPromptEvent);
     };
+    const handleAppInstalled = () => {
+      setIsStandalonePwa(true);
+      setDeferredPwaPrompt(null);
+      setPwaGuideOpen(false);
+    };
     window.addEventListener("beforeinstallprompt", handleBeforeInstall);
+    window.addEventListener("appinstalled", handleAppInstalled);
 
     return () => {
       window.removeEventListener("resize", handleResize);
       window.visualViewport?.removeEventListener("resize", handleResize);
       window.removeEventListener("beforeinstallprompt", handleBeforeInstall);
+      window.removeEventListener("appinstalled", handleAppInstalled);
     };
   }, []);
 
@@ -317,10 +341,20 @@ export default function HrStandalonePage() {
   };
 
   const handleInstallPwa = async () => {
-    if (!deferredPwaPrompt) return;
-    await deferredPwaPrompt.prompt();
-    await deferredPwaPrompt.userChoice;
-    setDeferredPwaPrompt(null);
+    if (deferredPwaPrompt) {
+      try {
+        await deferredPwaPrompt.prompt();
+        const choice = await deferredPwaPrompt.userChoice;
+        if (choice.outcome === "accepted") {
+          showToast("홈 화면 앱 설치가 시작되었습니다.");
+          setDeferredPwaPrompt(null);
+        }
+      } catch {
+        setPwaGuideOpen(true);
+      }
+      return;
+    }
+    setPwaGuideOpen(true);
   };
 
   const visibleDesktopMenus = bootstrapData
@@ -446,6 +480,82 @@ export default function HrStandalonePage() {
         </div>
       ) : null}
 
+      {pwaGuideOpen ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="모바일 앱 설치 안내"
+          onClick={() => setPwaGuideOpen(false)}
+          className="fixed inset-0 z-[95] bg-black/65 flex items-end justify-center"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-[480px] rounded-t-2xl border-t border-x border-[var(--hr-line-strong)] bg-[var(--hr-paper)] text-[var(--hr-ink)] p-4 flex flex-col gap-3"
+            style={{
+              paddingBottom: "max(20px, env(safe-area-inset-bottom))",
+            }}
+          >
+            <div className="w-10 h-1 rounded-full bg-[var(--hr-line-strong)] mx-auto" />
+            <div className="flex items-center justify-between border-b border-[var(--hr-line)] pb-2">
+              <span className="text-sm font-bold whitespace-nowrap">
+                홈 화면 앱 설치 방법
+              </span>
+              <button
+                type="button"
+                onClick={() => setPwaGuideOpen(false)}
+                className="hr-btn hr-btn-sm"
+              >
+                닫기
+              </button>
+            </div>
+            {mobileEnvKind === "IOS" ? (
+              <ol className="flex flex-col gap-2 text-xs text-[var(--hr-ink)] leading-relaxed list-decimal pl-4">
+                <li>
+                  Safari 화면 하단 중앙의 <strong>공유 버튼(□↑)</strong>을 누릅니다.
+                </li>
+                <li>
+                  메뉴를 아래로 내려 <strong>홈 화면에 추가</strong>를 선택합니다.
+                </li>
+                <li>
+                  우측 상단 <strong>추가</strong>를 누르면 홈 화면에 앱 아이콘이 생성됩니다.
+                </li>
+              </ol>
+            ) : mobileEnvKind === "INAPP" ? (
+              <ol className="flex flex-col gap-2 text-xs text-[var(--hr-ink)] leading-relaxed list-decimal pl-4">
+                <li>
+                  카카오톡·네이버 인앱 브라우저에서는 직접 설치가 제한됩니다.
+                </li>
+                <li>
+                  우측 상단 또는 하단 메뉴(⋮)에서 <strong>다른 브라우저로 열기</strong>(Chrome 또는 Safari)를 선택합니다.
+                </li>
+                <li>
+                  열린 브라우저에서 상단 <strong>설치</strong> 버튼을 누르면 홈 화면에 앱이 설치됩니다.
+                </li>
+              </ol>
+            ) : (
+              <ol className="flex flex-col gap-2 text-xs text-[var(--hr-ink)] leading-relaxed list-decimal pl-4">
+                <li>
+                  브라우저 우측 상단 메뉴(<strong>⋮</strong>)를 누릅니다.
+                </li>
+                <li>
+                  <strong>앱 설치</strong> 또는 <strong>홈 화면에 추가</strong>를 선택합니다.
+                </li>
+                <li>
+                  확인 팝업에서 <strong>설치</strong>를 누르면 홈 화면에 앱 아이콘이 생성됩니다.
+                </li>
+              </ol>
+            )}
+            <button
+              type="button"
+              onClick={() => setPwaGuideOpen(false)}
+              className="hr-btn hr-btn-primary w-full"
+            >
+              확인
+            </button>
+          </div>
+        </div>
+      ) : null}
+
       {!authChecked ? (
         <div className="flex-1 flex items-center justify-center p-6 text-sm text-[var(--hr-muted)]">
           불러오는 중
@@ -488,7 +598,7 @@ export default function HrStandalonePage() {
             onRestoreAccount={
               bootstrapData.impersonator ? handleRestoreAccount : undefined
             }
-            canInstallPwa={Boolean(deferredPwaPrompt)}
+            canInstallPwa={!isStandalonePwa}
             onInstallPwa={handleInstallPwa}
           />
         </div>
@@ -520,15 +630,6 @@ export default function HrStandalonePage() {
             })()}
 
             <div className="flex items-center gap-2">
-              {deferredPwaPrompt ? (
-                <button
-                  type="button"
-                  onClick={handleInstallPwa}
-                  className="hr-btn hr-btn-sm"
-                >
-                  앱 설치
-                </button>
-              ) : null}
               <button
                 type="button"
                 onClick={() => loadBootstrap()}

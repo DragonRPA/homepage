@@ -1,7 +1,8 @@
 {
+  "id": "/hr",
   "name": "인사·근태",
   "short_name": "인사·근태",
-  "description": "출퇴근(GPS·사내IP)·조퇴·연차신청·근태기록·사내공지·전자계약·급여명세서 독립 웹앱",
+  "description": "출퇴근(GPS·사내IP)·연차신청·근태기록·사내공지·전자계약·급여명세서 독립 웹앱",
   "start_url": "/hr",
   "scope": "/hr",
   "display": "standalone",

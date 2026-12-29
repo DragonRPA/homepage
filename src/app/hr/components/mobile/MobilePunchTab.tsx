@@ -16,7 +16,7 @@ import {
 } from "@/lib/hrStandaloneDomain";
 import { hrApiFetch } from "@/lib/hrClientApi";
 import { getOrCreateHrDeviceUid } from "@/lib/hrWebAuthnClient";
-import { HrField } from "../shared/HrSharedUi";
+import { HrField, HrMobileSelect } from "../shared/HrSharedUi";
 
 const HrLocationMap = dynamic(() => import("../shared/HrLocationMap"), {
   ssr: false,
@@ -271,17 +271,16 @@ export function MobilePunchTab({
           </div>
         ) : assignedLocations.length > 1 ? (
           <HrField label={`출퇴근 근무지 선택 (지정 ${assignedLocations.length}곳)`} required>
-            <select
-              value={selectedLocationId ?? ""}
-              onChange={(e) => setSelectedLocationId(Number(e.target.value) || null)}
-              className="hr-select w-full"
-            >
-              {assignedLocations.map((loc) => (
-                <option key={loc.id} value={loc.id}>
-                  {loc.name}
-                </option>
-              ))}
-            </select>
+            <HrMobileSelect
+              title="출퇴근 근무지 선택"
+              value={selectedLocationId ? String(selectedLocationId) : ""}
+              onChange={(val) => setSelectedLocationId(Number(val) || null)}
+              options={assignedLocations.map((loc) => ({
+                value: String(loc.id),
+                label: loc.name,
+                description: loc.address || undefined,
+              }))}
+            />
           </HrField>
         ) : null}
 

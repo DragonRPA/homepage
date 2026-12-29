@@ -16,7 +16,7 @@ import type {
   HrRegulationSearchHit,
   HrRegulationSummary,
 } from "@/lib/hrRegulationTypes";
-import { HrField } from "../shared/HrSharedUi";
+import { HrField, HrMobileSelect } from "../shared/HrSharedUi";
 
 function Marked({ text, keywords }: { text: string; keywords: string[] }) {
   return (
@@ -139,22 +139,19 @@ export function MobileRegulationSection({
   return (
     <section className="py-3 border-b border-[var(--hr-line)] flex flex-col gap-3">
       <HrField label="규정">
-        <select
-          value={regId ?? ""}
-          onChange={(e) => {
-            setRegId(Number(e.target.value) || null);
+        <HrMobileSelect
+          title="사내규정 선택"
+          value={regId ? String(regId) : ""}
+          placeholder="규정 없음"
+          onChange={(val) => {
+            setRegId(Number(val) || null);
             setHits(null);
           }}
-          className="hr-select w-full"
-        >
-          {list.length === 0 ? <option value="">규정 없음</option> : null}
-          {list.map((r) => (
-            <option key={r.id} value={r.id}>
-              {r.companyName ? `${r.companyName} ` : "공통 "}
-              {r.name}
-            </option>
-          ))}
-        </select>
+          options={list.map((r) => ({
+            value: String(r.id),
+            label: `${r.companyName ? `${r.companyName} ` : "공통 "}${r.name}`,
+          }))}
+        />
       </HrField>
 
       <HrField label="키워드 검색">

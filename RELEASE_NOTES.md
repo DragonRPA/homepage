@@ -1,5 +1,15 @@
 # Release Notes
 
+## [v0.7.7.Build.18] - 2026-12-29 16:12
+
+### 📱 `/hr` 모바일 전용 바텀시트 선택기(`HrMobileSelect`) 전면 적용
+- **모바일 커스텀 바텀시트 선택기 신설 (`HrSharedUi.tsx`)**:
+  - 브라우저 기본 `<select>` 팝업을 대체하는 다크 테마 전용 하단 바텀시트 선택기(`HrMobileSelect`) 구현 (`48px` 터치 영역, 상단 드래그 핸들, 섹션 그룹 구분, 보조 설명, 선택 체크 배지, 안전영역 패딩)
+- **모바일 웹앱 전체 11개 선택기 일괄 교체 (`MobileRequestTab.tsx`, `MobilePunchTab.tsx`, `MobileBoardTab.tsx`, `MobileRegulationSection.tsx`, `MobileDocsAndOrgTab.tsx`, `MobileLocationManageSection.tsx`)**:
+  - 신청유형(`연차·반차` / `휴무 신청` / `휴직 신청` / `근무·일반` 4그룹), 결재선·결재자, 출퇴근 근무지, 게시판 구분, 사내규정, 급여 귀속연월, 증명서 구분, 회의실, 근무지 회사·사용상태 선택기 전면 적용
+- **운영 DB 테스트 결재 데이터 정리**:
+  - 테스트용 결재 대기 22건 및 결재 완료 143건(`hr_sa_requests` 총 165건) 정리 완료
+
 ## [v0.7.7.Build.17] - 2026-12-29 15:59
 
 ### 🧹 `/hr` 개인별 근무스케줄 제거 개편 및 전체 시스템 조퇴 UI·로직 전면 제거

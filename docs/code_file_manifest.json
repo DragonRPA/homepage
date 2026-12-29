@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0.0",
   "targetRoute": "https://www.dragonrpa.co.kr/erp",
-  "specFingerprint": "d5628b6b4b9abc81",
+  "specFingerprint": "97defb7aadf1c8d9",
   "summary": {
     "totalErpFiles": 398,
-    "totalLines": 231231,
-    "totalKB": 11964.2,
+    "totalLines": 231431,
+    "totalKB": 11972.2,
     "godFileCount": 5,
     "largeStaticDataCount": 3,
     "highCouplingHubCount": 34,
@@ -26,8 +26,8 @@
       "key": "L2_UI_SHARED",
       "label": "공통 UI 컴포넌트 계층",
       "fileCount": 16,
-      "totalLines": 4338,
-      "totalKB": 152.9
+      "totalLines": 4513,
+      "totalKB": 159.4
     },
     {
       "key": "L3_UI_TABS",
@@ -40,8 +40,8 @@
       "key": "L4_UI_SUBMODULES",
       "label": "도메인 하위 패널·모달·타입 계층",
       "fileCount": 111,
-      "totalLines": 59763,
-      "totalKB": 2643.8
+      "totalLines": 59788,
+      "totalKB": 2645.3
     },
     {
       "key": "L5_STATIC_DATA",
@@ -202,8 +202,8 @@
     {
       "path": "scripts/descriptions/hrStandaloneDescriptions.cjs",
       "lines": 584,
-      "sizeBytes": 33481,
-      "sizeKB": 32.7,
+      "sizeBytes": 33541,
+      "sizeKB": 32.8,
       "layer": "L9_DB_RPA_SCRIPTS",
       "layerLabel": "DB 스키마·마이그레이션·RPA·명세 스크립트 계층",
       "menuId": "SPEC_SSOT",
@@ -8985,9 +8985,9 @@
     },
     {
       "path": "src/app/hr/components/mobile/MobileBoardTab.tsx",
-      "lines": 352,
-      "sizeBytes": 13445,
-      "sizeKB": 13.1,
+      "lines": 353,
+      "sizeBytes": 13490,
+      "sizeKB": 13.2,
       "layer": "L4_UI_SUBMODULES",
       "layerLabel": "도메인 하위 패널·모달·타입 계층",
       "menuId": "HR_MOBILE_PWA",
@@ -9014,8 +9014,8 @@
     },
     {
       "path": "src/app/hr/components/mobile/MobileDocsAndOrgTab.tsx",
-      "lines": 1379,
-      "sizeBytes": 58605,
+      "lines": 1376,
+      "sizeBytes": 58601,
       "sizeKB": 57.2,
       "layer": "L4_UI_SUBMODULES",
       "layerLabel": "도메인 하위 패널·모달·타입 계층",
@@ -9048,9 +9048,9 @@
     },
     {
       "path": "src/app/hr/components/mobile/MobileLocationManageSection.tsx",
-      "lines": 489,
-      "sizeBytes": 15717,
-      "sizeKB": 15.3,
+      "lines": 490,
+      "sizeBytes": 15735,
+      "sizeKB": 15.4,
       "layer": "L4_UI_SUBMODULES",
       "layerLabel": "도메인 하위 패널·모달·타입 계층",
       "menuId": "HR_MOBILE_PWA",
@@ -9079,9 +9079,9 @@
     },
     {
       "path": "src/app/hr/components/mobile/MobilePunchTab.tsx",
-      "lines": 424,
-      "sizeBytes": 14852,
-      "sizeKB": 14.5,
+      "lines": 423,
+      "sizeBytes": 14909,
+      "sizeKB": 14.6,
       "layer": "L4_UI_SUBMODULES",
       "layerLabel": "도메인 하위 패널·모달·타입 계층",
       "menuId": "HR_MOBILE_PWA",
@@ -9138,9 +9138,9 @@
     },
     {
       "path": "src/app/hr/components/mobile/MobileRegulationSection.tsx",
-      "lines": 275,
-      "sizeBytes": 9512,
-      "sizeKB": 9.3,
+      "lines": 272,
+      "sizeBytes": 9454,
+      "sizeKB": 9.2,
       "layer": "L4_UI_SUBMODULES",
       "layerLabel": "도메인 하위 패널·모달·타입 계층",
       "menuId": "HR_REGULATION",
@@ -9168,9 +9168,9 @@
     },
     {
       "path": "src/app/hr/components/mobile/MobileRequestTab.tsx",
-      "lines": 1199,
-      "sizeBytes": 47337,
-      "sizeKB": 46.2,
+      "lines": 1229,
+      "sizeBytes": 48802,
+      "sizeKB": 47.7,
       "layer": "L4_UI_SUBMODULES",
       "layerLabel": "도메인 하위 패널·모달·타입 계층",
       "menuId": "HR_MOBILE_PWA",
@@ -9315,9 +9315,9 @@
     },
     {
       "path": "src/app/hr/components/shared/HrSharedUi.tsx",
-      "lines": 221,
-      "sizeBytes": 5902,
-      "sizeKB": 5.8,
+      "lines": 396,
+      "sizeBytes": 12504,
+      "sizeKB": 12.2,
       "layer": "L2_UI_SHARED",
       "layerLabel": "공통 UI 컴포넌트 계층",
       "menuId": "HR_SHARED",
@@ -9327,7 +9327,10 @@
         "HrBadge",
         "HrField",
         "HrErrorModal",
-        "HrSignatureCanvas"
+        "HrSignatureCanvas",
+        "HrMobileSelectOption",
+        "HrMobileSelectProps",
+        "HrMobileSelect"
       ],
       "internalImports": [],
       "importedBy": [
@@ -9369,7 +9372,7 @@
       "optimizationSignals": [
         "HIGH_COUPLING_HUB"
       ],
-      "description": "독립 인사·근태 공용 UI 모듈. 상태 배지(HrBadge), 세로 스택 입력 필드(HrField), 오류 표시 모달(HrErrorModal), 캔버스 자필 전자서명 패드(HrSignatureCanvas)를 제공한다."
+      "description": "독립 인사·근태 공용 UI 모듈. 상태 배지(HrBadge), 세로 스택 입력 필드(HrField), 오류 표시 모달(HrErrorModal), 캔버스 자필 전자서명 패드(HrSignatureCanvas) 및 모바일 전용 바텀시트 선택기(HrMobileSelect)를 제공한다."
     },
     {
       "path": "src/app/hr/hr-theme.css",

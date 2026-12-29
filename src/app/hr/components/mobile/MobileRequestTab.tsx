@@ -22,7 +22,7 @@ import {
   getKstTodayYmd,
 } from "@/lib/hrStandaloneDomain";
 import { hrApiFetch } from "@/lib/hrClientApi";
-import { HrBadge, HrField } from "../shared/HrSharedUi";
+import { HrBadge, HrField, HrMobileSelect, type HrMobileSelectOption } from "../shared/HrSharedUi";
 
 export interface MobileRequestTabProps {
   data: HrBootstrapPayload;
@@ -777,27 +777,53 @@ const filteredRequests = useMemo(() => {
 
         <div className="grid grid-cols-2 gap-2">
           <HrField label="신청유형" required>
-            <select
+            <HrMobileSelect
+              title="신청유형 선택"
               value={requestType}
-              onChange={(e) => handleTypeChange(e.target.value as HrRequestType)}
-              className="hr-select w-full"
-            >
-              {REQUEST_TYPE_OPTIONS.map((opt) => (
-                <option key={opt} value={opt}>
-                  {HR_REQUEST_TYPE_LABELS[opt]}
-                </option>
-              ))}
-              <option
-                value="SUBSTITUTE_LEAVE"
-                disabled={!data.substituteLeaveStatus?.eligible}
-              >
-                {!data.substituteLeaveStatus?.isWeeklyApprovalDept
-                  ? "대체휴무 (불가 · 주간승인 조직 전용)"
-                  : data.substituteLeaveStatus.eligible
-                  ? `대체휴무 (가능 · 가용 ${data.substituteLeaveStatus.availableDays}일)`
-                  : `대체휴무 (불가 · 지난 1주 ${data.substituteLeaveStatus.lastWeekWorkDays}일)`}
-              </option>
-            </select>
+              onChange={(val) => handleTypeChange(val as HrRequestType)}
+              options={[
+                ...REQUEST_TYPE_OPTIONS.map((opt): HrMobileSelectOption => {
+                  const group =
+                    opt === "ANNUAL" || opt === "HALF_AM" || opt === "HALF_PM"
+                      ? "연차·반차"
+                      : opt === "FAMILY_EVENT" ||
+                        opt === "MATERNITY_LEAVE" ||
+                        opt === "SICK_LEAVE" ||
+                        opt === "MILITARY_TRAINING"
+                      ? "휴무 신청"
+                      : opt === "PARENTAL_LEAVE" ||
+                        opt === "MILITARY_LOA" ||
+                        opt === "SICK_LOA"
+                      ? "휴직 신청"
+                      : "근무·일반";
+                  const description =
+                    opt === "ANNUAL"
+                      ? "연차 1일 차감"
+                      : opt === "HALF_AM" || opt === "HALF_PM"
+                      ? "연차 0.5일 차감"
+                      : opt === "OVERTIME" || opt === "GENERAL_DOC"
+                      ? undefined
+                      : "연차 미차감";
+                  return {
+                    value: opt,
+                    label: HR_REQUEST_TYPE_LABELS[opt],
+                    group,
+                    description,
+                  };
+                }),
+                {
+                  value: "SUBSTITUTE_LEAVE",
+                  label: "대체휴무",
+                  group: "휴무 신청",
+                  disabled: !data.substituteLeaveStatus?.eligible,
+                  description: !data.substituteLeaveStatus?.isWeeklyApprovalDept
+                    ? "불가 · 주간승인 조직 전용"
+                    : data.substituteLeaveStatus.eligible
+                    ? `가능 · 가용 ${data.substituteLeaveStatus.availableDays}일`
+                    : `불가 · 지난 1주 ${data.substituteLeaveStatus.lastWeekWorkDays}일 근무`,
+                },
+              ]}
+            />
           </HrField>
 
           <HrField label="차감일수">
@@ -933,17 +959,18 @@ const filteredRequests = useMemo(() => {
           {availableLines.length > 0 ? (
             <>
               <HrField label="결재선 선택" required>
-                <select
-                  value={selectedLineId}
-                  onChange={(e) => setSelectedLineId(Number(e.target.value))}
-                  className="hr-select w-full text-xs"
-                >
-                  {availableLines.map((line) => (
-                    <option key={line.id} value={line.id}>
-                      {line.name} ({line.resolvedSteps.length}단계)
-                    </option>
-                  ))}
-                </select>
+                <HrMobileSelect
+                  title="결재선 선택"
+                  value={String(selectedLineId)}
+                  onChange={(val) => setSelectedLineId(Number(val))}
+                  options={availableLines.map((line) => ({
+                    value: String(line.id),
+                    label: `${line.name} (${line.resolvedSteps.length}단계)`,
+                    description: line.resolvedSteps
+                      .map((s) => `${s.stepOrder}차 ${s.approverName}`)
+                      .join(" → "),
+                  }))}
+                />
               </HrField>
               {selectedAvailableLine ? (
                 <div className="flex flex-wrap items-center gap-1 text-[11px]">
@@ -988,20 +1015,23 @@ const filteredRequests = useMemo(() => {
 
               {!isManagerOrAdmin || approvalMode === "UPPER_APPROVER" ? (
                 <HrField label={isManagerOrAdmin ? "차상위 결재자" : "결재자 지정"}>
-                  <select
-                    value={selectedApproverId}
-                    onChange={(e) => setSelectedApproverId(Number(e.target.value))}
-                    className="hr-select w-full text-xs"
-                  >
-                    <option value={0}>지정 안 함 (결재권자 공용 수신)</option>
-                    {upperApprovers.map((apr) => (
-                      <option key={apr.id} value={apr.id}>
-                        {apr.id === defaultDeptApproverId ? "[조직 결재자] " : ""}
-                        {apr.name} ({apr.positionName || apr.dutyName || apr.roleCode} ·{" "}
-                        {apr.departmentName})
-                      </option>
-                    ))}
-                  </select>
+                  <HrMobileSelect
+                    title={isManagerOrAdmin ? "차상위 결재자 선택" : "결재자 선택"}
+                    value={String(selectedApproverId)}
+                    onChange={(val) => setSelectedApproverId(Number(val))}
+                    options={[
+                      {
+                        value: "0",
+                        label: "지정 안 함",
+                        description: "결재권자 공용 수신",
+                      },
+                      ...upperApprovers.map((apr) => ({
+                        value: String(apr.id),
+                        label: `${apr.id === defaultDeptApproverId ? "[조직 결재자] " : ""}${apr.name}`,
+                        description: `${apr.positionName || apr.dutyName || apr.roleCode} · ${apr.departmentName}`,
+                      })),
+                    ]}
+                  />
                 </HrField>
               ) : (
                 <div className="text-[11px] text-[var(--hr-muted)]">

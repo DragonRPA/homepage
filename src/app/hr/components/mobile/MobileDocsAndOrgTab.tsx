@@ -25,7 +25,7 @@ import {
   registerHrBiometricDevice,
   verifyHrBiometricForPunch,
 } from "@/lib/hrWebAuthnClient";
-import { HrBadge, HrField, HrSignatureCanvas } from "../shared/HrSharedUi";
+import { HrBadge, HrField, HrMobileSelect, HrSignatureCanvas } from "../shared/HrSharedUi";
 import { MobileLocationManageSection } from "./MobileLocationManageSection";
 import { MobileRegulationSection } from "./MobileRegulationSection";
 
@@ -791,17 +791,16 @@ export function MobileDocsAndOrgTab({
           ) : (
             <>
               <HrField label="귀속연월 선택">
-                <select
-                  value={activePayroll?.id ?? ""}
-                  onChange={(e) => setSelectedPayrollId(Number(e.target.value))}
-                  className="hr-select w-full"
-                >
-                  {myPayrolls.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.yearMonth} 급여명세서 · {HR_PAYROLL_STATUS_LABELS[p.status]}
-                    </option>
-                  ))}
-                </select>
+                <HrMobileSelect
+                  title="귀속연월 선택"
+                  value={activePayroll ? String(activePayroll.id) : ""}
+                  onChange={(val) => setSelectedPayrollId(Number(val))}
+                  options={myPayrolls.map((p) => ({
+                    value: String(p.id),
+                    label: `${p.yearMonth} 급여명세서`,
+                    description: HR_PAYROLL_STATUS_LABELS[p.status],
+                  }))}
+                />
               </HrField>
 
               {activePayroll ? (
@@ -971,16 +970,15 @@ export function MobileDocsAndOrgTab({
             </div>
 
             <HrField label="증명서 구분" required>
-              <select
+              <HrMobileSelect
+                title="증명서 구분 선택"
                 value={certType}
-                onChange={(e) =>
-                  setCertType(e.target.value as HrCertificateType)
-                }
-                className="hr-select w-full"
-              >
-                <option value="CERT_EMPLOYMENT">재직증명서</option>
-                <option value="CERT_CAREER">경력증명서</option>
-              </select>
+                onChange={(val) => setCertType(val as HrCertificateType)}
+                options={[
+                  { value: "CERT_EMPLOYMENT", label: "재직증명서" },
+                  { value: "CERT_CAREER", label: "경력증명서" },
+                ]}
+              />
             </HrField>
 
             <HrField label="발급용도" required>
@@ -1147,17 +1145,16 @@ export function MobileDocsAndOrgTab({
             </div>
 
             <HrField label="회의실 선택" required>
-              <select
-                value={roomId || activeRooms[0]?.id || ""}
-                onChange={(e) => setRoomId(Number(e.target.value))}
-                className="hr-select w-full"
-              >
-                {activeRooms.map((r) => (
-                  <option key={r.id} value={r.id}>
-                    {r.name} · {r.location} · 정원 {r.capacity}명
-                  </option>
-                ))}
-              </select>
+              <HrMobileSelect
+                title="회의실 선택"
+                value={String(roomId || activeRooms[0]?.id || "")}
+                onChange={(val) => setRoomId(Number(val))}
+                options={activeRooms.map((r) => ({
+                  value: String(r.id),
+                  label: r.name,
+                  description: `${r.location} · 정원 ${r.capacity}명`,
+                }))}
+              />
             </HrField>
 
             <div className="grid grid-cols-2 gap-2">

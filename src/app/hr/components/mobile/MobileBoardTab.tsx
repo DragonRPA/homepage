@@ -8,7 +8,7 @@ import type {
 } from "@/lib/hrStandaloneTypes";
 import { HR_BOARD_CATEGORY_LABELS } from "@/lib/hrStandaloneTypes";
 import { hrApiFetch } from "@/lib/hrClientApi";
-import { HrBadge, HrField } from "../shared/HrSharedUi";
+import { HrBadge, HrField, HrMobileSelect } from "../shared/HrSharedUi";
 
 export interface MobileBoardTabProps {
   data: HrBootstrapPayload;
@@ -179,15 +179,16 @@ export function MobileBoardTab({
           </div>
 
           <HrField label="게시판 구분" required>
-            <select
+            <HrMobileSelect
+              title="게시판 구분 선택"
               value={postCategory}
-              onChange={(e) => setPostCategory(e.target.value as HrBoardCategory)}
-              className="hr-select w-full"
-            >
-              {canWriteNotice ? <option value="NOTICE">사내공지</option> : null}
-              <option value="FREE">자유게시판</option>
-              <option value="DEPT">부서게시판</option>
-            </select>
+              onChange={(val) => setPostCategory(val as HrBoardCategory)}
+              options={[
+                ...(canWriteNotice ? [{ value: "NOTICE", label: "사내공지" }] : []),
+                { value: "FREE", label: "자유게시판" },
+                { value: "DEPT", label: "부서게시판" },
+              ]}
+            />
           </HrField>
 
           {postCategory === "NOTICE" && canWriteNotice ? (

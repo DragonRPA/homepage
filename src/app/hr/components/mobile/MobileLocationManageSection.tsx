@@ -9,7 +9,7 @@ import {
 } from "@/lib/hrStandaloneTypes";
 import { toIpWildcardBand } from "@/lib/hrStandaloneDomain";
 import { hrApiFetch } from "@/lib/hrClientApi";
-import { HrField } from "../shared/HrSharedUi";
+import { HrField, HrMobileSelect } from "../shared/HrSharedUi";
 
 const HrLocationMap = dynamic(() => import("../shared/HrLocationMap"), {
   ssr: false,
@@ -307,18 +307,18 @@ export function MobileLocationManageSection({
       />
 
       <HrField label="소속 회사" required>
-        <select
+        <HrMobileSelect
+          title="소속 회사 선택"
           value={locCompanyId}
-          onChange={(e) => setLocCompanyId(e.target.value)}
-          className="hr-select w-full"
-        >
-          <option value="">미지정</option>
-          {data.companies.map((c) => (
-            <option key={c.id} value={String(c.id)}>
-              [{HR_COMPANY_TYPE_LABELS[c.companyType]}] {c.name}
-            </option>
-          ))}
-        </select>
+          onChange={setLocCompanyId}
+          options={[
+            { value: "", label: "미지정" },
+            ...data.companies.map((c) => ({
+              value: String(c.id),
+              label: `[${HR_COMPANY_TYPE_LABELS[c.companyType]}] ${c.name}`,
+            })),
+          ]}
+        />
       </HrField>
 
       <div className="grid grid-cols-2 gap-2">
@@ -332,14 +332,15 @@ export function MobileLocationManageSection({
         </HrField>
 
         <HrField label="사용상태" required>
-          <select
+          <HrMobileSelect
+            title="사용상태 선택"
             value={locActive ? "ACTIVE" : "INACTIVE"}
-            onChange={(e) => setLocActive(e.target.value === "ACTIVE")}
-            className="hr-select w-full"
-          >
-            <option value="ACTIVE">사용중</option>
-            <option value="INACTIVE">미사용</option>
-          </select>
+            onChange={(val) => setLocActive(val === "ACTIVE")}
+            options={[
+              { value: "ACTIVE", label: "사용중" },
+              { value: "INACTIVE", label: "미사용" },
+            ]}
+          />
         </HrField>
       </div>
 

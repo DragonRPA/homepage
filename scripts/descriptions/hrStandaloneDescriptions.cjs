@@ -52,7 +52,7 @@ const HR_STANDALONE_DESCRIPTIONS = {
     menuId: "HR_SHARED",
     counterpart: null,
     description:
-      "독립 인사·근태 공용 UI 모듈. 상태 배지(HrBadge), 세로 스택 입력 필드(HrField), 오류 표시 모달(HrErrorModal), 캔버스 자필 전자서명 패드(HrSignatureCanvas)를 제공한다.",
+      "독립 인사·근태 공용 UI 모듈. 상태 배지(HrBadge), 세로 스택 입력 필드(HrField), 오류 표시 모달(HrErrorModal), 캔버스 자필 전자서명 패드(HrSignatureCanvas) 및 모바일 전용 바텀시트 선택기(HrMobileSelect)를 제공한다.",
   },
   "src/app/hr/components/shared/HrLocationMap.tsx": {
     layer: "L2_UI_SHARED",

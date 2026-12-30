@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
-import { MapPin } from "lucide-react";
+import { Fingerprint, MapPin } from "lucide-react";
 import type {
   HrBootstrapPayload,
   HrMobileTabKey,
@@ -16,7 +16,11 @@ import {
   getKstTodayYmd,
 } from "@/lib/hrStandaloneDomain";
 import { hrApiFetch } from "@/lib/hrClientApi";
-import { getOrCreateHrDeviceUid } from "@/lib/hrWebAuthnClient";
+import {
+  checkDeviceBiometricAvailable,
+  getOrCreateHrDeviceUid,
+  type HrBiometricDeviceOs,
+} from "@/lib/hrWebAuthnClient";
 import { HrField, HrMobileSelect } from "../shared/HrSharedUi";
 
 const HrLocationMap = dynamic(() => import("../shared/HrLocationMap"), {
@@ -66,6 +70,11 @@ export function MobilePunchTab({
   const [outOfRangeReason, setOutOfRangeReason] = useState("");
   const [submittingPunch, setSubmittingPunch] = useState<HrPunchType | null>(null);
   const [currentDeviceUid, setCurrentDeviceUid] = useState("");
+  const [bioGuideState, setBioGuideState] = useState<{
+    open: boolean;
+    deviceOs: HrBiometricDeviceOs;
+    pendingPunchType: "CLOCK_IN" | "CLOCK_OUT";
+  } | null>(null);
 
   useEffect(() => {
     setCurrentDeviceUid(getOrCreateHrDeviceUid());
@@ -186,6 +195,17 @@ export function MobilePunchTab({
 
     if (needReason && !outOfRangeReason.trim()) {
       onError("범위 외 사유를 입력하십시오.");
+      return;
+    }
+
+    // 기기에 지문·Face ID 미등록 시 오류 대신 기기별 등록 안내 표시
+    const bioCheck = await checkDeviceBiometricAvailable();
+    if (!bioCheck.available) {
+      setBioGuideState({
+        open: true,
+        deviceOs: bioCheck.deviceOs,
+        pendingPunchType: punchType,
+      });
       return;
     }
 
@@ -454,6 +474,112 @@ export function MobilePunchTab({
           </div>
         ) : null}
       </section>
+
+      {bioGuideState?.open ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="생체인증 등록 안내"
+          onClick={() => setBioGuideState(null)}
+          className="fixed inset-0 z-[95] bg-black/65 flex items-end justify-center"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-[480px] rounded-t-2xl border-t border-x border-[var(--hr-line-strong)] bg-[var(--hr-paper)] text-[var(--hr-ink)] p-4 flex flex-col gap-3"
+            style={{
+              paddingBottom: "max(20px, env(safe-area-inset-bottom))",
+            }}
+          >
+            <div className="w-10 h-1 rounded-full bg-[var(--hr-line-strong)] mx-auto" />
+            <div className="flex items-center justify-between border-b border-[var(--hr-line)] pb-2.5">
+              <div className="flex items-center gap-2">
+                <span className="w-8 h-8 rounded-full bg-[var(--hr-accent)]/15 text-[var(--hr-accent)] inline-flex items-center justify-center shrink-0">
+                  <Fingerprint className="w-4 h-4" />
+                </span>
+                <span className="text-sm font-bold whitespace-nowrap">
+                  {bioGuideState.deviceOs === "IOS"
+                    ? "Face ID · Touch ID 등록 안내"
+                    : "지문 · 생체인증 등록 안내"}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setBioGuideState(null)}
+                className="hr-btn hr-btn-sm"
+              >
+                닫기
+              </button>
+            </div>
+
+            <p className="text-xs text-[var(--hr-muted)] leading-relaxed">
+              {bioGuideState.deviceOs === "IOS"
+                ? "사용 중인 아이폰에 Face ID 또는 Touch ID가 등록되어 있지 않습니다. 기기에 등록을 완료한 후 다시 시도해 주십시오."
+                : bioGuideState.deviceOs === "ANDROID"
+                ? "사용 중인 스마트폰에 지문 또는 생체인증이 등록되어 있지 않습니다. 기기에 등록을 완료한 후 다시 시도해 주십시오."
+                : "현재 기기에 지문 또는 Face ID가 등록되어 있지 않습니다. 기기 설정에서 생체인증을 등록한 후 다시 시도해 주십시오."}
+            </p>
+
+            {bioGuideState.deviceOs === "IOS" ? (
+              <ol className="rounded-xl border border-[var(--hr-line)] bg-[var(--hr-tint)] p-3 flex flex-col gap-2 text-xs text-[var(--hr-ink)] leading-relaxed list-decimal pl-7">
+                <li>
+                  아이폰 <strong>설정</strong> 앱에서 <strong>Face ID 및 암호</strong>(또는 Touch ID 및 암호)를 엽니다.
+                </li>
+                <li>
+                  <strong>Face ID 설정</strong>(또는 지문 추가)을 완료합니다.
+                </li>
+                <li>
+                  등록을 마친 뒤 아래 <strong>다시 시도</strong> 버튼을 눌러{" "}
+                  {bioGuideState.pendingPunchType === "CLOCK_IN" ? "출근" : "퇴근"}을 진행합니다.
+                </li>
+              </ol>
+            ) : bioGuideState.deviceOs === "ANDROID" ? (
+              <ol className="rounded-xl border border-[var(--hr-line)] bg-[var(--hr-tint)] p-3 flex flex-col gap-2 text-xs text-[var(--hr-ink)] leading-relaxed list-decimal pl-7">
+                <li>
+                  스마트폰 <strong>설정</strong> 앱에서 <strong>보안 및 개인정보 보호 → 생체 인식</strong>을 엽니다.
+                </li>
+                <li>
+                  <strong>지문</strong>(또는 얼굴 인식)을 등록합니다.
+                </li>
+                <li>
+                  등록을 마친 뒤 아래 <strong>다시 시도</strong> 버튼을 눌러{" "}
+                  {bioGuideState.pendingPunchType === "CLOCK_IN" ? "출근" : "퇴근"}을 진행합니다.
+                </li>
+              </ol>
+            ) : (
+              <ol className="rounded-xl border border-[var(--hr-line)] bg-[var(--hr-tint)] p-3 flex flex-col gap-2 text-xs text-[var(--hr-ink)] leading-relaxed list-decimal pl-7">
+                <li>
+                  기기의 보안 설정에서 <strong>지문 또는 Face ID</strong>를 등록합니다.
+                </li>
+                <li>
+                  등록을 마친 뒤 아래 <strong>다시 시도</strong> 버튼을 눌러{" "}
+                  {bioGuideState.pendingPunchType === "CLOCK_IN" ? "출근" : "퇴근"}을 진행합니다.
+                </li>
+              </ol>
+            )}
+
+            <div className="grid grid-cols-2 gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setBioGuideState(null)}
+                className="hr-btn w-full"
+              >
+                닫기
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const target = bioGuideState.pendingPunchType;
+                  setBioGuideState(null);
+                  void handlePunch(target);
+                }}
+                className="hr-btn hr-btn-primary w-full"
+              >
+                다시 시도
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

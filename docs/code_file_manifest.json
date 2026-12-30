@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0.0",
   "targetRoute": "https://www.dragonrpa.co.kr/erp",
-  "specFingerprint": "a6a88d61c5d3bfe7",
+  "specFingerprint": "335affae44e2c89b",
   "summary": {
     "totalErpFiles": 398,
-    "totalLines": 232415,
-    "totalKB": 12009.7,
+    "totalLines": 232578,
+    "totalKB": 12016.7,
     "godFileCount": 7,
     "largeStaticDataCount": 3,
     "highCouplingHubCount": 34,
@@ -40,8 +40,8 @@
       "key": "L4_UI_SUBMODULES",
       "label": "도메인 하위 패널·모달·타입 계층",
       "fileCount": 111,
-      "totalLines": 59859,
-      "totalKB": 2648.6
+      "totalLines": 59985,
+      "totalKB": 2654.4
     },
     {
       "key": "L5_STATIC_DATA",
@@ -68,8 +68,8 @@
       "key": "L8_DOMAIN_LIBS",
       "label": "공통 도메인·보안·연동 라이브러리 계층",
       "fileCount": 68,
-      "totalLines": 26149,
-      "totalKB": 932.6
+      "totalLines": 26186,
+      "totalKB": 933.8
     },
     {
       "key": "L9_DB_RPA_SCRIPTS",
@@ -9084,9 +9084,9 @@
     },
     {
       "path": "src/app/hr/components/mobile/MobilePunchTab.tsx",
-      "lines": 460,
-      "sizeBytes": 16899,
-      "sizeKB": 16.5,
+      "lines": 586,
+      "sizeBytes": 22856,
+      "sizeKB": 22.3,
       "layer": "L4_UI_SUBMODULES",
       "layerLabel": "도메인 하위 패널·모달·타입 계층",
       "menuId": "HR_MOBILE_PWA",
@@ -12188,9 +12188,9 @@
     },
     {
       "path": "src/lib/hrWebAuthnClient.ts",
-      "lines": 239,
-      "sizeBytes": 7637,
-      "sizeKB": 7.5,
+      "lines": 276,
+      "sizeBytes": 8862,
+      "sizeKB": 8.7,
       "layer": "L8_DOMAIN_LIBS",
       "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
       "menuId": "HR_MOBILE_PWA",
@@ -12198,6 +12198,9 @@
       "exports": [
         "getOrCreateHrDeviceUid",
         "isWebAuthnSupported",
+        "HrBiometricDeviceOs",
+        "detectBiometricDeviceOs",
+        "checkDeviceBiometricAvailable",
         "registerHrBiometricDevice",
         "verifyHrBiometricForPunch"
       ],

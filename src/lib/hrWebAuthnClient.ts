@@ -73,6 +73,43 @@ export function isWebAuthnSupported(): boolean {
   );
 }
 
+export type HrBiometricDeviceOs = "IOS" | "ANDROID" | "OTHER";
+
+export function detectBiometricDeviceOs(): HrBiometricDeviceOs {
+  if (typeof navigator === "undefined") return "OTHER";
+  const ua = navigator.userAgent || "";
+  if (/iPhone|iPad|iPod/i.test(ua)) return "IOS";
+  if (/Android/i.test(ua)) return "ANDROID";
+  return "OTHER";
+}
+
+/**
+ * 단말기에 지문·Face ID 등 플랫폼 생체인증이 등록·활성화되어 있는지 비파괴 점검한다.
+ * - 오류를 발생시키지 않고 available 여부와 단말 OS 종류를 반환한다.
+ */
+export async function checkDeviceBiometricAvailable(): Promise<{
+  available: boolean;
+  deviceOs: HrBiometricDeviceOs;
+}> {
+  const deviceOs = detectBiometricDeviceOs();
+  if (!isWebAuthnSupported()) {
+    return { available: false, deviceOs };
+  }
+  try {
+    if (
+      typeof window.PublicKeyCredential
+        .isUserVerifyingPlatformAuthenticatorAvailable !== "function"
+    ) {
+      return { available: false, deviceOs };
+    }
+    const available =
+      await window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+    return { available: Boolean(available), deviceOs };
+  } catch {
+    return { available: false, deviceOs };
+  }
+}
+
 export async function registerHrBiometricDevice(
   mode: "REGISTER" | "CHANGE" = "REGISTER"
 ): Promise<{ deviceLabel: string; deviceUid: string; actionType: string }> {

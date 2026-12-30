@@ -1,5 +1,12 @@
 # Release Notes
 
+## [v0.7.7.Build.27] - 2026-12-30 09:10
+
+### 🔐 `/hr` 지문·Face ID 미등록 단말 출퇴근 시 기기별 등록 안내 및 재시도 적용
+- **단말 생체인증 가용성 비파괴 점검 (`hrWebAuthnClient.ts`, `MobilePunchTab.tsx`)**:
+  - 출근·퇴근 등록 시 `PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()`로 기기 생체인증 등록 여부를 오류 없이 점검
+  - 지문·Face ID 미등록 단말인 경우 오류 팝업 대신 OS별(아이폰 Face ID·Touch ID / 안드로이드 지문·생체 인식) 설정 등록 방법과 **`다시 시도`** 버튼이 포함된 안내 바텀시트 표출
+
 ## [v0.7.7.Build.26] - 2026-12-30 09:05
 
 ### 🔔 `/hr` 연차사용촉진 노출 기간(시작일·종료일) 트리거 제어, 2026년 테스트 안내 내림 및 모바일 근태신청 하단 겹침 수정

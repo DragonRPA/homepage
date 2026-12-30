@@ -293,18 +293,7 @@ export function HrMobileAppShell({
                 초기 비밀번호(1111) 사용 중 · 변경 권장
               </span>
               <div className="flex items-center gap-1.5 shrink-0">
-                {onOpenAccountSwitch ? (
-              <button
-                type="button"
-                onClick={onOpenAccountSwitch}
-                className={`h-9 whitespace-nowrap text-[var(--hr-accent)] font-bold ${
-                  isCompactPhone ? "px-1 text-[11px]" : "px-2 text-xs"
-                }`}
-              >
-                전환
-              </button>
-            ) : null}
-            {onOpenChangePassword ? (
+                {onOpenChangePassword ? (
                   <button
                     type="button"
                     onClick={onOpenChangePassword}

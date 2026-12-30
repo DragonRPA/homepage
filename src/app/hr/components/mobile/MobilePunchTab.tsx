@@ -75,6 +75,11 @@ export function MobilePunchTab({
     deviceOs: HrBiometricDeviceOs;
     pendingPunchType: "CLOCK_IN" | "CLOCK_OUT";
   } | null>(null);
+  const [gpsGuideState, setGpsGuideState] = useState<{
+    open: boolean;
+    reason: "DENIED" | "UNAVAILABLE" | "TIMEOUT";
+    envKind: "IOS" | "INAPP" | "ANDROID";
+  } | null>(null);
 
   useEffect(() => {
     setCurrentDeviceUid(getOrCreateHrDeviceUid());
@@ -164,27 +169,64 @@ export function MobilePunchTab({
 
   const needReason = evaluation.verifyStatus === "VERIFY_REQUIRED";
 
+  const detectMobileBrowserEnv = (): "IOS" | "INAPP" | "ANDROID" => {
+    if (typeof navigator === "undefined") return "ANDROID";
+    const ua = navigator.userAgent || "";
+    if (/KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i.test(ua)) return "INAPP";
+    if (/iPhone|iPad|iPod/i.test(ua)) return "IOS";
+    return "ANDROID";
+  };
+
   const handleMeasureGps = () => {
     if (typeof navigator === "undefined" || !navigator.geolocation) {
-      onError("위치 확인을 지원하지 않는 기기입니다.");
+      setGpsGuideState({
+        open: true,
+        reason: "UNAVAILABLE",
+        envKind: detectMobileBrowserEnv(),
+      });
       return;
     }
     setLocating(true);
+    const onSuccess = (pos: GeolocationPosition) => {
+      setLocating(false);
+      setGpsGuideState(null);
+      setCoords({
+        lat: Number(pos.coords.latitude.toFixed(6)),
+        lng: Number(pos.coords.longitude.toFixed(6)),
+        accuracy: Number.isFinite(pos.coords.accuracy)
+          ? Math.round(pos.coords.accuracy)
+          : null,
+      });
+      onNotify("위치 확인 완료");
+    };
+    const handleFailure = (err: GeolocationPositionError) => {
+      setLocating(false);
+      const reason =
+        err.code === 1
+          ? "DENIED"
+          : err.code === 3
+          ? "TIMEOUT"
+          : "UNAVAILABLE";
+      setGpsGuideState({
+        open: true,
+        reason,
+        envKind: detectMobileBrowserEnv(),
+      });
+    };
+
     navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setLocating(false);
-        setCoords({
-          lat: Number(pos.coords.latitude.toFixed(6)),
-          lng: Number(pos.coords.longitude.toFixed(6)),
-          accuracy: Number.isFinite(pos.coords.accuracy)
-            ? Math.round(pos.coords.accuracy)
-            : null,
-        });
-        onNotify("위치 확인 완료");
-      },
+      onSuccess,
       (err) => {
-        setLocating(false);
-        onError(`위치 확인 실패: ${err.message || "위치 권한 확인 필요"}`);
+        // 실내 GPS 타임아웃/수신불가 시 Wi-Fi·기지국 저전력 측위로 1회 자동 재시도
+        if (err.code === 2 || err.code === 3) {
+          navigator.geolocation.getCurrentPosition(onSuccess, handleFailure, {
+            enableHighAccuracy: false,
+            timeout: 10000,
+            maximumAge: 30000,
+          });
+          return;
+        }
+        handleFailure(err);
       },
       { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
     );
@@ -474,6 +516,109 @@ export function MobilePunchTab({
           </div>
         ) : null}
       </section>
+
+      {gpsGuideState?.open ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="위치 권한 허용 안내"
+          onClick={() => setGpsGuideState(null)}
+          className="fixed inset-0 z-[95] bg-black/65 flex items-end justify-center"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-[480px] rounded-t-2xl border-t border-x border-[var(--hr-line-strong)] bg-[var(--hr-paper)] text-[var(--hr-ink)] p-4 flex flex-col gap-3"
+            style={{
+              paddingBottom: "max(20px, env(safe-area-inset-bottom))",
+            }}
+          >
+            <div className="w-10 h-1 rounded-full bg-[var(--hr-line-strong)] mx-auto" />
+            <div className="flex items-center justify-between border-b border-[var(--hr-line)] pb-2.5">
+              <div className="flex items-center gap-2">
+                <span className="w-8 h-8 rounded-full bg-[var(--hr-accent)]/15 text-[var(--hr-accent)] inline-flex items-center justify-center shrink-0">
+                  <MapPin className="w-4 h-4" />
+                </span>
+                <span className="text-sm font-bold whitespace-nowrap">
+                  {gpsGuideState.reason === "DENIED"
+                    ? "위치 권한 허용 안내"
+                    : "위치 신호 확인 안내"}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setGpsGuideState(null)}
+                className="hr-btn hr-btn-sm"
+              >
+                닫기
+              </button>
+            </div>
+
+            <p className="text-xs text-[var(--hr-muted)] leading-relaxed">
+              {gpsGuideState.reason === "DENIED"
+                ? "브라우저의 위치 권한이 차단되어 현재 위치를 확인할 수 없습니다. 아래 순서로 위치 권한을 허용한 뒤 다시 시도해 주십시오."
+                : "현재 위치(GPS) 신호를 수신하지 못했습니다. 스마트폰의 위치(GPS) 기능이 켜져 있는지 확인한 뒤 다시 시도해 주십시오."}
+            </p>
+
+            {gpsGuideState.envKind === "INAPP" ? (
+              <ol className="rounded-xl border border-[var(--hr-line)] bg-[var(--hr-tint)] p-3 flex flex-col gap-2 text-xs text-[var(--hr-ink)] leading-relaxed list-decimal pl-7">
+                <li>
+                  카카오톡·네이버 등 인앱 브라우저에서는 위치 권한이 차단될 수 있습니다.
+                </li>
+                <li>
+                  우측 메뉴(<strong>⋮</strong>)에서 <strong>다른 브라우저로 열기</strong>(Chrome 또는 Safari)를 선택해 접속합니다.
+                </li>
+                <li>
+                  위치 권한 팝업이 나타나면 <strong>허용</strong>을 선택한 뒤 출근을 진행합니다.
+                </li>
+              </ol>
+            ) : gpsGuideState.envKind === "IOS" ? (
+              <ol className="rounded-xl border border-[var(--hr-line)] bg-[var(--hr-tint)] p-3 flex flex-col gap-2 text-xs text-[var(--hr-ink)] leading-relaxed list-decimal pl-7">
+                <li>
+                  아이폰 <strong>설정 → 개인정보 보호 및 보안 → 위치 서비스</strong>가 켜져 있는지 확인합니다.
+                </li>
+                <li>
+                  같은 화면에서 <strong>Safari 웹사이트</strong>를 선택해 <strong>앱을 사용하는 동안</strong>으로 변경합니다.
+                </li>
+                <li>
+                  돌아와 아래 <strong>다시 위치 확인</strong> 버튼을 누릅니다.
+                </li>
+              </ol>
+            ) : (
+              <ol className="rounded-xl border border-[var(--hr-line)] bg-[var(--hr-tint)] p-3 flex flex-col gap-2 text-xs text-[var(--hr-ink)] leading-relaxed list-decimal pl-7">
+                <li>
+                  브라우저 주소창 왼쪽의 <strong>자물쇠(또는 설정) 아이콘</strong>을 누릅니다.
+                </li>
+                <li>
+                  <strong>권한 → 위치</strong>를 <strong>허용</strong>으로 변경합니다.
+                </li>
+                <li>
+                  스마트폰 상단바의 <strong>위치(GPS)</strong>를 켠 뒤 아래 <strong>다시 위치 확인</strong> 버튼을 누릅니다.
+                </li>
+              </ol>
+            )}
+
+            <div className="grid grid-cols-2 gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setGpsGuideState(null)}
+                className="hr-btn w-full"
+              >
+                닫기
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setGpsGuideState(null);
+                  handleMeasureGps();
+                }}
+                className="hr-btn hr-btn-primary w-full"
+              >
+                다시 위치 확인
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       {bioGuideState?.open ? (
         <div

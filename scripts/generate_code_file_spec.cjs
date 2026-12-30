@@ -401,8 +401,6 @@ function discoverScopeFiles() {
   const allScripts = walkRelativeFiles("scripts");
   const publicErpManifest = [
     "public/erp-manifest.json",
-    "public/hr-manifest.json",
-    "public/hr-sw.js",
   ].filter((p) => fs.existsSync(path.join(ROOT_DIR, p)));
   const rootSchema = fs.existsSync(path.join(ROOT_DIR, "schema.sql"))
     ? ["schema.sql"]
@@ -418,8 +416,6 @@ function discoverScopeFiles() {
   const seeds = [
     ...walkRelativeFiles("src/app/erp"),
     ...walkRelativeFiles("src/app/api/erp"),
-    ...walkRelativeFiles("src/app/hr"),
-    ...walkRelativeFiles("src/app/api/hr"),
     ...walkRelativeFiles("src/app/scm"),
     ...walkRelativeFiles("src/app/api/scm"),
     ...walkRelativeFiles("src/app/demo"),

@@ -1,5 +1,15 @@
 # Release Notes
 
+## [v0.7.7.Build.29] - 2026-12-30 14:32
+
+### 🔀 `/hr` 독립 프로젝트(`onedata-hr`) 이관 완료 — 코드·DB 정리 및 자동 리다이렉트 적용
+- **자동 리다이렉트 (`middleware.ts`)**:
+  - `/hr` 및 `/hr/*` 요청(쿼리스트링 포함)을 **`https://hr-onedata.vercel.app/hr`**로 `307` 자동 리다이렉트하고 기존 `/api/hr/*` 미들웨어 분기 제거
+- **`/hr` 코드 파일 78개 및 DB 테이블 32개 정리**:
+  - `src/app/hr/**`, `src/app/api/hr/**`, `src/lib/hr*.ts`, `public/hr-manifest.json`, `public/hr-sw.js`, `scripts/descriptions/hrStandaloneDescriptions.cjs` 제거
+  - 명세 스크립트(`generate_code_file_spec.cjs`, `code_file_descriptions.cjs`) 및 코드 명세 SSOT 동기화 완료 (ERP 대상 320개 파일)
+  - DB 분리 완료 확인 후 이 프로젝트 Supabase DB의 `hr_sa_*` 32개 테이블 사전 백업 및 `DROP CASCADE` 정리 완료
+
 ## [v0.7.7.Build.28] - 2026-12-30 09:32
 
 ### 📍 `/hr` 모바일 위치 권한 거부 시 OS별 허용 안내 시트 적용 및 실내 측위 자동 폴백

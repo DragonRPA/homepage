@@ -9,7 +9,6 @@
 const { UI_FILE_DESCRIPTIONS } = require("./descriptions/uiDescriptions.cjs");
 const { UI_SUBMODULE_DESCRIPTIONS } = require("./descriptions/uiSubmoduleDescriptions.cjs");
 const { SERVER_FILE_DESCRIPTIONS } = require("./descriptions/serverDescriptions.cjs");
-const { HR_STANDALONE_DESCRIPTIONS } = require("./descriptions/hrStandaloneDescriptions.cjs");
 const { SCM_DEMO_DESCRIPTIONS } = require("./descriptions/scmDemoDescriptions.cjs");
 
 const LAYERS = [
@@ -64,7 +63,6 @@ const FILES = {
   ...UI_FILE_DESCRIPTIONS,
   ...UI_SUBMODULE_DESCRIPTIONS,
   ...SERVER_FILE_DESCRIPTIONS,
-  ...HR_STANDALONE_DESCRIPTIONS,
   ...SCM_DEMO_DESCRIPTIONS,
 };
 

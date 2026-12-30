@@ -1,5 +1,15 @@
 # Release Notes
 
+## [v0.7.7.Build.26] - 2026-12-30 09:05
+
+### 🔔 `/hr` 연차사용촉진 노출 기간(시작일·종료일) 트리거 제어, 2026년 테스트 안내 내림 및 모바일 근태신청 하단 겹침 수정
+- **연차사용촉진 노출 기간 트리거 제어 (`hrStandaloneSchema.ts`, `hrStandaloneTypes.ts`, `/api/hr/leave-promotions`, `/api/hr/bootstrap`, `DesktopLeavePromotionPanel.tsx`, `MobilePunchTab.tsx`, `MobileRequestTab.tsx`)**:
+  - `hr_sa_leave_promotions`에 `display_start_date`, `display_end_date` 컬럼을 신설하여, 설정된 노출 기간(`시작일 <= 오늘 <= 종료일`)에만 모바일 출퇴근·근태신청 화면에 연차촉진 안내가 자동 노출되도록 변경
+  - PC `연차사용 촉진`에 **`노출 기간 설정`** 모달(`기간 저장` / `안내 내리기(비노출)`) 및 일괄 발송 시 노출 시작일·종료일 입력란 추가
+  - 2026년도 테스트 연차사용촉진 데이터 및 공지글 DB 정리 완료
+- **모바일 `근태신청` 하단 `신청 취소` 버튼 겹침 수정 (`MobileRequestTab.tsx`)**:
+  - 고정된 `결재 상신` 하단 바에 마지막 신청 카드의 `신청 취소` 버튼이 가려지지 않도록 목록 최하단 여백(`h-20`) 배치
+
 ## [v0.7.7.Build.25] - 2026-12-30 08:53
 
 ### 📲 `/hr` 모바일 근태신청 `결재 상신` 버튼 하단 고정

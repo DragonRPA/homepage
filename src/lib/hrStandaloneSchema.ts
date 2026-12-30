@@ -380,7 +380,9 @@ async function initSchemaAndSeedInternal(): Promise<void> {
         ADD COLUMN IF NOT EXISTS review_status VARCHAR(20) NOT NULL DEFAULT 'PENDING',
         ADD COLUMN IF NOT EXISTS review_comment TEXT NOT NULL DEFAULT '',
         ADD COLUMN IF NOT EXISTS reviewed_by_name VARCHAR(80) NOT NULL DEFAULT '',
-        ADD COLUMN IF NOT EXISTS reviewed_at TIMESTAMPTZ;
+        ADD COLUMN IF NOT EXISTS reviewed_at TIMESTAMPTZ,
+        ADD COLUMN IF NOT EXISTS display_start_date VARCHAR(10) NOT NULL DEFAULT '',
+        ADD COLUMN IF NOT EXISTS display_end_date VARCHAR(10) NOT NULL DEFAULT '';
 
       CREATE TABLE IF NOT EXISTS hr_sa_leave_reset_logs (
         id SERIAL PRIMARY KEY,

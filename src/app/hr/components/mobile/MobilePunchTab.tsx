@@ -83,15 +83,19 @@ export function MobilePunchTab({
     [data.posts]
   );
 
+  const todayYmd = getKstTodayYmd();
   const pendingPlanPromo = useMemo(
     () =>
       (data.leavePromotions ?? []).find(
         (p) =>
           p.employeeId === data.user.id &&
           p.planRequired &&
+          Boolean(p.displayStartDate && p.displayEndDate) &&
+          todayYmd >= (p.displayStartDate || "") &&
+          todayYmd <= (p.displayEndDate || "") &&
           (p.status !== "PLAN_SUBMITTED" || p.reviewStatus === "REVISION_REQUIRED")
       ) ?? null,
-    [data.leavePromotions, data.user.id]
+    [data.leavePromotions, data.user.id, todayYmd]
   );
 
   const assignedLocations = useMemo(() => {

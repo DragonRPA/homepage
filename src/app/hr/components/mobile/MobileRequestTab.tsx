@@ -165,8 +165,15 @@ export function MobileRequestTab({
 
   // 분기말 연차사용 촉진 및 3분기말 사용계획서 입력 상태
   const myPromotions = useMemo(
-    () => (data.leavePromotions ?? []).filter((p) => p.employeeId === data.user.id),
-    [data.leavePromotions, data.user.id]
+    () =>
+      (data.leavePromotions ?? []).filter(
+        (p) =>
+          p.employeeId === data.user.id &&
+          Boolean(p.displayStartDate && p.displayEndDate) &&
+          todayYmd >= (p.displayStartDate || "") &&
+          todayYmd <= (p.displayEndDate || "")
+      ),
+    [data.leavePromotions, data.user.id, todayYmd]
   );
   const [editingPromoId, setEditingPromoId] = useState<number | null>(null);
   const [planItems, setPlanItems] = useState<HrLeavePlanEntry[]>([]);
@@ -1042,8 +1049,6 @@ const filteredRequests = useMemo(() => {
           )}
         </div>
 
-        <div className="h-16" aria-hidden="true" />
-
         <div
           className="hr-no-print fixed inset-x-0 z-20 border-t border-[var(--hr-line)] bg-[var(--hr-paper)]"
           style={{ bottom: "calc(3.5rem + env(safe-area-inset-bottom, 0px))" }}
@@ -1232,6 +1237,8 @@ const filteredRequests = useMemo(() => {
           </div>
         )}
       </section>
+
+      <div className="h-20 shrink-0" aria-hidden="true" />
     </div>
   );
 }

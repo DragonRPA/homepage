@@ -75,6 +75,8 @@ function mapPromotionRow(r: Record<string, unknown>): HrLeavePromotionRecord {
     noticeTitle: String(r.notice_title || ""),
     noticeBody: String(r.notice_body || ""),
     dueDate: String(r.due_date || ""),
+    displayStartDate: String(r.display_start_date || ""),
+    displayEndDate: String(r.display_end_date || ""),
     status: String(r.status || "SENT").toUpperCase() as HrLeavePromotionStatus,
     acknowledgedAt: toIsoOrNull(r.acknowledged_at),
     planItems: parsePlanItems(r.plan_items_json),
@@ -278,6 +280,23 @@ export async function POST(req: Request) {
           { status: 400 }
         );
       }
+      const displayStartDate = String(body.displayStartDate || "").trim();
+      const displayEndDate = String(body.displayEndDate || "").trim();
+      if (
+        (displayStartDate && !YMD_RE.test(displayStartDate)) ||
+        (displayEndDate && !YMD_RE.test(displayEndDate))
+      ) {
+        return NextResponse.json(
+          { success: false, error: "안내 노출 기간(시작일·종료일) 형식이 올바르지 않습니다." },
+          { status: 400 }
+        );
+      }
+      if (displayStartDate && displayEndDate && displayEndDate < displayStartDate) {
+        return NextResponse.json(
+          { success: false, error: "안내 노출 종료일은 시작일 이후여야 합니다." },
+          { status: 400 }
+        );
+      }
 
       const empRes = await pool.query<{
         id: number;
@@ -322,9 +341,10 @@ export async function POST(req: Request) {
                promo_year, quarter, employee_id,
                granted_days, used_days, remaining_days,
                plan_required, notice_title, notice_body, due_date,
+               display_start_date, display_end_date,
                status, sent_by_name, updated_at
              ) VALUES (
-               $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, 'SENT', $11, NOW()
+               $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, 'SENT', $13, NOW()
              )
              ON CONFLICT (promo_year, quarter, employee_id) DO UPDATE SET
                granted_days = EXCLUDED.granted_days,
@@ -334,6 +354,8 @@ export async function POST(req: Request) {
                notice_title = EXCLUDED.notice_title,
                notice_body = EXCLUDED.notice_body,
                due_date = EXCLUDED.due_date,
+               display_start_date = EXCLUDED.display_start_date,
+               display_end_date = EXCLUDED.display_end_date,
                sent_by_name = EXCLUDED.sent_by_name,
                updated_at = NOW()`,
             [
@@ -347,6 +369,8 @@ export async function POST(req: Request) {
               noticeTitle,
               noticeBody,
               dueDate,
+              displayStartDate,
+              displayEndDate,
               me.name,
             ]
           );
@@ -392,6 +416,70 @@ export async function POST(req: Request) {
         promoYear,
         quarter,
         planRequired,
+      });
+    }
+
+    // 1-2. 인사담당자·관리자: 분기별 안내 노출 기간 변경 또는 즉시 내리기(비노출)
+    if (action === "UPDATE_DISPLAY_PERIOD") {
+      if (!isManagerOrAdmin) {
+        return NextResponse.json(
+          { success: false, error: "노출 기간 변경은 인사담당자 또는 관리자 권한이 필요합니다." },
+          { status: 403 }
+        );
+      }
+      const promoYear = Number(body.promoYear || 0);
+      const quarter = Number(body.quarter || 0);
+      if (
+        !Number.isInteger(promoYear) ||
+        promoYear < 2020 ||
+        promoYear > 2100 ||
+        (quarter !== 1 && quarter !== 2 && quarter !== 3)
+      ) {
+        return NextResponse.json(
+          { success: false, error: "대상 연도와 분기를 확인하십시오." },
+          { status: 400 }
+        );
+      }
+      const displayStartDate = String(body.displayStartDate || "").trim();
+      const displayEndDate = String(body.displayEndDate || "").trim();
+      if (
+        (displayStartDate && !YMD_RE.test(displayStartDate)) ||
+        (displayEndDate && !YMD_RE.test(displayEndDate))
+      ) {
+        return NextResponse.json(
+          { success: false, error: "안내 노출 기간 형식이 올바르지 않습니다." },
+          { status: 400 }
+        );
+      }
+      if (
+        (displayStartDate && !displayEndDate) ||
+        (!displayStartDate && displayEndDate)
+      ) {
+        return NextResponse.json(
+          { success: false, error: "노출 시작일과 종료일을 모두 입력하거나 모두 비워주십시오." },
+          { status: 400 }
+        );
+      }
+      if (displayStartDate && displayEndDate && displayEndDate < displayStartDate) {
+        return NextResponse.json(
+          { success: false, error: "노출 종료일은 시작일 이후여야 합니다." },
+          { status: 400 }
+        );
+      }
+
+      const upd = await pool.query(
+        `UPDATE hr_sa_leave_promotions
+         SET display_start_date = $3,
+             display_end_date = $4,
+             updated_at = NOW()
+         WHERE promo_year = $1 AND quarter = $2`,
+        [promoYear, quarter, displayStartDate, displayEndDate]
+      );
+      return NextResponse.json({
+        success: true,
+        updatedCount: upd.rowCount ?? 0,
+        displayStartDate,
+        displayEndDate,
       });
     }
 

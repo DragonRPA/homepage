@@ -31,12 +31,16 @@ function getDefaultPromoTemplate(year: number, quarter: 1 | 2 | 3) {
       title: `${year}년 3분기말 잔여연차 사용촉진 및 사용계획서 제출 안내`,
       body: `${year}년 3분기말 기준 미사용 연차 일수를 안내드립니다. 기한 내 잔여연차 사용계획서(사용 예정일)를 입력하여 제출해 주시기 바랍니다.`,
       dueDate: `${year}-10-10`,
+      displayStartDate: `${year}-09-25`,
+      displayEndDate: `${year}-10-10`,
     };
   }
   return {
     title: `${year}년 ${quarter}분기말 연차사용 현황 및 사용촉진 안내`,
     body: `${year}년 ${quarter}분기말 기준 연차 사용 현황을 안내드립니다. 계획적인 휴가 사용을 위해 잔여 연차를 확인하시고 활용해 주시기 바랍니다.`,
     dueDate: quarter === 1 ? `${year}-04-10` : `${year}-07-10`,
+    displayStartDate: quarter === 1 ? `${year}-03-25` : `${year}-06-25`,
+    displayEndDate: quarter === 1 ? `${year}-04-10` : `${year}-07-10`,
   };
 }
 
@@ -126,6 +130,8 @@ export function DesktopLeavePromotionPanel({
   const [sendQuarter, setSendQuarter] = useState<1 | 2 | 3>(3);
   const [sendCompanyId, setSendCompanyId] = useState<string>("");
   const [sendDueDate, setSendDueDate] = useState<string>(`${currentYear}-10-10`);
+  const [sendDisplayStart, setSendDisplayStart] = useState<string>(`${currentYear}-09-25`);
+  const [sendDisplayEnd, setSendDisplayEnd] = useState<string>(`${currentYear}-10-10`);
   const [sendTitle, setSendTitle] = useState<string>(
     getDefaultPromoTemplate(currentYear, 3).title
   );
@@ -133,6 +139,13 @@ export function DesktopLeavePromotionPanel({
     getDefaultPromoTemplate(currentYear, 3).body
   );
   const [includeZero, setIncludeZero] = useState(false);
+
+  // 노출 기간 변경·내리기 모달 상태
+  const [periodModalOpen, setPeriodModalOpen] = useState(false);
+  const [periodYear, setPeriodYear] = useState<number>(currentYear);
+  const [periodQuarter, setPeriodQuarter] = useState<1 | 2 | 3>(3);
+  const [periodStart, setPeriodStart] = useState<string>("");
+  const [periodEnd, setPeriodEnd] = useState<string>("");
 
   // 상세 / 사용계획서 입력 및 인사담당자 검토 모달 상태
   const [activePromo, setActivePromo] = useState<HrLeavePromotionRecord | null>(null);
@@ -293,15 +306,62 @@ export function DesktopLeavePromotionPanel({
     setSendQuarter(3);
     setSendCompanyId("");
     setSendDueDate(tpl.dueDate);
+    setSendDisplayStart(tpl.displayStartDate);
+    setSendDisplayEnd(tpl.displayEndDate);
     setSendTitle(tpl.title);
     setSendBody(tpl.body);
     setIncludeZero(false);
     setSendOpen(true);
   };
 
+  const openPeriodModal = () => {
+    const first = filteredPromos[0] ?? allPromos[0] ?? null;
+    const y = first ? first.promoYear : currentYear;
+    const q = first ? first.quarter : 3;
+    setPeriodYear(y);
+    setPeriodQuarter(q);
+    setPeriodStart(first?.displayStartDate || "");
+    setPeriodEnd(first?.displayEndDate || "");
+    setPeriodModalOpen(true);
+  };
+
+  const handleSaveDisplayPeriod = async (clear: boolean) => {
+    setBusy(true);
+    try {
+      const nextStart = clear ? "" : periodStart.trim();
+      const nextEnd = clear ? "" : periodEnd.trim();
+      const res = await hrApiFetch<{ success: true; updatedCount: number }>(
+        "/api/hr/leave-promotions",
+        {
+          method: "POST",
+          body: JSON.stringify({
+            action: "UPDATE_DISPLAY_PERIOD",
+            promoYear: periodYear,
+            quarter: periodQuarter,
+            displayStartDate: nextStart,
+            displayEndDate: nextEnd,
+          }),
+        }
+      );
+      setPeriodModalOpen(false);
+      onNotify(
+        clear
+          ? `${periodYear}년 ${periodQuarter}분기말 연차촉진 안내를 비노출 처리했습니다 (${res.updatedCount}건).`
+          : `${periodYear}년 ${periodQuarter}분기말 안내 노출 기간이 ${nextStart} ~ ${nextEnd}로 저장되었습니다 (${res.updatedCount}건).`
+      );
+      await onRefresh();
+    } catch (err) {
+      onError(err instanceof Error ? err.message : "노출 기간 저장에 실패했습니다.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const applyTemplateFor = (year: number, q: 1 | 2 | 3) => {
     const tpl = getDefaultPromoTemplate(year, q);
     setSendDueDate(tpl.dueDate);
+    setSendDisplayStart(tpl.displayStartDate);
+    setSendDisplayEnd(tpl.displayEndDate);
     setSendTitle(tpl.title);
     setSendBody(tpl.body);
   };
@@ -322,6 +382,8 @@ export function DesktopLeavePromotionPanel({
           quarter: sendQuarter,
           companyId: sendCompanyId ? Number(sendCompanyId) : null,
           dueDate: sendDueDate,
+          displayStartDate: sendDisplayStart,
+          displayEndDate: sendDisplayEnd,
           noticeTitle: sendTitle.trim(),
           noticeBody: sendBody.trim(),
           includeZeroRemaining: includeZero,
@@ -592,6 +654,16 @@ export function DesktopLeavePromotionPanel({
             >
               <FileSpreadsheet className="w-3.5 h-3.5" />
               <span>연차 일괄 업데이트</span>
+            </button>
+          ) : null}
+          {isManagerOrAdmin ? (
+            <button
+              type="button"
+              onClick={openPeriodModal}
+              className="hr-btn whitespace-nowrap"
+            >
+              <CalendarCheck2 className="w-3.5 h-3.5" />
+              <span>노출 기간 설정</span>
             </button>
           ) : null}
           {isManagerOrAdmin ? (
@@ -968,6 +1040,110 @@ export function DesktopLeavePromotionPanel({
         </div>
       ) : null}
 
+      {/* 안내 노출 기간 설정·내리기 모달 */}
+      {periodModalOpen ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-40 flex items-center justify-center p-4 hr-overlay"
+        >
+          <div className="hr-panel w-full max-w-md p-4 flex flex-col gap-3.5">
+            <div className="flex items-center justify-between pb-2.5 border-b border-[var(--hr-border)]">
+              <span className="text-sm font-bold whitespace-nowrap">
+                연차촉진 안내 노출 기간 설정
+              </span>
+              <button
+                type="button"
+                onClick={() => setPeriodModalOpen(false)}
+                className="hr-btn hr-btn-sm"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <HrField label="대상 연도" required>
+                <input
+                  type="number"
+                  min={2020}
+                  max={2100}
+                  value={periodYear}
+                  onChange={(e) => setPeriodYear(Number(e.target.value) || currentYear)}
+                  className="hr-input w-full"
+                />
+              </HrField>
+              <HrField label="대상 분기" required>
+                <select
+                  value={periodQuarter}
+                  onChange={(e) =>
+                    setPeriodQuarter(
+                      (Number(e.target.value) === 1
+                        ? 1
+                        : Number(e.target.value) === 2
+                        ? 2
+                        : 3) as 1 | 2 | 3
+                    )
+                  }
+                  className="hr-select w-full"
+                >
+                  <option value={1}>1분기말</option>
+                  <option value={2}>2분기말</option>
+                  <option value={3}>3분기말</option>
+                </select>
+              </HrField>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <HrField label="노출 시작일">
+                <input
+                  type="date"
+                  value={periodStart}
+                  onChange={(e) => setPeriodStart(e.target.value)}
+                  className="hr-input w-full"
+                />
+              </HrField>
+              <HrField label="노출 종료일">
+                <input
+                  type="date"
+                  value={periodEnd}
+                  min={periodStart}
+                  onChange={(e) => setPeriodEnd(e.target.value)}
+                  className="hr-input w-full"
+                />
+              </HrField>
+            </div>
+
+            <div className="flex items-center justify-between gap-2 pt-2 border-t border-[var(--hr-border)]">
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void handleSaveDisplayPeriod(true)}
+                className="hr-btn hr-btn-danger whitespace-nowrap"
+              >
+                안내 내리기 (비노출)
+              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setPeriodModalOpen(false)}
+                  className="hr-btn"
+                >
+                  취소
+                </button>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void handleSaveDisplayPeriod(false)}
+                  className="hr-btn hr-btn-primary"
+                >
+                  기간 저장
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
       {/* 분기말 연차촉진 일괄 발송 모달 */}
       {sendOpen ? (
         <div
@@ -1037,6 +1213,26 @@ export function DesktopLeavePromotionPanel({
                   type="date"
                   value={sendDueDate}
                   onChange={(e) => setSendDueDate(e.target.value)}
+                  className="hr-input w-full"
+                />
+              </HrField>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <HrField label="안내 노출 시작일 (모바일 트리거)" required>
+                <input
+                  type="date"
+                  value={sendDisplayStart}
+                  onChange={(e) => setSendDisplayStart(e.target.value)}
+                  className="hr-input w-full"
+                />
+              </HrField>
+              <HrField label="안내 노출 종료일 (모바일 트리거)" required>
+                <input
+                  type="date"
+                  value={sendDisplayEnd}
+                  min={sendDisplayStart}
+                  onChange={(e) => setSendDisplayEnd(e.target.value)}
                   className="hr-input w-full"
                 />
               </HrField>

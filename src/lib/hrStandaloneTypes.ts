@@ -579,6 +579,8 @@ export interface HrLeavePromotionRecord {
   noticeTitle: string;
   noticeBody: string;
   dueDate: string;
+  displayStartDate?: string;
+  displayEndDate?: string;
   status: HrLeavePromotionStatus;
   acknowledgedAt: string | null;
   planItems: HrLeavePlanEntry[];

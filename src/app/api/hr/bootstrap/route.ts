@@ -1447,6 +1447,8 @@ export async function GET(req: Request) {
         noticeTitle: String(r.notice_title || ""),
         noticeBody: String(r.notice_body || ""),
         dueDate: String(r.due_date || ""),
+        displayStartDate: String(r.display_start_date || ""),
+        displayEndDate: String(r.display_end_date || ""),
         status: String(r.status || "SENT").toUpperCase() as HrLeavePromotionStatus,
         acknowledgedAt: toIsoOrNull(r.acknowledged_at),
         planItems,

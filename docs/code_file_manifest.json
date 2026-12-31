@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0.0",
   "targetRoute": "https://www.dragonrpa.co.kr/erp",
-  "specFingerprint": "a6e5ce0c8d40f77a",
+  "specFingerprint": "9fff1d6ce85d6f11",
   "summary": {
-    "totalErpFiles": 320,
-    "totalLines": 182675,
-    "totalKB": 10190.6,
+    "totalErpFiles": 321,
+    "totalLines": 183199,
+    "totalKB": 10211.8,
     "godFileCount": 0,
     "largeStaticDataCount": 3,
     "highCouplingHubCount": 27,
@@ -33,15 +33,15 @@
       "key": "L3_UI_TABS",
       "label": "메뉴 탭 화면 계층",
       "fileCount": 38,
-      "totalLines": 30915,
-      "totalKB": 1301.9
+      "totalLines": 30937,
+      "totalKB": 1302.8
     },
     {
       "key": "L4_UI_SUBMODULES",
       "label": "도메인 하위 패널·모달·타입 계층",
-      "fileCount": 102,
-      "totalLines": 54338,
-      "totalKB": 2444.2
+      "fileCount": 103,
+      "totalLines": 54658,
+      "totalKB": 2457.3
     },
     {
       "key": "L5_STATIC_DATA",
@@ -54,8 +54,8 @@
       "key": "L6_API_ROUTES",
       "label": "백엔드 API 라우트 및 집계 엔진 계층",
       "fileCount": 78,
-      "totalLines": 60825,
-      "totalKB": 5046
+      "totalLines": 61000,
+      "totalKB": 5052.8
     },
     {
       "key": "L7_LINKED_ROUTES",
@@ -75,8 +75,8 @@
       "key": "L9_DB_RPA_SCRIPTS",
       "label": "DB 스키마·마이그레이션·RPA·명세 스크립트 계층",
       "fileCount": 13,
-      "totalLines": 5469,
-      "totalKB": 241.2
+      "totalLines": 5476,
+      "totalKB": 241.7
     }
   ],
   "files": [
@@ -187,8 +187,8 @@
     {
       "path": "scripts/descriptions/serverDescriptions.cjs",
       "lines": 1005,
-      "sizeBytes": 46274,
-      "sizeKB": 45.2,
+      "sizeBytes": 46344,
+      "sizeKB": 45.3,
       "layer": "L9_DB_RPA_SCRIPTS",
       "layerLabel": "DB 스키마·마이그레이션·RPA·명세 스크립트 계층",
       "menuId": "SHARED",
@@ -230,9 +230,9 @@
     },
     {
       "path": "scripts/descriptions/uiSubmoduleDescriptions.cjs",
-      "lines": 665,
-      "sizeBytes": 40077,
-      "sizeKB": 39.1,
+      "lines": 672,
+      "sizeBytes": 40536,
+      "sizeKB": 39.6,
       "layer": "L9_DB_RPA_SCRIPTS",
       "layerLabel": "DB 스키마·마이그레이션·RPA·명세 스크립트 계층",
       "menuId": "SHARED",
@@ -1925,9 +1925,9 @@
     },
     {
       "path": "src/app/api/erp/rental/billings/route.ts",
-      "lines": 317,
-      "sizeBytes": 12812,
-      "sizeKB": 12.5,
+      "lines": 492,
+      "sizeBytes": 19691,
+      "sizeKB": 19.2,
       "layer": "L6_API_ROUTES",
       "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
       "menuId": "RENTAL",
@@ -1948,6 +1948,7 @@
       "fanIn": 0,
       "apiEndpointsCalled": [],
       "dbTables": [
+        "erp_asset_inout_logs",
         "erp_rental_assets",
         "erp_rental_billings",
         "erp_rental_contracts",
@@ -1955,7 +1956,7 @@
         "erp_tax_invoices"
       ],
       "optimizationSignals": [],
-      "description": "GET·POST·DELETE로 PostgreSQL 임대 월정산 청구 조회, 일할·감가상각 원가 합산 생성, 미발행 청구 삭제"
+      "description": "GET·POST·DELETE로 PostgreSQL 임대 월정산 청구 조회, 일할·감가상각 원가 합산 생성, 월 일괄 청구 대상 조회(BATCH_PREVIEW)·생성(BATCH_CREATE), 미발행 청구 삭제"
     },
     {
       "path": "src/app/api/erp/rental/contracts/route.ts",
@@ -3939,9 +3940,9 @@
     },
     {
       "path": "src/app/erp/components/RentalTab.tsx",
-      "lines": 285,
-      "sizeBytes": 16468,
-      "sizeKB": 16.1,
+      "lines": 307,
+      "sizeBytes": 17384,
+      "sizeKB": 17,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
       "menuId": "RENTAL",
@@ -3952,6 +3953,7 @@
       "internalImports": [
         "src/app/erp/components/rental/RentalAddContractModal.tsx",
         "src/app/erp/components/rental/RentalAssetModelModals.tsx",
+        "src/app/erp/components/rental/RentalBatchBillingModal.tsx",
         "src/app/erp/components/rental/RentalEditContractModal.tsx",
         "src/app/erp/components/rental/RentalSubTabGrids.tsx",
         "src/app/erp/components/rental/useRentalTabController.ts"
@@ -6259,6 +6261,33 @@
       "dbTables": [],
       "optimizationSignals": [],
       "description": "장비 구매 및 자산 일괄 취득 등록 모달(AcquireAssetModal), 임대 기종 모델·단가 등록 모달(AddModelModal), 과금기준·일할 정산 청구서 생성 모달(AddBillingModal)을 제공한다."
+    },
+    {
+      "path": "src/app/erp/components/rental/RentalBatchBillingModal.tsx",
+      "lines": 320,
+      "sizeBytes": 13338,
+      "sizeKB": 13,
+      "layer": "L4_UI_SUBMODULES",
+      "layerLabel": "도메인 하위 패널·모달·타입 계층",
+      "menuId": "RENTAL",
+      "counterpart": "src/app/erp/components/RentalTab.tsx",
+      "exports": [
+        "RentalBatchBillingModalProps",
+        "RentalBatchBillingModal"
+      ],
+      "internalImports": [
+        "src/lib/erpFormat.ts"
+      ],
+      "importedBy": [
+        "src/app/erp/components/RentalTab.tsx"
+      ],
+      "fanIn": 1,
+      "apiEndpointsCalled": [
+        "/api/erp/rental/billings"
+      ],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "정산월 기준 가동 중 임대계약의 청구 대상 조회·선택과 월 일괄 청구 생성, 확인 필요 계약 사유 표시 및 생성 성공·실패 결과를 제공하는 월 일괄 청구 모달(RentalBatchBillingModal)을 제공한다."
     },
     {
       "path": "src/app/erp/components/rental/RentalEditContractModal.tsx",
@@ -8656,6 +8685,7 @@
         "src/app/erp/components/rental-maintenance/RentalMaintStockVehicleModals.tsx",
         "src/app/erp/components/rental/RentalAddContractModal.tsx",
         "src/app/erp/components/rental/RentalAssetModelModals.tsx",
+        "src/app/erp/components/rental/RentalBatchBillingModal.tsx",
         "src/app/erp/components/rental/RentalEditContractModal.tsx",
         "src/app/erp/components/rental/RentalSubTabGrids.tsx",
         "src/app/erp/components/rental/useRentalTabController.ts",
@@ -8679,7 +8709,7 @@
         "src/app/share/[code]/page.tsx",
         "src/lib/erpHrLaborDomain.ts"
       ],
-      "fanIn": 81,
+      "fanIn": 82,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [

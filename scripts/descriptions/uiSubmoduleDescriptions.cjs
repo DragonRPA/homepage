@@ -483,6 +483,13 @@ const UI_SUBMODULE_DESCRIPTIONS = {
     description:
       "장비 구매 및 자산 일괄 취득 등록 모달(AcquireAssetModal), 임대 기종 모델·단가 등록 모달(AddModelModal), 과금기준·일할 정산 청구서 생성 모달(AddBillingModal)을 제공한다.",
   },
+  "src/app/erp/components/rental/RentalBatchBillingModal.tsx": {
+    layer: "L4_UI_SUBMODULES",
+    menuId: "RENTAL",
+    counterpart: "src/app/erp/components/RentalTab.tsx",
+    description:
+      "정산월 기준 가동 중 임대계약의 청구 대상 조회·선택과 월 일괄 청구 생성, 확인 필요 계약 사유 표시 및 생성 성공·실패 결과를 제공하는 월 일괄 청구 모달(RentalBatchBillingModal)을 제공한다.",
+  },
   "src/app/erp/components/rental/RentalEditContractModal.tsx": {
     layer: "L4_UI_SUBMODULES",
     menuId: "RENTAL",

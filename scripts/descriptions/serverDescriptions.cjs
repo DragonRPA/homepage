@@ -362,7 +362,7 @@ const SERVER_FILE_DESCRIPTIONS = {
     menuId: "RENTAL",
     counterpart: null,
     description:
-      "GET·POST·DELETE로 PostgreSQL 임대 월정산 청구 조회, 일할·감가상각 원가 합산 생성, 미발행 청구 삭제",
+      "GET·POST·DELETE로 PostgreSQL 임대 월정산 청구 조회, 일할·감가상각 원가 합산 생성, 월 일괄 청구 대상 조회(BATCH_PREVIEW)·생성(BATCH_CREATE), 미발행 청구 삭제",
   },
   "src/app/api/erp/rental/contracts/route.ts": {
     layer: "L6_API_ROUTES",

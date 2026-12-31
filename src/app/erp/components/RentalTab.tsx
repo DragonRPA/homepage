@@ -34,6 +34,10 @@ const RentalDocViewerModal = dynamic(
   () => import("./rental/RentalSubTabGrids").then((m) => m.RentalDocViewerModal),
   { ssr: false }
 );
+const RentalBatchBillingModal = dynamic(
+  () => import("./rental/RentalBatchBillingModal").then((m) => m.RentalBatchBillingModal),
+  { ssr: false }
+);
 
 interface RentalTabProps {
   currentUser: any;
@@ -43,6 +47,7 @@ interface RentalTabProps {
 }
 
 export const RentalTab: React.FC<RentalTabProps> = ({ currentUser, selectedEntity = "ALL", onNavigateToTax, onNavigateToOutbound }) => {
+  const [showBatchBillingModal, setShowBatchBillingModal] = React.useState(false);
   const {
     canBill, subTab, setSubTab, loading, toast,
     models, assets, contracts, billings, partners,
@@ -151,13 +156,22 @@ export const RentalTab: React.FC<RentalTabProps> = ({ currentUser, selectedEntit
             </button>
           )}
           {subTab === "billings" && canBill && (
-            <button
-              onClick={() => setShowAddBillingModal(true)}
-              className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white rounded flex items-center gap-1.5 transition shadow"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>일할 청구서 생성</span>
-            </button>
+            <>
+              <button
+                onClick={() => setShowBatchBillingModal(true)}
+                className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white rounded flex items-center gap-1.5 transition shadow whitespace-nowrap"
+              >
+                <DollarSign className="w-3.5 h-3.5" />
+                <span>월 일괄 청구</span>
+              </button>
+              <button
+                onClick={() => setShowAddBillingModal(true)}
+                className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white rounded flex items-center gap-1.5 transition shadow whitespace-nowrap"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>일할 청구서 생성</span>
+              </button>
+            </>
           )}
           {subTab === "models" && (
             <button
@@ -273,6 +287,14 @@ export const RentalTab: React.FC<RentalTabProps> = ({ currentUser, selectedEntit
           assetCount={assets.length}
           onClose={() => setShowDeprecModal(false)}
           onExecute={handleExecuteDepreciation}
+        />
+      )}
+
+      {showBatchBillingModal && (
+        <RentalBatchBillingModal
+          defaultYearMonth={selectedYm}
+          onClose={() => setShowBatchBillingModal(false)}
+          onCreated={fetchData}
         />
       )}
 

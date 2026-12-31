@@ -69,10 +69,185 @@ export async function GET(request: Request) {
   }
 }
 
+const BATCH_KST_OFFSET_MS = 9 * 60 * 60 * 1000;
+
+function currentKstYearMonth(): string {
+  return new Date(Date.now() + BATCH_KST_OFFSET_MS).toISOString().slice(0, 7);
+}
+
+function estimateBatchAmounts(row: any, lastDay: number) {
+  const items: any[] = Array.isArray(row.tax_items) ? row.tax_items : [];
+  const itemsSupply = items.reduce((acc, r) => acc + Number(r?.supplyAmount || 0), 0);
+  const itemsVat = items.reduce((acc, r) => acc + Number(r?.vatAmount || 0), 0);
+  const monthlyRate = parseNumericInput(row.monthly_rate);
+  const basisCalc = computeRentalSupplyByBasis({
+    monthlyRate: monthlyRate > 0 ? monthlyRate : itemsSupply,
+    dailyRate: row.daily_rate,
+    rateBasis: row.rate_basis,
+    operatingDays: lastDay,
+    useProRata: false,
+  });
+  const isDaily = basisCalc.rateBasis !== "MONTHLY";
+  const supply = isDaily
+    ? basisCalc.supplyAmount
+    : itemsSupply > 0
+      ? Math.round(itemsSupply)
+      : Math.round(monthlyRate);
+  const contractVat = parseFloat(row.vat_amount || "0");
+  const vat = !isDaily && itemsVat > 0
+    ? Math.round(itemsVat)
+    : !isDaily && contractVat > 0
+      ? Math.round(contractVat)
+      : Math.round(supply * 0.1);
+  return { supply, vat, total: supply + vat, isDaily, rateBasis: basisCalc.rateBasis };
+}
+
+// 월 일괄 청구 대상 조회: 가동 중(ACTIVE) 계약 중 대상 월 청구가 없는 건을 READY(생성 가능) / REVIEW(확인 필요)로 분류
+async function collectBatchCandidates(pool: any, ym: string) {
+  const [y, m] = ym.split("-").map(Number);
+  const lastDay = new Date(y, m, 0).getDate();
+  const monthStart = `${ym}-01`;
+  const monthEnd = `${ym}-${String(lastDay).padStart(2, "0")}`;
+
+  const res = await pool.query(
+    `SELECT c.id, c.contract_no, c.customer_name, c.site_name, COALESCE(c.entity_type, 'CORP') AS entity_type,
+            c.rate_basis, c.monthly_rate, c.daily_rate, c.vat_amount, c.tax_items,
+            (SELECT COUNT(*) FROM erp_rental_assets a
+              WHERE a.status = 'RENTED' AND (a.current_contract_id = c.id OR a.current_customer = c.customer_name)) AS rented_count,
+            (SELECT COUNT(*) FROM erp_rental_assets a
+              WHERE a.status = 'RENTED' AND (a.current_contract_id = c.id OR a.current_customer = c.customer_name)
+                AND a.outbound_date IS NOT NULL AND a.outbound_date > $2::date) AS late_outbound_count,
+            (SELECT COUNT(*) FROM erp_asset_inout_logs l
+              WHERE l.event_type = 'INBOUND' AND l.customer_name = c.customer_name
+                AND l.event_date BETWEEN $2::date AND $3::date) AS returned_in_month,
+            (SELECT b.id FROM erp_rental_billings b WHERE b.contract_id = c.id AND b.year_month = $1 LIMIT 1) AS existing_billing_id
+     FROM erp_rental_contracts c
+     WHERE c.status = 'ACTIVE'
+     ORDER BY c.customer_name ASC, c.id ASC`,
+    [ym, monthStart, monthEnd]
+  );
+
+  let existingCount = 0;
+  const items: any[] = [];
+  for (const row of res.rows) {
+    if (row.existing_billing_id) {
+      existingCount += 1;
+      continue;
+    }
+    const rentedCount = Number(row.rented_count || 0);
+    if (rentedCount <= 0) continue;
+
+    const est = estimateBatchAmounts(row, lastDay);
+    let status: "READY" | "REVIEW" = "READY";
+    let reason = "";
+    if (Number(row.late_outbound_count || 0) > 0) {
+      status = "REVIEW";
+      reason = "월중 출고 자산 포함 (일할 청구서 개별 생성)";
+    } else if (Number(row.returned_in_month || 0) > 0) {
+      status = "REVIEW";
+      reason = "월중 반납 자산 포함 (일할 청구서 개별 생성)";
+    } else if (est.supply <= 0) {
+      status = "REVIEW";
+      reason = "공급가액 0원 (계약 단가 확인)";
+    }
+    items.push({
+      contractId: Number(row.id),
+      contractNo: row.contract_no,
+      customerName: row.customer_name,
+      siteName: row.site_name || "",
+      entityType: row.entity_type,
+      rateBasis: est.rateBasis,
+      rentedCount,
+      supplyAmount: est.supply,
+      vatAmount: est.vat,
+      totalAmount: est.total,
+      status,
+      reason,
+    });
+  }
+
+  return { items, existingCount, monthStart, monthEnd, lastDay };
+}
+
+async function handleBatchBilling(body: any) {
+  const ym = String(body?.yearMonth || "").trim();
+  if (!/^\d{4}-\d{2}$/.test(ym)) {
+    return NextResponse.json({ error: "정산월(YYYY-MM)이 필요합니다." }, { status: 400 });
+  }
+  if (ym > currentKstYearMonth()) {
+    return NextResponse.json({ error: "미래 월의 청구는 생성할 수 없습니다." }, { status: 400 });
+  }
+
+  const pool = getErpPool();
+  await ensureRentalRateSchema(pool);
+  const { items, existingCount, monthStart, monthEnd, lastDay } = await collectBatchCandidates(pool, ym);
+
+  if (body.action === "BATCH_PREVIEW") {
+    return NextResponse.json({ success: true, yearMonth: ym, items, existingCount });
+  }
+
+  const idFilter = Array.isArray(body.contractIds)
+    ? new Set<number>(body.contractIds.map((v: any) => Number(v)).filter((n: number) => Number.isFinite(n)))
+    : null;
+  const targets = items.filter((it) => it.status === "READY" && (!idFilter || idFilter.has(it.contractId)));
+  if (targets.length === 0) {
+    return NextResponse.json({ error: "생성할 청구 대상이 없습니다." }, { status: 400 });
+  }
+
+  const created: any[] = [];
+  const failed: any[] = [];
+  for (const t of targets) {
+    // 단건 청구 생성 로직(POST)을 그대로 재사용하여 중복 검사·감가상각·치환식 규칙을 동일하게 적용
+    const res = await POST(
+      new Request("http://internal/api/erp/rental/billings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contractId: t.contractId,
+          yearMonth: ym,
+          startDate: monthStart,
+          endDate: monthEnd,
+          billingDate: monthEnd,
+          operatingDays: t.rateBasis === "MONTHLY" ? 30 : lastDay,
+          useProRata: false,
+        }),
+      })
+    );
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data?.success) {
+      created.push({
+        contractId: t.contractId,
+        contractNo: t.contractNo,
+        customerName: t.customerName,
+        billingNo: data.billing?.billing_no,
+        totalAmount: Number(data.billing?.total_amount || t.totalAmount),
+      });
+    } else {
+      failed.push({
+        contractId: t.contractId,
+        contractNo: t.contractNo,
+        customerName: t.customerName,
+        error: data?.error || "청구 생성 실패",
+      });
+    }
+  }
+
+  return NextResponse.json({
+    success: failed.length === 0,
+    created,
+    failed,
+    skippedCount: items.length - targets.length,
+    error: failed.length > 0 ? `${failed.length}건 청구 생성 실패` : undefined,
+  });
+}
+
 // POST: Generate monthly rental billing with pro-rata calculation (헌장 4.1 일할 계산) & depreciation COGS
 export async function POST(request: Request) {
   try {
     const body = await request.json();
+    if (body?.action === "BATCH_PREVIEW" || body?.action === "BATCH_CREATE") {
+      return await handleBatchBilling(body);
+    }
     const {
       contractId,
       yearMonth,

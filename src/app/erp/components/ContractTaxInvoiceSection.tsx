@@ -178,12 +178,12 @@ export const ContractTaxInvoiceSection: React.FC<ContractTaxInvoiceSectionProps>
 
   return (
     <div className="flex flex-col gap-2.5 p-3 rounded border border-[#b5a894] bg-[#ebe5d8]/80 text-[#1c1917] text-xs">
-      <div className="flex items-center justify-between border-b border-[#b5a894] pb-1.5">
-        <div className="flex items-center gap-1.5 font-bold text-[#1e3a8a]">
-          <FileText className="w-4 h-4 text-blue-700" />
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#b5a894] pb-1.5">
+        <div className="flex items-center gap-1.5 font-bold text-[#1e3a8a] whitespace-nowrap">
+          <FileText className="w-4 h-4 text-blue-700 shrink-0" />
           <span>전자세금계산서 발행 제원 및 품목 명세 ({domainLabel})</span>
         </div>
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 shrink-0 whitespace-nowrap">
           <span className="text-[11px] font-bold text-[#57534e]">영수/청구 구분</span>
           <div className="inline-flex rounded border border-[#b5a894] overflow-hidden bg-[#f4efe4]">
             <button
@@ -396,9 +396,9 @@ export const ContractTaxInvoiceSection: React.FC<ContractTaxInvoiceSectionProps>
           <button
             type="button"
             onClick={handleAddRow}
-            className="px-2 py-0.5 rounded text-[11px] font-bold bg-blue-700 hover:bg-blue-800 text-white inline-flex items-center gap-1 shadow-sm"
+            className="px-2 py-0.5 rounded text-[11px] font-bold bg-blue-700 hover:bg-blue-800 text-white inline-flex items-center gap-1 shadow-sm whitespace-nowrap shrink-0"
           >
-            <Plus className="w-3 h-3" />
+            <Plus className="w-3 h-3 shrink-0" />
             <span>품목 행 추가</span>
           </button>
         </div>
@@ -407,22 +407,22 @@ export const ContractTaxInvoiceSection: React.FC<ContractTaxInvoiceSectionProps>
           <table className="w-full text-xs border-collapse whitespace-nowrap">
             <thead className="bg-[#dcebe8] text-[#1e293b] font-bold border-b border-[#b5a894]">
               <tr>
-                <th className="py-1.5 px-1.5 text-center border-r border-[#b5a894] w-11">월</th>
-                <th className="py-1.5 px-1.5 text-center border-r border-[#b5a894] w-11">일</th>
-                <th className="py-1.5 px-2 text-left border-r border-[#b5a894] min-w-[230px]">품목</th>
-                <th className="py-1.5 px-1.5 text-center border-r border-[#b5a894] w-20">규격</th>
-                <th className="py-1.5 px-1.5 text-right border-r border-[#b5a894] w-16">수량</th>
-                <th className="py-1.5 px-1.5 text-right border-r border-[#b5a894] w-28">단가</th>
-                <th className="py-1.5 px-1.5 text-right border-r border-[#b5a894] w-28">공급가액</th>
-                <th className="py-1.5 px-1.5 text-right border-r border-[#b5a894] w-24">세액</th>
-                <th className="py-1.5 px-1.5 text-left border-r border-[#b5a894] w-24">비고</th>
-                <th className="py-1.5 px-1 text-center w-8">삭제</th>
+                <th className="py-1.5 px-1 text-center border-r border-[#b5a894] w-11 min-w-[44px]">월</th>
+                <th className="py-1.5 px-1 text-center border-r border-[#b5a894] w-11 min-w-[44px]">일</th>
+                <th className="py-1.5 px-2 text-left border-r border-[#b5a894] min-w-[220px]">품목</th>
+                <th className="py-1.5 px-1.5 text-center border-r border-[#b5a894] w-36 min-w-[136px]">규격</th>
+                <th className="py-1.5 px-1.5 text-right border-r border-[#b5a894] w-14 min-w-[52px]">수량</th>
+                <th className="py-1.5 px-1.5 text-right border-r border-[#b5a894] w-24 min-w-[96px]">단가</th>
+                <th className="py-1.5 px-1.5 text-right border-r border-[#b5a894] w-24 min-w-[96px]">공급가액</th>
+                <th className="py-1.5 px-1.5 text-right border-r border-[#b5a894] w-24 min-w-[88px]">세액</th>
+                <th className="py-1.5 px-1.5 text-left border-r border-[#b5a894] min-w-[220px]">비고</th>
+                <th className="py-1.5 px-1 text-center w-10 min-w-[36px]">삭제</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#d0c6b4]">
               {spec.taxItems.map((it, idx) => (
                 <tr key={idx} className="hover:bg-[#ebe5d8]/70">
-                  <td className="p-1 border-r border-[#d0c6b4]">
+                  <td className="p-1 align-top border-r border-[#d0c6b4]">
                     <input
                       type="text"
                       maxLength={2}
@@ -432,7 +432,7 @@ export const ContractTaxInvoiceSection: React.FC<ContractTaxInvoiceSectionProps>
                       className="w-full h-6 px-1 text-center rounded border border-[#c4b6a0] bg-white font-mono text-[11px]"
                     />
                   </td>
-                  <td className="p-1 border-r border-[#d0c6b4]">
+                  <td className="p-1 align-top border-r border-[#d0c6b4]">
                     <input
                       type="text"
                       maxLength={2}
@@ -442,56 +442,60 @@ export const ContractTaxInvoiceSection: React.FC<ContractTaxInvoiceSectionProps>
                       className="w-full h-6 px-1 text-center rounded border border-[#c4b6a0] bg-white font-mono text-[11px]"
                     />
                   </td>
-                  <td className="p-1 border-r border-[#d0c6b4]">
-                    <div className="flex items-center gap-1">
+                  <td className="p-1 align-top border-r border-[#d0c6b4]">
+                    <div className="flex flex-col gap-1">
                       <input
                         type="text"
                         value={it.itemName}
+                        title={it.itemName || ""}
                         onChange={(e) => handleItemChange(idx, "itemName", e.target.value)}
                         placeholder="품목명 (예: {yyyy}년 {mm}월 RPA 유지보수료)"
                         className="w-full h-6 px-1.5 rounded border border-[#c4b6a0] bg-white font-semibold text-[11px]"
                       />
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const rawBase = (it.itemName || "용역료")
-                            .replace(/\{yyyy\}년\s*\{mm\}월\s*/gi, "")
-                            .replace(/\s*\{yymm\}/gi, "")
-                            .replace(/\s*\{yyyy-mm\}/gi, "")
-                            .trim() || "용역료";
-                          handleItemChange(idx, "itemName", `{yyyy}년 {mm}월 ${rawBase}`);
-                        }}
-                        className="px-1 h-6 rounded border border-blue-300 bg-blue-50 hover:bg-blue-100 text-blue-900 font-mono font-bold text-[10px] shrink-0"
-                        title="품목명 앞에 {yyyy}년 {mm}월 치환식 적용"
-                      >
-                        &#123;yyyy&#125;년 &#123;mm&#125;월
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          handleItemChange(
-                            idx,
-                            "itemName",
-                            it.itemName ? `${it.itemName.replace(/\s*\{yymm\}/gi, "")} {yymm}`.trim() : "용역료 {yymm}"
-                          )
-                        }
-                        className="px-1 h-6 rounded border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-800 font-mono font-bold text-[10px] shrink-0"
-                        title="품목명에 {yymm} 연월 치환식 추가"
-                      >
-                        &#123;yymm&#125;
-                      </button>
+                      <div className="flex items-center gap-1 flex-wrap">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const rawBase = (it.itemName || "용역료")
+                              .replace(/\{yyyy\}년\s*\{mm\}월\s*/gi, "")
+                              .replace(/\s*\{yymm\}/gi, "")
+                              .replace(/\s*\{yyyy-mm\}/gi, "")
+                              .trim() || "용역료";
+                            handleItemChange(idx, "itemName", `{yyyy}년 {mm}월 ${rawBase}`);
+                          }}
+                          className="h-5 px-1.5 rounded border border-blue-300 bg-blue-50 hover:bg-blue-100 text-blue-900 font-mono font-bold text-[10px] leading-none whitespace-nowrap shrink-0"
+                          title="품목명 앞에 {yyyy}년 {mm}월 치환식 적용"
+                        >
+                          &#123;yyyy&#125;년 &#123;mm&#125;월
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleItemChange(
+                              idx,
+                              "itemName",
+                              it.itemName ? `${it.itemName.replace(/\s*\{yymm\}/gi, "")} {yymm}`.trim() : "용역료 {yymm}"
+                            )
+                          }
+                          className="h-5 px-1.5 rounded border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-800 font-mono font-bold text-[10px] leading-none whitespace-nowrap shrink-0"
+                          title="품목명에 {yymm} 연월 치환식 추가"
+                        >
+                          &#123;yymm&#125;
+                        </button>
+                      </div>
                     </div>
                   </td>
-                  <td className="p-1 border-r border-[#d0c6b4]">
+                  <td className="p-1 align-top border-r border-[#d0c6b4]">
                     <input
                       type="text"
                       value={it.spec || ""}
+                      title={it.spec || ""}
                       onChange={(e) => handleItemChange(idx, "spec", e.target.value)}
                       placeholder="규격(4인)"
-                      className="w-full h-6 px-1 text-center rounded border border-[#c4b6a0] bg-white text-[11px]"
+                      className="w-full h-6 px-1.5 text-center rounded border border-[#c4b6a0] bg-white text-[11px]"
                     />
                   </td>
-                  <td className="p-1 border-r border-[#d0c6b4]">
+                  <td className="p-1 align-top border-r border-[#d0c6b4]">
                     <input
                       type="text"
                       value={toErpInputString(it.qty)}
@@ -499,7 +503,7 @@ export const ContractTaxInvoiceSection: React.FC<ContractTaxInvoiceSectionProps>
                       className="w-full h-6 px-1 text-right rounded border border-[#c4b6a0] bg-white font-mono text-[11px]"
                     />
                   </td>
-                  <td className="p-1 border-r border-[#d0c6b4]">
+                  <td className="p-1 align-top border-r border-[#d0c6b4]">
                     <input
                       type="text"
                       value={toErpInputString(it.unitCost)}
@@ -507,7 +511,7 @@ export const ContractTaxInvoiceSection: React.FC<ContractTaxInvoiceSectionProps>
                       className="w-full h-6 px-1.5 text-right rounded border border-[#c4b6a0] bg-white font-mono text-[11px]"
                     />
                   </td>
-                  <td className="p-1 border-r border-[#d0c6b4]">
+                  <td className="p-1 align-top border-r border-[#d0c6b4]">
                     <input
                       type="text"
                       value={toErpInputString(it.supplyAmount)}
@@ -515,7 +519,7 @@ export const ContractTaxInvoiceSection: React.FC<ContractTaxInvoiceSectionProps>
                       className="w-full h-6 px-1.5 text-right rounded border border-[#c4b6a0] bg-white font-mono font-bold text-[11px]"
                     />
                   </td>
-                  <td className="p-1 border-r border-[#d0c6b4]">
+                  <td className="p-1 align-top border-r border-[#d0c6b4]">
                     <input
                       type="text"
                       value={toErpInputString(it.vatAmount)}
@@ -523,16 +527,17 @@ export const ContractTaxInvoiceSection: React.FC<ContractTaxInvoiceSectionProps>
                       className="w-full h-6 px-1.5 text-right rounded border border-[#c4b6a0] bg-white font-mono text-[#57534e] text-[11px]"
                     />
                   </td>
-                  <td className="p-1 border-r border-[#d0c6b4]">
+                  <td className="p-1 align-top border-r border-[#d0c6b4]">
                     <input
                       type="text"
                       value={it.note || ""}
+                      title={it.note || ""}
                       onChange={(e) => handleItemChange(idx, "note", e.target.value)}
                       placeholder="비고"
-                      className="w-full h-6 px-1 rounded border border-[#c4b6a0] bg-white text-[11px]"
+                      className="w-full h-6 px-1.5 rounded border border-[#c4b6a0] bg-white text-[11px]"
                     />
                   </td>
-                  <td className="p-1 text-center">
+                  <td className="p-1 align-top text-center">
                     <button
                       type="button"
                       onClick={() => handleRemoveRow(idx)}
@@ -550,19 +555,19 @@ export const ContractTaxInvoiceSection: React.FC<ContractTaxInvoiceSectionProps>
         </div>
 
         {/* 합계 요약 바 */}
-        <div className="flex items-center justify-between px-3 py-1.5 rounded bg-[#dcebe8] border border-[#9bc2ba] text-[11px] font-bold text-[#0f172a]">
-          <div className="flex items-center gap-4">
-            <span>
+        <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 rounded bg-[#dcebe8] border border-[#9bc2ba] text-[11px] font-bold text-[#0f172a]">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span className="whitespace-nowrap">
               공급가액 합계: <strong className="font-mono text-blue-900">{formatErpCurrency(totalSupply)}</strong>
             </span>
-            <span>
+            <span className="whitespace-nowrap">
               세액 합계: <strong className="font-mono text-[#334155]">{formatErpCurrency(totalVat)}</strong>
             </span>
-            <span>
+            <span className="whitespace-nowrap">
               총 합계금액: <strong className="font-mono text-emerald-900">{formatErpCurrency(totalSupply + totalVat)}</strong>
             </span>
           </div>
-          <span className="font-mono text-[#334155]">이 금액을 ( {spec.taxPurpose} ) 함</span>
+          <span className="font-mono text-[#334155] whitespace-nowrap shrink-0">이 금액을 ( {spec.taxPurpose} ) 함</span>
         </div>
       </div>
     </div>

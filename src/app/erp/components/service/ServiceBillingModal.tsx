@@ -71,7 +71,7 @@ export const AddBillingModal: React.FC<AddBillingModalProps> = ({
     <>
       {showAddBillingModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="bg-[#f4efe4] border-2 border-[#b5a894] rounded-lg max-w-4xl w-full max-h-[92vh] overflow-y-auto p-5 shadow-2xl">
+          <div className="bg-[#f4efe4] border-2 border-[#b5a894] rounded-lg max-w-6xl w-full max-h-[92vh] overflow-y-auto p-5 shadow-2xl">
             <div className="flex items-center justify-between pb-3 border-b border-[#b5a894] mb-4">
               <div className="flex items-center gap-2">
                 <DollarSign className="w-5 h-5 text-emerald-700" />
@@ -117,9 +117,9 @@ export const AddBillingModal: React.FC<AddBillingModalProps> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="flex flex-col gap-1">
-                  <label className="font-bold text-[#78716c]">청구일자 (작성일자) *</label>
+                  <label className="font-bold text-[#78716c] whitespace-nowrap">청구일자 (작성일자) *</label>
                   <input
                     type="date"
                     value={blDate}
@@ -136,7 +136,7 @@ export const AddBillingModal: React.FC<AddBillingModalProps> = ({
                   />
                 </div>
                 <div className="flex flex-col gap-1">
-                  <label className="font-bold text-[#78716c]">공급가액 *</label>
+                  <label className="font-bold text-[#78716c] whitespace-nowrap">공급가액 *</label>
                   <input
                     type="text"
                     value={blSupplyAmount}
@@ -152,7 +152,7 @@ export const AddBillingModal: React.FC<AddBillingModalProps> = ({
                   />
                 </div>
                 <div className="flex flex-col gap-1">
-                  <label className="font-bold text-[#78716c]">세액 (VAT)</label>
+                  <label className="font-bold text-[#78716c] whitespace-nowrap">세액 (VAT)</label>
                   <input
                     type="text"
                     value={blVatAmount}
@@ -238,7 +238,7 @@ export const AddBillingModal: React.FC<AddBillingModalProps> = ({
                               <span
                                 key={emp.employeeId}
                                 title={calc.formulaLabel}
-                                className={`px-2 py-0.5 rounded border font-mono ${
+                                className={`px-2 py-0.5 rounded border font-mono whitespace-nowrap ${
                                   calc.isProRated
                                     ? "bg-amber-50 border-amber-400 text-amber-950 font-bold"
                                     : "bg-[#f4efe4] border-[#b5a894] text-[#1c1917]"
@@ -292,7 +292,7 @@ export const AddBillingModal: React.FC<AddBillingModalProps> = ({
                         {blOtSummary.items.map((it) => (
                           <span
                             key={it.employeeId}
-                            className="px-2 py-0.5 rounded bg-[#f4efe4] border border-[#b5a894] font-mono text-[#1c1917]"
+                            className="px-2 py-0.5 rounded bg-[#f4efe4] border border-[#b5a894] font-mono text-[#1c1917] whitespace-nowrap"
                           >
                             <strong>{it.employeeName}</strong>: {it.hours}h ({formatErpCurrency(it.otPay)})
                           </span>
@@ -319,13 +319,13 @@ export const AddBillingModal: React.FC<AddBillingModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowAddBillingModal(false)}
-                  className="h-8 px-3 rounded font-bold border border-[#b5a894] bg-[#ebe5d8] hover:bg-[#e2dbcd]"
+                  className="h-8 px-3 rounded font-bold border border-[#b5a894] bg-[#ebe5d8] hover:bg-[#e2dbcd] whitespace-nowrap shrink-0"
                 >
                   취소
                 </button>
                 <button
                   type="submit"
-                  className="h-8 px-4 rounded font-bold text-white bg-emerald-700 hover:bg-emerald-800 shadow-sm"
+                  className="h-8 px-4 rounded font-bold text-white bg-emerald-700 hover:bg-emerald-800 shadow-sm whitespace-nowrap shrink-0"
                 >
                   청구 등록
                 </button>

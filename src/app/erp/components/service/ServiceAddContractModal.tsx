@@ -124,7 +124,7 @@ export const AddContractModal: React.FC<AddContractModalProps> = ({
     <>
       {showAddContractModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="bg-[#f4efe4] border-2 border-[#b5a894] rounded-lg max-w-5xl w-full max-h-[92vh] overflow-y-auto p-5 shadow-2xl">
+          <div className="bg-[#f4efe4] border-2 border-[#b5a894] rounded-lg max-w-6xl w-full max-h-[92vh] overflow-y-auto p-5 shadow-2xl">
             <div className="flex items-center justify-between pb-3 border-b border-[#b5a894] mb-4">
               <div className="flex items-center gap-2">
                 <Briefcase className="w-5 h-5 text-blue-700" />

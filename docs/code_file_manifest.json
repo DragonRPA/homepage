@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0.0",
   "targetRoute": "https://www.dragonrpa.co.kr/erp",
-  "specFingerprint": "dd92667270443f64",
+  "specFingerprint": "a0392613538dd66b",
   "summary": {
     "totalErpFiles": 320,
-    "totalLines": 182412,
-    "totalKB": 10179.7,
+    "totalLines": 182417,
+    "totalKB": 10180.7,
     "godFileCount": 0,
     "largeStaticDataCount": 3,
     "highCouplingHubCount": 27,
@@ -26,8 +26,8 @@
       "key": "L2_UI_SHARED",
       "label": "공통 UI 컴포넌트 계층",
       "fileCount": 11,
-      "totalLines": 3353,
-      "totalKB": 123.6
+      "totalLines": 3358,
+      "totalKB": 124.4
     },
     {
       "key": "L3_UI_TABS",
@@ -41,7 +41,7 @@
       "label": "도메인 하위 패널·모달·타입 계층",
       "fileCount": 102,
       "totalLines": 54126,
-      "totalKB": 2435.7
+      "totalKB": 2435.9
     },
     {
       "key": "L5_STATIC_DATA",
@@ -3102,9 +3102,9 @@
     },
     {
       "path": "src/app/erp/components/ContractTaxInvoiceSection.tsx",
-      "lines": 571,
-      "sizeBytes": 26077,
-      "sizeKB": 25.5,
+      "lines": 576,
+      "sizeBytes": 26912,
+      "sizeKB": 26.3,
       "layer": "L2_UI_SHARED",
       "layerLabel": "공통 UI 컴포넌트 계층",
       "menuId": "SHARED",
@@ -6458,8 +6458,8 @@
     {
       "path": "src/app/erp/components/service/ServiceBillingModal.tsx",
       "lines": 340,
-      "sizeBytes": 16646,
-      "sizeKB": 16.3,
+      "sizeBytes": 16805,
+      "sizeKB": 16.4,
       "layer": "L4_UI_SUBMODULES",
       "layerLabel": "도메인 하위 패널·모달·타입 계층",
       "menuId": "SERVICES",

@@ -1,5 +1,15 @@
 # Release Notes
 
+## [v0.7.7.Build.31] - 2026-12-31 15:36
+
+### 📐 정기 용역료 청구·계약 모달 세금계산서 품목 명세 UI 겹침·잘림 개선
+- **품목 명세 테이블 레이아웃 정비 (`ContractTaxInvoiceSection.tsx`)**:
+  - `품목` 셀 내부 치환식 버튼(`{yyyy}년 {mm}월`, `{yymm}`)을 입력창 하단 컴팩트 칩 행으로 분리해 품목명 잘림 해소
+  - `규격`(`w-36 min-w-[136px]`), `비고`(`min-w-[220px]`) 컬럼 폭 확장 및 입력창 `title` 툴팁 보강, 전 셀 `align-top` 정렬
+  - 상단 헤더 바, `품목 행 추가` 버튼, 합계 요약 바에 `flex-wrap`/`whitespace-nowrap` 적용으로 겹침 방어
+- **청구·계약 모달 너비 통일 (`ServiceBillingModal.tsx`, `ServiceAddContractModal.tsx`, `ServiceEditContractModal.tsx`)**:
+  - 모달 최대 너비를 `max-w-6xl`로 확장·통일하고 청구 3열 입력 그리드 반응형(`grid-cols-1 sm:grid-cols-3`) 및 배지·버튼 줄바꿈 방지 보강
+
 ## [v0.7.7.Build.30] - 2026-12-31 15:25
 
 ### 🧹 정기 용역료 청구 생성 시 당월 이전 퇴사자 표시 제외

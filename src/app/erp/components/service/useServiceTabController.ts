@@ -4,6 +4,7 @@ import React, { useState, useEffect, useMemo, useRef } from "react";
 import { formatErpCurrency, toErpInputString, cleanErpNumber } from "@/lib/erpFormat";
 import {
   calculateServiceEmployeeMonthlyProRata,
+  isServiceEmployeeLeftBeforeMonth,
   normalizeContractPayBasis,
   normalizeEmploymentType,
 } from "@/lib/erpHrLaborDomain";
@@ -846,13 +847,16 @@ export function useServiceTabController({
     const assignedList: AssignedServiceEmployee[] = enrichAssignedEmployeeJoinDates(
       Array.isArray(ct.assignedEmployees) ? ct.assignedEmployees : []
     );
+    const billingAssignedList = assignedList.filter(
+      (emp) => !isServiceEmployeeLeftBeforeMonth(emp.leaveDate, targetMonth)
+    );
 
     const {
       totalBaseRate: empContractSum,
       totalEffectiveRate: empEffectiveSum,
       activeHeadcount,
       proRatedNotes,
-    } = evaluateAssignedProRata(assignedList, targetMonth, applyProRata);
+    } = evaluateAssignedProRata(billingAssignedList, targetMonth, applyProRata);
 
     // 기본 계약 월 용역료 (투입 인원이 등록된 운영용역은 해당 청구월의 직원별 단가/일할합계를 최우선 적용)
     const rawTaxItems = Array.isArray(ct.taxItems) ? ct.taxItems : [];
@@ -870,7 +874,7 @@ export function useServiceTabController({
         : Number(ct.contractAmount || 0);
 
     const baseSupply =
-      activeType === "OPERATIONAL" && assignedList.length > 0 && empContractSum > 0
+      activeType === "OPERATIONAL" && billingAssignedList.length > 0 && empContractSum > 0
         ? applyProRata
           ? empEffectiveSum
           : empContractSum
@@ -883,10 +887,10 @@ export function useServiceTabController({
         : 0;
     const baseVat = Math.round(baseSupply * 0.1);
     const headcountSpec =
-      assignedList.length > 0
-        ? applyProRata && activeHeadcount !== assignedList.length
+      billingAssignedList.length > 0
+        ? applyProRata && activeHeadcount !== billingAssignedList.length
           ? `${activeHeadcount}인`
-          : `${assignedList.length}인`
+          : `${billingAssignedList.length}인`
         : "";
 
     const rawTemplateName =
@@ -932,9 +936,9 @@ export function useServiceTabController({
 
     let totalOtPay = 0;
 
-    if (assignedList.length > 0) {
+    if (billingAssignedList.length > 0) {
       setBlOtSummary((prev) => ({ ...prev, loading: true, month: targetMonth }));
-      const otData = await fetchAssignedOvertimeBreakdown(assignedList, targetMonth);
+      const otData = await fetchAssignedOvertimeBreakdown(billingAssignedList, targetMonth);
       setBlOtSummary({
         loading: false,
         month: otData.month,
@@ -952,7 +956,7 @@ export function useServiceTabController({
           month: dateStr.slice(5, 7),
           day: dateStr.slice(8, 10),
           itemName: `초과근무수당 (${targetMonth})`,
-          spec: `투입인원 ${activeHeadcount > 0 ? activeHeadcount : assignedList.length}인 (${otData.totalHours}h)`,
+          spec: `투입인원 ${activeHeadcount > 0 ? activeHeadcount : billingAssignedList.length}인 (${otData.totalHours}h)`,
           qty: 1,
           unitCost: totalOtPay,
           supplyAmount: totalOtPay,

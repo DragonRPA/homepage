@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0.0",
   "targetRoute": "https://www.dragonrpa.co.kr/erp",
-  "specFingerprint": "ac3a4d6af1987505",
+  "specFingerprint": "dd92667270443f64",
   "summary": {
     "totalErpFiles": 320,
-    "totalLines": 182386,
-    "totalKB": 10178.6,
+    "totalLines": 182412,
+    "totalKB": 10179.7,
     "godFileCount": 0,
     "largeStaticDataCount": 3,
     "highCouplingHubCount": 27,
@@ -40,8 +40,8 @@
       "key": "L4_UI_SUBMODULES",
       "label": "도메인 하위 패널·모달·타입 계층",
       "fileCount": 102,
-      "totalLines": 54116,
-      "totalKB": 2435.3
+      "totalLines": 54126,
+      "totalKB": 2435.7
     },
     {
       "key": "L5_STATIC_DATA",
@@ -68,8 +68,8 @@
       "key": "L8_DOMAIN_LIBS",
       "label": "공통 도메인·보안·연동 라이브러리 계층",
       "fileCount": 53,
-      "totalLines": 19443,
-      "totalKB": 680
+      "totalLines": 19459,
+      "totalKB": 680.7
     },
     {
       "key": "L9_DB_RPA_SCRIPTS",
@@ -6457,9 +6457,9 @@
     },
     {
       "path": "src/app/erp/components/service/ServiceBillingModal.tsx",
-      "lines": 334,
-      "sizeBytes": 16397,
-      "sizeKB": 16,
+      "lines": 340,
+      "sizeBytes": 16646,
+      "sizeKB": 16.3,
       "layer": "L4_UI_SUBMODULES",
       "layerLabel": "도메인 하위 패널·모달·타입 계층",
       "menuId": "SERVICES",
@@ -6574,9 +6574,9 @@
     },
     {
       "path": "src/app/erp/components/service/useServiceTabController.ts",
-      "lines": 1088,
-      "sizeBytes": 44215,
-      "sizeKB": 43.2,
+      "lines": 1092,
+      "sizeBytes": 44444,
+      "sizeKB": 43.4,
       "layer": "L4_UI_SUBMODULES",
       "layerLabel": "도메인 하위 패널·모달·타입 계층",
       "menuId": "SERVICES",
@@ -8683,9 +8683,9 @@
     },
     {
       "path": "src/lib/erpHrLaborDomain.ts",
-      "lines": 1133,
-      "sizeBytes": 39308,
-      "sizeKB": 38.4,
+      "lines": 1149,
+      "sizeBytes": 39988,
+      "sizeKB": 39.1,
       "layer": "L8_DOMAIN_LIBS",
       "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
       "menuId": "SHARED",
@@ -8718,6 +8718,7 @@
         "resolveEffectivePayBasis",
         "ServiceEmployeeProRataOptions",
         "ServiceEmployeeProRataResult",
+        "isServiceEmployeeLeftBeforeMonth",
         "calculateServiceEmployeeMonthlyProRata"
       ],
       "internalImports": [

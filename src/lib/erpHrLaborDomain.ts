@@ -743,6 +743,22 @@ function buildFullMonthProRataResult(params: {
  * - 시급제(HOURLY): 주휴수당 없이 근로시간 기준 [round(월기준액 × (근무평일 × 8h) ÷ 209h)]
  * - 계약직(CONTRACT): 계약 지급조건(날짜기준 / 근무일수 / 근로시간 / 근로시간+주휴209h / 고정액) 적용
  */
+/**
+ * 투입 인원의 퇴사일이 청구 기준월(YYYY-MM) 이전인지 판정 (예: 2026-11-13 퇴사자는 2026-12 청구에서 제외)
+ * - 당월 퇴사자(예: 2026-12-01 ~ 2026-12-31)는 당월 일할 정산 대상이므로 false 반환
+ */
+export function isServiceEmployeeLeftBeforeMonth(
+  leaveDateStr?: string | null,
+  targetYearMonth?: string | null
+): boolean {
+  const cleanLeave = leaveDateStr ? String(leaveDateStr).trim().slice(0, 10) : "";
+  const ym = targetYearMonth ? String(targetYearMonth).trim().slice(0, 7) : "";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(cleanLeave) || !/^\d{4}-\d{2}$/.test(ym)) {
+    return false;
+  }
+  return cleanLeave < `${ym}-01`;
+}
+
 export function calculateServiceEmployeeMonthlyProRata(
   contractRate: number | string | null | undefined,
   targetYearMonth?: string | null,

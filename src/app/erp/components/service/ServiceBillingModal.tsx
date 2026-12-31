@@ -4,7 +4,10 @@ import React from "react";
 import { DollarSign, X } from "lucide-react";
 import { SearchSelectCombobox, type SearchSelectOption } from "../SearchSelectCombobox";
 import { cleanErpNumber, formatErpCurrency, formatErpInputNumber, toErpInputString } from "@/lib/erpFormat";
-import { calculateServiceEmployeeMonthlyProRata } from "@/lib/erpHrLaborDomain";
+import {
+  calculateServiceEmployeeMonthlyProRata,
+  isServiceEmployeeLeftBeforeMonth,
+} from "@/lib/erpHrLaborDomain";
 import { type AssignedServiceEmployee } from "./serviceTypes";
 import { ProRataFormulaGuideBox } from "./ProRataFormulaGuideBox";
 import { ContractTaxInvoiceSection, type BuyerTaxSpec } from "../ContractTaxInvoiceSection";
@@ -168,9 +171,12 @@ export const AddBillingModal: React.FC<AddBillingModalProps> = ({
                     const assignedList: AssignedServiceEmployee[] = enrichAssignedEmployeeJoinDates(
                       Array.isArray(selectedCt?.assignedEmployees) ? selectedCt.assignedEmployees : []
                     );
-                    if (assignedList.length === 0) return null;
                     const targetYm = (blDate || new Date().toISOString().slice(0, 10)).slice(0, 7);
-                    const details = assignedList.map((emp) => ({
+                    const visibleAssignedList = assignedList.filter(
+                      (emp) => !isServiceEmployeeLeftBeforeMonth(emp.leaveDate, targetYm)
+                    );
+                    if (visibleAssignedList.length === 0) return null;
+                    const details = visibleAssignedList.map((emp) => ({
                       emp,
                       calc: calculateServiceEmployeeMonthlyProRata(
                         emp.contractRate,
@@ -186,7 +192,7 @@ export const AddBillingModal: React.FC<AddBillingModalProps> = ({
                         }
                       ),
                     }));
-                    const baseSum = assignedList.reduce((s, e) => s + (Number(e.contractRate) || 0), 0);
+                    const baseSum = visibleAssignedList.reduce((s, e) => s + (Number(e.contractRate) || 0), 0);
                     const effSum = details.reduce((s, d) => s + d.calc.effectiveAmount, 0);
 
                     return (
@@ -247,7 +253,7 @@ export const AddBillingModal: React.FC<AddBillingModalProps> = ({
                         </div>
                         <ProRataFormulaGuideBox
                           targetMonth={targetYm}
-                          employeesList={assignedList}
+                          employeesList={visibleAssignedList}
                           calcs={details.map((d) => d.calc)}
                           applyProRata={blApplyProRata}
                         />

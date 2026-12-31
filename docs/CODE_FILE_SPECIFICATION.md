@@ -4,8 +4,8 @@
 > 본 문서는 전사 시스템 개발 표준 헌장 **1.5조** 및 **카테고리 XV(15.1~15.5조)**에 따라 TypeScript AST 분석 엔진(`scripts/generate_code_file_spec.cjs`)과 기능 설명 사전(`scripts/code_file_descriptions.cjs`)으로 생성되는 단일 진실의 원천(SSOT)이다.
 
 - **대상 서비스**: `https://www.dragonrpa.co.kr/erp` (드래곤알피에이 통합 ERP & 그룹웨어 웹앱)
-- **스키마 버전 / 무결성 지문**: `v1.0.0` / `ac3a4d6af1987505`
-- **총 구성 코드 파일**: **320개** (182,386줄, 10,178.6 KB)
+- **스키마 버전 / 무결성 지문**: `v1.0.0` / `dd92667270443f64`
+- **총 구성 코드 파일**: **320개** (182,412줄, 10,179.7 KB)
 - **기계 판독 매니페스트**: [code_file_manifest.json](file:///D:/01.AntiGravity/www.dragonrpa.co.kr/docs/code_file_manifest.json)
 - **비대상 경계**: 동일 저장소 내 공식 홈페이지·스토어·스케치 릴레이·배포 정리 파일(47개)은 부록 B에 분리 명시한다.
 
@@ -20,13 +20,13 @@
 | `L1_SHELL_SECURITY` | 진입 셸 및 보안 가드 계층 | src/app/erp/ · src/middleware.ts · ClientSecurityGuard | 13 | 4,485 | 146.8 | L253 |
 | `L2_UI_SHARED` | 공통 UI 컴포넌트 계층 | src/app/erp/components/* | 11 | 3,353 | 123.6 | L361 |
 | `L3_UI_TABS` | 메뉴 탭 화면 계층 | src/app/erp/components/*Tab.tsx | 38 | 30,917 | 1,302.2 | L453 |
-| `L4_UI_SUBMODULES` | 도메인 하위 패널·모달·타입 계층 | src/app/erp/components/<domain>/* | 102 | 54,116 | 2,435.3 | L761 |
+| `L4_UI_SUBMODULES` | 도메인 하위 패널·모달·타입 계층 | src/app/erp/components/<domain>/* | 102 | 54,126 | 2,435.7 | L761 |
 | `L5_STATIC_DATA` | 회계기준 정적 데이터 계층 | src/app/erp/data/* | 6 | 2,170 | 140.1 | L1581 |
 | `L6_API_ROUTES` | 백엔드 API 라우트 및 집계 엔진 계층 | src/app/api/erp/** | 78 | 60,783 | 5,044.5 | L1633 |
 | `L7_LINKED_ROUTES` | 외부 공유·주주명부 연계 라우트 계층 | src/app/share/** · src/app/shareholder-registry/** | 6 | 1,650 | 65 | L2261 |
-| `L8_DOMAIN_LIBS` | 공통 도메인·보안·연동 라이브러리 계층 | src/lib/* · src/types/* | 53 | 19,443 | 680 | L2313 |
+| `L8_DOMAIN_LIBS` | 공통 도메인·보안·연동 라이브러리 계층 | src/lib/* · src/types/* | 53 | 19,459 | 680.7 | L2313 |
 | `L9_DB_RPA_SCRIPTS` | DB 스키마·마이그레이션·RPA·명세 스크립트 계층 | schema.sql · scripts/*.cjs | 13 | 5,469 | 241.1 | L2741 |
-| **합계** | **전체 9개 계층** | **`/erp` 종단 의존성 범위 전수** | **320** | **182,386** | **10,178.6** | **L251** |
+| **합계** | **전체 9개 계층** | **`/erp` 종단 의존성 범위 전수** | **320** | **182,412** | **10,179.7** | **L251** |
 
 ### 1.2 전체 목차 및 시작 라인 색인
 
@@ -84,7 +84,7 @@
 | 3 | `src/lib/forkliftDomain.ts` | `L8_DOMAIN_LIBS` | 43 | 360L / 12KB | 지게차 완제품·옵션·부품 분류 상수, 제원 JSON 파싱·요약, 장착 옵션 금액 집계 및 보증 만료일·가동시간 기준 보증 상태 판정 함수를 제공 |
 | 4 | `src/app/erp/components/SortableTh.tsx` | `L2_UI_SHARED` | 41 | 104L / 3KB | 테이블 3단계 정렬 훅(useErpTableSort) 및 헤더 컴포넌트(SortableTh). 컬럼 클릭 시 오름차순·내림차순·정렬안함 순환 및 aria-sort 속성 반영. |
 | 5 | `src/app/erp/components/SearchSelectCombobox.tsx` | `L2_UI_SHARED` | 23 | 813L / 25.1KB | 한글 초성 검색·포탈 드롭다운 지원 콤보박스. 자유 입력(allowFreeText), 초성 필터 바, 배지 색상 표시, 키보드 탐색 및 뷰포트 기준 상하 위치 계산. |
-| 6 | `src/lib/erpHrLaborDomain.ts` | `L8_DOMAIN_LIBS` | 23 | 1133L / 38.4KB | 연차 휴가 유형·비례연차 부여·평일수 산출, 공휴일 판별, 초과근무 가산수당 및 209시간 주휴 입퇴사 일할계산을 제공하는 인사·노무 도메인 SSOT 모듈 |
+| 6 | `src/lib/erpHrLaborDomain.ts` | `L8_DOMAIN_LIBS` | 23 | 1149L / 39.1KB | 연차 휴가 유형·비례연차 부여·평일수 산출, 공휴일 판별, 초과근무 가산수당 및 209시간 주휴 입퇴사 일할계산을 제공하는 인사·노무 도메인 SSOT 모듈 |
 | 7 | `src/lib/hangulSearch.ts` | `L8_DOMAIN_LIBS` | 22 | 307L / 9.6KB | 복자음 분해, 초성 추출, 정규식 매처 캐싱, 다중 토큰 AND 통합검색, 거래처명 정제 및 가나다순 정렬을 수행하는 한글 초성 검색 유틸 |
 | 8 | `src/lib/rentalFeeUtils.ts` | `L8_DOMAIN_LIBS` | 21 | 176L / 6KB | 월단가·직접입력 일단가·월단가 30분할 천원 반올림 일단가 산출, 레거시 일단가 판별, 과금 기준 추론 및 가동일수 기반 공급가액 계산을 수행 |
 | 9 | `src/lib/scmDemoTypes.ts` | `L8_DOMAIN_LIBS` | 21 | 460L / 9.9KB | 식자재 구매관리 데모 전 계층 공용 타입·10단계 진행상태 상수·역할 코드 및 부트스트랩 페이로드 인터페이스를 정의하는 SSOT 모듈 |
@@ -1355,7 +1355,7 @@
 - **핵심 기능 명세**: 귀속 사업자·거래처·투입 임직원 편성·초과근무 연동·세금계산서 제원·계약서 파일 첨부를 지원하는 신규 용역계약 등록 모달을 제공한다.
 
 #### 4.4.75 `src/app/erp/components/service/ServiceBillingModal.tsx`
-- **규모 / 계층 / 메뉴ID**: 334줄 (16 KB) / `L4_UI_SUBMODULES` / `SERVICES` / 대칭·연관 쌍: `src/app/erp/components/ServiceTab.tsx`
+- **규모 / 계층 / 메뉴ID**: 340줄 (16.3 KB) / `L4_UI_SUBMODULES` / `SERVICES` / 대칭·연관 쌍: `src/app/erp/components/ServiceTab.tsx`
 - **주요 Export 심볼**: `AddBillingModalProps`, `AddBillingModal`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/ContractTaxInvoiceSection.tsx`, `src/app/erp/components/SearchSelectCombobox.tsx`, `src/app/erp/components/service/ProRataFormulaGuideBox.tsx`, `src/app/erp/components/service/serviceTypes.ts`, `src/lib/erpFormat.ts`, `src/lib/erpHrLaborDomain.ts` · 호출 API 없음
 - **역방향 피참조 (`In`, `Fan-In: 1`)**: `src/app/erp/components/ServiceTab.tsx`
@@ -1387,7 +1387,7 @@
 - **핵심 기능 명세**: 용역계약 투입 임직원의 사번·성명·입퇴사일·기본급·월 계약금액·일할계산 적용여부·비고를 표현하는 AssignedServiceEmployee 인터페이스를 정의한다.
 
 #### 4.4.79 `src/app/erp/components/service/useServiceTabController.ts`
-- **규모 / 계층 / 메뉴ID**: 1088줄 (43.2 KB) / `L4_UI_SUBMODULES` / `SERVICES` / 대칭·연관 쌍: `src/app/erp/components/ServiceTab.tsx`
+- **규모 / 계층 / 메뉴ID**: 1092줄 (43.4 KB) / `L4_UI_SUBMODULES` / `SERVICES` / 대칭·연관 쌍: `src/app/erp/components/ServiceTab.tsx`
 - **주요 Export 심볼**: `OtBreakdownState`, `EMPTY_OT_BREAKDOWN`, `RETIRED_EMP_STATUSES`, `toTaxSpecPayload`, `UseServiceTabControllerParams`, `useServiceTabController`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/ContractTaxInvoiceSection.tsx`, `src/app/erp/components/SearchSelectCombobox.tsx`, `src/app/erp/components/service/ServiceLedgersAndDocModal.tsx`, `src/app/erp/components/service/serviceTypes.ts`, `src/lib/erpContractTemplate.ts`, `src/lib/erpFormat.ts`, `src/lib/erpHrLaborDomain.ts`, `src/lib/hangulSearch.ts`, `src/lib/partnerStatusClient.ts` · 호출 API `/api/erp/employees`, `/api/erp/overtimes`, `/api/erp/partners`, `/api/erp/services/billings`, `/api/erp/services/contracts`
 - **역방향 피참조 (`In`, `Fan-In: 1`)**: `src/app/erp/components/ServiceTab.tsx`
@@ -2427,8 +2427,8 @@
 - **핵심 기능 명세**: 숫자·통화·수량 포맷팅, 정수 입력 정제 및 3단계 테이블 정렬(cycleErpSort, sortErpItems)을 제공하는 전사 공용 포맷·정렬 SSOT 모듈
 
 #### 4.8.15 `src/lib/erpHrLaborDomain.ts`
-- **규모 / 계층 / 메뉴ID**: 1133줄 (38.4 KB) / `L8_DOMAIN_LIBS` / `SHARED` / 대칭·연관 쌍: `src/lib/erpFormat.ts`
-- **주요 Export 심볼**: `formatErpLeaveDays`, `LeaveTypeCode`, `LeaveTypeMeta`, `LEAVE_TYPE_LIST`, `LEAVE_TYPE_MAP`, `isNonDeductingLeaveType`, `getLeaveTypeLabel`, `calculateWeekdayCount`, `calculateAnnualLeaveEntitlement`, `isKoreanNonWorkingDay`, `OvertimeBreakdownResult`, `calculateOvertimeBreakdown` 외 16개
+- **규모 / 계층 / 메뉴ID**: 1149줄 (39.1 KB) / `L8_DOMAIN_LIBS` / `SHARED` / 대칭·연관 쌍: `src/lib/erpFormat.ts`
+- **주요 Export 심볼**: `formatErpLeaveDays`, `LeaveTypeCode`, `LeaveTypeMeta`, `LEAVE_TYPE_LIST`, `LEAVE_TYPE_MAP`, `isNonDeductingLeaveType`, `getLeaveTypeLabel`, `calculateWeekdayCount`, `calculateAnnualLeaveEntitlement`, `isKoreanNonWorkingDay`, `OvertimeBreakdownResult`, `calculateOvertimeBreakdown` 외 17개
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/erpFormat.ts` · 호출 API 없음
 - **역방향 피참조 (`In`, `Fan-In: 23`)**: `src/app/api/erp/employees/reset-leave/route.ts`, `src/app/api/erp/employees/route.ts`, `src/app/api/erp/employment-contracts/route.ts`, `src/app/api/erp/leaves/route.ts`, `src/app/api/erp/organization/batch/route.ts`, `src/app/api/erp/overtimes/route.ts`, `src/app/api/erp/payroll/route.ts`, `src/app/api/erp/payroll/settlement/route.ts`, `src/app/api/erp/services/contracts/route.ts`, `src/app/erp/components/LeaveApplyTab.tsx`, `src/app/erp/components/LeaveManageTab.tsx`, `src/app/erp/components/OtManagementTab.tsx`, `src/app/erp/components/organization/ProfileCompensationAndLeaveSection.tsx`, `src/app/erp/components/organization/organizationTypes.ts`, `src/app/erp/components/overtime/OtRequestModal.tsx`, `src/app/erp/components/payroll/PayrollTaxAccountantSubView.tsx`, `src/app/erp/components/service/ProRataFormulaGuideBox.tsx`, `src/app/erp/components/service/ServiceAddContractModal.tsx`, `src/app/erp/components/service/ServiceBillingModal.tsx`, `src/app/erp/components/service/ServiceEditContractModal.tsx`, `src/app/erp/components/service/serviceTypes.ts`, `src/app/erp/components/service/useServiceTabController.ts`, `src/lib/erpPayrollSettlementExcel.ts`
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 `HIGH_COUPLING_HUB`

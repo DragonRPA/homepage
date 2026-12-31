@@ -1,5 +1,14 @@
 # Release Notes
 
+## [v0.7.7.Build.30] - 2026-12-31 15:25
+
+### 🧹 정기 용역료 청구 생성 시 당월 이전 퇴사자 표시 제외
+- **당월 이전 퇴사자 판별 헬퍼 추가 (`erpHrLaborDomain.ts`)**:
+  - `isServiceEmployeeLeftBeforeMonth(leaveDateStr, targetYearMonth)` 추가 — 퇴사일이 청구 기준월 `YYYY-MM-01` 이전이면 제외, 당월 퇴사자는 일할 정산 대상으로 유지
+- **청구 생성 모달 및 템플릿 동기화 (`ServiceBillingModal.tsx`, `useServiceTabController.ts`)**:
+  - 투입인원 입퇴사 일할계산 배지·월 기본합계·산식 안내 및 초과근무수당 합산 내역에서 당월 이전 퇴사자 제외
+  - 계약 마스터의 `assignedEmployees` 원본 데이터는 과거 월 청구 이력 보존을 위해 유지
+
 ## [v0.7.7.Build.29] - 2026-12-30 14:32
 
 ### 🔀 `/hr` 독립 프로젝트(`onedata-hr`) 이관 완료 — 코드·DB 정리 및 자동 리다이렉트 적용

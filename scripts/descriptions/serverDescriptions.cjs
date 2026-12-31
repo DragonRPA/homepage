@@ -488,7 +488,7 @@ const SERVER_FILE_DESCRIPTIONS = {
     menuId: "TRADE",
     counterpart: null,
     description:
-      "GET·POST로 PostgreSQL 매입 조회, 거래처 검증, 단건·분할 매입 등록, 상품 재고·원가 갱신 및 감사로그 기록",
+      "GET·POST로 PostgreSQL 매입 조회, 거래처 검증, 단건·다품목(items) 입고 문서 등록, 상품별 재고·원가 갱신 및 입고 문서 단위 감사로그 기록",
   },
   "src/app/api/erp/trade/sales/route.ts": {
     layer: "L6_API_ROUTES",

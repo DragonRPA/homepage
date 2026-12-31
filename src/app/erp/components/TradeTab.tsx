@@ -31,10 +31,14 @@ import {
   buildTradeBillingTemplateValues, buildTradeInventorySummaryRows, buildTradeOptionCatalog,
   buildTradeProductOptions, buildTradeSaleCreatePayload, buildTradeSaleOptions,
   buildTradeSaleTaxSpecSync, buildTradeTaxInvoiceIssuePayload, buildVendorPartnerOptions,
-  computeTradeInventoryStats, requestTradeJson, splitPurchaseIntoIntegerUnitRows,
+  computeTradeInventoryStats, requestTradeJson,
   type TradeDocViewerState, type TradeEntityFilter, type TradeInventoryViewMode,
   type TradeSaleCategory, type TradeSaleItemDraft, type TradeStockScopeFilter, type TradeSubTabKey,
 } from "./trade/tradeHelpers";
+
+import type {
+  PurchaseDocPayload, QuickProductDraft, QuickProductResult,
+} from "./trade/TradeProductPurchaseModals";
 
 const ProductModal = dynamic(
   () => import("./trade/TradeProductPurchaseModals").then((m) => m.ProductModal),
@@ -157,23 +161,8 @@ export const TradeTab: React.FC<TradeTabProps> = ({
   const [editProdId, setEditProdId] = useState<number | null>(null);
   const [showEditProductModal, setShowEditProductModal] = useState(false);
 
-  // Add Purchase Form
-  const [poVendor, setPoVendor] = useState("");
-  const [poProductId, setPoProductId] = useState("");
-  const [poInputMode, setPoInputMode] = useState<"UNIT" | "TOTAL">("UNIT");
-  const [poVatIncluded, setPoVatIncluded] = useState<boolean>(true);
-  const [poQty, setPoQty] = useState("1");
-  const [poUnitCost, setPoUnitCost] = useState("0");
-  const [poTotalInput, setPoTotalInput] = useState("0");
-  const [poDate, setPoDate] = useState(new Date().toISOString().split("T")[0]);
-
-  const poSplitPreview = useMemo(
-    () => splitPurchaseIntoIntegerUnitRows({
-      inputMode: poInputMode, vatIncluded: poVatIncluded,
-      qtyInput: poQty, unitCostInput: poUnitCost, totalInput: poTotalInput,
-    }),
-    [poInputMode, poVatIncluded, poQty, poUnitCost, poTotalInput]
-  );
+  // Add Purchase (입고 문서 다품목은 PurchaseModal 내부 상태로 관리)
+  const [purchaseInitialProductId, setPurchaseInitialProductId] = useState("");
 
   // Add Sale Form (Multi-product per outbound contract)
   const [soSaleCategory, setSoSaleCategory] = useState<TradeSaleCategory>("FORKLIFT_SALE");
@@ -460,38 +449,49 @@ export const TradeTab: React.FC<TradeTabProps> = ({
     }
   };
 
-  const handleAddPurchase = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!poVendor || !poProductId || poSplitPreview.qty <= 0 || poSplitPreview.rows.length === 0) {
-      showToast("매입처, 상품, 수량 및 금액을 확인해 주십시오.", "error");
-      return;
-    }
-    const blockedVendor = findBlockedPartnerMatch(registeredPartners, { name: poVendor });
+  const handleSubmitPurchase = async (payload: PurchaseDocPayload): Promise<boolean> => {
+    const blockedVendor = findBlockedPartnerMatch(registeredPartners, { name: payload.vendorName });
     if (blockedVendor) {
       showToast(`[${blockedVendor.name}] ${getPartnerTradeBlockInfo(blockedVendor).reason}`, "error");
-      return;
+      return false;
     }
     try {
       await requestTradeJson("/api/erp/trade/purchases", {
         method: "POST",
         body: {
-          purchaseDate: poDate, vendorName: poVendor, productId: poProductId,
-          qty: poSplitPreview.rows[0].qty, unitCost: poSplitPreview.rows[0].unitCost,
-          splitRows: poSplitPreview.rows,
+          purchaseDate: payload.purchaseDate,
+          vendorName: payload.vendorName,
+          items: payload.items.map((it) => ({ productId: it.productId, splitRows: it.splitRows })),
         },
         fallbackError: "구매 등록 실패",
       });
+      const splitCount = payload.items.reduce((s, it) => s + it.splitRows.length, 0);
       showToast(
-        poSplitPreview.rows.length > 1
-          ? `구매 입고 완료 (단가 정수화를 위해 ${poSplitPreview.rows.length}건으로 수량분할 등록됨)`
-          : `구매 입고 완료 (재고 자동 반영)`
+        `구매 입고 완료 (${payload.items.length}개 상품${
+          splitCount > payload.items.length ? `, 단가 정수화 수량분할 ${splitCount}건` : ""
+        }, 재고 자동 반영)`
       );
       setShowAddPurchaseModal(false);
-      setPoVendor(""); setPoQty("1"); setPoUnitCost("0"); setPoTotalInput("0");
+      setPurchaseInitialProductId("");
       await fetchData();
+      return true;
     } catch (err: any) {
       showToast(err.message, "error");
+      return false;
     }
+  };
+
+  const handleCreateQuickProduct = async (draft: QuickProductDraft): Promise<QuickProductResult | null> => {
+    const data = await requestTradeJson<any>("/api/erp/trade/products", {
+      method: "POST",
+      body: { name: draft.name, unit: draft.unit, standardCost: draft.standardCost },
+      fallbackError: "상품 등록 실패",
+    });
+    await fetchData();
+    const created = data.product;
+    if (!created) return null;
+    showToast(`상품 [${created.name}] 등록 완료`);
+    return { id: created.id, name: created.name, standard_cost: Number(created.standard_cost || 0) };
   };
 
   const syncSoItemsToTaxSpec = (
@@ -838,7 +838,7 @@ export const TradeTab: React.FC<TradeTabProps> = ({
           )}
           {(subTab === "inventory" || subTab === "purchases") && (
             <button
-              onClick={() => setShowAddPurchaseModal(true)}
+              onClick={() => { setPurchaseInitialProductId(""); setShowAddPurchaseModal(true); }}
               className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white rounded flex items-center gap-1.5 transition shadow whitespace-nowrap"
             >
               <Plus className="w-3.5 h-3.5" />
@@ -949,8 +949,7 @@ export const TradeTab: React.FC<TradeTabProps> = ({
           sortedInventorySummary={sortedInventorySummary} sortedInventoryLots={sortedInventoryLots}
           products={products} inventoryStats={inventoryStats}
           onQuickPurchaseInbound={(p) => {
-            setPoProductId(String(p.id));
-            setPoUnitCost(formatErpInputNumber(String(Number(p.standard_cost || 0))));
+            setPurchaseInitialProductId(String(p.id));
             setShowAddPurchaseModal(true);
           }}
           onOpenEditProduct={openEditTradeProduct}
@@ -1007,14 +1006,10 @@ export const TradeTab: React.FC<TradeTabProps> = ({
 
       {showAddPurchaseModal && (
         <PurchaseModal
-          handleAddPurchase={handleAddPurchase} poDate={poDate} poInputMode={poInputMode}
-          poProductId={poProductId} poQty={poQty} poSplitPreview={poSplitPreview}
-          poTotalInput={poTotalInput} poUnitCost={poUnitCost} poVatIncluded={poVatIncluded}
-          poVendor={poVendor} products={products} setPoDate={setPoDate} setPoInputMode={setPoInputMode}
-          setPoProductId={setPoProductId} setPoQty={setPoQty} setPoTotalInput={setPoTotalInput}
-          setPoUnitCost={setPoUnitCost} setPoVatIncluded={setPoVatIncluded} setPoVendor={setPoVendor}
+          initialProductId={purchaseInitialProductId} products={products}
           setShowAddPurchaseModal={setShowAddPurchaseModal} showAddPurchaseModal={showAddPurchaseModal}
           tradeProductOptions={tradeProductOptions} vendorPartnerOptions={vendorPartnerOptions}
+          onSubmitPurchase={handleSubmitPurchase} onCreateQuickProduct={handleCreateQuickProduct}
         />
       )}
 

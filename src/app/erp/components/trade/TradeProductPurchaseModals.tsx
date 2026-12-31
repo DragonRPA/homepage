@@ -1,11 +1,12 @@
 "use client";
 
 import React from "react";
-import { Package, ShoppingCart, X } from "lucide-react";
-import { formatErpCurrency, formatErpInputNumber } from "@/lib/erpFormat";
+import { Package, Plus, ShoppingCart, Trash2, X } from "lucide-react";
+import { cleanErpNumber, formatErpCurrency, formatErpInputNumber } from "@/lib/erpFormat";
 import { FORKLIFT_ITEM_CLASS_OPTIONS, type ForkliftItemClass, type ForkliftSpecData } from "@/lib/forkliftDomain";
 import ForkliftSpecEditor from "../ForkliftSpecEditor";
 import { SearchSelectCombobox, type SearchSelectOption } from "../SearchSelectCombobox";
+import { splitPurchaseIntoIntegerUnitRows, type TradePurchaseSplitRow } from "./tradeHelpers";
 
 export interface ProductModalProps {
   editProdId: number | null;
@@ -380,289 +381,481 @@ export const ProductModal: React.FC<ProductModalProps> = ({
   );
 };
 
-export interface PurchaseModalProps {
-  handleAddPurchase: (e: React.FormEvent) => Promise<void>;
-  poDate: string;
-  poInputMode: "UNIT" | "TOTAL";
-  poProductId: string;
-  poQty: string;
-  poSplitPreview: { qty: number; supplyTotal: number; vatTotal: number; grandTotal: number; hasRemainder: boolean; rows: Array<{ qty: number; unitCost: number; rowTotal: number; memo: string; }>; };
-  poTotalInput: string;
-  poUnitCost: string;
-  poVatIncluded: boolean;
-  poVendor: string;
-  products: any[];
-  setPoDate: React.Dispatch<React.SetStateAction<string>>;
-  setPoInputMode: React.Dispatch<React.SetStateAction<"UNIT" | "TOTAL">>;
-  setPoProductId: React.Dispatch<React.SetStateAction<string>>;
-  setPoQty: React.Dispatch<React.SetStateAction<string>>;
-  setPoTotalInput: React.Dispatch<React.SetStateAction<string>>;
-  setPoUnitCost: React.Dispatch<React.SetStateAction<string>>;
-  setPoVatIncluded: React.Dispatch<React.SetStateAction<boolean>>;
-  setPoVendor: React.Dispatch<React.SetStateAction<string>>;
-  setShowAddPurchaseModal: React.Dispatch<React.SetStateAction<boolean>>;
-  showAddPurchaseModal: boolean;
-  tradeProductOptions: SearchSelectOption[];
-  vendorPartnerOptions: SearchSelectOption[];
+export interface PurchaseDocItemPayload {
+  productId: string;
+  splitRows: TradePurchaseSplitRow[];
 }
 
+export interface PurchaseDocPayload {
+  purchaseDate: string;
+  vendorName: string;
+  items: PurchaseDocItemPayload[];
+}
+
+export interface QuickProductDraft {
+  name: string;
+  unit: string;
+  standardCost: number;
+}
+
+export interface QuickProductResult {
+  id: number | string;
+  name: string;
+  standard_cost?: number;
+}
+
+export interface PurchaseModalProps {
+  showAddPurchaseModal: boolean;
+  setShowAddPurchaseModal: React.Dispatch<React.SetStateAction<boolean>>;
+  initialProductId?: string;
+  products: any[];
+  tradeProductOptions: SearchSelectOption[];
+  vendorPartnerOptions: SearchSelectOption[];
+  onSubmitPurchase: (payload: PurchaseDocPayload) => Promise<boolean>;
+  onCreateQuickProduct: (draft: QuickProductDraft) => Promise<QuickProductResult | null>;
+}
+
+interface PurchaseRowDraft {
+  key: number;
+  productId: string;
+  mode: "UNIT" | "TOTAL";
+  qty: string;
+  unitCost: string;
+  total: string;
+}
+
+const PURCHASE_INPUT_CLASS =
+  "h-8 w-full px-2 bg-[#ebe5d8] border border-[#b5a894] rounded text-[#0f172a] font-mono text-right dark:bg-slate-800 dark:border-slate-700 dark:text-white";
+const PURCHASE_LABEL_CLASS = "text-[11px] font-semibold text-[#334155] dark:text-slate-300 whitespace-nowrap";
+const PURCHASE_ROW_GRID =
+  "grid grid-cols-[28px_minmax(240px,1fr)_88px_72px_112px_112px_32px] gap-2 items-start";
+
 export const PurchaseModal: React.FC<PurchaseModalProps> = ({
-  handleAddPurchase,
-  poDate,
-  poInputMode,
-  poProductId,
-  poQty,
-  poSplitPreview,
-  poTotalInput,
-  poUnitCost,
-  poVatIncluded,
-  poVendor,
-  products,
-  setPoDate,
-  setPoInputMode,
-  setPoProductId,
-  setPoQty,
-  setPoTotalInput,
-  setPoUnitCost,
-  setPoVatIncluded,
-  setPoVendor,
-  setShowAddPurchaseModal,
   showAddPurchaseModal,
+  setShowAddPurchaseModal,
+  initialProductId,
+  products,
   tradeProductOptions,
   vendorPartnerOptions,
+  onSubmitPurchase,
+  onCreateQuickProduct,
 }) => {
+  const rowKeySeq = React.useRef(1);
+  const makeRow = (productId = ""): PurchaseRowDraft => {
+    const prod = productId ? products.find((p) => String(p.id) === productId) : null;
+    return {
+      key: rowKeySeq.current++,
+      productId,
+      mode: "UNIT",
+      qty: "1",
+      unitCost: prod ? formatErpInputNumber(String(Number(prod.standard_cost || 0))) : "0",
+      total: "0",
+    };
+  };
+
+  const [vendor, setVendor] = React.useState("");
+  const [purchaseDate, setPurchaseDate] = React.useState(new Date().toISOString().split("T")[0]);
+  const [vatIncluded, setVatIncluded] = React.useState(true);
+  const [rows, setRows] = React.useState<PurchaseRowDraft[]>(() => [makeRow(initialProductId || "")]);
+  const [errorText, setErrorText] = React.useState("");
+  const [submitting, setSubmitting] = React.useState(false);
+
+  const [quickRowKey, setQuickRowKey] = React.useState<number | null>(null);
+  const [quickName, setQuickName] = React.useState("");
+  const [quickUnit, setQuickUnit] = React.useState("EA");
+  const [quickCost, setQuickCost] = React.useState("0");
+  const [quickSaving, setQuickSaving] = React.useState(false);
+
+  const previews = React.useMemo(
+    () =>
+      rows.map((r) =>
+        splitPurchaseIntoIntegerUnitRows({
+          inputMode: r.mode,
+          vatIncluded,
+          qtyInput: r.qty,
+          unitCostInput: r.unitCost,
+          totalInput: r.total,
+        })
+      ),
+    [rows, vatIncluded]
+  );
+
+  const docTotals = React.useMemo(
+    () =>
+      previews.reduce(
+        (acc, p) => ({
+          qty: acc.qty + p.qty,
+          supply: acc.supply + p.supplyTotal,
+          vat: acc.vat + p.vatTotal,
+          grand: acc.grand + p.grandTotal,
+        }),
+        { qty: 0, supply: 0, vat: 0, grand: 0 }
+      ),
+    [previews]
+  );
+
+  const updateRow = (key: number, patch: Partial<PurchaseRowDraft>) => {
+    setRows((prev) => prev.map((r) => (r.key === key ? { ...r, ...patch } : r)));
+  };
+
+  const addRow = () => setRows((prev) => [...prev, makeRow()]);
+
+  const removeRow = (key: number) => {
+    setRows((prev) => (prev.length <= 1 ? prev : prev.filter((r) => r.key !== key)));
+    if (quickRowKey === key) setQuickRowKey(null);
+  };
+
+  const openQuickProduct = (key: number) => {
+    setQuickRowKey(key);
+    setQuickName("");
+    setQuickUnit("EA");
+    setQuickCost("0");
+  };
+
+  const handleQuickCreate = async () => {
+    if (quickRowKey === null) return;
+    if (!quickName.trim()) {
+      setErrorText("상품명을 입력해 주십시오.");
+      return;
+    }
+    setQuickSaving(true);
+    setErrorText("");
+    try {
+      const cost = Math.max(0, Math.round(cleanErpNumber(quickCost)));
+      const created = await onCreateQuickProduct({
+        name: quickName.trim(),
+        unit: quickUnit.trim() || "EA",
+        standardCost: cost,
+      });
+      if (!created) {
+        setErrorText("상품 등록에 실패했습니다.");
+        return;
+      }
+      updateRow(quickRowKey, {
+        productId: String(created.id),
+        unitCost: formatErpInputNumber(String(Number(created.standard_cost ?? cost))),
+      });
+      setQuickRowKey(null);
+    } catch (err: any) {
+      setErrorText(err?.message || "상품 등록에 실패했습니다.");
+    } finally {
+      setQuickSaving(false);
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorText("");
+    if (!vendor.trim()) {
+      setErrorText("매입처를 입력해 주십시오.");
+      return;
+    }
+    const filled = rows
+      .map((r, idx) => ({ r, preview: previews[idx], idx }))
+      .filter(({ r, preview }) => r.productId || preview.qty > 0);
+    if (filled.length === 0) {
+      setErrorText("입고 상품을 1행 이상 입력해 주십시오.");
+      return;
+    }
+    for (const { r, preview, idx } of filled) {
+      if (!r.productId) {
+        setErrorText(`${idx + 1}행 상품을 선택해 주십시오.`);
+        return;
+      }
+      if (preview.qty <= 0 || preview.rows.length === 0) {
+        setErrorText(`${idx + 1}행 수량과 금액을 확인해 주십시오.`);
+        return;
+      }
+    }
+    setSubmitting(true);
+    try {
+      const ok = await onSubmitPurchase({
+        purchaseDate,
+        vendorName: vendor.trim(),
+        items: filled.map(({ r, preview }) => ({ productId: r.productId, splitRows: preview.rows })),
+      });
+      if (!ok) {
+        setErrorText("입고 등록에 실패했습니다.");
+      }
+    } catch (err: any) {
+      setErrorText(err?.message || "입고 등록에 실패했습니다.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const productUnit = (productId: string) =>
+    products.find((p) => String(p.id) === productId)?.unit || "";
+
   return (
     <>
       {showAddPurchaseModal && (
         <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-          <div className="bg-[#f4efe4] border border-[#b5a894] w-full text-[#0f172a] dark:bg-slate-900 dark:border-slate-700 dark:text-white max-w-md rounded shadow-2xl p-5 text-white">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-800">
-              <h3 className="font-bold text-sm text-slate-100 flex items-center gap-2">
-                <ShoppingCart className="w-4 h-4 text-blue-400" />
-                <span>구매 입고 등록 (발주)</span>
+          <div className="bg-[#f4efe4] border border-[#b5a894] w-full text-[#0f172a] dark:bg-slate-900 dark:border-slate-700 dark:text-white max-w-5xl max-h-[92vh] overflow-y-auto rounded shadow-2xl p-5">
+            <div className="flex items-center justify-between pb-3 border-b border-[#b5a894] dark:border-slate-800">
+              <h3 className="font-bold text-sm flex items-center gap-2 whitespace-nowrap">
+                <ShoppingCart className="w-4 h-4 text-blue-600 shrink-0" />
+                <span>구매 입고 등록</span>
               </h3>
-              <button onClick={() => setShowAddPurchaseModal(false)} className="text-slate-400 hover:text-white">
+              <button
+                type="button"
+                onClick={() => setShowAddPurchaseModal(false)}
+                className="text-[#78716c] hover:text-[#0f172a] dark:hover:text-white"
+              >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handleAddPurchase} className="mt-4 flex flex-col gap-3 text-xs">
-              <SearchSelectCombobox
-                label="매입처 (공급자명)"
-                required
-                allowFreeText
-                showChosungBar
-                size="sm"
-                value={poVendor}
-                freeTextValue={poVendor}
-                onFreeTextChange={setPoVendor}
-                onChange={(val) => setPoVendor(val)}
-                options={vendorPartnerOptions}
-                placeholder="매입처명, 사업자번호 초성 검색 또는 직접 입력"
-              />
-
-              <SearchSelectCombobox
-                label="입고 상품"
-                required
-                clearable={false}
-                size="sm"
-                value={poProductId}
-                options={tradeProductOptions}
-                placeholder="입고 상품 초성·명칭 검색 선택"
-                onChange={(id) => {
-                  setPoProductId(id);
-                  const prod = products.find((p) => p.id.toString() === id);
-                  if (prod) {
-                    const stdCost = Number(prod.standard_cost || 0);
-                    setPoUnitCost(formatErpInputNumber(String(stdCost)));
-                  }
-                }}
-              />
-
-              {/* 입력 방식 전환 탭: 수량 × 단가 입력 vs 수량 + 총액 입력 */}
-              <div className="flex flex-col gap-1.5 p-2 rounded bg-[#ebe5d8]/70 dark:bg-slate-950 border border-[#b5a894] dark:border-slate-800">
-                <label className="text-slate-400 font-semibold text-[11px]">금액 입력 방식 선택</label>
-                <div className="grid grid-cols-2 gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => setPoInputMode("UNIT")}
-                    className={`py-1.5 px-2 rounded border text-xs font-bold transition ${
-                      poInputMode === "UNIT"
-                        ? "bg-blue-600 text-white border-blue-500 shadow"
-                        : "bg-[#f4efe4] text-[#334155] border-[#b5a894] dark:bg-slate-900 dark:text-slate-400 dark:border-slate-800"
-                    }`}
-                  >
-                    수량 × 단가 입력
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setPoInputMode("TOTAL")}
-                    className={`py-1.5 px-2 rounded border text-xs font-bold transition ${
-                      poInputMode === "TOTAL"
-                        ? "bg-blue-600 text-white border-blue-500 shadow"
-                        : "bg-[#f4efe4] text-[#334155] border-[#b5a894] dark:bg-slate-900 dark:text-slate-400 dark:border-slate-800"
-                    }`}
-                  >
-                    수량 + 총액 입력
-                  </button>
-                </div>
-
-                {poInputMode === "TOTAL" && (
-                  <div className="flex items-center justify-between pt-1 mt-1 border-t border-[#c4b6a0] dark:border-slate-800">
-                    <span className="text-[11px] text-slate-400 font-semibold">입력 총액 부가세(VAT) 구분</span>
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => setPoVatIncluded(true)}
-                        className={`px-2.5 py-1 rounded text-[11px] font-bold border transition ${
-                          poVatIncluded
-                            ? "bg-emerald-600 text-white border-emerald-500"
-                            : "bg-[#f4efe4] text-[#334155] border-[#b5a894] dark:bg-slate-900 dark:text-slate-400 dark:border-slate-700"
-                        }`}
-                      >
-                        부가세 포함 (결제총액)
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setPoVatIncluded(false)}
-                        className={`px-2.5 py-1 rounded text-[11px] font-bold border transition ${
-                          !poVatIncluded
-                            ? "bg-amber-600 text-white border-amber-500"
-                            : "bg-[#f4efe4] text-[#334155] border-[#b5a894] dark:bg-slate-900 dark:text-slate-400 dark:border-slate-700"
-                        }`}
-                      >
-                        부가세 별도 (공급가액)
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {poInputMode === "UNIT" ? (
-                <div className="grid grid-cols-2 gap-2">
-                  <div className="flex flex-col gap-1">
-                    <label className="text-slate-400">입고 수량</label>
-                    <input
-                      type="text"
-                      value={poQty}
-                      onChange={(e) => setPoQty(formatErpInputNumber(e.target.value))}
-                      className="h-8 px-2.5 bg-[#ebe5d8] border border-[#b5a894] rounded text-[#0f172a] font-mono text-right font-bold dark:bg-slate-800 dark:border-slate-700 dark:text-white"
-                      placeholder="예: 1"
-                      required
-                    />
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <label className="text-slate-400">매입 단가 (공급가, 원)</label>
-                    <input
-                      type="text"
-                      value={poUnitCost}
-                      onChange={(e) => setPoUnitCost(formatErpInputNumber(e.target.value))}
-                      className="h-8 px-2.5 bg-[#ebe5d8] border border-[#b5a894] rounded text-[#0f172a] font-mono text-right font-bold dark:bg-slate-800 dark:border-slate-700 dark:text-white"
-                      placeholder="예: 0"
-                      required
-                    />
-                  </div>
-                </div>
-              ) : (
-                <div className="grid grid-cols-2 gap-2">
-                  <div className="flex flex-col gap-1">
-                    <label className="text-slate-400">입고 수량</label>
-                    <input
-                      type="text"
-                      value={poQty}
-                      onChange={(e) => setPoQty(formatErpInputNumber(e.target.value))}
-                      className="h-8 px-2.5 bg-[#ebe5d8] border border-[#b5a894] rounded text-[#0f172a] font-mono text-right font-bold dark:bg-slate-800 dark:border-slate-700 dark:text-white"
-                      placeholder="예: 1"
-                      required
-                    />
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <label className="text-slate-400">
-                      {poVatIncluded ? "매입 총액 (부가세 포함, 원)" : "매입 총액 (부가세 별도, 원)"}
-                    </label>
-                    <input
-                      type="text"
-                      value={poTotalInput}
-                      onChange={(e) => setPoTotalInput(formatErpInputNumber(e.target.value))}
-                      className="h-8 px-2.5 bg-[#ebe5d8] border border-[#b5a894] rounded text-[#0f172a] font-mono text-right font-bold dark:bg-slate-800 dark:border-slate-700 dark:text-white"
-                      placeholder="예: 100,000"
-                      required
-                    />
-                  </div>
-                </div>
-              )}
-
-              {/* 산출 요약 및 소수점 발생 시 수량분할 정수단가 미리보기 */}
-              {poSplitPreview.qty > 0 && poSplitPreview.supplyTotal > 0 && (
-                <div className="p-2.5 rounded bg-[#ebe5d8] dark:bg-slate-950 border border-[#b5a894] dark:border-slate-800 space-y-1.5">
-                  <div className="flex items-center justify-between text-[11px]">
-                    <span className="text-slate-400 font-semibold">산출 공급가액 합계</span>
-                    <span className="font-mono font-bold text-[#0f172a] dark:text-white">
-                      {formatErpCurrency(poSplitPreview.supplyTotal)}
-                      <span className="text-slate-400 font-normal ml-1">
-                        (VAT {formatErpCurrency(poSplitPreview.vatTotal)} / 합계 {formatErpCurrency(poSplitPreview.grandTotal)})
-                      </span>
-                    </span>
-                  </div>
-
-                  {poSplitPreview.hasRemainder ? (
-                    <div className="pt-1.5 border-t border-dashed border-[#b5a894] dark:border-slate-800 space-y-1">
-                      <div className="text-[11px] font-bold text-amber-600 dark:text-amber-400">
-                        단가 소수점 방지를 위해 아래와 같이 정수 단가로 수량 분할 입고됩니다:
-                      </div>
-                      {poSplitPreview.rows.map((r, idx) => (
-                        <div
-                          key={idx}
-                          className="flex items-center justify-between text-[11px] font-mono bg-[#f4efe4] dark:bg-slate-900 px-2 py-1 rounded border border-[#c4b6a0] dark:border-slate-800"
-                        >
-                          <span>
-                            #{idx + 1}) 수량 <strong>{r.qty}</strong>개 × 정수단가{" "}
-                            <strong className="text-blue-600 dark:text-blue-400">
-                              {formatErpCurrency(r.unitCost)}
-                            </strong>
-                          </span>
-                          <span className="font-bold text-emerald-600 dark:text-emerald-400">
-                            = {formatErpCurrency(r.rowTotal)}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="flex items-center justify-between text-[11px] pt-1 border-t border-dashed border-[#b5a894] dark:border-slate-800 font-mono">
-                      <span className="text-slate-400">적용 정수 매입단가</span>
-                      <span className="font-bold text-emerald-600 dark:text-emerald-400">
-                        {poSplitPreview.qty}개 × {formatErpCurrency(poSplitPreview.rows[0]?.unitCost || 0)} ={" "}
-                        {formatErpCurrency(poSplitPreview.supplyTotal)}
-                      </span>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              <div className="flex flex-col gap-1">
-                <label className="text-slate-400">구매일자</label>
-                <input
-                  type="date"
-                  value={poDate}
-                  onChange={(e) => setPoDate(e.target.value)}
-                  className="h-8 px-2 bg-[#ebe5d8] border border-[#b5a894] rounded text-[#0f172a] dark:bg-slate-800 dark:border-slate-700 dark:text-white"
+            <form onSubmit={handleSubmit} className="mt-4 flex flex-col gap-3 text-xs">
+              <div className="grid grid-cols-1 md:grid-cols-[1fr_180px_auto] gap-3 items-end">
+                <SearchSelectCombobox
+                  label="매입처"
+                  required
+                  allowFreeText
+                  showChosungBar
+                  size="sm"
+                  value={vendor}
+                  freeTextValue={vendor}
+                  onFreeTextChange={setVendor}
+                  onChange={(val) => setVendor(val)}
+                  options={vendorPartnerOptions}
+                  placeholder="매입처명, 사업자번호 초성 검색 또는 직접 입력"
                 />
+                <div className="flex flex-col gap-1">
+                  <label className={PURCHASE_LABEL_CLASS}>구매일자</label>
+                  <input
+                    type="date"
+                    value={purchaseDate}
+                    onChange={(e) => setPurchaseDate(e.target.value)}
+                    className="h-8 px-2 bg-[#ebe5d8] border border-[#b5a894] rounded text-[#0f172a] dark:bg-slate-800 dark:border-slate-700 dark:text-white"
+                  />
+                </div>
+                <div className="flex flex-col gap-1">
+                  <label className={PURCHASE_LABEL_CLASS}>총액 입력 시 부가세</label>
+                  <div className="grid grid-cols-2 gap-1">
+                    <button
+                      type="button"
+                      onClick={() => setVatIncluded(true)}
+                      className={`h-8 px-2.5 rounded border text-[11px] font-bold whitespace-nowrap ${
+                        vatIncluded
+                          ? "bg-emerald-600 text-white border-emerald-500"
+                          : "bg-[#f4efe4] text-[#334155] border-[#b5a894] dark:bg-slate-900 dark:text-slate-400 dark:border-slate-700"
+                      }`}
+                    >
+                      포함
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setVatIncluded(false)}
+                      className={`h-8 px-2.5 rounded border text-[11px] font-bold whitespace-nowrap ${
+                        !vatIncluded
+                          ? "bg-amber-600 text-white border-amber-500"
+                          : "bg-[#f4efe4] text-[#334155] border-[#b5a894] dark:bg-slate-900 dark:text-slate-400 dark:border-slate-700"
+                      }`}
+                    >
+                      별도
+                    </button>
+                  </div>
+                </div>
               </div>
 
-              <div className="flex justify-end gap-2 mt-2 pt-3 border-t border-slate-800">
-                <button
-                  type="button"
-                  onClick={() => setShowAddPurchaseModal(false)}
-                  className="px-3 py-1.5 bg-[#ebe5d8] hover:bg-[#d0c6b4] text-[#334155] rounded border border-[#b5a894] dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300"
-                >
-                  취소
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-1.5 bg-blue-600 hover:bg-blue-500 font-bold text-white rounded"
-                >
-                  입고 확정
-                </button>
+              <div className="flex flex-col gap-2 p-3 rounded border border-[#b5a894] bg-[#ebe5d8]/70 dark:bg-slate-950 dark:border-slate-800">
+                <div className={`${PURCHASE_ROW_GRID} ${PURCHASE_LABEL_CLASS}`}>
+                  <span className="text-center">No</span>
+                  <span>입고 상품</span>
+                  <span>금액 방식</span>
+                  <span className="text-right">수량</span>
+                  <span className="text-right">매입단가 / 총액</span>
+                  <span className="text-right">공급가액</span>
+                  <span />
+                </div>
+
+                {rows.map((r, idx) => {
+                  const preview = previews[idx];
+                  const unit = productUnit(r.productId);
+                  return (
+                    <div key={r.key} className="flex flex-col gap-1">
+                      <div className={PURCHASE_ROW_GRID}>
+                        <span className="h-8 flex items-center justify-center font-mono text-[#78716c]">{idx + 1}</span>
+                        <div className="flex items-start gap-1.5 min-w-0">
+                          <div className="flex-1 min-w-0">
+                            <SearchSelectCombobox
+                              clearable={false}
+                              size="sm"
+                              value={r.productId}
+                              options={tradeProductOptions}
+                              placeholder="상품 초성·명칭 검색"
+                              onChange={(id) => {
+                                const prod = products.find((p) => String(p.id) === id);
+                                updateRow(r.key, {
+                                  productId: id,
+                                  ...(prod
+                                    ? { unitCost: formatErpInputNumber(String(Number(prod.standard_cost || 0))) }
+                                    : {}),
+                                });
+                              }}
+                            />
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => openQuickProduct(r.key)}
+                            className="h-8 px-2 rounded border border-blue-400 bg-blue-50 hover:bg-blue-100 text-blue-900 font-bold text-[11px] whitespace-nowrap shrink-0 dark:bg-slate-800 dark:text-blue-300 dark:border-slate-600"
+                          >
+                            상품 신규 등록
+                          </button>
+                        </div>
+                        <select
+                          value={r.mode}
+                          onChange={(e) => updateRow(r.key, { mode: e.target.value as "UNIT" | "TOTAL" })}
+                          className="h-8 px-1.5 bg-[#ebe5d8] border border-[#b5a894] rounded text-[#0f172a] text-[11px] dark:bg-slate-800 dark:border-slate-700 dark:text-white"
+                        >
+                          <option value="UNIT">수량 × 단가</option>
+                          <option value="TOTAL">수량 + 총액</option>
+                        </select>
+                        <div className="relative">
+                          <input
+                            type="text"
+                            value={r.qty}
+                            onChange={(e) => updateRow(r.key, { qty: formatErpInputNumber(e.target.value) })}
+                            className={`${PURCHASE_INPUT_CLASS} font-bold`}
+                          />
+                          {unit && (
+                            <span className="absolute -bottom-3.5 right-1 text-[9px] text-[#78716c] whitespace-nowrap">
+                              {unit}
+                            </span>
+                          )}
+                        </div>
+                        {r.mode === "UNIT" ? (
+                          <input
+                            type="text"
+                            value={r.unitCost}
+                            onChange={(e) => updateRow(r.key, { unitCost: formatErpInputNumber(e.target.value) })}
+                            className={`${PURCHASE_INPUT_CLASS} font-bold`}
+                          />
+                        ) : (
+                          <input
+                            type="text"
+                            value={r.total}
+                            onChange={(e) => updateRow(r.key, { total: formatErpInputNumber(e.target.value) })}
+                            className={`${PURCHASE_INPUT_CLASS} font-bold`}
+                          />
+                        )}
+                        <span className="h-8 flex items-center justify-end font-mono font-bold whitespace-nowrap text-[#0f172a] dark:text-white">
+                          {formatErpCurrency(preview.supplyTotal)}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => removeRow(r.key)}
+                          disabled={rows.length <= 1}
+                          title="행 삭제"
+                          className="h-8 w-8 flex items-center justify-center rounded text-rose-700 hover:bg-rose-100 disabled:opacity-30"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+
+                      {preview.hasRemainder && (
+                        <div className="ml-9 text-[10.5px] font-mono text-amber-700 dark:text-amber-400 whitespace-nowrap overflow-hidden text-ellipsis">
+                          단가 정수화 수량분할:{" "}
+                          {preview.rows
+                            .map((pr) => `${pr.qty}개 × ${formatErpCurrency(pr.unitCost)}`)
+                            .join(" + ")}
+                        </div>
+                      )}
+
+                      {quickRowKey === r.key && (
+                        <div className="ml-9 mt-1 grid grid-cols-1 md:grid-cols-[1fr_90px_140px_auto] gap-2 items-end p-2.5 rounded border border-blue-300 bg-blue-50/60 dark:bg-slate-900 dark:border-slate-700">
+                          <div className="flex flex-col gap-1">
+                            <label className={PURCHASE_LABEL_CLASS}>상품명</label>
+                            <input
+                              type="text"
+                              value={quickName}
+                              onChange={(e) => setQuickName(e.target.value)}
+                              className="h-8 px-2 bg-white border border-[#b5a894] rounded text-[#0f172a] dark:bg-slate-800 dark:border-slate-700 dark:text-white"
+                            />
+                          </div>
+                          <div className="flex flex-col gap-1">
+                            <label className={PURCHASE_LABEL_CLASS}>단위</label>
+                            <input
+                              type="text"
+                              value={quickUnit}
+                              onChange={(e) => setQuickUnit(e.target.value)}
+                              className="h-8 px-2 bg-white border border-[#b5a894] rounded text-[#0f172a] dark:bg-slate-800 dark:border-slate-700 dark:text-white"
+                            />
+                          </div>
+                          <div className="flex flex-col gap-1">
+                            <label className={PURCHASE_LABEL_CLASS}>기준 매입단가</label>
+                            <input
+                              type="text"
+                              value={quickCost}
+                              onChange={(e) => setQuickCost(formatErpInputNumber(e.target.value))}
+                              className="h-8 px-2 bg-white border border-[#b5a894] rounded text-[#0f172a] font-mono text-right dark:bg-slate-800 dark:border-slate-700 dark:text-white"
+                            />
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={handleQuickCreate}
+                              disabled={quickSaving}
+                              className="h-8 px-3 rounded bg-blue-600 hover:bg-blue-500 text-white font-bold whitespace-nowrap disabled:opacity-50"
+                            >
+                              {quickSaving ? "등록 중" : "등록"}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setQuickRowKey(null)}
+                              className="h-8 px-3 rounded border border-[#b5a894] bg-[#ebe5d8] text-[#334155] whitespace-nowrap dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700"
+                            >
+                              취소
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+
+                <div>
+                  <button
+                    type="button"
+                    onClick={addRow}
+                    className="h-7 px-2.5 rounded bg-blue-600 hover:bg-blue-500 text-white font-bold text-[11px] inline-flex items-center gap-1 whitespace-nowrap"
+                  >
+                    <Plus className="w-3 h-3 shrink-0" />
+                    <span>행 추가</span>
+                  </button>
+                </div>
+              </div>
+
+              {errorText && (
+                <div className="px-3 py-2 rounded border border-rose-300 bg-rose-50 text-rose-800 font-bold">
+                  {errorText}
+                </div>
+              )}
+
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#b5a894] dark:border-slate-800">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono font-bold whitespace-nowrap">
+                  <span>수량 합계 {docTotals.qty.toLocaleString()}</span>
+                  <span>공급가액 {formatErpCurrency(docTotals.supply)}</span>
+                  <span>부가세 {formatErpCurrency(docTotals.vat)}</span>
+                  <span className="text-emerald-800 dark:text-emerald-400">합계 {formatErpCurrency(docTotals.grand)}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowAddPurchaseModal(false)}
+                    className="h-8 px-3 bg-[#ebe5d8] hover:bg-[#d0c6b4] text-[#334155] rounded border border-[#b5a894] whitespace-nowrap dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300"
+                  >
+                    취소
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="h-8 px-4 bg-blue-600 hover:bg-blue-500 font-bold text-white rounded whitespace-nowrap disabled:opacity-50"
+                  >
+                    {submitting ? "입고 처리 중" : "입고 확정"}
+                  </button>
+                </div>
               </div>
             </form>
           </div>

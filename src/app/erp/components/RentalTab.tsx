@@ -39,9 +39,10 @@ interface RentalTabProps {
   currentUser: any;
   selectedEntity?: "ALL" | "CORP" | "INDIVIDUAL";
   onNavigateToTax?: () => void;
+  onNavigateToOutbound?: () => void;
 }
 
-export const RentalTab: React.FC<RentalTabProps> = ({ currentUser, selectedEntity = "ALL", onNavigateToTax }) => {
+export const RentalTab: React.FC<RentalTabProps> = ({ currentUser, selectedEntity = "ALL", onNavigateToTax, onNavigateToOutbound }) => {
   const {
     canBill, subTab, setSubTab, loading, toast,
     models, assets, contracts, billings, partners,
@@ -142,11 +143,11 @@ export const RentalTab: React.FC<RentalTabProps> = ({ currentUser, selectedEntit
           )}
           {subTab === "contracts" && (
             <button
-              onClick={() => setShowAddContractModal(true)}
-              className="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white rounded flex items-center gap-1.5 transition shadow"
+              onClick={() => (onNavigateToOutbound ? onNavigateToOutbound() : setShowAddContractModal(true))}
+              className="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white rounded flex items-center gap-1.5 transition shadow whitespace-nowrap"
             >
               <Plus className="w-3.5 h-3.5" />
-              <span>신규 임대계약</span>
+              <span>{onNavigateToOutbound ? "출고 등록" : "신규 임대계약"}</span>
             </button>
           )}
           {subTab === "billings" && canBill && (

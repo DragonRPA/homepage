@@ -4,8 +4,8 @@
 > 본 문서는 전사 시스템 개발 표준 헌장 **1.5조** 및 **카테고리 XV(15.1~15.5조)**에 따라 TypeScript AST 분석 엔진(`scripts/generate_code_file_spec.cjs`)과 기능 설명 사전(`scripts/code_file_descriptions.cjs`)으로 생성되는 단일 진실의 원천(SSOT)이다.
 
 - **대상 서비스**: `https://www.dragonrpa.co.kr/erp` (드래곤알피에이 통합 ERP & 그룹웨어 웹앱)
-- **스키마 버전 / 무결성 지문**: `v1.0.0` / `b43a8b80d8811903`
-- **총 구성 코드 파일**: **320개** (182,439줄, 10,181.3 KB)
+- **스키마 버전 / 무결성 지문**: `v1.0.0` / `a6e5ce0c8d40f77a`
+- **총 구성 코드 파일**: **320개** (182,675줄, 10,190.6 KB)
 - **기계 판독 매니페스트**: [code_file_manifest.json](file:///D:/01.AntiGravity/www.dragonrpa.co.kr/docs/code_file_manifest.json)
 - **비대상 경계**: 동일 저장소 내 공식 홈페이지·스토어·스케치 릴레이·배포 정리 파일(47개)은 부록 B에 분리 명시한다.
 
@@ -17,16 +17,16 @@
 
 | 계층 코드 | 계층명 | 대상 경로 범위 | 파일 수 | 총 라인 수 | 총 용량(KB) | 명세 시작 라인 |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: |
-| `L1_SHELL_SECURITY` | 진입 셸 및 보안 가드 계층 | src/app/erp/ · src/middleware.ts · ClientSecurityGuard | 13 | 4,486 | 146.9 | L253 |
+| `L1_SHELL_SECURITY` | 진입 셸 및 보안 가드 계층 | src/app/erp/ · src/middleware.ts · ClientSecurityGuard | 13 | 4,491 | 147.1 | L253 |
 | `L2_UI_SHARED` | 공통 UI 컴포넌트 계층 | src/app/erp/components/* | 11 | 3,358 | 124.4 | L361 |
-| `L3_UI_TABS` | 메뉴 탭 화면 계층 | src/app/erp/components/*Tab.tsx | 38 | 30,919 | 1,302.2 | L453 |
-| `L4_UI_SUBMODULES` | 도메인 하위 패널·모달·타입 계층 | src/app/erp/components/<domain>/* | 102 | 54,145 | 2,436.4 | L761 |
+| `L3_UI_TABS` | 메뉴 탭 화면 계층 | src/app/erp/components/*Tab.tsx | 38 | 30,915 | 1,301.9 | L453 |
+| `L4_UI_SUBMODULES` | 도메인 하위 패널·모달·타입 계층 | src/app/erp/components/<domain>/* | 102 | 54,338 | 2,444.2 | L761 |
 | `L5_STATIC_DATA` | 회계기준 정적 데이터 계층 | src/app/erp/data/* | 6 | 2,170 | 140.1 | L1581 |
-| `L6_API_ROUTES` | 백엔드 API 라우트 및 집계 엔진 계층 | src/app/api/erp/** | 78 | 60,783 | 5,044.5 | L1633 |
+| `L6_API_ROUTES` | 백엔드 API 라우트 및 집계 엔진 계층 | src/app/api/erp/** | 78 | 60,825 | 5,046 | L1633 |
 | `L7_LINKED_ROUTES` | 외부 공유·주주명부 연계 라우트 계층 | src/app/share/** · src/app/shareholder-registry/** | 6 | 1,650 | 65 | L2261 |
 | `L8_DOMAIN_LIBS` | 공통 도메인·보안·연동 라이브러리 계층 | src/lib/* · src/types/* | 53 | 19,459 | 680.7 | L2313 |
-| `L9_DB_RPA_SCRIPTS` | DB 스키마·마이그레이션·RPA·명세 스크립트 계층 | schema.sql · scripts/*.cjs | 13 | 5,469 | 241.1 | L2741 |
-| **합계** | **전체 9개 계층** | **`/erp` 종단 의존성 범위 전수** | **320** | **182,439** | **10,181.3** | **L251** |
+| `L9_DB_RPA_SCRIPTS` | DB 스키마·마이그레이션·RPA·명세 스크립트 계층 | schema.sql · scripts/*.cjs | 13 | 5,469 | 241.2 | L2741 |
+| **합계** | **전체 9개 계층** | **`/erp` 종단 의존성 범위 전수** | **320** | **182,675** | **10,190.6** | **L251** |
 
 ### 1.2 전체 목차 및 시작 라인 색인
 
@@ -287,7 +287,7 @@
 - **핵심 기능 명세**: ERP 경로 레이아웃 컴포넌트. 메타데이터 제목·설명·PWA 매니페스트(/erp-manifest.json)·iOS 웹앱 설정 정의 및 하위 페이지 래핑 수행.
 
 #### 4.1.5 `src/app/erp/page.tsx`
-- **규모 / 계층 / 메뉴ID**: 763줄 (27.4 KB) / `L1_SHELL_SECURITY` / `SHELL` / 대칭·연관 쌍: `src/app/erp/useErpShellController.ts`
+- **규모 / 계층 / 메뉴ID**: 768줄 (27.5 KB) / `L1_SHELL_SECURITY` / `SHELL` / 대칭·연관 쌍: `src/app/erp/useErpShellController.ts`
 - **주요 Export 심볼**: `ErpCategoryKey`, `ErpMenuKey`, `default (ErpMainPage)`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/AccountingStandardsTab.tsx`, `src/app/erp/components/ApprovalInboxTab.tsx`, `src/app/erp/components/ApprovalRulesTab.tsx`, `src/app/erp/components/AssetManagementTab.tsx`, `src/app/erp/components/BankMatchingTab.tsx`, `src/app/erp/components/CloudShareTab.tsx`, `src/app/erp/components/CorporateDocumentTab.tsx`, `src/app/erp/components/EmploymentContractTab.tsx`, `src/app/erp/components/ErpHeader.tsx`, `src/app/erp/components/ErpLogin.tsx`, `src/app/erp/components/ExpenseReceiptTab.tsx`, `src/app/erp/components/FinancialReportTab.tsx`, `src/app/erp/components/GeneralAccountingStandardsTab.tsx`, `src/app/erp/components/GovSupportIntelTab.tsx`, `src/app/erp/components/InboundRegTab.tsx`, `src/app/erp/components/LeaveApplyTab.tsx`, `src/app/erp/components/LeaveManageTab.tsx`, `src/app/erp/components/MenuPersonalizeModal.tsx`, `src/app/erp/components/ObsidianVaultTab.tsx`, `src/app/erp/components/OrganizationTab.tsx`, `src/app/erp/components/OtManagementTab.tsx`, `src/app/erp/components/OutboundRegTab.tsx`, `src/app/erp/components/PartnerManagementTab.tsx`, `src/app/erp/components/PasswordChangeModal.tsx`, `src/app/erp/components/PayrollTab.tsx`, `src/app/erp/components/PermissionsTab.tsx`, `src/app/erp/components/ProductManagementTab.tsx`, `src/app/erp/components/RentalBizDirectoryTab.tsx`, `src/app/erp/components/RentalMaintenanceTab.tsx`, `src/app/erp/components/RentalTab.tsx`, `src/app/erp/components/RetirementPensionGuideTab.tsx`, `src/app/erp/components/ServiceTab.tsx`, `src/app/erp/components/TaxInvoiceTab.tsx`, `src/app/erp/components/TradeTab.tsx`, `src/app/erp/components/WarrantyManagementTab.tsx`, `src/app/erp/components/WorkImprovementTab.tsx`, `src/app/erp/components/WorkRulesTab.tsx`, `src/app/erp/erp-theme.css`, `src/app/erp/erpMenuConfig.ts`, `src/app/erp/useErpShellController.ts` · 호출 API 없음
 - **역방향 피참조 (`In`, `Fan-In: 0`)**: 없음
@@ -655,7 +655,7 @@
 - **핵심 기능 명세**: 렌탈 정비·부품관리 오케스트레이터 탭. /api/erp/rental/maintenance·operating-hours·vehicle-stocks 상태·CRUD 핸들러 조율 및 지연 로딩 모달 제어.
 
 #### 4.3.26 `src/app/erp/components/RentalTab.tsx`
-- **규모 / 계층 / 메뉴ID**: 284줄 (15.9 KB) / `L3_UI_TABS` / `RENTAL` / 대칭·연관 쌍: `src/app/erp/components/rental/useRentalTabController.ts`
+- **규모 / 계층 / 메뉴ID**: 285줄 (16.1 KB) / `L3_UI_TABS` / `RENTAL` / 대칭·연관 쌍: `src/app/erp/components/rental/useRentalTabController.ts`
 - **주요 Export 심볼**: `RentalTab`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/rental/RentalAddContractModal.tsx`, `src/app/erp/components/rental/RentalAssetModelModals.tsx`, `src/app/erp/components/rental/RentalEditContractModal.tsx`, `src/app/erp/components/rental/RentalSubTabGrids.tsx`, `src/app/erp/components/rental/useRentalTabController.ts` · 호출 API 없음
 - **역방향 피참조 (`In`, `Fan-In: 1`)**: `src/app/erp/page.tsx`
@@ -687,7 +687,7 @@
 - **핵심 기능 명세**: 매입·매출 세금계산서 오케스트레이터 뷰. useTaxInvoiceController 훅 연동 및 미발행 청구·홈택스 수집·통장 대사·발행·상세 모달 조건부 지연 로딩 제어.
 
 #### 4.3.30 `src/app/erp/components/TradeTab.tsx`
-- **규모 / 계층 / 메뉴ID**: 1075줄 (52.8 KB) / `L3_UI_TABS` / `TRADE` / 대칭·연관 쌍: `src/app/erp/components/TaxInvoiceTab.tsx`
+- **규모 / 계층 / 메뉴ID**: 1070줄 (52.3 KB) / `L3_UI_TABS` / `TRADE` / 대칭·연관 쌍: `src/app/erp/components/TaxInvoiceTab.tsx`
 - **주요 Export 심볼**: `TradeTab`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/ContractTaxInvoiceSection.tsx`, `src/app/erp/components/SortableTh.tsx`, `src/app/erp/components/trade/TradeInventoryAndProductsSubTabs.tsx`, `src/app/erp/components/trade/TradeProductPurchaseModals.tsx`, `src/app/erp/components/trade/TradeSaleBillingModals.tsx`, `src/app/erp/components/trade/TradeSalesBillingSubTabs.tsx`, `src/app/erp/components/trade/tradeHelpers.ts`, `src/lib/erpFormat.ts`, `src/lib/forkliftDomain.ts`, `src/lib/hangulSearch.ts`, `src/lib/partnerStatusClient.ts`, `src/lib/tradeInventoryDomain.ts` · 호출 API `/api/erp/partners`, `/api/erp/tax-invoices`, `/api/erp/trade/billings`, `/api/erp/trade/products`, `/api/erp/trade/purchases`, `/api/erp/trade/sales`, `/api/erp/trade/settlement`
 - **역방향 피참조 (`In`, `Fan-In: 1`)**: `src/app/erp/page.tsx`
@@ -1451,12 +1451,12 @@
 - **핵심 기능 명세**: 유통 스코프 필터바(TradeScopeFilterBar), 재고 요약·로트 테이블(TradeInventorySubTab), 상품 테이블(TradeProductsSubTab) 및 증빙 뷰어 모달(TradeDocViewerModal)을 제공한다.
 
 #### 4.4.87 `src/app/erp/components/trade/TradeProductPurchaseModals.tsx`
-- **규모 / 계층 / 메뉴ID**: 674줄 (32.2 KB) / `L4_UI_SUBMODULES` / `TRADE` / 대칭·연관 쌍: `src/app/erp/components/TradeTab.tsx`
-- **주요 Export 심볼**: `ProductModalProps`, `ProductModal`, `PurchaseModalProps`, `PurchaseModal`
-- **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/ForkliftSpecEditor.tsx`, `src/app/erp/components/SearchSelectCombobox.tsx`, `src/lib/erpFormat.ts`, `src/lib/forkliftDomain.ts` · 호출 API 없음
+- **규모 / 계층 / 메뉴ID**: 867줄 (40.1 KB) / `L4_UI_SUBMODULES` / `TRADE` / 대칭·연관 쌍: `src/app/erp/components/TradeTab.tsx`
+- **주요 Export 심볼**: `ProductModalProps`, `ProductModal`, `PurchaseDocItemPayload`, `PurchaseDocPayload`, `QuickProductDraft`, `QuickProductResult`, `PurchaseModalProps`, `PurchaseModal`
+- **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/ForkliftSpecEditor.tsx`, `src/app/erp/components/SearchSelectCombobox.tsx`, `src/app/erp/components/trade/tradeHelpers.ts`, `src/lib/erpFormat.ts`, `src/lib/forkliftDomain.ts` · 호출 API 없음
 - **역방향 피참조 (`In`, `Fan-In: 1`)**: `src/app/erp/components/TradeTab.tsx`
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
-- **핵심 기능 명세**: 품목구분·제원·옵션단가·보증기준을 입력하는 상품 등록·수정 모달(ProductModal)과 단가/총액·부가세 모드 전환 및 정수단가 분할 미리보기를 제공하는 구매 입고 모달(PurchaseModal)을 제공한다.
+- **핵심 기능 명세**: 품목구분·제원·옵션단가·보증기준을 입력하는 상품 등록·수정 모달(ProductModal)과 매입처 1곳·다품목 입고 문서, 행별 단가/총액 모드, 정수단가 분할 미리보기, 상품 신규 등록을 제공하는 구매 입고 모달(PurchaseModal)을 제공한다.
 
 #### 4.4.88 `src/app/erp/components/trade/TradeSaleBillingModals.tsx`
 - **규모 / 계층 / 메뉴ID**: 972줄 (46.6 KB) / `L4_UI_SUBMODULES` / `TRADE` / 대칭·연관 쌍: `src/app/erp/components/TradeTab.tsx`
@@ -1478,7 +1478,7 @@
 - **규모 / 계층 / 메뉴ID**: 879줄 (30.3 KB) / `L4_UI_SUBMODULES` / `TRADE` / 대칭·연관 쌍: `src/app/erp/components/TradeTab.tsx`
 - **주요 Export 심볼**: `TradeSubTabKey`, `TradeEntityFilter`, `TradeInventoryViewMode`, `TradeStockScopeFilter`, `TradeSaleCategory`, `TradeDocViewerState`, `TradeSaleItemDraft`, `TradePurchaseSplitRow`, `TradePurchaseSplitPreview`, `TradeInventorySummaryRow`, `TradeInventoryStats`, `TradeProductFilterMetadata` 외 27개
 - **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/ContractTaxInvoiceSection.tsx`, `src/app/erp/components/ForkliftOptionAttachPanel.tsx`, `src/app/erp/components/SearchSelectCombobox.tsx`, `src/lib/erpContractTemplate.ts`, `src/lib/erpFormat.ts`, `src/lib/forkliftDomain.ts`, `src/lib/hangulSearch.ts`, `src/lib/partnerStatusClient.ts`, `src/lib/tradeInventoryDomain.ts` · 호출 API 없음
-- **역방향 피참조 (`In`, `Fan-In: 2`)**: `src/app/erp/components/TradeTab.tsx`, `src/app/erp/components/trade/TradeInventoryAndProductsSubTabs.tsx`
+- **역방향 피참조 (`In`, `Fan-In: 3`)**: `src/app/erp/components/TradeTab.tsx`, `src/app/erp/components/trade/TradeInventoryAndProductsSubTabs.tsx`, `src/app/erp/components/trade/TradeProductPurchaseModals.tsx`
 - **접근 DB 테이블 / 최적화 시그널**: DB 없음 · 시그널 없음
 - **핵심 기능 명세**: 유통 재고 요약·정렬·통계 집계, 매입 정수단가 분할, 판매·청구·세금계산서 페이로드 빌더 및 재고 CSV 내보내기 순수 함수를 제공한다.
 
@@ -2179,12 +2179,12 @@
 - **핵심 기능 명세**: GET·POST·PUT·DELETE로 PostgreSQL 유통 상품 CRUD, SKU 채번, 역FIFO 재고 에이징·로트 집계 처리
 
 #### 4.6.69 `src/app/api/erp/trade/purchases/route.ts`
-- **규모 / 계층 / 메뉴ID**: 176줄 (6 KB) / `L6_API_ROUTES` / `TRADE` / 대칭·연관 쌍: 없음
+- **규모 / 계층 / 메뉴ID**: 218줄 (7.6 KB) / `L6_API_ROUTES` / `TRADE` / 대칭·연관 쌍: 없음
 - **주요 Export 심볼**: `dynamic`, `GET`, `POST`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/partnerStatusService.ts`, `src/lib/supabaseErp.ts`, `src/lib/tradeInventoryDomain.ts` · 호출 API 없음
 - **역방향 피참조 (`In`, `Fan-In: 0`)**: 없음
 - **접근 DB 테이블 / 최적화 시그널**: DB `erp_audit_logs`, `erp_trade_products`, `erp_trade_purchases` · 시그널 없음
-- **핵심 기능 명세**: GET·POST로 PostgreSQL 매입 조회, 거래처 검증, 단건·분할 매입 등록, 상품 재고·원가 갱신 및 감사로그 기록
+- **핵심 기능 명세**: GET·POST로 PostgreSQL 매입 조회, 거래처 검증, 단건·다품목(items) 입고 문서 등록, 상품별 재고·원가 갱신 및 입고 문서 단위 감사로그 기록
 
 #### 4.6.70 `src/app/api/erp/trade/sales/route.ts`
 - **규모 / 계층 / 메뉴ID**: 744줄 (27.7 KB) / `L6_API_ROUTES` / `TRADE` / 대칭·연관 쌍: `src/lib/forkliftWarrantyService.ts`
@@ -2767,7 +2767,7 @@
 - **핵심 기능 명세**: 식자재 구매관리 데모 웹앱(/scm, /demo/purchase 및 /api/scm/*) 전 구성 파일의 계층·메뉴ID·대칭쌍·기능 명세를 정의하는 사전 모듈
 
 #### 4.9.4 `scripts/descriptions/serverDescriptions.cjs`
-- **규모 / 계층 / 메뉴ID**: 1005줄 (45.1 KB) / `L9_DB_RPA_SCRIPTS` / `SHARED` / 대칭·연관 쌍: `scripts/descriptions/uiDescriptions.cjs`
+- **규모 / 계층 / 메뉴ID**: 1005줄 (45.2 KB) / `L9_DB_RPA_SCRIPTS` / `SHARED` / 대칭·연관 쌍: `scripts/descriptions/uiDescriptions.cjs`
 - **주요 Export 심볼**: `SERVER_FILE_DESCRIPTIONS`
 - **정방향 의존 (`Out`)**: 내부 import 없음 · 호출 API 없음
 - **역방향 피참조 (`In`, `Fan-In: 1`)**: `scripts/code_file_descriptions.cjs`

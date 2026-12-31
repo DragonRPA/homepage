@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0.0",
   "targetRoute": "https://www.dragonrpa.co.kr/erp",
-  "specFingerprint": "b43a8b80d8811903",
+  "specFingerprint": "a6e5ce0c8d40f77a",
   "summary": {
     "totalErpFiles": 320,
-    "totalLines": 182439,
-    "totalKB": 10181.3,
+    "totalLines": 182675,
+    "totalKB": 10190.6,
     "godFileCount": 0,
     "largeStaticDataCount": 3,
     "highCouplingHubCount": 27,
@@ -19,8 +19,8 @@
       "key": "L1_SHELL_SECURITY",
       "label": "진입 셸 및 보안 가드 계층",
       "fileCount": 13,
-      "totalLines": 4486,
-      "totalKB": 146.9
+      "totalLines": 4491,
+      "totalKB": 147.1
     },
     {
       "key": "L2_UI_SHARED",
@@ -33,15 +33,15 @@
       "key": "L3_UI_TABS",
       "label": "메뉴 탭 화면 계층",
       "fileCount": 38,
-      "totalLines": 30919,
-      "totalKB": 1302.2
+      "totalLines": 30915,
+      "totalKB": 1301.9
     },
     {
       "key": "L4_UI_SUBMODULES",
       "label": "도메인 하위 패널·모달·타입 계층",
       "fileCount": 102,
-      "totalLines": 54145,
-      "totalKB": 2436.4
+      "totalLines": 54338,
+      "totalKB": 2444.2
     },
     {
       "key": "L5_STATIC_DATA",
@@ -54,8 +54,8 @@
       "key": "L6_API_ROUTES",
       "label": "백엔드 API 라우트 및 집계 엔진 계층",
       "fileCount": 78,
-      "totalLines": 60783,
-      "totalKB": 5044.5
+      "totalLines": 60825,
+      "totalKB": 5046
     },
     {
       "key": "L7_LINKED_ROUTES",
@@ -76,7 +76,7 @@
       "label": "DB 스키마·마이그레이션·RPA·명세 스크립트 계층",
       "fileCount": 13,
       "totalLines": 5469,
-      "totalKB": 241.1
+      "totalKB": 241.2
     }
   ],
   "files": [
@@ -187,8 +187,8 @@
     {
       "path": "scripts/descriptions/serverDescriptions.cjs",
       "lines": 1005,
-      "sizeBytes": 46233,
-      "sizeKB": 45.1,
+      "sizeBytes": 46274,
+      "sizeKB": 45.2,
       "layer": "L9_DB_RPA_SCRIPTS",
       "layerLabel": "DB 스키마·마이그레이션·RPA·명세 스크립트 계층",
       "menuId": "SHARED",
@@ -231,7 +231,7 @@
     {
       "path": "scripts/descriptions/uiSubmoduleDescriptions.cjs",
       "lines": 665,
-      "sizeBytes": 40028,
+      "sizeBytes": 40077,
       "sizeKB": 39.1,
       "layer": "L9_DB_RPA_SCRIPTS",
       "layerLabel": "DB 스키마·마이그레이션·RPA·명세 스크립트 계층",
@@ -2522,9 +2522,9 @@
     },
     {
       "path": "src/app/api/erp/trade/purchases/route.ts",
-      "lines": 176,
-      "sizeBytes": 6182,
-      "sizeKB": 6,
+      "lines": 218,
+      "sizeBytes": 7746,
+      "sizeKB": 7.6,
       "layer": "L6_API_ROUTES",
       "layerLabel": "백엔드 API 라우트 및 집계 엔진 계층",
       "menuId": "TRADE",
@@ -2548,7 +2548,7 @@
         "erp_trade_purchases"
       ],
       "optimizationSignals": [],
-      "description": "GET·POST로 PostgreSQL 매입 조회, 거래처 검증, 단건·분할 매입 등록, 상품 재고·원가 갱신 및 감사로그 기록"
+      "description": "GET·POST로 PostgreSQL 매입 조회, 거래처 검증, 단건·다품목(items) 입고 문서 등록, 상품별 재고·원가 갱신 및 입고 문서 단위 감사로그 기록"
     },
     {
       "path": "src/app/api/erp/trade/sales/route.ts",
@@ -3939,9 +3939,9 @@
     },
     {
       "path": "src/app/erp/components/RentalTab.tsx",
-      "lines": 284,
-      "sizeBytes": 16296,
-      "sizeKB": 15.9,
+      "lines": 285,
+      "sizeBytes": 16468,
+      "sizeKB": 16.1,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
       "menuId": "RENTAL",
@@ -4166,9 +4166,9 @@
     },
     {
       "path": "src/app/erp/components/TradeTab.tsx",
-      "lines": 1075,
-      "sizeBytes": 54099,
-      "sizeKB": 52.8,
+      "lines": 1070,
+      "sizeBytes": 53577,
+      "sizeKB": 52.3,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
       "menuId": "TRADE",
@@ -6840,9 +6840,9 @@
     },
     {
       "path": "src/app/erp/components/trade/TradeProductPurchaseModals.tsx",
-      "lines": 674,
-      "sizeBytes": 33021,
-      "sizeKB": 32.2,
+      "lines": 867,
+      "sizeBytes": 41059,
+      "sizeKB": 40.1,
       "layer": "L4_UI_SUBMODULES",
       "layerLabel": "도메인 하위 패널·모달·타입 계층",
       "menuId": "TRADE",
@@ -6850,12 +6850,17 @@
       "exports": [
         "ProductModalProps",
         "ProductModal",
+        "PurchaseDocItemPayload",
+        "PurchaseDocPayload",
+        "QuickProductDraft",
+        "QuickProductResult",
         "PurchaseModalProps",
         "PurchaseModal"
       ],
       "internalImports": [
         "src/app/erp/components/ForkliftSpecEditor.tsx",
         "src/app/erp/components/SearchSelectCombobox.tsx",
+        "src/app/erp/components/trade/tradeHelpers.ts",
         "src/lib/erpFormat.ts",
         "src/lib/forkliftDomain.ts"
       ],
@@ -6866,7 +6871,7 @@
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [],
-      "description": "품목구분·제원·옵션단가·보증기준을 입력하는 상품 등록·수정 모달(ProductModal)과 단가/총액·부가세 모드 전환 및 정수단가 분할 미리보기를 제공하는 구매 입고 모달(PurchaseModal)을 제공한다."
+      "description": "품목구분·제원·옵션단가·보증기준을 입력하는 상품 등록·수정 모달(ProductModal)과 매입처 1곳·다품목 입고 문서, 행별 단가/총액 모드, 정수단가 분할 미리보기, 상품 신규 등록을 제공하는 구매 입고 모달(PurchaseModal)을 제공한다."
     },
     {
       "path": "src/app/erp/components/trade/TradeSaleBillingModals.tsx",
@@ -6996,9 +7001,10 @@
       ],
       "importedBy": [
         "src/app/erp/components/TradeTab.tsx",
-        "src/app/erp/components/trade/TradeInventoryAndProductsSubTabs.tsx"
+        "src/app/erp/components/trade/TradeInventoryAndProductsSubTabs.tsx",
+        "src/app/erp/components/trade/TradeProductPurchaseModals.tsx"
       ],
-      "fanIn": 2,
+      "fanIn": 3,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [],
@@ -7329,9 +7335,9 @@
     },
     {
       "path": "src/app/erp/page.tsx",
-      "lines": 763,
-      "sizeBytes": 28032,
-      "sizeKB": 27.4,
+      "lines": 768,
+      "sizeBytes": 28211,
+      "sizeKB": 27.5,
       "layer": "L1_SHELL_SECURITY",
       "layerLabel": "진입 셸 및 보안 가드 계층",
       "menuId": "SHELL",

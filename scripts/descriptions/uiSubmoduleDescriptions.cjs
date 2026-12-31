@@ -614,7 +614,7 @@ const UI_SUBMODULE_DESCRIPTIONS = {
     menuId: "TRADE",
     counterpart: "src/app/erp/components/TradeTab.tsx",
     description:
-      "품목구분·제원·옵션단가·보증기준을 입력하는 상품 등록·수정 모달(ProductModal)과 단가/총액·부가세 모드 전환 및 정수단가 분할 미리보기를 제공하는 구매 입고 모달(PurchaseModal)을 제공한다.",
+      "품목구분·제원·옵션단가·보증기준을 입력하는 상품 등록·수정 모달(ProductModal)과 매입처 1곳·다품목 입고 문서, 행별 단가/총액 모드, 정수단가 분할 미리보기, 상품 신규 등록을 제공하는 구매 입고 모달(PurchaseModal)을 제공한다.",
   },
   "src/app/erp/components/trade/TradeSaleBillingModals.tsx": {
     layer: "L4_UI_SUBMODULES",

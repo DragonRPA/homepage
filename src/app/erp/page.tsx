@@ -260,6 +260,10 @@ export default function ErpMainPage() {
     navigateToMenu("TAX", "BUSINESS");
   }, [navigateToMenu]);
 
+  const navigateToOutbound = React.useCallback(() => {
+    navigateToMenu("OUTBOUND_REG", "INOUT");
+  }, [navigateToMenu]);
+
   const renderMenuContent = (menuKey: ErpMenuKey, isActive: boolean = true) => {
     const menuUser = enrichedUserByMenu[menuKey] || enrichedUser;
     switch (menuKey) {
@@ -424,6 +428,7 @@ export default function ErpMainPage() {
             currentUser={menuUser}
             selectedEntity={selectedEntity}
             onNavigateToTax={navigateToTax}
+            onNavigateToOutbound={navigateToOutbound}
           />
         );
       case "SERVICES":

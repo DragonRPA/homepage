@@ -4,8 +4,8 @@
 > 본 문서는 전사 시스템 개발 표준 헌장 **1.5조** 및 **카테고리 XV(15.1~15.5조)**에 따라 TypeScript AST 분석 엔진(`scripts/generate_code_file_spec.cjs`)과 기능 설명 사전(`scripts/code_file_descriptions.cjs`)으로 생성되는 단일 진실의 원천(SSOT)이다.
 
 - **대상 서비스**: `https://www.dragonrpa.co.kr/erp` (드래곤알피에이 통합 ERP & 그룹웨어 웹앱)
-- **스키마 버전 / 무결성 지문**: `v1.0.0` / `a0392613538dd66b`
-- **총 구성 코드 파일**: **320개** (182,417줄, 10,180.7 KB)
+- **스키마 버전 / 무결성 지문**: `v1.0.0` / `b43a8b80d8811903`
+- **총 구성 코드 파일**: **320개** (182,439줄, 10,181.3 KB)
 - **기계 판독 매니페스트**: [code_file_manifest.json](file:///D:/01.AntiGravity/www.dragonrpa.co.kr/docs/code_file_manifest.json)
 - **비대상 경계**: 동일 저장소 내 공식 홈페이지·스토어·스케치 릴레이·배포 정리 파일(47개)은 부록 B에 분리 명시한다.
 
@@ -17,16 +17,16 @@
 
 | 계층 코드 | 계층명 | 대상 경로 범위 | 파일 수 | 총 라인 수 | 총 용량(KB) | 명세 시작 라인 |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: |
-| `L1_SHELL_SECURITY` | 진입 셸 및 보안 가드 계층 | src/app/erp/ · src/middleware.ts · ClientSecurityGuard | 13 | 4,485 | 146.8 | L253 |
+| `L1_SHELL_SECURITY` | 진입 셸 및 보안 가드 계층 | src/app/erp/ · src/middleware.ts · ClientSecurityGuard | 13 | 4,486 | 146.9 | L253 |
 | `L2_UI_SHARED` | 공통 UI 컴포넌트 계층 | src/app/erp/components/* | 11 | 3,358 | 124.4 | L361 |
-| `L3_UI_TABS` | 메뉴 탭 화면 계층 | src/app/erp/components/*Tab.tsx | 38 | 30,917 | 1,302.2 | L453 |
-| `L4_UI_SUBMODULES` | 도메인 하위 패널·모달·타입 계층 | src/app/erp/components/<domain>/* | 102 | 54,126 | 2,435.9 | L761 |
+| `L3_UI_TABS` | 메뉴 탭 화면 계층 | src/app/erp/components/*Tab.tsx | 38 | 30,919 | 1,302.2 | L453 |
+| `L4_UI_SUBMODULES` | 도메인 하위 패널·모달·타입 계층 | src/app/erp/components/<domain>/* | 102 | 54,145 | 2,436.4 | L761 |
 | `L5_STATIC_DATA` | 회계기준 정적 데이터 계층 | src/app/erp/data/* | 6 | 2,170 | 140.1 | L1581 |
 | `L6_API_ROUTES` | 백엔드 API 라우트 및 집계 엔진 계층 | src/app/api/erp/** | 78 | 60,783 | 5,044.5 | L1633 |
 | `L7_LINKED_ROUTES` | 외부 공유·주주명부 연계 라우트 계층 | src/app/share/** · src/app/shareholder-registry/** | 6 | 1,650 | 65 | L2261 |
 | `L8_DOMAIN_LIBS` | 공통 도메인·보안·연동 라이브러리 계층 | src/lib/* · src/types/* | 53 | 19,459 | 680.7 | L2313 |
 | `L9_DB_RPA_SCRIPTS` | DB 스키마·마이그레이션·RPA·명세 스크립트 계층 | schema.sql · scripts/*.cjs | 13 | 5,469 | 241.1 | L2741 |
-| **합계** | **전체 9개 계층** | **`/erp` 종단 의존성 범위 전수** | **320** | **182,417** | **10,180.7** | **L251** |
+| **합계** | **전체 9개 계층** | **`/erp` 종단 의존성 범위 전수** | **320** | **182,439** | **10,181.3** | **L251** |
 
 ### 1.2 전체 목차 및 시작 라인 색인
 
@@ -287,7 +287,7 @@
 - **핵심 기능 명세**: ERP 경로 레이아웃 컴포넌트. 메타데이터 제목·설명·PWA 매니페스트(/erp-manifest.json)·iOS 웹앱 설정 정의 및 하위 페이지 래핑 수행.
 
 #### 4.1.5 `src/app/erp/page.tsx`
-- **규모 / 계층 / 메뉴ID**: 762줄 (27.3 KB) / `L1_SHELL_SECURITY` / `SHELL` / 대칭·연관 쌍: `src/app/erp/useErpShellController.ts`
+- **규모 / 계층 / 메뉴ID**: 763줄 (27.4 KB) / `L1_SHELL_SECURITY` / `SHELL` / 대칭·연관 쌍: `src/app/erp/useErpShellController.ts`
 - **주요 Export 심볼**: `ErpCategoryKey`, `ErpMenuKey`, `default (ErpMainPage)`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/AccountingStandardsTab.tsx`, `src/app/erp/components/ApprovalInboxTab.tsx`, `src/app/erp/components/ApprovalRulesTab.tsx`, `src/app/erp/components/AssetManagementTab.tsx`, `src/app/erp/components/BankMatchingTab.tsx`, `src/app/erp/components/CloudShareTab.tsx`, `src/app/erp/components/CorporateDocumentTab.tsx`, `src/app/erp/components/EmploymentContractTab.tsx`, `src/app/erp/components/ErpHeader.tsx`, `src/app/erp/components/ErpLogin.tsx`, `src/app/erp/components/ExpenseReceiptTab.tsx`, `src/app/erp/components/FinancialReportTab.tsx`, `src/app/erp/components/GeneralAccountingStandardsTab.tsx`, `src/app/erp/components/GovSupportIntelTab.tsx`, `src/app/erp/components/InboundRegTab.tsx`, `src/app/erp/components/LeaveApplyTab.tsx`, `src/app/erp/components/LeaveManageTab.tsx`, `src/app/erp/components/MenuPersonalizeModal.tsx`, `src/app/erp/components/ObsidianVaultTab.tsx`, `src/app/erp/components/OrganizationTab.tsx`, `src/app/erp/components/OtManagementTab.tsx`, `src/app/erp/components/OutboundRegTab.tsx`, `src/app/erp/components/PartnerManagementTab.tsx`, `src/app/erp/components/PasswordChangeModal.tsx`, `src/app/erp/components/PayrollTab.tsx`, `src/app/erp/components/PermissionsTab.tsx`, `src/app/erp/components/ProductManagementTab.tsx`, `src/app/erp/components/RentalBizDirectoryTab.tsx`, `src/app/erp/components/RentalMaintenanceTab.tsx`, `src/app/erp/components/RentalTab.tsx`, `src/app/erp/components/RetirementPensionGuideTab.tsx`, `src/app/erp/components/ServiceTab.tsx`, `src/app/erp/components/TaxInvoiceTab.tsx`, `src/app/erp/components/TradeTab.tsx`, `src/app/erp/components/WarrantyManagementTab.tsx`, `src/app/erp/components/WorkImprovementTab.tsx`, `src/app/erp/components/WorkRulesTab.tsx`, `src/app/erp/erp-theme.css`, `src/app/erp/erpMenuConfig.ts`, `src/app/erp/useErpShellController.ts` · 호출 API 없음
 - **역방향 피참조 (`In`, `Fan-In: 0`)**: 없음
@@ -679,7 +679,7 @@
 - **핵심 기능 명세**: 용역 관리(운영/개발) 오케스트레이터 뷰. useServiceTabController 훅 연동, 대장 렌더링 및 계약 등록·수정·청구 모달 조건부 지연 로딩 제어.
 
 #### 4.3.29 `src/app/erp/components/TaxInvoiceTab.tsx`
-- **규모 / 계층 / 메뉴ID**: 367줄 (11.9 KB) / `L3_UI_TABS` / `TAX` / 대칭·연관 쌍: `src/app/erp/components/tax-invoice/useTaxInvoiceController.ts`
+- **규모 / 계층 / 메뉴ID**: 369줄 (12 KB) / `L3_UI_TABS` / `TAX` / 대칭·연관 쌍: `src/app/erp/components/tax-invoice/useTaxInvoiceController.ts`
 - **주요 Export 심볼**: `TaxInvoiceTab`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/tax-invoice/TaxInvoiceIssueAndDetailModals.tsx`, `src/app/erp/components/tax-invoice/TaxInvoiceReconcileModal.tsx`, `src/app/erp/components/tax-invoice/TaxKpiAndFilterBar.tsx`, `src/app/erp/components/tax-invoice/TaxLedgerSubTab.tsx`, `src/app/erp/components/tax-invoice/TaxUnissuedAndSyncSubTabs.tsx`, `src/app/erp/components/tax-invoice/useTaxInvoiceController.ts` · 호출 API 없음
 - **역방향 피참조 (`In`, `Fan-In: 1`)**: `src/app/erp/page.tsx`
@@ -1435,7 +1435,7 @@
 - **핵심 기능 명세**: 미발행 청구 일괄 세금계산서 발행 테이블(TaxUnissuedSubTab)과 홈택스 RPA 수집 설정·실행·엑셀 업로드·동기화 로그(TaxHometaxSyncSubTab)를 제공한다.
 
 #### 4.4.85 `src/app/erp/components/tax-invoice/useTaxInvoiceController.ts`
-- **규모 / 계층 / 메뉴ID**: 1139줄 (44.4 KB) / `L4_UI_SUBMODULES` / `TAX` / 대칭·연관 쌍: `src/app/erp/components/TaxInvoiceTab.tsx`
+- **규모 / 계층 / 메뉴ID**: 1158줄 (44.9 KB) / `L4_UI_SUBMODULES` / `TAX` / 대칭·연관 쌍: `src/app/erp/components/TaxInvoiceTab.tsx`
 - **주요 Export 심볼**: `UseTaxInvoiceControllerParams`, `computeTaxLedgerStats`, `useTaxInvoiceController`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/erp/components/ContractTaxInvoiceSection.tsx`, `src/app/erp/components/SearchSelectCombobox.tsx`, `src/app/erp/components/SortableTh.tsx`, `src/app/erp/components/tax-invoice/TaxKpiAndFilterBar.tsx`, `src/app/erp/components/tax-invoice/TaxUnissuedAndSyncSubTabs.tsx`, `src/lib/businessEntities.ts`, `src/lib/erpAccountSubjects.ts`, `src/lib/erpFormat.ts`, `src/lib/hangulSearch.ts`, `src/lib/partnerStatusClient.ts` · 호출 API `/api/erp/partners`, `/api/erp/tax-invoices`, `/api/erp/tax-invoices/hometax`, `/api/erp/tax-invoices/popbill`, `/api/erp/tax-invoices/reconcile`
 - **역방향 피참조 (`In`, `Fan-In: 1`)**: `src/app/erp/components/TaxInvoiceTab.tsx`

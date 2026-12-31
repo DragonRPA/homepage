@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0.0",
   "targetRoute": "https://www.dragonrpa.co.kr/erp",
-  "specFingerprint": "a0392613538dd66b",
+  "specFingerprint": "b43a8b80d8811903",
   "summary": {
     "totalErpFiles": 320,
-    "totalLines": 182417,
-    "totalKB": 10180.7,
+    "totalLines": 182439,
+    "totalKB": 10181.3,
     "godFileCount": 0,
     "largeStaticDataCount": 3,
     "highCouplingHubCount": 27,
@@ -19,8 +19,8 @@
       "key": "L1_SHELL_SECURITY",
       "label": "진입 셸 및 보안 가드 계층",
       "fileCount": 13,
-      "totalLines": 4485,
-      "totalKB": 146.8
+      "totalLines": 4486,
+      "totalKB": 146.9
     },
     {
       "key": "L2_UI_SHARED",
@@ -33,15 +33,15 @@
       "key": "L3_UI_TABS",
       "label": "메뉴 탭 화면 계층",
       "fileCount": 38,
-      "totalLines": 30917,
+      "totalLines": 30919,
       "totalKB": 1302.2
     },
     {
       "key": "L4_UI_SUBMODULES",
       "label": "도메인 하위 패널·모달·타입 계층",
       "fileCount": 102,
-      "totalLines": 54126,
-      "totalKB": 2435.9
+      "totalLines": 54145,
+      "totalKB": 2436.4
     },
     {
       "key": "L5_STATIC_DATA",
@@ -4137,9 +4137,9 @@
     },
     {
       "path": "src/app/erp/components/TaxInvoiceTab.tsx",
-      "lines": 367,
-      "sizeBytes": 12200,
-      "sizeKB": 11.9,
+      "lines": 369,
+      "sizeBytes": 12251,
+      "sizeKB": 12,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
       "menuId": "TAX",
@@ -6764,9 +6764,9 @@
     },
     {
       "path": "src/app/erp/components/tax-invoice/useTaxInvoiceController.ts",
-      "lines": 1139,
-      "sizeBytes": 45447,
-      "sizeKB": 44.4,
+      "lines": 1158,
+      "sizeBytes": 45972,
+      "sizeKB": 44.9,
       "layer": "L4_UI_SUBMODULES",
       "layerLabel": "도메인 하위 패널·모달·타입 계층",
       "menuId": "TAX",
@@ -7329,9 +7329,9 @@
     },
     {
       "path": "src/app/erp/page.tsx",
-      "lines": 762,
-      "sizeBytes": 27945,
-      "sizeKB": 27.3,
+      "lines": 763,
+      "sizeBytes": 28032,
+      "sizeKB": 27.4,
       "layer": "L1_SHELL_SECURITY",
       "layerLabel": "진입 셸 및 보안 가드 계층",
       "menuId": "SHELL",

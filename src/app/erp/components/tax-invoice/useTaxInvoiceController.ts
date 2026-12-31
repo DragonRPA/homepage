@@ -20,6 +20,7 @@ import { type HometaxSyncLogItem } from "./TaxUnissuedAndSyncSubTabs";
 export interface UseTaxInvoiceControllerParams {
   selectedEntity?: "ALL" | "CORP" | "INDIVIDUAL";
   onSelectEntity?: (entity: "ALL" | "CORP" | "INDIVIDUAL") => void;
+  isActive?: boolean;
 }
 
 export function computeTaxLedgerStats(list: any[]): TaxLedgerStats {
@@ -56,6 +57,7 @@ async function postTaxJson(url: string, payload: Record<string, unknown>, fallba
 export function useTaxInvoiceController({
   selectedEntity = "ALL",
   onSelectEntity,
+  isActive = true,
 }: UseTaxInvoiceControllerParams = {}) {
   // 4 Sub-tabs: UNISSUED | SALE_LEDGER | PURCHASE_LEDGER | HOMETAX_SYNC
   const [activeSubTab, setActiveSubTab] = useState<TaxSubTab>("SALE_LEDGER");
@@ -278,6 +280,23 @@ export function useTaxInvoiceController({
     fetchRpaSettings();
     fetchPopbillLiveStatus();
   }, [entityFilter]);
+
+  const prevIsActiveRef = useRef(isActive);
+  useEffect(() => {
+    if (!prevIsActiveRef.current && isActive) {
+      fetchUnissuedBillings();
+      fetchIssuedInvoices();
+    }
+    prevIsActiveRef.current = isActive;
+  }, [isActive]);
+
+  const prevSubTabRef = useRef(activeSubTab);
+  useEffect(() => {
+    if (prevSubTabRef.current !== "UNISSUED" && activeSubTab === "UNISSUED") {
+      fetchUnissuedBillings();
+    }
+    prevSubTabRef.current = activeSubTab;
+  }, [activeSubTab]);
 
   // Separate SALE and PURCHASE invoices
   const saleInvoices = useMemo(

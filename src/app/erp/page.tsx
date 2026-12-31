@@ -179,7 +179,7 @@ interface KeepAlivePaneProps {
   menuKey: ErpMenuKey;
   isActive: boolean;
   paneRef: (el: HTMLDivElement | null) => void;
-  renderContent: (key: ErpMenuKey) => React.ReactNode;
+  renderContent: (key: ErpMenuKey, isActive: boolean) => React.ReactNode;
 }
 
 const KeepAlivePane = React.memo(
@@ -199,7 +199,7 @@ const KeepAlivePane = React.memo(
             : "hidden"
         }
       >
-        {renderContent(menuKey)}
+        {renderContent(menuKey, isActive)}
       </div>
     );
   },
@@ -260,7 +260,7 @@ export default function ErpMainPage() {
     navigateToMenu("TAX", "BUSINESS");
   }, [navigateToMenu]);
 
-  const renderMenuContent = (menuKey: ErpMenuKey) => {
+  const renderMenuContent = (menuKey: ErpMenuKey, isActive: boolean = true) => {
     const menuUser = enrichedUserByMenu[menuKey] || enrichedUser;
     switch (menuKey) {
       case "ORG":
@@ -342,6 +342,7 @@ export default function ErpMainPage() {
           <TaxInvoiceTab
             currentUser={menuUser}
             selectedEntity={selectedEntity}
+            isActive={isActive}
             onSelectEntity={(e) => {
               setSelectedEntity(e);
               try {

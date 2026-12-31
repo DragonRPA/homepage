@@ -1,5 +1,14 @@
 # Release Notes
 
+## [v0.7.7.Build.32] - 2026-12-31 15:40
+
+### 🔄 세금계산서 메뉴 복귀 및 발행 대기 탭 전환 시 미발행 청구 자동 재조회
+- **Keep-Alive 활성 상태 전달 (`src/app/erp/page.tsx`)**:
+  - `KeepAlivePane`이 `renderContent(menuKey, isActive)`를 호출하도록 확장하고 `TaxInvoiceTab`에 `isActive` prop 전달
+- **미발행 청구 자동 동기화 (`TaxInvoiceTab.tsx`, `useTaxInvoiceController.ts`)**:
+  - 다른 ERP 메뉴(임대·용역·판매)에서 청구를 등록한 뒤 `매입·매출 세금계산서`로 복귀할 때 미발행 청구와 발행 대장을 자동 재조회
+  - `발행 대기` 서브탭 클릭 전환 시 미발행 청구 목록 자동 재조회
+
 ## [v0.7.7.Build.31] - 2026-12-31 15:36
 
 ### 📐 정기 용역료 청구·계약 모달 세금계산서 품목 명세 UI 겹침·잘림 개선

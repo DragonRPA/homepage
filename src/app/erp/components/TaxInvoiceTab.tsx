@@ -32,12 +32,14 @@ interface TaxInvoiceTabProps {
   currentUser: any;
   selectedEntity?: "ALL" | "CORP" | "INDIVIDUAL";
   onSelectEntity?: (entity: "ALL" | "CORP" | "INDIVIDUAL") => void;
+  isActive?: boolean;
 }
 
 export const TaxInvoiceTab: React.FC<TaxInvoiceTabProps> = ({
   currentUser: _currentUser,
   selectedEntity = "ALL",
   onSelectEntity,
+  isActive = true,
 }) => {
   const {
     toast,
@@ -164,7 +166,7 @@ export const TaxInvoiceTab: React.FC<TaxInvoiceTabProps> = ({
     handleDeleteInvoice,
     handleOpenPopbillPrint,
     handleOpenPopbillView,
-  } = useTaxInvoiceController({ selectedEntity, onSelectEntity });
+  } = useTaxInvoiceController({ selectedEntity, onSelectEntity, isActive });
 
   return (
     <div className="flex flex-col min-h-full md:h-full md:overflow-hidden select-none bg-[#f4efe4] text-[#1c1917]">
